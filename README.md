@@ -88,3 +88,13 @@ The automatic checks flagged these. Some are fine; some are visibly damaged, not
 | `tselina-2` | crude simplification |
 | `vesta-numisia` | shape changed |
 | `vesta-rheasilvia` | shape changed |
+
+## Packs for Max/Jitter
+
+1. Run `node src/cli.mjs gallery`, open `index.html`, tick **add to pack** on models, name the pack and click **Download pack file**.
+2. Run `node src/cli.mjs pack path/to/mypack.json`.
+3. Open the `.maxpat` in `packs/mypack/`.
+
+A pack is self-contained: glTF files with separate textures (for `jit.gl.model`), `packloader.js` and `CREDITS.md`. In your own patch, send `js packloader.js` outlet 0 to `jit.gl.model`, and keep the patch in the pack folder. Messages: `load`, `next`, `prev`, or a model number.
+
+This has been tested outside Max only.

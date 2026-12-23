@@ -72,8 +72,14 @@ if (cmd === 'discover') {
   const { count, problems } = await verify();
   console.log(problems.join('\n') || 'ok', `\n${count} assets checked, ${problems.length} problems`);
   process.exitCode = problems.length ? 1 : 0;
+} else if (cmd === 'pack') {
+  if (!args[0]) throw new Error('usage: cli.mjs pack path/to/selection.json');
+  const { pack } = await import('./pack.mjs');
+  const { out, models, skipped } = await pack(path.resolve(args[0]));
+  for (const s of skipped) console.warn(`skipped ${s}`);
+  console.log(`${models.length} models, ${models.reduce((t, m) => t + m.triangles, 0)} triangles -> ${out}`);
 } else if (cmd === 'gallery') {
   console.log(`${gallery()} entries`);
 } else {
-  console.log('usage: cli.mjs discover|build|verify|gallery [source,source] [--limit N] [--match word] [--force]');
+  console.log('usage: cli.mjs discover|build|verify|gallery|pack [source,source] [--limit N] [--match word] [--force]');
 }
