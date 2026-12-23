@@ -1,0 +1,10 @@
+{
+  "triangleCap": 18000,
+  "textureMax": 1024,
+  "jpegQuality": 90,
+  "reviewShapeErrorPct": 2.0,
+  "reviewColorDiff": 12,
+  "maxSourceMB": 600,
+  "userAgent": "lowpoly-library-sampler/0.1",
+  "allowedLicenses": ["CC0-1.0", "NASA-media-guidelines", "ThreeDScans-no-restrictions"]
+}
