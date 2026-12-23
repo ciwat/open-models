@@ -1,0 +1,58 @@
+<jittershader name="cauldron_surface_herbs">
+	<description>Liquid surface: displaced by base thickness + substance thickness + slosh (pressure); discards outside the pot radius.</description>
+	<param name="heightTex" type="int" default="0" />
+	<param name="colorTex" type="int" default="1" />
+	<param name="pressTex" type="int" default="2" />
+	<param name="hscale" type="float" default="0.25" />
+	<param name="bh" type="float" default="0.25" />
+	<param name="slosh" type="float" default="0.3" />
+	<param name="R" type="float" default="0.46" />
+	<param name="hTex" type="int" default="3" />
+	<param name="hbump" type="float" default="1.0" />
+	<language name="glsl" version="1.2">
+		<bind param="heightTex" program="vp" />
+		<bind param="pressTex" program="vp" />
+		<bind param="hscale" program="vp" />
+		<bind param="bh" program="vp" />
+		<bind param="slosh" program="vp" />
+		<bind param="hTex" program="vp" />
+		<bind param="hbump" program="vp" />
+		<bind param="colorTex" program="fp" />
+		<bind param="R" program="fp" />
+		<program name="vp" type="vertex">
+<![CDATA[
+uniform sampler2D heightTex;
+uniform sampler2D pressTex;
+uniform sampler2D hTex;
+uniform float hbump;
+uniform float hscale;
+uniform float bh;
+uniform float slosh;
+varying vec2 uv;
+void main()
+{
+	uv = gl_MultiTexCoord0.xy;
+	vec4 c = texture2DLod(heightTex, uv, 0.0);
+	float pr = clamp(texture2DLod(pressTex, uv, 0.0).z, -3.0, 3.0);
+	float h = min(c.x + c.y + c.z + c.w, 2.0) + bh + slosh * pr + hbump * texture2DLod(hTex, uv, 0.0).x;
+	vec4 pos = gl_Vertex;
+	pos.z += h * hscale;
+	gl_Position = gl_ModelViewProjectionMatrix * pos;
+}
+]]>
+		</program>
+		<program name="fp" type="fragment">
+<![CDATA[
+uniform sampler2D colorTex;
+uniform float R;
+varying vec2 uv;
+void main()
+{
+	vec2 d = uv - vec2(0.5);
+	if (dot(d, d) > R * R) discard;
+	gl_FragColor = texture2D(colorTex, uv);
+}
+]]>
+		</program>
+	</language>
+</jittershader>

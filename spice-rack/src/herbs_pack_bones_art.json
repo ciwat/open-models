@@ -1,0 +1,244 @@
+{
+ "herbs": [
+  {
+   "id": "deer-skull",
+   "label": "Deer skull",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/deer-skull.obj",
+   "size": 0.05,
+   "color": "#e8dcc0",
+   "behave": "float",
+   "buoyancy": -0.1,
+   "drag": 0.6,
+   "tumble": 1,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "bison-femur",
+   "label": "Bison femur",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/bison-femur.obj",
+   "size": 0.055,
+   "color": "#e8dcc0",
+   "behave": "float",
+   "buoyancy": -0.3,
+   "drag": 0.6,
+   "tumble": 1,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "deer-vertebra",
+   "label": "Vertebra",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/deer-vertebra.obj",
+   "size": 0.04,
+   "color": "#e8dcc0",
+   "behave": "float",
+   "buoyancy": -0.3,
+   "drag": 0.6,
+   "tumble": 1,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "sabre-tooth",
+   "label": "Sabre tooth",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/sabre-tooth.obj",
+   "size": 0.04,
+   "color": "#e8dcc0",
+   "behave": "float",
+   "buoyancy": -0.2,
+   "drag": 0.6,
+   "tumble": 1,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "tusk",
+   "label": "Tusk",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/tusk.obj",
+   "size": 0.055,
+   "color": "#e8dcc0",
+   "behave": "float",
+   "buoyancy": 0.2,
+   "drag": 0.6,
+   "tumble": 1,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "bison-teeth",
+   "label": "Bison teeth",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/bison-teeth.obj",
+   "size": 0.04,
+   "color": "#e8dcc0",
+   "behave": "float",
+   "buoyancy": -0.4,
+   "drag": 0.6,
+   "tumble": 1,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "baluster-vase",
+   "label": "Baluster vase",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/baluster-vase.obj",
+   "size": 0.05,
+   "color": "#9ab0c0",
+   "behave": "float",
+   "buoyancy": -0.2,
+   "drag": 0.6,
+   "tumble": 0.5,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "beaker-vase",
+   "label": "Beaker vase",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/beaker-vase.obj",
+   "size": 0.045,
+   "color": "#9ab0c0",
+   "behave": "float",
+   "buoyancy": -0.2,
+   "drag": 0.6,
+   "tumble": 0.5,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "dancer",
+   "label": "Dancer figurine",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/dancer.obj",
+   "size": 0.05,
+   "color": "#9ab0c0",
+   "behave": "float",
+   "buoyancy": -0.3,
+   "drag": 0.6,
+   "tumble": 0.5,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "incense-burner",
+   "label": "Incense burner",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/incense-burner.obj",
+   "size": 0.045,
+   "color": "#9ab0c0",
+   "behave": "float",
+   "buoyancy": -0.3,
+   "drag": 0.6,
+   "tumble": 0.5,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "ritual-vessel",
+   "label": "Ritual vessel",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/ritual-vessel.obj",
+   "size": 0.05,
+   "color": "#9ab0c0",
+   "behave": "float",
+   "buoyancy": -0.4,
+   "drag": 0.6,
+   "tumble": 0.5,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  },
+  {
+   "id": "picture-frame",
+   "label": "Picture frame",
+   "cat": "Bones & art (sample pack)",
+   "model": "models/picture-frame.obj",
+   "size": 0.05,
+   "color": "#9ab0c0",
+   "behave": "float",
+   "buoyancy": 0.6,
+   "drag": 0.6,
+   "tumble": 0.5,
+   "bump": 0.5,
+   "occlusion": 0.6,
+   "stain": 0.02,
+   "count": {
+    "pinch": 1,
+    "shake": 3,
+    "pour": 1
+   }
+  }
+ ]
+}
