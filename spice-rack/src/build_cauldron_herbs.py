@@ -456,6 +456,17 @@ if (f > 0.5) {
 out1 = vec(u0, v0, 0.0, 1.0);
 """ % SIM
 
+# melting: each herb that is dissolving (HP row2.w = thickness added this frame at its centre, row1.w = substance slot 0..3) feeds that substance
+MELT_SRC = """for (k = 0; k < @NH@; k += 1) {
+  mu = (k + 0.5) / @NH@.0;
+  ma = sample(in8, vec(mu, 0.125));
+  mb = sample(in8, vec(mu, 0.375));
+  mc = sample(in8, vec(mu, 0.625));
+  md = norm - vec(ma.x, ma.y);
+  mg = exp(0.0 - dot(md, md) / (2.0 * ma.z * ma.z + 0.000001)) * mc.w;
+  hn = hn + mg * vec((mb.w < 0.5), (mb.w > 0.5) * (mb.w < 1.5), (mb.w > 1.5) * (mb.w < 2.5), (mb.w > 2.5));
+}""".replace("@NH@", str(NH))
+
 CPASS = f"""Param dt(1.0);
 Param sim({SIM}.0);
 Param mixdiff(0.02);
@@ -496,6 +507,7 @@ avg = (l + r + b + t) * 0.25;
 hn = h + min(lv + mixl, 0.95) * (avg - h);
 {EMIT_FETCH('in4')}
 hn = hn + vec(g0 * p0.w, g1 * p1.w, g2 * p2.w, g3 * p3.w);
+{MELT_SRC}
 cv = rl * (1.0 + react_t * max(c.w, 0.0)) * hn.x * hn.y * dt;
 cv = min(cv, 2.0 * min(hn.x, hn.y));
 rx = hn.x - 0.5 * cv;
@@ -799,7 +811,7 @@ msgD1 = p.msg("jit_gl_texture D_state", X0, 690)
 dye = pix(p, DYE_SRC, 2, X0, 740)
 t5 = p.obj(f"t b {TT}", 1, 2, X0, 790)
 msgC1 = p.msg("jit_gl_texture C_state", X0, 840)
-cpass = pix(p, CPASS, 7, X0, 890)
+cpass = pix(p, CPASS, 8, X0, 890)
 t6 = p.obj(f"t b {TT}", 1, 2, X0, 940)
 msgD2 = p.msg("jit_gl_texture D_state", X0, 990)
 view = pix(p, VIEW, 12, X0, 1040)
@@ -852,7 +864,7 @@ rbp = pix(p, RB, 3, HX, 330, "@dim 64 64")
 th1 = p.obj(f"t {TT}", 1, 1, HX, 210); th2 = p.obj(f"t {TT}", 1, 1, HX + 260, 210)
 p.con(hs1, 0, th1, 0); p.con(th1, 0, tH1, 0); p.con(hs2, 0, th2, 0); p.con(th2, 0, tH2, 0)
 mHPm = p.msg("jit_gl_texture HP", HX, 120)
-p.con(mHPm, 0, hs1, 0); p.con(mHPm, 0, hs2, 0); p.con(mHPm, 0, solid, 2)
+p.con(mHPm, 0, hs1, 0); p.con(mHPm, 0, hs2, 0); p.con(mHPm, 0, solid, 2); p.con(mHPm, 0, cpass, 7)
 mH1 = p.msg("jit_gl_texture H1", HX, 560); mH2 = p.msg("jit_gl_texture H2", HX + 140, 560)
 p.con(mH1, 0, view, 7); p.con(mH2, 0, view, 8)
 for m_ in (mHPm, mH1, mH2): p.con(dl, 0, m_, 0); p.con(ib, 0, m_, 0)
@@ -1288,6 +1300,8 @@ cam_look = p.obj("pak lookat 0. 0. 0.", 4, 1, wx + 1200, 2050)
 for j in range(3): p.con(cam_unp, 4 + j, cam_look, 1 + j)
 fov_pre = p.obj("prepend lens_angle", 1, 1, wx + 1400, 2050); p.con(cam_unp, 3, fov_pre, 0)
 p.con(cam_out, 0, cam, 0); p.con(cam_look, 0, cam, 0); p.con(fov_pre, 0, cam, 0)
+caz_pre = p.obj("prepend param camaz", 1, 1, wx + 1400, 2100); caz_s = p.obj(f"s {N('herbs')}", 1, 0, wx + 1400, 2130)   # the rack ring faces the camera
+p.con(cam_unp, 1, caz_pre, 0); p.con(caz_pre, 0, caz_s, 0)
 
 # pot geometry (world: plane spans -1..1, so world radius = 2*R). unpack outlets: R, depth
 ZT = 0.12
@@ -1394,6 +1408,13 @@ for i, (lab, dv, nm, grp, lo, hi) in enumerate(HS):
 fxl_ = p.com("KEYED MIXING EFFECTS  (each herb gets a random mix / blend / viscosity / swirl / tensor profile; view menu > herb fx shows the field)", 400, 3790); S(fxl_, 18, RY + 112, 760, 14)
 numctl("fx amount", 1.0, "fxamt", ["es"], 400, 3900, pres=(18, RY + 128), lo=0.0, hi=2.0)
 numctl("fx seed", 0.0, "fxseed", ["herbs"], 500, 3900, pres=(98, RY + 128), lo=0.0, hi=9999.0)
+# melting + shelf ring controls (right end of the rack strip)
+numctl("melt 0/1", 0.0, "melt", ["herbs"], 600, 3960, pres=(790, RY + 128), lo=0.0, hi=1.0)
+numctl("melt sec", 12.0, "meltsec", ["herbs"], 700, 3960, pres=(856, RY + 128), lo=0.5, hi=120.0)
+numctl("melt amt", 1.0, "meltamt", ["herbs"], 800, 3960, pres=(922, RY + 128), lo=0.0, hi=4.0)
+numctl("melt into", -1.0, "meltinto", ["herbs"], 900, 3960, pres=(988, RY + 128), lo=-1.0, hi=3.0)
+numctl("rack arc", 220.0, "shelfspan", ["herbs"], 1000, 3960, pres=(1054, RY + 128), lo=60.0, hi=330.0)
+numctl("follow cam", 1.0, "shelffollow", ["herbs"], 1100, 3960, pres=(1120, RY + 128), lo=0.0, hi=1.0)
 rr_b = p.btn(600, 3900); S(rr_b, 188, RY + 140, 24, 24); rr_l = p.com("reroll", 630, 3900); S(rr_l, 216, RY + 144, 50, 15)
 rr_m = p.msg("reroll", 600, 3930); p.con(rr_b, 0, rr_m, 0); p.con(rr_m, 0, jsx, 0)
 # shelf paging: 12 items per page, any number of pages (the page label shows the category)
@@ -1401,7 +1422,7 @@ pv_b = p.btn(760, 3900); S(pv_b, 330, RY + 140, 24, 24); pv_l = p.com("prev", 79
 pv_m = p.msg("prevpage", 760, 3930); p.con(pv_b, 0, pv_m, 0); p.con(pv_m, 0, jsx, 0)
 nx_b = p.btn(860, 3900); S(nx_b, 400, RY + 140, 24, 24); nx_l = p.com("next", 890, 3900); S(nx_l, 428, RY + 144, 36, 15)
 nx_m = p.msg("nextpage", 860, 3930); p.con(nx_b, 0, nx_m, 0); p.con(nx_m, 0, jsx, 0)
-pg_ = p.com("", 960, 3900, 400); S(pg_, 480, RY + 144, 520, 15); p.boxes[-1]["box"]["varname"] = "herb_page"
+pg_ = p.com("", 960, 3900, 400); S(pg_, 480, RY + 144, 300, 15); p.boxes[-1]["box"]["varname"] = "herb_page"
 # 3D y flip -> js (herbs follow the same mapping as the spoon); 2D view paints herb decals, 2.5D leaves that to the 3D objects
 yf_pre = p.obj("prepend param yflip", 1, 1, 400, 3800); yf_s = p.obj(f"s {N('herbs')}", 1, 0, 400, 3830)
 p.con(tflip, 0, yf_pre, 0); p.con(yf_pre, 0, yf_s, 0)

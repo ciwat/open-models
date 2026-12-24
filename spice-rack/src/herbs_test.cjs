@@ -214,4 +214,64 @@ ok(bad === 0, 'all 96 items run 120 frames without NaN');
   ok(mo.some(o => o.msgs.position && o.msgs.rotate && o.msgs.scale), 'model gets position, rotate and scale');
   B.setpage(7); ok(created.slice(c0).filter(o => o.cls === 'jit.gl.model').length >= 12, 'bones & art page builds 12 shelf models');
 }
+
+// ================= 11. ring shelf + melting =================
+{
+  const st0 = A._state(); A.read('herbs.json'); A.param('shelf', 1);
+  const ring = () => created.filter(o => o.cls === 'jit.gl.gridshape' && o.msgs.rotate && o.msgs.scale && o.msgs.scale[2] === 0.012);
+  B.setpage(0); const segs = ring();
+  ok(segs.length >= 40, 'the rack board is a ring of >= 40 segments (' + segs.length + ')');
+  const last40 = created.slice(-1500).filter(o => o.cls === 'jit.gl.gridshape' && o.msgs.scale && o.msgs.scale[2] === 0.012 && o.msgs.position).slice(-40);
+  const rr = last40.map(o => Math.hypot(o.msgs.position[0], o.msgs.position[1]));
+  ok(Math.max(...rr) - Math.min(...rr) < 1e-6 && Math.abs(rr[0] - (2 * 0.46 + 0.45)) < 1e-6, 'ring radius = 2R + 0.45 around the cauldron (' + rr[0].toFixed(3) + ')');
+  const angs = last40.map(o => Math.atan2(o.msgs.position[1], o.msgs.position[0]) * 180 / Math.PI); const spread = Math.max(...angs) - Math.min(...angs);
+  ok(spread > 300, 'the ring goes all the way round (' + spread.toFixed(0) + ' deg)');
+  // slots sit on the camera side: azimuth 0 -> camera at -y; azimuth 90 -> camera at +x
+  const slot = (az) => { A.param('camaz', az); A.bang(); B.setpage(0); A.bang(); const j = created.slice(-600).filter(o => o.cls === 'jit.gl.gridshape' && o.msgs.scale && o.msgs.scale[0] === 0.1 && o.msgs.scale[2] === 0.06 && o.msgs.position);
+    const ps = j.slice(-12).map(o => o.msgs.position); return ps; };
+  let ps = slot(0), cy = ps.reduce((s, p) => s + p[1], 0) / ps.length, cx = ps.reduce((s, p) => s + p[0], 0) / ps.length;
+  ok(ps.length === 12 && cy < -0.4 && Math.abs(cx) < 0.2, 'camera azimuth 0: the 12 slots are on the -y (camera) side: centroid ' + cx.toFixed(2) + ',' + cy.toFixed(2));
+  ps = slot(90); cx = ps.reduce((s, p) => s + p[0], 0) / ps.length; cy = ps.reduce((s, p) => s + p[1], 0) / ps.length;
+  ok(cx > 0.4 && Math.abs(cy) < 0.2, 'camera azimuth 90: the slots follow to +x: ' + cx.toFixed(2) + ',' + cy.toFixed(2));
+  ok(ps.every(p => Math.abs(Math.hypot(p[0], p[1]) - 1.37) < 0.01) && ps.every(p => p[2] > 0.1 && p[2] < 0.2), 'slots sit on the ring at rim height');
+  // left to right as seen from the camera: azimuth 0 -> x increases with slot index
+  ps = slot(0); ok(ps[0][0] < ps[11][0], 'slot order runs left to right from the camera');
+  A.param('shelffollow', 0); ps = slot(90); cy = ps.reduce((s, p) => s + p[1], 0) / ps.length; ok(cy < -0.4, 'follow cam off: the rack stays on the -y side');
+  A.param('shelffollow', 1); A.param('camaz', 0);
+  // pot radius change rebuilds the ring
+  A.param('R', 0.4); A.bang(); const rr2 = created.slice(-120).filter(o => o.msgs.scale && o.msgs.scale[2] === 0.012 && o.msgs.position).slice(-40).map(o => Math.hypot(o.msgs.position[0], o.msgs.position[1]));
+  ok(rr2.length === 40 && Math.abs(rr2[0] - 1.25) < 1e-6, 'ring follows the pot radius (' + (rr2[0] || 0).toFixed(3) + ')'); A.param('R', 0.46); A.bang();
+
+  // ---- melting: flat liquid, surface z = 0.1; objects that touch it dissolve
+  A._setrb((ix, iy) => { const c = [0, 0, 0.4, 0]; const o = [0, 0, 0, 0]; for (let k = 0; k < 4; k++) o[ORD[k]] = c[k]; return o; });
+  A.param('hscale', 0.25); A.param('melt', 0); A.clear(); B.selectg(A._state().herbs.findIndex(h => h.id === 'deer-skull')); A.add('pinch');
+  for (let f = 0; f < 600; f++) A.bang();
+  ok(A._state().parts.filter(p => p.alive).length === 1 && A._state().parts.find(p => p.alive).melt === 0, 'melt off: nothing dissolves (even after 600 frames)');
+  A.param('melt', 1); A.param('meltsec', 4);
+  let emitted = 0, maxEm = 0, minScale = 1, died = -1, slotSeen = -1;
+  for (let f = 0; f < 600; f++) {
+    A.bang();
+    const pp = A._state().parts.find(p => p.alive && A._state().herbs[p.type].id === 'deer-skull');
+    if (!pp) { if (died < 0) died = f; continue; }
+    emitted += pp.em; maxEm = Math.max(maxEm, pp.em); minScale = Math.min(minScale, Math.pow(1 - pp.melt, 0.7));
+    const ip = A._state().parts.indexOf(pp); const hw = hpCells[ip + ',2,' + ORD[3]]; if (hw > 0) slotSeen = hpCells[ip + ',1,' + ORD[3]];
+  }
+  ok(died > 0 && died < 400, 'melt on: the skull dissolved and was removed after ' + died + ' frames (meltsec 4 = 240 wet frames)');
+  ok(emitted > 0.5 && maxEm > 0, 'while melting it feeds the fluid: total thickness ' + emitted.toFixed(2) + ', peak/frame ' + maxEm.toFixed(4));
+  ok(minScale < 0.3, 'it shrinks as it melts (min scale ' + minScale.toFixed(2) + ')');
+  ok(slotSeen >= 0 && slotSeen <= 3, 'HP row1.w carries the substance slot (' + slotSeen + ') and row2.w the emission');
+  // forced slot
+  A.param('meltinto', 2); A.clear(); B.selectg(A._state().herbs.findIndex(h => h.id === 'tusk')); A.add('pinch'); for (let f = 0; f < 120; f++) A.bang();
+  const tp = A._state().parts.find(p => p.alive); ok(!tp || tp.mslot === 2, 'melt into slot 2 forces the substance'); A.param('meltinto', -1);
+  // per-item slot is stable and per-item opt-out works
+  const sl1 = hpSlot('croc'), sl2 = hpSlot('croc'); function hpSlot(id) { A.clear(); B.selectg(A._state().herbs.findIndex(h => h.id === id)); A.add('pinch'); A.bang(); return A._state().parts.find(p => p.alive).mslot; }
+  ok(sl1 === sl2 && sl1 >= 0 && sl1 <= 3, 'auto slot is stable per item (' + sl1 + ')');
+  vm.runInContext("herbs[herbs.findIndex(function (h) { return h.id === 'coin'; })].melts = false", sb);
+  A.clear(); B.selectg(A._state().herbs.findIndex(h => h.id === 'coin')); A.add('pinch'); for (let f = 0; f < 800; f++) A.bang();
+  ok(A._state().parts.filter(p => p.alive).length >= 1 && A._state().parts.filter(p => p.alive).every(p => p.melt === 0), 'an item with melt:false never dissolves');
+  // the HP of the dead / dissolved slot emits nothing
+  A.clear(); A.bang(); ok(Object.keys(hpCells).filter(k => /,2,/.test(k.replace(/^\d+/, '')) && k.endsWith(',' + ORD[3]) && k.split(',')[1] === '2' && hpCells[k] !== 0).length === 0, 'no emission from empty slots');
+  A.param('melt', 0);
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED', '| gl objects created:', created.length, 'removed:', removed);

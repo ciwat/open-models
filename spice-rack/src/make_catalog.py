@@ -407,6 +407,7 @@ if __name__ == "__main__":
            "count {pinch, shake, pour}, shape+squash (single primitive) OR parts [...] (articulated composite, see below), model (an OBJ for jit.gl.model instead of primitives), fxkey, fx.",
            "part: {s: sphere|cube|cylinder|opencylinder|cone|torus|plane|circle, o:[x,y,z] hinge, k:[sx,sy,sz] radii, c: '#rrggbb', r:[rx,ry,rz] deg, arm:[x,y,z] hinge->centre,",
            "       osc: {a:[x,y,z], amp deg, f, ph} swing about the hinge, wave: {ax:'y'|'z', amp, k, f, ph} travelling body wave}. Units are the item radius; local +x is forward, +z up.",
+           "melting (the rack's 'melt' switch): every item dissolves when it touches the liquid unless melt:false; meltsec multiplies the time to melt; meltsub 0..3 picks the substance it dissolves into (default: by item id).",
            "fx: see the keyed-effects note (fxkey, fx:false, fx:{mix,sharp,visc,shear,yield,swirl,radial,heat,aniso,react,rmul,angle})."]
     out = {"_doc": DOC, "herbs": allh}
     json.dump(out, open(OUT, "w"), indent=0, separators=(",", ":"))

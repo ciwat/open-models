@@ -10,6 +10,14 @@ A Max 9 / Jitter patch: a non-Newtonian fluid (chocolate, caramel, milk, nougat,
 
 The last page, **Bones & art (sample pack)**, holds 12 CC0 models: a deer skull, bison femur, vertebra, sabre tooth, tusk, bison teeth, two porcelain vases, a dancer figurine, an incense burner, a ritual vessel and a picture frame. They are OBJ files in `models/`, loaded with `jit.gl.model`.
 
+## Melting
+
+Set **melt 0/1** to 1 and anything that touches the liquid shrinks, sinks a little and dissolves into it, feeding the substance under it, until it is gone (**melt sec** is the time, **melt amt** how much substance it releases). **melt into** picks the substance slot 0 to 3, or -1 to let each item choose (`meltsub` in `herbs.json`, otherwise by its id). An item can opt out with `"melt": false`. It starts off.
+
+## The rack ring
+
+The shelf is a ring around the cauldron, and the 12 slots of the page sit on the arc nearest the camera. **rack arc** sets how wide that arc is (degrees), and **follow cam** (1) keeps it facing the camera as you orbit; set it to 0 to pin the rack to the default camera side. The ring grows or shrinks with the pot radius.
+
 ## Files
 
 | File | What it is |

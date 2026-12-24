@@ -13,6 +13,7 @@
 //   planes argb|rgba     plane order of float matrices (default argb)
 //   shelf <0|1>          show / hide the 3D shelf
 //   reroll               new random key for every herb's mixing effects (fxseed + 1)
+//   melt 0|1             objects that touch the liquid shrink and dissolve into it (param meltsec, meltamt, meltinto)
 //   setpage <n> | nextpage | prevpage    the shelf shows 12 items per page, any number of pages
 //   selectg <i>          select by global index (umenu), jumps to that item's page
 // A herb can be one primitive (shape + squash) or an articulated creature/object: "parts" [...], each
@@ -35,7 +36,9 @@ var GLBUDGET = 160;          // max live GL part objects in the pot
 var P = {
   amount: 1.0, spread: 0.05, dropx: 0.5, dropy: 0.5, droph: 0.55, sizex: 1.0,
   grav: 1.0, carry: 1.0, hscale: 0.25, bh: 0.25, slosh: 0.3, R: 0.46, pdepth: 0.7, sim: 256,
-  yflip: 0, hbump: 1.0, hocc: 0.8, shelf: 1, markers: 1, occl: 1.0, stain: 1.0, fxseed: 0
+  yflip: 0, hbump: 1.0, hocc: 0.8, shelf: 1, markers: 1, occl: 1.0, stain: 1.0, fxseed: 0,
+  melt: 0, meltsec: 12, meltamt: 1.0, meltinto: -1,        // melting: on/off, seconds to melt, substance amount, target slot (-1 = per item)
+  camaz: 0, shelfspan: 220, shelffollow: 1                  // shelf ring: camera azimuth (deg), arc of the 12 slots (deg), follow the camera
 };
 var ORD = [1, 2, 3, 0];      // texture channel c lives in matrix plane ORD[c] (ARGB matrices)
 var ZT = 0.12;               // pot rim height (world), matches the generator
@@ -139,6 +142,7 @@ function normHerb(e, i) {
     behave: behave, speed: clamp(num(e.speed, 0.002), 0, 0.012), beat: clamp(num(e.beat, 0.2), 0.02, 0.8),
     alt: clamp(num(e.alt, 4), 0.5, 20), hop: clamp(num(e.hop, 0.014), 0.004, 0.04), wander: clamp(num(e.wander, 0.06), 0, 0.4),
     tumble: (e.tumble !== undefined) ? num(e.tumble, 1) : (behave === "float" ? 1 : 0),
+    melts: e.melt !== false, meltsec: clamp(num(e.meltsec, 1), 0.1, 20), meltsub: (e.meltsub !== undefined) ? clamp(Math.floor(num(e.meltsub, 0)), 0, 3) : -1,
     bump: clamp(num(e.bump, 0.5), 0, 3), occlusion: clamp(num(e.occlusion, 0.6), 0, 1), stain: clamp(num(e.stain, 0.1), 0, 1),
     count: { pinch: num(cnt.pinch, 4), shake: num(cnt.shake, 14), pour: num(cnt.pour, 4) },
     fxkey: (e.fxkey !== undefined && e.fxkey !== null) ? e.fxkey : null, fxdef: e.fx, fx: null
@@ -245,11 +249,13 @@ function angdiff(a, b) { var d = a - b; while (d > Math.PI) d -= 6.2831853; whil
 
 // ------------------------------------------------------------------ particles
 function mkPart() { return { alive: 0, type: 0, x: 0.5, y: 0.5, z: 1, vx: 0, vy: 0, vz: 0, pitch: 0, roll: 0, yaw: 0, tp: 0, tr: 0,
-                              hd: 0, ph: 0, cd: 0, dive: 0, act: 0, circ: 0, kind: "", objs: [], shown: 0 }; }
+                              hd: 0, ph: 0, cd: 0, dive: 0, act: 0, circ: 0, melt: 0, mslot: 0, em: 0, kind: "", objs: [], shown: 0 }; }
 function initParts() { parts = []; for (var i = 0; i < NH; i++) parts.push(mkPart()); }
 function rnd() { return Math.random(); }
 function rsym() { return rnd() * 2 - 1; }
 function worldZTop() { return ZT + P.droph; }
+function hashStr(s) { var h = 5381, i; s = String(s); for (i = 0; i < s.length; i++) h = ((h * 33) + s.charCodeAt(i)) % 1000003; return h; }
+function meltSlot(d) { return P.meltinto >= 0 ? Math.min(3, Math.floor(P.meltinto)) : (d.meltsub >= 0 ? d.meltsub : hashStr(d.id) % 4); }
 function aliveObjs(skip) {
   var n = 0, i, d;
   for (i = 0; i < parts.length; i++) if (i !== skip && parts[i].alive) { d = herbs[parts[i].type]; if (d) n += d.parts.length; }
@@ -270,6 +276,7 @@ function spawn(type, x, y, vx, vy) {
   p.tp = rsym() * 9 * d.tumble; p.tr = rsym() * 9 * d.tumble;
   p.hd = rnd() * 6.2831853; p.ph = rnd() * 6.2831853; p.cd = 20 + rnd() * 50; p.dive = 0; p.act = 0;
   p.circ = (rnd() < 0.5 ? -1 : 1) * (0.006 + rnd() * 0.012);
+  p.melt = 0; p.em = 0; p.mslot = meltSlot(d);
   hpDirty = true;
 }
 function ringPoint(spread) {
@@ -395,6 +402,19 @@ function stepPart(p) {
     if (vn > 0) { p.vx -= 1.3 * vn * nx; p.vy -= 1.3 * vn * ny; }
     if (B !== "float") p.hd += angdiff(Math.atan2(-dy, -dx), p.hd) * 0.4;
   }
+  // melting: anything touching the liquid shrinks, sinks a little and dissolves into the substance below it
+  p.em = 0;
+  if (P.melt > 0.5 && d.melts) {
+    var wet = clamp(1 - (p.z - zs - rw * 0.15) / (rw * 1.3 + 0.01), 0, 1);
+    if (wet > 0.02) {
+      var dm = wet / (Math.max(0.5, P.meltsec * d.meltsec) * 60.0);
+      dm = Math.min(dm, 1 - p.melt);
+      p.melt += dm;
+      p.em = P.meltamt * dm * 2.0 * Math.pow(rw / 0.04, 2);      // thickness added at the herb's centre this frame (the pass spreads it over its footprint)
+      p.mslot = meltSlot(d);
+      if (p.melt >= 0.995) { p.alive = 0; p.em = 0; hpDirty = true; return; }
+    }
+  }
   // orientation
   if (B === "float") {               // tumble in the air, settle on the surface, swirl with the flow
     p.pitch += p.tp * air; p.roll += p.tr * air;
@@ -499,11 +519,11 @@ function pushGl(p) {
   var d = herbs[p.type], i;
   if (!p.alive || !d) { if (p.objs.length && p.shown) { for (i = 0; i < p.objs.length; i++) p.objs[i].o.message("enable", 0); p.shown = 0; } return; }
   if (!ensureObjs(p)) return;
-  var w = worldXY(p.x, p.y), rw = d.size * P.sizex;
+  var w = worldXY(p.x, p.y), rw = d.size * P.sizex * Math.pow(1 - p.melt, 0.7);
   if (!p.shown) { for (i = 0; i < p.objs.length; i++) p.objs[i].o.message("enable", 1); p.shown = 1; }
   var yaw = P.yflip ? -p.yaw : p.yaw;
   var qp = qeuler(p.pitch, p.roll, yaw);
-  placeParts(p.objs, d, w[0], w[1], p.z, qp, p.ph, p.act, rw);
+  placeParts(p.objs, d, w[0], w[1], p.z - p.melt * d.size * P.sizex * 0.4, qp, p.ph, p.act, rw);
 }
 
 // ------------------------------------------------------------------ HP table for the GPU (NH x 4 texels, planes are texture channels)
@@ -517,14 +537,14 @@ function writeHP() {
   for (i = 0; i < NH; i++) {
     p = parts[i]; d = herbs[p.type];
     if (!p.alive || !d) { setTex(i, 0, 0.5, 0.5, 0.001, 0); setTex(i, 1, 0, 0, 0, 0); setTex(i, 2, 0, 0, 0, 0); setTex(i, 3, 0, 0, 0, 0); continue; }
-    r = d.size * P.sizex;
+    r = d.size * P.sizex * Math.pow(1 - p.melt, 0.7);
     rad = r * 0.5 * d.fp;
     amp = d.bump * r * 4.0 * clamp(0.5 + 0.5 * d.buoyancy, 0.2, 1.0);
     vis = clamp(1.2 - Math.max(0, (herbsSurfaceZ(p) - p.z)) / (r * 2 + 0.02), 0, 1);
     vis *= clamp(1 - (p.z - herbsSurfaceZ(p) - r * 1.5) / 0.10, 0, 1);      // flyers high above the liquid cast nothing on it
     setTex(i, 0, p.x, p.y, rad, vis);
-    setTex(i, 1, d.color[0], d.color[1], d.color[2], 1);
-    setTex(i, 2, amp, d.occlusion * P.occl, d.stain * P.stain, 0);
+    setTex(i, 1, d.color[0], d.color[1], d.color[2], p.mslot);     // w = substance slot that melting feeds
+    setTex(i, 2, amp, d.occlusion * P.occl, d.stain * P.stain, p.em);   // w = melt emission this frame
     setTex(i, 3, p.vx * P.sim, p.vy * P.sim, 1, 0);       // cells/frame: used as the herb's solid velocity
   }
 }
@@ -552,21 +572,35 @@ function clearShelf() {
   }
   shelfObjs = [];
 }
-function shelfSlot(i, n) { return (i - (n - 1) * 0.5) * 0.19; }
+// ---- the rack is a ring around the cauldron; the 12 slots of the page sit on the arc nearest the camera
+var SZB = 0.10;                                   // ring board height (just under the pot rim)
+var NSEG = 40, shelfR = 1.4, shelfBuiltR = -1;
+function ringRadius() { return 2 * P.R + 0.45; }
+function camTheta() {                             // direction (deg, from +x, counter-clockwise from above) from the pot to the camera
+  var a = P.shelffollow ? P.camaz * D2R : 0;
+  return Math.atan2(-Math.cos(a), Math.sin(a)) * R2D;
+}
+function slotAngle(i) { return camTheta() + (i - (MAXSLOTS - 1) * 0.5) * (P.shelfspan / (MAXSLOTS - 1)); }
+function slotPos(i) { var t = slotAngle(i) * D2R; return [shelfR * Math.cos(t), shelfR * Math.sin(t), t * R2D]; }
 function npages() { return Math.max(1, Math.ceil(herbs.length / MAXSLOTS)); }
 function pageCount() { return Math.max(0, Math.min(MAXSLOTS, herbs.length - page * MAXSLOTS)); }
-var SY = 1.28, SZ = 0.30;
 function buildShelf() {
   clearShelf();
-  var n = pageCount(), i, j, o, d, x, e, c;
+  shelfR = ringRadius(); shelfBuiltR = shelfR;
+  var n = pageCount(), i, j, o, d, e, c, a, seg = shelfR * Math.sin(Math.PI / NSEG) * 1.12;
+  for (i = 0; i < NSEG; i++) {                    // the ring: short boards laid end to end
+    a = i * 360 / NSEG;
+    o = this.patcher.newdefault(30 + (i % 20) * 14, 520 + Math.floor(i / 20) * 20, "jit.gl.gridshape", CTX, "@shape", "cube", "@lighting_enable", 1, "@color", 0.26, 0.17, 0.11, 1, "@enable", P.shelf);
+    o.message("position", shelfR * Math.cos(a * D2R), shelfR * Math.sin(a * D2R), SZB);
+    o.message("scale", seg, 0.14, 0.012);
+    o.message("rotate", a + 90, 0, 0, 1);
+    shelfObjs.push({ o: o, role: "board", i: -1 });
+  }
   if (n === 0) return;
-  o = this.patcher.newdefault(30, 520, "jit.gl.gridshape", CTX, "@shape", "cube", "@lighting_enable", 1, "@color", 0.22, 0.14, 0.09, 1, "@enable", P.shelf);
-  o.message("position", 0, SY, SZ - 0.075); o.message("scale", MAXSLOTS * 0.1 + 0.06, 0.1, 0.012);
-  shelfObjs.push({ o: o, role: "board", i: -1 });
   for (i = 0; i < n; i++) {
-    d = herbs[page * MAXSLOTS + i]; x = shelfSlot(i, MAXSLOTS);
+    d = herbs[page * MAXSLOTS + i];
     o = this.patcher.newdefault(30 + i * 20, 550, "jit.gl.gridshape", CTX, "@shape", "cylinder", "@dim", 16, 4, "@lighting_enable", 1, "@color", 0.55, 0.62, 0.66, 1, "@enable", P.shelf);
-    o.message("position", x, SY, SZ - 0.01); o.message("scale", 0.065, 0.065, 0.06);
+    o.message("scale", 0.1, 0.1, 0.06);
     shelfObjs.push({ o: o, role: "jar", i: i });
     e = { objs: [], role: "herb", i: i };
     for (j = 0; j < d.parts.length; j++) {
@@ -584,19 +618,22 @@ function buildShelf() {
   var mk = this.patcher.newdefault(30, 610, "jit.gl.gridshape", CTX, "@shape", "torus", "@dim", 16, 16, "@lighting_enable", 0, "@color", 1, 0.85, 0.3, 1, "@enable", P.shelf * P.markers);
   shelfObjs.push({ o: mk, role: "marker", i: -1 });
 }
-function shelfRadius(d) { return Math.min(0.9 * d.size, d.multi ? 0.022 : 0.032); }
+function shelfRadius(d) { return Math.min(1.4 * d.size, d.multi ? 0.05 : 0.06); }
 function animateShelf() {
-  var n = pageCount(), i, e, d, x, bob, w, on, qp, ph;
+  if (shelfBuiltR >= 0 && Math.abs(ringRadius() - shelfBuiltR) > 0.002) { buildShelf(); }
+  var i, e, d, bob, w, on, qp, ph, sp, rs, yaw;
   for (i = 0; i < shelfObjs.length; i++) {
     e = shelfObjs[i];
     if (e.role === "herb") {
-      d = herbs[page * MAXSLOTS + e.i]; x = shelfSlot(e.i, MAXSLOTS); on = (page * MAXSLOTS + e.i === sel);
-      bob = on ? 0.04 + 0.015 * Math.sin(clock * 0.1) : 0;
-      qp = qeuler(on ? 0 : 0, 0, on ? clock * 2.0 : 0);
-      ph = on ? clock * d.beat * 1.0 : 1.0;
-      placeParts(e.objs, d, x, SY, SZ + 0.075 + bob + (d.multi ? 0.02 : 0), qp, ph, on ? 1 : 0.0, shelfRadius(d));
+      d = herbs[page * MAXSLOTS + e.i]; sp = slotPos(e.i); on = (page * MAXSLOTS + e.i === sel); rs = shelfRadius(d);
+      bob = on ? 0.03 + 0.012 * Math.sin(clock * 0.1) : 0;
+      yaw = on ? clock * 2.0 : sp[2];             // the chosen item turns; the rest face the camera side
+      qp = qeuler(0, 0, yaw);
+      ph = on ? clock * d.beat : 1.0;
+      placeParts(e.objs, d, sp[0], sp[1], SZB + 0.012 + 0.12 + rs + bob, qp, ph, on ? 1 : 0.0, rs);
     } else if (e.role === "jar") {
-      on = (page * MAXSLOTS + e.i === sel);
+      sp = slotPos(e.i); on = (page * MAXSLOTS + e.i === sel);
+      e.o.message("position", sp[0], sp[1], SZB + 0.012 + 0.06);
       e.o.message("color", on ? 0.95 : 0.55, on ? 0.85 : 0.62, on ? 0.45 : 0.66, 1);
     } else if (e.role === "marker") {
       w = worldXY(P.dropx, P.dropy);
