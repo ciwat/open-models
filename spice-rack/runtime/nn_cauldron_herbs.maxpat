@@ -32778,12 +32778,12 @@
    {
     "box": {
      "maxclass": "comment",
-     "text": "eye (walk)",
+     "text": "eye",
      "id": "obj-886",
      "patching_rect": [
       3000,
       2650,
-      70,
+      40,
       20
      ],
      "numinlets": 1,
@@ -32792,7 +32792,7 @@
      "presentation_rect": [
       1161,
       626,
-      62,
+      50,
       15
      ],
      "textcolor": [
@@ -32885,7 +32885,7 @@
      "presentation_rect": [
       1058,
       626,
-      62,
+      50,
       15
      ],
      "textcolor": [
@@ -32978,7 +32978,7 @@
      "presentation_rect": [
       1110,
       626,
-      62,
+      50,
       15
      ],
      "textcolor": [

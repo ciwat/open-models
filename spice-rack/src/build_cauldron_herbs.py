@@ -1331,12 +1331,12 @@ pr_e = vexpr("2.2*{R}+0.15", ["R", "D"], pot_unp, wx + 1200, CKY + 30); pr_p = p
 eye_f = p.flo(wx + 1300, CKY, lo=0.35, hi=3.2); S(eye_f, 1161, CAMY + 34, 55, 20)
 eye_lm = p.obj("loadmess 1.5", 1, 1, wx + 1300, CKY - 30); p.con(eye_lm, 0, eye_f, 0)
 eye_p = p.obj("prepend eye", 1, 1, wx + 1300, CKY + 30); p.con(eye_f, 0, eye_p, 0); p.con(eye_p, 0, ck, 0)
-eye_l = p.com("eye (walk)", wx + 1300, CKY - 50); S(eye_l, 1161, CAMY + 18, 62, 15)
+eye_l = p.com("eye", wx + 1300, CKY - 50); S(eye_l, 1161, CAMY + 18, 50, 15)
 for lbl_, nm_, dflt_, px_, wy_ in (("key spd", "speed", 1.0, 1058, 800), ("mouse", "sens", 0.35, 1110, 900)):
     fl_ = p.flo(wx + wy_, CKY, lo=0.05, hi=10.0); S(fl_, px_, CAMY + 34, 48, 20)
     lm_ = p.obj(f"loadmess {dflt_}", 1, 1, wx + wy_, CKY - 30); p.con(lm_, 0, fl_, 0)
     pp_ = p.obj(f"prepend {nm_}", 1, 1, wx + wy_, CKY + 30); p.con(fl_, 0, pp_, 0); p.con(pp_, 0, ck, 0)
-    ll_ = p.com(lbl_, wx + wy_, CKY - 50); S(ll_, px_, CAMY + 18, 62, 15)
+    ll_ = p.com(lbl_, wx + wy_, CKY - 50); S(ll_, px_, CAMY + 18, 50, 15)
 
 # camera outputs: position (orbit about the look-at point), lookat, lens angle
 cx_e = vexpr("{TX}+{D}*sin({T}*0.0174533)*sin({A}*0.0174533)", CAM_NAMES, cam_unp, wx + 600, 2000)
