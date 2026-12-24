@@ -10,6 +10,24 @@ A Max 9 / Jitter patch: a non-Newtonian fluid (chocolate, caramel, milk, nougat,
 
 The last page, **Bones & art (sample pack)**, holds 12 CC0 models: a deer skull, bison femur, vertebra, sabre tooth, tusk, bison teeth, two porcelain vases, a dancer figurine, an incense burner, a ritual vessel and a picture frame. They are OBJ files in `models/`, loaded with `jit.gl.model`.
 
+## Camera: keys and mouse
+
+Click the render window (or the patch) first, then:
+
+| Keys | Action |
+|---|---|
+| W / S | move the look-at point forward / back (relative to where you are facing) |
+| A / D | strafe left / right |
+| Q / E | down / up |
+| R / F | zoom in / out |
+| J / L | orbit left / right |
+| I / K | tilt up / down |
+| H | home (resets the camera) |
+| SHIFT | 3x speed while held |
+| ESC | releases a stuck key |
+
+Mouse in the render window: drag to orbit, shift-drag to pan. The **keys** toggle, **key spd** and **mouse** sensitivity are at the right end of the camera strip. Movement is relative to the current azimuth and scales with the distance, and it goes through the same **ease ms** smoothing as the sliders, so the number boxes always show where the camera is. `camkeys.js` does the work.
+
 ## Melting
 
 Set **melt 0/1** to 1 and anything that touches the liquid shrinks, sinks a little and dissolves into it, feeding the substance under it, until it is gone (**melt sec** is the time, **melt amt** how much substance it releases). **melt into** picks the substance slot 0 to 3, or -1 to let each item choose (`meltsub` in `herbs.json`, otherwise by its id). An item can opt out with `"melt": false`. It starts off.
@@ -25,6 +43,7 @@ The shelf is a ring around the cauldron, and the 12 slots of the page sit on the
 | `nn_cauldron_herbs.maxpat` | the patch |
 | `cauldron_surface.jxs` | 2.5D liquid-surface shader (used by default) |
 | `cauldron_surface_herbs.jxs` | optional variant that also lifts the surface under herbs (needs the patch regenerated with `--mesh-shader herbs`) |
+| `camkeys.js` | keyboard and mouse camera control |
 | `herbs.js` | the rack: reads `herbs.json`, builds the shelf, moves the herbs, drives the fluid effects |
 | `herbs.json` | the catalog: 96 items. Edit it, or add items; the `_doc` field lists every option |
 | `models/` | OBJ + MTL + texture for each model item |

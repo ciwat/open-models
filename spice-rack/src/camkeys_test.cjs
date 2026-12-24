@@ -1,0 +1,22 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+function mk(){const out=[];const sb={outlet:(n,...a)=>out.push([n,...a]),post(){}};vm.createContext(sb);vm.runInContext(fs.readFileSync('../runtime/camkeys.js','utf8'),sb);return{sb,out};}
+const sum=(out,k)=>out.filter(o=>o[0]===0&&o[1]===k).reduce((a,o)=>a+o[2],0);
+let {sb,out}=mk();
+const K=c=>c.charCodeAt(0);
+sb.key(K('w'));for(let i=0;i<60;i++)sb.bang();
+assert(sum(out,'ty')>0.5&&Math.abs(sum(out,'tx'))<1e-6,'W moves +y at az 0');
+out.length=0;sb.keyup(K('w'));sb.bang();assert(out.length===0,'keyup stops');
+sb.az(90);sb.key(K('w'));for(let i=0;i<60;i++)sb.bang();assert(sum(out,'tx')<-0.5,'W at az 90 moves -x');
+sb.keyup(K('w'));out.length=0;sb.az(0);
+sb.key(K('d'));sb.bang();assert(sum(out,'tx')>0,'D strafes right');sb.keyup(K('d'));
+out.length=0;sb.key(K('E'));sb.bang();const up1=sum(out,'tz');out.length=0;sb.keyup(K('e'));sb.key(K('e'));sb.bang();assert(up1>2.5*sum(out,'tz'),'shift boosts 3x');sb.keyup(K('e'));
+out.length=0;sb.key(K('l'));sb.bang();assert(sum(out,'az')>0,'L orbits');sb.keyup(K('l'));
+sb.key(K('i'));out.length=0;sb.bang();assert(sum(out,'tilt')<0);sb.keyup(K('i'));
+sb.key(K('r'));out.length=0;sb.bang();assert(sum(out,'dist')<0,'R zoom in');sb.keyup(K('r'));
+out.length=0;sb.key(K('h'));assert(out.some(o=>o[0]===1),'H home');
+sb.key(K('w'));sb.key(27);out.length=0;sb.bang();assert(out.length===0,'ESC clears');
+sb.enable(0);sb.key(K('w'));sb.bang();assert(out.length===0,'disabled');sb.enable(1);
+out.length=0;sb.mouse(100,100,1,0,0,0);sb.mouse(150,120,1,0,0,0);sb.bang();assert(sum(out,'az')<0&&sum(out,'tilt')>0,'drag orbits');
+sb.mouse(0,0,0,0,0,0);out.length=0;sb.mouse(100,100,1,0,0,1);sb.mouse(150,100,1,0,0,1);sb.bang();assert(sum(out,'tx')<0,'shift-drag pans');
+sb.mouseidle();sb.anything();
+console.log('camkeys: ALL PASSED');

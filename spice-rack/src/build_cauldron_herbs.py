@@ -1236,7 +1236,7 @@ numctl("relief", 0.25, "hscale", ["mesh", "herbs"], wx, 470, pres=(790, 24))
 # ---- camera rig: its own strip -------------------------------------------------------------------
 CAMY = 608
 p.panel(10, CAMY, 1230, 68, (0.86, 0.87, 0.92, 1.0))
-ct_ = p.com("CAMERA   (tilt = degrees from straight-down; pan/height move the look-at point; ease = smoothing time)", wx, 1900); S(ct_, 18, CAMY + 2, 700, 14)
+ct_ = p.com("CAMERA   keys: WASD move  Q/E down/up  R/F zoom  J/L I/K orbit  H home  (SHIFT = fast)   mouse: drag = orbit, shift-drag = pan   (click the render window first)", wx, 1900); S(ct_, 18, CAMY + 2, 1100, 14)
 CAM_NAMES = ["T", "A", "D", "F", "TX", "TY", "TZ"]               # pak/unpack order
 cam_pak = p.obj("pak 50. 0. 2.6 45. 0. 0. -0.1", 7, 1, wx, 2000)
 cam_unp = p.obj("unpack 0. 0. 0. 0. 0. 0. 0.", 1, 7, wx, 2030); p.con(cam_pak, 0, cam_unp, 0)
@@ -1290,6 +1290,35 @@ rm_ = p.msg(" ".join(f"{v}" for v in CAM_PRESETS[0][1]), wx + 140, 2580); ru_ = 
 zp = p.msg("0", wx + 300, 2580)
 p.con(rst, 0, rm_, 0); p.con(rm_, 0, ru_, 0); p.con(rst, 0, zp, 0); p.con(zp, 0, tp_f, 1); p.con(zp, 0, az_pk, 1)
 for j, key in enumerate(CAM_KEYS): p.con(ru_, j, CAM_FLO[key], 0)
+# ---- keyboard + mouse camera (camkeys.js): WASD / QE / RF / JL / IK / H, mouse drag = orbit, shift-drag = pan ----
+CKY = 2700
+ck = p.obj("js camkeys.js", 1, 2, wx, CKY, extra={"outlettype": ["", ""]})
+key_o = p.obj("key", 1, 4, wx + 200, CKY - 60, extra={"outlettype": ["int", "int", "int", "int"]}); keyup_o = p.obj("keyup", 1, 4, wx + 260, CKY - 60, extra={"outlettype": ["int", "int", "int", "int"]})
+kpre = p.obj("prepend key", 1, 1, wx + 200, CKY - 30); kupre = p.obj("prepend keyup", 1, 1, wx + 260, CKY - 30)
+p.con(key_o, 0, kpre, 0); p.con(kpre, 0, ck, 0); p.con(keyup_o, 0, kupre, 0); p.con(kupre, 0, ck, 0)
+p.con(world, 2, ck, 0)                                   # jit.world window: mouse / key / keyup messages
+p.con(fr, 3, ck, 0)                                      # a frame bang moves the camera
+az_fb = p.obj("prepend az", 1, 1, wx + 340, CKY - 30); p.con(cam_unp, 1, az_fb, 0); p.con(az_fb, 0, ck, 0)
+ds_fb = p.obj("prepend dist", 1, 1, wx + 420, CKY - 30); p.con(cam_unp, 2, ds_fb, 0); p.con(ds_fb, 0, ck, 0)
+ck_route = p.obj("route tx ty tz az tilt dist", 1, 7, wx, CKY + 40)
+p.con(ck, 0, ck_route, 0)
+for j, key_ in enumerate(("tx", "ty", "tz", "az", "tilt", "dist")):
+    acc = p.obj("+ 0.", 2, 1, wx + 100 * j, CKY + 80)
+    p.con(ck_route, j, acc, 0); p.con(CAM_FLO[key_], 0, acc, 1)
+    if key_ == "az":
+        wrap = p.obj("expr $f1-720.*floor(($f1+360.)/720.)", 1, 1, wx + 100 * j, CKY + 110); p.con(acc, 0, wrap, 0); p.con(wrap, 0, CAM_FLO[key_], 0)
+    else:
+        p.con(acc, 0, CAM_FLO[key_], 0)
+p.con(ck, 1, rst, 0)                                     # H = camera home
+kt = p.tog(wx + 700, CKY); S(kt, 1020, CAMY + 34, 24, 24); klm = p.obj("loadmess 1", 1, 1, wx + 700, CKY - 30); p.con(klm, 0, kt, 0)
+kt_l = p.com("keys", wx + 700, CKY - 50); S(kt_l, 1020, CAMY + 18, 40, 15)
+ken = p.obj("prepend enable", 1, 1, wx + 700, CKY + 30); p.con(kt, 0, ken, 0); p.con(ken, 0, ck, 0)
+for lbl_, nm_, dflt_, px_, wy_ in (("key spd", "speed", 1.0, 1065, 800), ("mouse", "sens", 0.35, 1140, 900)):
+    fl_ = p.flo(wx + wy_, CKY, lo=0.05, hi=10.0); S(fl_, px_, CAMY + 34, 58, 20)
+    lm_ = p.obj(f"loadmess {dflt_}", 1, 1, wx + wy_, CKY - 30); p.con(lm_, 0, fl_, 0)
+    pp_ = p.obj(f"prepend {nm_}", 1, 1, wx + wy_, CKY + 30); p.con(fl_, 0, pp_, 0); p.con(pp_, 0, ck, 0)
+    ll_ = p.com(lbl_, wx + wy_, CKY - 50); S(ll_, px_, CAMY + 18, 62, 15)
+
 # camera outputs: position (orbit about the look-at point), lookat, lens angle
 cx_e = vexpr("{TX}+{D}*sin({T}*0.0174533)*sin({A}*0.0174533)", CAM_NAMES, cam_unp, wx + 600, 2000)
 cy_e = vexpr("{TY}-{D}*sin({T}*0.0174533)*cos({A}*0.0174533)", CAM_NAMES, cam_unp, wx + 800, 2000)
@@ -1524,6 +1553,6 @@ JXS_BASE = (JXS.replace("cauldron_surface_herbs", "cauldron_surface")
 assert "hTex" not in JXS_BASE and "hbump" not in JXS_BASE
 open(os.path.join(A.out, "cauldron_surface.jxs"), "w").write(JXS_BASE)
 HERE = os.path.dirname(os.path.abspath(__file__))
-for fn in ("herbs.js", "herbs.json"):
+for fn in ("herbs.js", "herbs.json", "camkeys.js"):
     if os.path.abspath(HERE) != os.path.abspath(A.out) and os.path.exists(os.path.join(HERE, fn)): shutil.copy(os.path.join(HERE, fn), os.path.join(A.out, fn))
 print("boxes:", len(p.boxes), "lines:", len(p.lines), "| validation:", errs if errs else "none")
