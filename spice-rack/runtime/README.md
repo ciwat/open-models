@@ -28,6 +28,12 @@ Click the render window (or the patch) first, then:
 
 Mouse in the render window: drag to orbit, shift-drag to pan. The **keys** toggle, **key spd** and **mouse** sensitivity are at the right end of the camera strip. Movement is relative to the current azimuth and scales with the distance, and it goes through the same **ease ms** smoothing as the sliders, so the number boxes always show where the camera is. `camkeys.js` does the work.
 
+### Walk mode (first person)
+
+Set the **camera** menu in the camera strip to **walk** for a feet-on-the-floor view. **Hold the left mouse button and drag** in the render window to look around (drag right turns right, drag up looks up); J/L and I/K also turn and look. W/A/S/D walk with a little inertia and head bob, SHIFT runs, Q/E crouch or stand taller (the **eye** box sets the eye height above the floor, 1.5 by default, which puts you a little above the cauldron rim), and H returns you to the start spot. You cannot walk through the cauldron or off the floor. The rack ring still faces you, since it follows where you stand. Switch back to **orbit** and the orbit camera picks up where you left it; **keys off** turns the keyboard off (the sliders still work).
+
+Max cannot capture the pointer from a patch, so the look is drag-to-look rather than a hidden, endless cursor.
+
 ## Melting
 
 Set **melt 0/1** to 1 and anything that touches the liquid shrinks, sinks a little and dissolves into it, feeding the substance under it, until it is gone (**melt sec** is the time, **melt amt** how much substance it releases). **melt into** picks the substance slot 0 to 3, or -1 to let each item choose (`meltsub` in `herbs.json`, otherwise by its id). An item can opt out with `"melt": false`. It starts off.
