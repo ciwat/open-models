@@ -204,6 +204,12 @@ ok(bad === 0, 'all 96 items run 120 frames without NaN');
   A.clear(); B.selectg(bi); A.add('pinch'); for (let f = 0; f < 5; f++) A.bang();
   const mo = created.slice(c0).filter(o => o.cls === 'jit.gl.model');
   ok(mo.length >= 1 && mo.some(o => o.args.join(' ').indexOf('models/deer-skull.obj') >= 0), 'jit.gl.model created with @file models/deer-skull.obj');
+  // a patcher elsewhere: the model path must be absolute (Max does not search subfolders)
+  const save = sb.patcher.filepath; sb.patcher.filepath = 'C:\\Users\\me\\rack\\nn_cauldron_herbs.maxpat'; vm.runInContext('modelCache = {}', sb);
+  const c1 = created.length; A.read('herbs.json'); A.clear(); B.selectg(bi); A.add('pinch'); A.bang();
+  const mo2 = created.slice(c1).filter(o => o.cls === 'jit.gl.model');
+  ok(mo2.length >= 1 && mo2.some(o => o.args.indexOf('C:/Users/me/rack/models/deer-skull.obj') >= 0) && mo2.every(o => /^C:\/Users\/me\/rack\/models\//.test(o.args[o.args.indexOf('@file') + 1])), 'absolute model path next to the patcher: ' + (mo2[0] && mo2[0].args[mo2[0].args.indexOf('@file') + 1]));
+  sb.patcher.filepath = save; vm.runInContext('modelCache = {}', sb);
   ok(mo.every(o => !o.msgs.color), 'model objects get no color message (their texture is kept)');
   ok(mo.some(o => o.msgs.position && o.msgs.rotate && o.msgs.scale), 'model gets position, rotate and scale');
   B.setpage(7); ok(created.slice(c0).filter(o => o.cls === 'jit.gl.model').length >= 12, 'bones & art page builds 12 shelf models');

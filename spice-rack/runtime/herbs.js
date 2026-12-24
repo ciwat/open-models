@@ -430,12 +430,26 @@ function separate() {                // soft herb-herb spacing
 }
 
 // ------------------------------------------------------------------ GL instances (one jit.gl object per part)
+// jit.gl.model does not search subfolders ("can't find models\\x.obj"), so hand it an absolute path next to the patcher
+var modelCache = {};
+function modelFile(rel) {
+  if (modelCache[rel]) return modelCache[rel];
+  var dir = dirOfPatcher().replace(/\\/g, "/"), r = String(rel).replace(/\\/g, "/");
+  var base = r.substring(r.lastIndexOf("/") + 1);
+  var cands = dir ? [dir + r, dir + base] : [r, base], i, f, hit = null;   // never a bare relative path when the patcher folder is known
+  for (i = 0; i < cands.length && !hit; i++) {
+    try { f = new File(cands[i], "read"); if (f && f.isopen) { hit = cands[i]; f.close(); } } catch (e) {}
+  }
+  if (!hit) { hit = dir + r; post("herbs: model not found: " + rel + " (looked in " + dir + ")\n"); }
+  modelCache[rel] = hit;
+  return hit;
+}
 function glKind(d) { return d.id + "#" + d.parts.length + (d.model ? ":" + d.model : ""); }
 function killObjs(p) { for (var i = 0; i < p.objs.length; i++) { try { this.patcher.remove(p.objs[i].o); } catch (e) {} } p.objs = []; p.kind = ""; p.shown = 0; }
 function mkGl(part, d, x, y) {
   var o = null;
   try {
-    if (d.model) o = this.patcher.newdefault(x, y, "jit.gl.model", CTX, "@file", d.model, "@lighting_enable", 1, "@smooth_shading", 1, "@enable", 0);
+    if (d.model) o = this.patcher.newdefault(x, y, "jit.gl.model", CTX, "@file", modelFile(d.model), "@lighting_enable", 1, "@smooth_shading", 1, "@enable", 0);
     else o = this.patcher.newdefault(x, y, "jit.gl.gridshape", CTX, "@shape", part.s, "@dim", 14, 14, "@lighting_enable", 1, "@smooth_shading", 1, "@enable", 0);
   } catch (e) { say("could not create GL object: " + e); }
   return o;
@@ -558,7 +572,7 @@ function buildShelf() {
     for (j = 0; j < d.parts.length; j++) {
       var h = null;
       try {
-        if (d.model) h = this.patcher.newdefault(30 + i * 20, 580, "jit.gl.model", CTX, "@file", d.model, "@lighting_enable", 1, "@enable", P.shelf);
+        if (d.model) h = this.patcher.newdefault(30 + i * 20, 580, "jit.gl.model", CTX, "@file", modelFile(d.model), "@lighting_enable", 1, "@enable", P.shelf);
         else h = this.patcher.newdefault(30 + i * 20, 580, "jit.gl.gridshape", CTX, "@shape", d.parts[j].s, "@dim", 12, 12, "@lighting_enable", 1, "@enable", P.shelf);
       } catch (er) { h = null; }
       if (!h) break;
