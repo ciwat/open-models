@@ -33,8 +33,6 @@ export async function* discover() {
     const file = path.join(dir, name), note = file.slice(0, -4) + '.txt';
     const credit = fs.existsSync(note) && parseCredit(fs.readFileSync(note, 'utf8'));
     if (!credit) { console.warn(`skip ${name}: no usable credit in its .txt file`); continue; }
-    // Non-commercial models stay on your computer; this library is shared.
-    if (credit.license.includes('-NC')) { console.warn(`skip ${name}: ${credit.license}`); continue; }
     yield { ...credit, source: 'museum', id: slug(name.slice(0, -4)), format: 'gltf', file, root: dir };
   }
 }

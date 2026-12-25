@@ -38,7 +38,7 @@ node src/cli.mjs build museum
 npm run verify
 ```
 
-Non-commercial models are skipped.
+Some of these are **non-commercial** (`CC-BY-NC` or `CC-BY-NC-SA`): check `license` in `manifest.jsonl` and see [ASSETS-LICENSE.md](ASSETS-LICENSE.md).
 
 ## Sources not yet run
 

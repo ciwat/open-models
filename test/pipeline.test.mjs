@@ -67,7 +67,7 @@ test('paths cannot escape, and outside references are never read', async () => {
 });
 
 test('unlisted licenses are refused', async () => {
-  await assert.rejects(build({ license: 'CC-BY-NC-4.0', source: 'manual', id: 'x' }), /license not allowed/);
+  await assert.rejects(build({ license: 'CC-BY-ND-4.0', source: 'manual', id: 'x' }), /license not allowed/);
 });
 
 async function collect(name, routes) {
