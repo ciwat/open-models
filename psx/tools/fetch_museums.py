@@ -163,7 +163,7 @@ def get(data, names, nc):
     print('\n%d in models/. They are under "My models" in the editor.' % sum(os.path.exists(os.path.join(MODELS, k + '.glb')) for k in keys)); return failed
 
 def plan(data):
-    out = ['# Fifty-odd museum scenes', '', 'Made by `python tools/fetch_museums.py plan` from `data/museum_scenes.json`. Add, change or remove scenes there.', '', 'Models in **bold** are an exact, checked model page. The others are searched for in the named museums, and you choose from what turns up.', '']
+    out = ['# Fifty-odd museum scenes', '', 'Made by `python tools/fetch_museums.py plan` from `data/museum_scenes.json`. Add, change or remove scenes there.', '', 'Every scene is a template in the editor, under **Start from a copy**; `python tools/make_museum_scenes.py` writes them. In open-models the scans are already in the library, so nothing needs fetching.', '', 'Models in **bold** are an exact, checked model page. The others are searched for in the named museums, and you choose from what turns up.', '']
     def tag(k): m = data['models'][k]; return '**[%s](https://sketchfab.com/3d-models/%s)**, %s' % (m['title'], m['uid'], data['accounts'][m['account']]) if 'uid' in m else '%s (%s)' % (m['title'], ' or '.join(data['accounts'][a] for a in m['accounts']))
     for size in ('small', 'medium', 'large'):
         out += ['## ' + size.capitalize(), '']

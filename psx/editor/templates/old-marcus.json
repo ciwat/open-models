@@ -1,0 +1,964 @@
+{
+ "version": 1,
+ "name": "old-marcus",
+ "max_edge": 2,
+ "ground": {
+  "kind": "plain",
+  "bounds": [
+   -60,
+   -60,
+   60,
+   60
+  ],
+  "tile": 2.4,
+  "shape": "hills",
+  "height": 4,
+  "feature": 34,
+  "seed": 8,
+  "color": [
+   0.74,
+   0.77,
+   0.86
+  ],
+  "color2": [
+   0.74,
+   0.77,
+   0.86
+  ],
+  "colors": {
+   "path": [
+    0.5,
+    0.5,
+    0.55
+   ]
+  },
+  "pads": [
+   [
+    0,
+    -4,
+    13,
+    1
+   ]
+  ],
+  "paths": [
+   {
+    "points": [
+     [
+      3,
+      56
+     ],
+     [
+      1,
+      24
+     ],
+     [
+      0,
+      6
+     ]
+    ],
+    "width": 3
+   }
+  ],
+  "hills": 0
+ },
+ "items": [
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.35,
+    3.45,
+    -5.0
+   ],
+   "turn": [
+    0,
+    0,
+    33
+   ],
+   "scale": [
+    5.4,
+    0.1,
+    10
+   ],
+   "color": [
+    0.58,
+    0.5,
+    0.4
+   ],
+   "texture": "blank",
+   "repeat": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -4.6,
+    1.0,
+    -5.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.1,
+    1.5,
+    10
+   ],
+   "color": [
+    0.58,
+    0.5,
+    0.4
+   ],
+   "texture": "blank",
+   "repeat": [
+    1,
+    1,
+    2
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    2.35,
+    3.45,
+    -5.0
+   ],
+   "turn": [
+    0,
+    0,
+    -33
+   ],
+   "scale": [
+    5.4,
+    0.1,
+    10
+   ],
+   "color": [
+    0.58,
+    0.5,
+    0.4
+   ],
+   "texture": "blank",
+   "repeat": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    4.6,
+    1.0,
+    -5.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.1,
+    1.5,
+    10
+   ],
+   "color": [
+    0.58,
+    0.5,
+    0.4
+   ],
+   "texture": "blank",
+   "repeat": [
+    1,
+    1,
+    2
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    0.0,
+    1.0,
+    -10.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    9.2,
+    1.6,
+    0.1
+   ],
+   "color": [
+    0.5,
+    0.43,
+    0.35
+   ],
+   "texture": "blank",
+   "repeat": [
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    0.0,
+    2.6,
+    -10.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6.4,
+    1,
+    0.1
+   ],
+   "color": [
+    0.5,
+    0.43,
+    0.35
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    0.0,
+    3.6,
+    -10.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    3.2,
+    1.1,
+    0.1
+   ],
+   "color": [
+    0.5,
+    0.43,
+    0.35
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    0.0,
+    1.0,
+    -9.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.2,
+    4,
+    0.2
+   ],
+   "color": [
+    0.32,
+    0.24,
+    0.18
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -1.9,
+    1.0,
+    -0.2
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.16,
+    3.4,
+    0.16
+   ],
+   "color": [
+    0.32,
+    0.24,
+    0.18
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    1.9,
+    1.0,
+    -0.2
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.16,
+    3.4,
+    0.16
+   ],
+   "color": [
+    0.32,
+    0.24,
+    0.18
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    0.0,
+    1.0,
+    -5.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    9,
+    0.06,
+    9.8
+   ],
+   "color": [
+    1.2,
+    0.6,
+    0.5
+   ],
+   "texture": "carpet",
+   "repeat": [
+    4,
+    1,
+    5
+   ]
+  },
+  {
+   "model": "kaykit/dungeon-remastered-table-medium",
+   "pos": [
+    -2.4,
+    1.06,
+    -6.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 0.95
+  },
+  {
+   "model": "kaykit/dungeon-remastered-candle-lit",
+   "pos": [
+    -2.8,
+    2.0,
+    -6.2
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 0.7
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.2,
+    2.02,
+    -5.8
+   ],
+   "turn": [
+    0,
+    14,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.02,
+    0.36
+   ],
+   "color": [
+    0.93,
+    0.88,
+    0.74
+   ]
+  },
+  {
+   "model": "kaykit/dungeon-remastered-chair",
+   "pos": [
+    -2.4,
+    1.06,
+    -4.6
+   ],
+   "turn": [
+    0,
+    170,
+    0
+   ],
+   "scale": 0.9
+  },
+  {
+   "model": "museum/marcus-old",
+   "pos": [
+    1.7,
+    1.06,
+    -6.6
+   ],
+   "turn": [
+    0,
+    -16,
+    0
+   ],
+   "scale": 2.7,
+   "detail": "max",
+   "tint": [
+    1.05,
+    1.0,
+    0.92
+   ]
+  },
+  {
+   "model": "kaykit/dungeon-remastered-bed-floor",
+   "pos": [
+    3.2,
+    1.06,
+    -3.4
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 0.7
+  },
+  {
+   "model": "kaykit/dungeon-remastered-sword-shield",
+   "pos": [
+    -4.0,
+    1.6,
+    -8.8
+   ],
+   "turn": [
+    0,
+    40,
+    0
+   ],
+   "scale": 0.8
+  },
+  {
+   "model": "kaykit/dungeon-remastered-trunk-medium-a",
+   "pos": [
+    -3.4,
+    1.06,
+    -2.2
+   ],
+   "turn": [
+    0,
+    80,
+    0
+   ],
+   "scale": 0.8
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    -14.56,
+    2.67,
+    -27.19
+   ],
+   "turn": [
+    0,
+    28.16618429033184,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    -22.9,
+    2.15,
+    -16.67
+   ],
+   "turn": [
+    0,
+    53.94928507121888,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    -31.95,
+    1.61,
+    -5.79
+   ],
+   "turn": [
+    0,
+    79.73238585210593,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    -25.8,
+    2.15,
+    7.16
+   ],
+   "turn": [
+    0,
+    105.51548663299297,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    -25.47,
+    2.07,
+    22.37
+   ],
+   "turn": [
+    0,
+    131.29858741388003,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    -9.93,
+    2.54,
+    23.48
+   ],
+   "turn": [
+    0,
+    157.08168819476708,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    11.78,
+    2.1,
+    21.56
+   ],
+   "turn": [
+    0,
+    208.64788975654116,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    29.07,
+    2.91,
+    20.79
+   ],
+   "turn": [
+    0,
+    234.4309905374282,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    23.72,
+    1.63,
+    4.09
+   ],
+   "turn": [
+    0,
+    260.21409131831524,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    34.61,
+    1.73,
+    -9.92
+   ],
+   "turn": [
+    0,
+    285.9971920992023,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    17.93,
+    1.52,
+    -16.02
+   ],
+   "turn": [
+    0,
+    311.78029288008935,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-tent",
+   "pos": [
+    13.66,
+    2.26,
+    -33.07
+   ],
+   "turn": [
+    0,
+    337.56339366097643,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -9.0,
+    1.06,
+    9.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.12,
+    2,
+    0.12
+   ],
+   "color": [
+    0.25,
+    0.18,
+    0.13
+   ]
+  },
+  {
+   "model": "kaykit/dungeon-remastered-torch-lit",
+   "pos": [
+    -9.0,
+    3.06,
+    9.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 0.7
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    10.0,
+    1.01,
+    7.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.12,
+    2,
+    0.12
+   ],
+   "color": [
+    0.25,
+    0.18,
+    0.13
+   ]
+  },
+  {
+   "model": "kaykit/dungeon-remastered-torch-lit",
+   "pos": [
+    10.0,
+    3.01,
+    7.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 0.7
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    4.0,
+    1.7,
+    17.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.12,
+    2,
+    0.12
+   ],
+   "color": [
+    0.25,
+    0.18,
+    0.13
+   ]
+  },
+  {
+   "model": "kaykit/dungeon-remastered-torch-lit",
+   "pos": [
+    4.0,
+    3.7,
+    17.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 0.7
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    -9,
+    4.06266355288291,
+    9
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 9,
+   "strength": 1.0,
+   "flicker": true
+  },
+  {
+   "pos": [
+    10,
+    4.009587565857953,
+    7
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 9,
+   "strength": 1.0,
+   "flicker": true
+  },
+  {
+   "pos": [
+    4,
+    4.699157002393996,
+    17
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 9,
+   "strength": 1.0,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -2,
+    3,
+    -5.4
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.4
+   ],
+   "radius": 9.5,
+   "strength": 1.0,
+   "flicker": true
+  },
+  {
+   "pos": [
+    1.5,
+    3.2,
+    -3.8
+   ],
+   "color": [
+    1.0,
+    0.8,
+    0.55
+   ],
+   "radius": 6,
+   "strength": 1.0,
+   "flicker": false
+  }
+ ],
+ "scatter": [
+  {
+   "models": [
+    "shape/dendrite"
+   ],
+   "count": 40,
+   "scale": [
+    4,
+    7
+   ],
+   "slope": 2,
+   "spacing": 5,
+   "color": [
+    0.2,
+    0.19,
+    0.22
+   ]
+  }
+ ],
+ "look": {
+  "fog_color": [
+   0.13,
+   0.15,
+   0.24
+  ],
+  "fog_range": [
+   10,
+   66
+  ],
+  "ambient": [
+   0.27,
+   0.3,
+   0.42
+  ],
+  "sun_color": [
+   0.2,
+   0.24,
+   0.34
+  ],
+  "sun_height": 35,
+  "sun_angle": 60,
+  "flicker": 0.4,
+  "zenith": [
+   0.03,
+   0.04,
+   0.1
+  ],
+  "stars": 0.7,
+  "effects": {}
+ },
+ "camera": {
+  "path": [
+   [
+    1,
+    4.029078700501768,
+    18,
+    0,
+    2.6,
+    -5
+   ],
+   [
+    0.8,
+    2.9,
+    4,
+    0.6,
+    2.6,
+    -7
+   ],
+   [
+    0,
+    2.8,
+    -1.6,
+    1.6,
+    2.8,
+    -6.6
+   ],
+   [
+    -0.4,
+    2.7,
+    -3.6,
+    1.7,
+    2.9,
+    -6.6
+   ],
+   [
+    0.6,
+    2.8,
+    -2,
+    -2.4,
+    2.2,
+    -6
+   ],
+   [
+    -1,
+    3.2,
+    5,
+    0,
+    2.4,
+    -6
+   ]
+  ],
+  "seconds": 85,
+  "orbit": {
+   "center": [
+    0,
+    1.5,
+    0
+   ],
+   "radius": 14,
+   "height": 5
+  }
+ },
+ "walk": {
+  "spawn": [
+   1,
+   14,
+   0
+  ],
+  "params": {
+   "eyeheight": 1.65,
+   "movespeed": 2.2,
+   "sprintmult": 2.4,
+   "jumpheight": 1.25,
+   "gravity": 15
+  }
+ }
+}

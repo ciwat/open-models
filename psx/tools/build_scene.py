@@ -20,8 +20,8 @@ PAGE = 512
 SHAPES = {'box': 'Box', 'column': 'Column', 'steps': 'Steps', 'crystal': 'Crystal', 'cluster': 'Crystal cluster',
           'arch': 'Arch', 'dome': 'Dome', 'sphere': 'Sphere', 'ring': 'Ring', 'ramp': 'Ramp', 'tube': 'Tube',
           'knot': 'Knot', 'mobius': 'Moebius strip', 'helix': 'Double helix', 'attractor': 'Lorenz attractor', 'sponge': 'Menger sponge', 'spiral': 'Spiral stair',
-          'lattice': 'Lattice cage', 'buckyball': 'Buckyball', 'dendrite': 'Dendrite', 'gyroid': 'Gyroid'}
-MATHS = ('knot', 'mobius', 'helix', 'attractor', 'sponge', 'spiral', 'lattice', 'buckyball', 'dendrite', 'gyroid')
+          'lattice': 'Lattice cage', 'buckyball': 'Buckyball', 'dendrite': 'Dendrite', 'gyroid': 'Gyroid', 'grass': 'Grass tuft'}
+MATHS = ('knot', 'mobius', 'helix', 'attractor', 'sponge', 'spiral', 'lattice', 'buckyball', 'dendrite', 'gyroid', 'grass')
 TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'textures')
 DETAIL = {'low': (500, 64), 'high': (2000, 128), 'max': (4500, 256)}        # triangles, texture size
 

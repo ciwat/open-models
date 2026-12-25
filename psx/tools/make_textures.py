@@ -86,5 +86,39 @@ def sky():
     lat = np.linspace(0, 1, n)[:, None]; turb = (cloud(n, 1.4, 41) - .5)*.1; band = np.sin((lat + turb)*47) + .6*np.sin((lat + turb)*21 + 1) + .4*np.sin((lat + turb*2)*90); spot = np.exp(-(((x/n - .6)/.09)**2 + ((y/n - .64)/.045)**2)); save('gas-giant', ramp(unit(band)*(1 - .8*spot) + .1*cloud(n, .8, 42), (.4, .27, .24), (.72, .55, .44), (.9, .84, .74), (.72, .74, .76)))
     q = np.hypot(x - 64, y - 64); z = .9*np.exp(-np.abs(q - 34)/7)*(q > 33) + .3*np.exp(-np.abs(q - 34)/22)*(q > 33)*(1 + np.cos(np.arctan2(y - 64, x - 64)*2)); z *= np.clip((63 - q)/22, 0, 1); z[q < 33] = 0; save('eclipse', ramp(z, (.01, .01, .025), (.5, .55, .7), (1, 1, .95)))
 
+def museum():
+    """Boards, stone and signs for the museum scenes."""
+    from PIL import ImageDraw, ImageFont
+    n = 64; y, x = np.mgrid[:n, :n]; r = np.random.default_rng(51)
+    def words(size, lines, ink, paper):
+        im = Image.new('RGB', size, tuple(int(v*255) for v in paper)); d = ImageDraw.Draw(im)
+        for t, px, at in lines: d.text(at, t, fill=tuple(int(v*255) for v in ink), font=ImageFont.load_default(px))
+        return np.asarray(im, float)/255
+    grain = cloud(n, .5, 52); board = y//16; v = np.array([.95, 1.1, .85, 1.])[board]*(.75 + .3*grain + .12*np.sin(x*.18 + board*2 + 5*cloud(n, 1.5, 53)))
+    v[y % 16 == 0] = .35; v[(x == (board*23) % 64)] = .45; save('planks', v[..., None]*np.array([.5, .36, .25]))
+    save('brick', tiles(64, 16, (.52, .3, .24), (.42, .39, .36), 54, .13, True, 8))
+    q = cloud(128, 1.3, 55); vein = np.abs(q - .5); save('marble', ramp(np.clip(vein*7, 0, 1)*.75 + .25*cloud(128, .8, 56), (.42, .42, .46), (.76, .75, .74), (.92, .91, .88)))
+    w = 128; g = np.zeros((w, w))                                                                                           # signs that belong to no language
+    im = Image.new('L', (w, w)); d = ImageDraw.Draw(im)
+    for i in range(8):
+        for j in range(8):
+            ax, ay = j*16 + 3, i*16 + 3; P = [(ax + int(a)*5, ay + int(b)*5) for a, b in r.integers(0, 3, (4, 2))]; k = r.integers(0, 4); d.line(P[:2 + k % 3], fill=255, width=1)
+            if k > 1: d.arc([ax, ay, ax + 10, ay + 10], int(r.integers(0, 360)), int(r.integers(360, 620)), fill=230)
+            if k == 0: d.rectangle([ax + 2, ay + 2, ax + 7, ay + 7], outline=220)
+            if r.random() < .3: d.point([(ax + 5, ay + 5), (ax + 6, ay + 5)], fill=255)
+    g = np.asarray(im, float)/255; save('glyphs', ramp(.85*g + .15*cloud(w, 1, 57), (.07, .08, .1), (.3, .33, .36), (.9, .88, .78)))
+    b = words((128, 128), [('DEPARTURES', 17, (8, 3))] + [('-- --     --------     --', 9, (8, 28 + 14*i)) for i in range(7)], (.95, .72, .2), (.03, .03, .04)); b[25::14] *= .4; save('departures', b)
+    save('ticket-476', words((64, 64), [('NOW SERVING', 7, (8, 6)), ('476', 32, (4, 20))], (1., .25, .12), (.05, .02, .02)))
+    a = np.full((n, n), .5); a[(y % 16 < 2) | (x % 16 < 2)] = .28; out = a[..., None]*np.array([.62, .46, .32])
+    for i in range(4):
+        for j in range(4):
+            top = r.integers(4, 9); s_ = slice(i*16 + top, i*16 + 16), slice(j*16 + 3, j*16 + 15); out[s_] = (.82 + .1*r.random((16 - top, 12)))[..., None]*np.array([1, .96, .86]); out[i*16 + top:i*16 + 16:2, j*16 + 3:j*16 + 15] *= .8
+    save('pigeonholes', out)
+    page = np.full((n, n), .9); 
+    for i in range(6): page[8 + i*5, 7:7 + (46 if i % 4 != 3 else 20)] = np.where(r.random(46 if i % 4 != 3 else 20) < .75, .25, .9)
+    save('typed-page', page[..., None]*np.array([1, .97, .88]))
+    n = 128; land = cloud(n, 1.6, 61); lat = np.abs(np.linspace(-1, 1, n))[:, None]; e = np.where(land[..., None] > .61, ramp(np.clip(lat + .3*cloud(n, 1, 62), 0, 1), (.25, .4, .16), (.6, .5, .3), (.35, .4, .25)), np.array([.05, .16, .38])*np.ones((n, n, 1)))
+    c = np.clip(cloud(n, 1.2, 63)*2.6 - 1.25, 0, 1)[..., None]; e = e*(1 - c) + c*.95; e = np.where((lat + .08*cloud(n, 1, 64) > .9)[..., None], .93, e); save('earth', e)
+
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); interiors(); science(); sky(); print(len(os.listdir(OUT)), 'textures in', os.path.normpath(OUT))
+    os.makedirs(OUT, exist_ok=True); interiors(); science(); sky(); museum(); print(len(os.listdir(OUT)), 'textures in', os.path.normpath(OUT))

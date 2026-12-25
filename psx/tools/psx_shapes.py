@@ -175,6 +175,12 @@ def maths_quads(kind):
             for i in range(n):
                 a = a0 + i*2*np.pi/n + r.normal()*.25; k = r.uniform(.42, .8); e = d*c(k) + (u*c(a) + w*s(a))*s(k); e[1] += .12; e /= np.linalg.norm(e); grow(q, e, length*r.uniform(.66, .84), thick*.64, depth - 1)
         grow(np.zeros(3), np.array([0, 1., 0]), 1.5, .16, 5); return fit(V)
+    if kind == 'grass':                                         # a tuft of bent blades, seen from both sides
+        r = np.random.default_rng(3); V = []
+        for i in range(9):
+            a = i*2.4 + r.normal()*.3; d = np.array([s(a), 0, c(a)]); w = np.array([c(a + .6), 0, -s(a + .6)])*.022; h = r.uniform(.6, 1.); lean = r.uniform(.1, .34); p0 = d*r.uniform(.01, .11); p1 = p0 + d*lean*.35 + [0, h*.6, 0]; p2 = p0 + d*lean + [0, h, 0]
+            for q in ([p0 - w, p0 + w, p1 + w*.8, p1 - w*.8], [p1 - w*.8, p1 + w*.8, p2, p2]): V += [q, [q[1], q[0], q[3], q[2]]]
+        return fit(V)
     if kind == 'gyroid':                                        # one repeat of the minimal surface, seen from both sides; copies join up
         n = 11; x = np.arange(n + 1)/n; X, Y, Z = np.meshgrid(x, x, x, indexing='ij'); T = 2*np.pi; G = s(X*T)*c(Y*T) + s(Y*T)*c(Z*T) + s(Z*T)*c(X*T); F = G + 1e-4; P = np.stack([X, Y, Z], -1); V = []
         tets = ((0, 5, 1, 6), (0, 1, 2, 6), (0, 2, 3, 6), (0, 3, 7, 6), (0, 7, 4, 6), (0, 4, 5, 6)); off = ((0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1))

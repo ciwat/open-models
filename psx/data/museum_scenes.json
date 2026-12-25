@@ -303,8 +303,8 @@
    ]
   },
   "ship-wheel": {
-   "title": "wheel",
-   "find": "wheel",
+   "title": "Pripyat ferris wheel",
+   "find": "Pripyat ferris wheel",
    "accounts": [
     "ScottishMaritimeMuseum"
    ]
@@ -446,7 +446,8 @@
    "mood": "melancholy, history",
    "brief": "The small alabaster mourner, enlarged to three metres, follows a funeral that has already gone. Footprints in snow lead ahead; none lead back.",
    "models": [
-    "mourner"
+    "mourner",
+    "ritual-bell"
    ]
   },
   {
@@ -609,9 +610,10 @@
    "name": "coin-weather",
    "size": "large",
    "mood": "scale, wonder",
-   "brief": "A desert where the hills are a buried face, struck like a coin.",
+   "brief": "A desert with two struck discs the size of stadiums, and an emperor's head coming up out of the dunes.",
    "models": [
-    "nero-mirror"
+    "nero-mirror",
+    "augustus"
    ]
   },
   {
@@ -690,7 +692,7 @@
    "name": "sorrow-at-the-junction",
    "size": "medium",
    "mood": "melancholy, liminal",
-   "brief": "The seated Christ of Polish folk carving, head in hand, at a crossroads where the traffic lights still change.",
+   "brief": "Christ of Nazareth, hands bound, under a small wooden roof at a crossroads where the traffic lights still change.",
    "models": [
     "christ-nazareth"
    ]
@@ -699,7 +701,7 @@
    "name": "saints-in-storage",
    "size": "medium",
    "mood": "history, mystery",
-   "brief": "Baroque saints on a loading dock, half unpacked from straw, gesturing at one another.",
+   "brief": "Baroque saints on a loading dock, half unpacked from straw, with a gold monstrance between them.",
    "models": [
     "st-anna",
     "aaron",
@@ -784,7 +786,7 @@
    "name": "farewell-street",
    "size": "medium",
    "mood": "melancholy, history",
-   "brief": "Grave reliefs along a night-time high street, their figures shaking hands in the shop windows.",
+   "brief": "Grave reliefs along a night-time high street, standing in the lit shop windows.",
    "models": [
     "grave-stele"
    ]
@@ -795,15 +797,14 @@
    "mood": "melancholy, mystery",
    "brief": "Philoctetes on his island: one cave, one fire, and a ship on the horizon that does not turn.",
    "models": [
-    "philoctetes",
-    "ship-model"
+    "philoctetes"
    ]
   },
   {
    "name": "shipbreakers",
    "size": "large",
    "mood": "scale, impermanence",
-   "brief": "A beach where hulls are taken apart. The ship models are full size here.",
+   "brief": "A beach where hulls are taken apart. The ship models are full size here, and the Cutty Sark's cat's head is as big as a house.",
    "models": [
     "ship-model",
     "anchor",
@@ -814,7 +815,7 @@
    "name": "engine-room",
    "size": "medium",
    "mood": "history, liminal",
-   "brief": "A ship's engine still warm in a hull lying on its side, corridors at the wrong angle.",
+   "brief": "A ship's engine still warm in a hull lying on its side, corridors at the wrong angle. Where the ship's wheel should be stands the ferris wheel of Pripyat.",
    "models": [
     "ship-engine",
     "ship-wheel"
@@ -842,7 +843,7 @@
    "name": "ammonite-staircase",
    "size": "medium",
    "mood": "wonder, scale",
-   "brief": "An ammonite the size of a theatre. The chambers are rooms, each smaller than the last.",
+   "brief": "An ammonite the size of a theatre, and in front of it a spiral of arches, each smaller than the last.",
    "models": [
     "ammonite"
    ]
@@ -865,7 +866,10 @@
    "models": [
     "dodo",
     "trex-skull",
-    "whale-skull"
+    "whale-skull",
+    "ammonite",
+    "crinoid",
+    "trilobite"
    ]
   },
   {
@@ -929,7 +933,7 @@
    "name": "river-of-kings",
    "size": "large",
    "mood": "scale, history",
-   "brief": "Colossal Egyptian heads half under a mirrored river at night, stars above and below.",
+   "brief": "Colossal Egyptian kings and a falcon stand on a mirrored river at night, stars above and below.",
    "models": [
     "amenemhat",
     "amenhotep",

@@ -2,6 +2,8 @@
 
 Made by `python tools/fetch_museums.py plan` from `data/museum_scenes.json`. Add, change or remove scenes there.
 
+Every scene is a template in the editor, under **Start from a copy**; `python tools/make_museum_scenes.py` writes them. In open-models the scans are already in the library, so nothing needs fetching.
+
 Models in **bold** are an exact, checked model page. The others are searched for in the named museums, and you choose from what turns up.
 
 ## Small
@@ -90,6 +92,7 @@ A cradle, a toy horse and a clock without hands, in a room that is larger each t
 The small alabaster mourner, enlarged to three metres, follows a funeral that has already gone. Footprints in snow lead ahead; none lead back.
 
 - **[Mourner from the Tomb of Philip the Bold](https://sketchfab.com/3d-models/d81c143f00a140269047c0a4619e6263)**, Cleveland Museum of Art
+- **[Buddhist Ritual Bell](https://sketchfab.com/3d-models/40fd03799d4248ae8f60748a31525a2e)**, Cleveland Museum of Art
 
 ### `rider-no-rider`
 
@@ -175,7 +178,7 @@ A bicycle leaning on a gate in fog. The path beyond it repeats every hundred met
 
 *melancholy, liminal*
 
-The seated Christ of Polish folk carving, head in hand, at a crossroads where the traffic lights still change.
+Christ of Nazareth, hands bound, under a small wooden roof at a crossroads where the traffic lights still change.
 
 - **[Christ of Nazareth](https://sketchfab.com/3d-models/09ff6bbfd3b04b0598eaca413c717464)**, Virtual Museums of Małopolska, Poland
 
@@ -183,7 +186,7 @@ The seated Christ of Polish folk carving, head in hand, at a crossroads where th
 
 *history, mystery*
 
-Baroque saints on a loading dock, half unpacked from straw, gesturing at one another.
+Baroque saints on a loading dock, half unpacked from straw, with a gold monstrance between them.
 
 - **[St. Anna, 18th century](https://sketchfab.com/3d-models/f46414a1d86a42349e6cdb046f892a4e)**, Virtual Museums of Małopolska, Poland
 - **[Aaron](https://sketchfab.com/3d-models/e9d1699332224f96b4f911ec40ccf251)**, Virtual Museums of Małopolska, Poland
@@ -217,7 +220,7 @@ A bronze vessel the size of a hall, and a ring of small fires. You arrive by a d
 
 *melancholy, history*
 
-Grave reliefs along a night-time high street, their figures shaking hands in the shop windows.
+Grave reliefs along a night-time high street, standing in the lit shop windows.
 
 - grave stele (Cleveland Museum of Art or Minneapolis Institute of Art)
 
@@ -225,10 +228,10 @@ Grave reliefs along a night-time high street, their figures shaking hands in the
 
 *history, liminal*
 
-A ship's engine still warm in a hull lying on its side, corridors at the wrong angle.
+A ship's engine still warm in a hull lying on its side, corridors at the wrong angle. Where the ship's wheel should be stands the ferris wheel of Pripyat.
 
 - engine (Scottish Maritime Museum)
-- wheel (Scottish Maritime Museum)
+- Pripyat ferris wheel (Scottish Maritime Museum)
 
 ### `the-diver`
 
@@ -242,7 +245,7 @@ A diving helmet on the floor of an empty swimming pool, bubbles rising from it.
 
 *wonder, scale*
 
-An ammonite the size of a theatre. The chambers are rooms, each smaller than the last.
+An ammonite the size of a theatre, and in front of it a spiral of arches, each smaller than the last.
 
 - ammonite (Digital Atlas of Ancient Life or Oxford University Museum of Natural History or Cleveland Museum of Natural History)
 
@@ -321,9 +324,10 @@ The bronze god stands at the end of a broken pier, arm out, holding back a tide 
 
 *scale, wonder*
 
-A desert where the hills are a buried face, struck like a coin.
+A desert with two struck discs the size of stadiums, and an emperor's head coming up out of the dunes.
 
 - **[Miroir monétaire de Néron](https://sketchfab.com/3d-models/a780de1f71074d618d5006f7ca5537d1)**, Musée Saint-Raymond, Toulouse
+- **[Buste d'Auguste couronné de chêne](https://sketchfab.com/3d-models/6ccc01ad1cda47f3b2511ef6fbf07e0b)**, Musée Saint-Raymond, Toulouse
 
 ### `snow-line`
 
@@ -389,13 +393,12 @@ Roman ash boxes as houses, street after street, each with a porch light.
 Philoctetes on his island: one cave, one fire, and a ship on the horizon that does not turn.
 
 - Philoctetes (Cleveland Museum of Art)
-- ship model (Scottish Maritime Museum)
 
 ### `shipbreakers`
 
 *scale, impermanence*
 
-A beach where hulls are taken apart. The ship models are full size here.
+A beach where hulls are taken apart. The ship models are full size here, and the Cutty Sark's cat's head is as big as a house.
 
 - ship model (Scottish Maritime Museum)
 - anchor (Scottish Maritime Museum or Faroe Islands National Museum)
@@ -427,6 +430,9 @@ A museum corridor with each extinct animal behind its own door. The next doors a
 - dodo (Oxford University Museum of Natural History)
 - tyrannosaurus (Digital Atlas of Ancient Life or Cleveland Museum of Natural History)
 - whale skull (Cleveland Museum of Natural History or Oxford University Museum of Natural History or Digital Atlas of Ancient Life)
+- ammonite (Digital Atlas of Ancient Life or Oxford University Museum of Natural History or Cleveland Museum of Natural History)
+- crinoid (Digital Atlas of Ancient Life)
+- trilobite (Digital Atlas of Ancient Life or Cleveland Museum of Natural History)
 
 ### `untranslated`
 
@@ -448,7 +454,7 @@ Hoa Hakananai'a on a grey shore with its back to the sea, as it once stood, and 
 
 *scale, history*
 
-Colossal Egyptian heads half under a mirrored river at night, stars above and below.
+Colossal Egyptian kings and a falcon stand on a mirrored river at night, stars above and below.
 
 - **[Granite head of Amenemhat III](https://sketchfab.com/3d-models/64d0b7662b59417986e9d693624de97a)**, British Museum
 - **[Seated statue of Amenhotep III](https://sketchfab.com/3d-models/53bbed1b8c034cb5ba4f719b5a98e771)**, British Museum

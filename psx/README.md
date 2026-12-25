@@ -44,8 +44,9 @@ Here in open-models the NIH 3D models are already in the library, so those scene
 
 need `python tools/fetch_nih.py` first (about 515 MB, public domain and CC-BY). The first conversion of each big model takes up to a minute.
 
-**Museum scans:** [docs/museum-scenes.md](docs/museum-scenes.md) plans 53 scenes. `python tools/fetch_museums.py find` looks up their models on Sketchfab
-and writes a page to choose from, and `python tools/fetch_museums.py get` downloads them with your own Sketchfab API token.
+**Museum scenes:** 53 templates built round museum scans, listed with their moods in [docs/museum-scenes.md](docs/museum-scenes.md) and written by
+`python tools/make_museum_scenes.py`. Their models are in the open-models library. A few scans are non-commercial, such as the British Museum's: each built scene's
+`_credits.txt` gives the licences. To look for other scans, `python tools/fetch_museums.py find` writes a page to choose from and `get` downloads your picks with your own Sketchfab API token.
 
 **Your own models:** drop a `.glb`, `.stl`, `.obj` or `.ply` file on the editor's window, or put it in `models/` and press **Refresh**.
 It appears under **My models** and is converted like the scans. Git ignores that folder. See [models/README.md](models/README.md), and

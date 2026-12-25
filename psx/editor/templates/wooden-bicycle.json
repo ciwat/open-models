@@ -1,0 +1,4324 @@
+{
+ "version": 1,
+ "name": "wooden-bicycle",
+ "max_edge": 4,
+ "ground": {
+  "kind": "plain",
+  "color": [
+   0.36,
+   0.39,
+   0.3
+  ],
+  "color2": [
+   0.36,
+   0.39,
+   0.3
+  ],
+  "bounds": [
+   -30,
+   -300,
+   30,
+   60
+  ],
+  "tile": 4,
+  "hills": 0
+ },
+ "items": [
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.1,
+    0.0,
+    24.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    2.1,
+    0.0,
+    24.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.3,
+    22.6
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415598,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000004
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.75,
+    22.6
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415598,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000004
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    1.2,
+    22.6
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415598,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000004
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -3.6,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -5.8,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -8.0,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -10.2,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -12.4,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -14.6,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    3.6,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    5.8,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    8.0,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    10.2,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    12.4,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    14.6,
+    0.05,
+    21.9
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "museum/wooden-bicycle",
+   "pos": [
+    -3.4,
+    0.0,
+    24.5
+   ],
+   "turn": [
+    0,
+    84,
+    0
+   ],
+   "scale": 2.3,
+   "detail": "high",
+   "tint": [
+    1.3,
+    1.25,
+    1.1
+   ]
+  },
+  {
+   "model": "kaykit/city-builder-bits-bench",
+   "pos": [
+    4.4,
+    0.0,
+    33.0
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/city-builder-bits-streetlight",
+   "pos": [
+    3.0,
+    0.0,
+    35.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 4.8
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    1.95,
+    4.28,
+    35.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.12,
+    0.3
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "glow": 1.3,
+   "texture": "blank"
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -7.29,
+    -0.1,
+    27.71
+   ],
+   "turn": [
+    0,
+    257.7868666572835,
+    0
+   ],
+   "scale": [
+    7.110136331680716,
+    7.110136331680716,
+    7.110136331680716
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    12.32,
+    -0.1,
+    36.97
+   ],
+   "turn": [
+    0,
+    9.571584408334996,
+    0
+   ],
+   "scale": [
+    7.6729505161950495,
+    7.6729505161950495,
+    7.6729505161950495
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    8.88,
+    -0.1,
+    8.35
+   ],
+   "turn": [
+    0,
+    299.0237173096525,
+    0
+   ],
+   "scale": [
+    4.022504202717572,
+    4.022504202717572,
+    4.022504202717572
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.87,
+    -0.1,
+    34.25
+   ],
+   "turn": [
+    0,
+    253.92013365220336,
+    0
+   ],
+   "scale": [
+    5.262413959913093,
+    5.262413959913093,
+    5.262413959913093
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    10.93,
+    -0.1,
+    16.07
+   ],
+   "turn": [
+    0,
+    355.5866688820476,
+    0
+   ],
+   "scale": [
+    7.130363661312526,
+    7.130363661312526,
+    7.130363661312526
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.89,
+    -0.1,
+    37.78
+   ],
+   "turn": [
+    0,
+    254.95448907714209,
+    0
+   ],
+   "scale": [
+    7.651240207135672,
+    7.651240207135672,
+    7.651240207135672
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.1,
+    0.0,
+    -16.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    2.1,
+    0.0,
+    -16.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.3,
+    -17.4
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415598,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000004
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.75,
+    -17.4
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415598,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000004
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    1.2,
+    -17.4
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415598,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000004
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -3.6,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -5.8,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -8.0,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -10.2,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -12.4,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -14.6,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    3.6,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    5.8,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    8.0,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    10.2,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    12.4,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    14.6,
+    0.05,
+    -18.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "museum/wooden-bicycle",
+   "pos": [
+    -3.4,
+    0.0,
+    -15.5
+   ],
+   "turn": [
+    0,
+    84,
+    0
+   ],
+   "scale": 2.3,
+   "detail": "high",
+   "tint": [
+    1.3,
+    1.25,
+    1.1
+   ]
+  },
+  {
+   "model": "kaykit/city-builder-bits-bench",
+   "pos": [
+    4.4,
+    0.0,
+    -7.0
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/city-builder-bits-streetlight",
+   "pos": [
+    3.0,
+    0.0,
+    -5.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 4.8
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    1.95,
+    4.28,
+    -5.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.12,
+    0.3
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "glow": 1.3,
+   "texture": "blank"
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -7.29,
+    -0.1,
+    -12.29
+   ],
+   "turn": [
+    0,
+    257.7868666572835,
+    0
+   ],
+   "scale": [
+    7.110136331680716,
+    7.110136331680716,
+    7.110136331680716
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    12.32,
+    -0.1,
+    -3.03
+   ],
+   "turn": [
+    0,
+    9.571584408334996,
+    0
+   ],
+   "scale": [
+    7.6729505161950495,
+    7.6729505161950495,
+    7.6729505161950495
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    8.88,
+    -0.1,
+    -31.65
+   ],
+   "turn": [
+    0,
+    299.0237173096525,
+    0
+   ],
+   "scale": [
+    4.022504202717572,
+    4.022504202717572,
+    4.022504202717572
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.87,
+    -0.1,
+    -5.75
+   ],
+   "turn": [
+    0,
+    253.92013365220336,
+    0
+   ],
+   "scale": [
+    5.262413959913093,
+    5.262413959913093,
+    5.262413959913093
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    10.93,
+    -0.1,
+    -23.93
+   ],
+   "turn": [
+    0,
+    355.5866688820476,
+    0
+   ],
+   "scale": [
+    7.130363661312526,
+    7.130363661312526,
+    7.130363661312526
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.89,
+    -0.1,
+    -2.22
+   ],
+   "turn": [
+    0,
+    254.95448907714209,
+    0
+   ],
+   "scale": [
+    7.651240207135672,
+    7.651240207135672,
+    7.651240207135672
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.1,
+    0.0,
+    -56.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    2.1,
+    0.0,
+    -56.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.3,
+    -57.4
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415595,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.499999999999998
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.75,
+    -57.4
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415595,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.499999999999998
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    1.2,
+    -57.4
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415595,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.499999999999998
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -3.6,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -5.8,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -8.0,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -10.2,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -12.4,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -14.6,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    3.6,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    5.8,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    8.0,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    10.2,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    12.4,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    14.6,
+    0.05,
+    -58.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "museum/wooden-bicycle",
+   "pos": [
+    -3.4,
+    0.0,
+    -55.5
+   ],
+   "turn": [
+    0,
+    84,
+    0
+   ],
+   "scale": 2.3,
+   "detail": "high",
+   "tint": [
+    1.3,
+    1.25,
+    1.1
+   ]
+  },
+  {
+   "model": "kaykit/city-builder-bits-bench",
+   "pos": [
+    4.4,
+    0.0,
+    -47.0
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/city-builder-bits-streetlight",
+   "pos": [
+    3.0,
+    0.0,
+    -45.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 4.8
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    1.95,
+    4.28,
+    -45.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.12,
+    0.3
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "glow": 1.3,
+   "texture": "blank"
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -7.29,
+    -0.1,
+    -52.29
+   ],
+   "turn": [
+    0,
+    257.7868666572835,
+    0
+   ],
+   "scale": [
+    7.110136331680716,
+    7.110136331680716,
+    7.110136331680716
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    12.32,
+    -0.1,
+    -43.03
+   ],
+   "turn": [
+    0,
+    9.571584408334996,
+    0
+   ],
+   "scale": [
+    7.6729505161950495,
+    7.6729505161950495,
+    7.6729505161950495
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    8.88,
+    -0.1,
+    -71.65
+   ],
+   "turn": [
+    0,
+    299.0237173096525,
+    0
+   ],
+   "scale": [
+    4.022504202717572,
+    4.022504202717572,
+    4.022504202717572
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.87,
+    -0.1,
+    -45.75
+   ],
+   "turn": [
+    0,
+    253.92013365220336,
+    0
+   ],
+   "scale": [
+    5.262413959913093,
+    5.262413959913093,
+    5.262413959913093
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    10.93,
+    -0.1,
+    -63.93
+   ],
+   "turn": [
+    0,
+    355.5866688820476,
+    0
+   ],
+   "scale": [
+    7.130363661312526,
+    7.130363661312526,
+    7.130363661312526
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.89,
+    -0.1,
+    -42.22
+   ],
+   "turn": [
+    0,
+    254.95448907714209,
+    0
+   ],
+   "scale": [
+    7.651240207135672,
+    7.651240207135672,
+    7.651240207135672
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.1,
+    0.0,
+    -96.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    2.1,
+    0.0,
+    -96.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.3,
+    -97.4
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415595,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.499999999999998
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.75,
+    -97.4
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415595,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.499999999999998
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    1.2,
+    -97.4
+   ],
+   "turn": [
+    -0.0,
+    143.13010235415595,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.499999999999998
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -3.6,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -5.8,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -8.0,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -10.2,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -12.4,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -14.6,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    3.6,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    5.8,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    8.0,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    10.2,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    12.4,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    14.6,
+    0.05,
+    -98.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "museum/wooden-bicycle",
+   "pos": [
+    -3.4,
+    0.0,
+    -95.5
+   ],
+   "turn": [
+    0,
+    84,
+    0
+   ],
+   "scale": 2.3,
+   "detail": "high",
+   "tint": [
+    1.3,
+    1.25,
+    1.1
+   ]
+  },
+  {
+   "model": "kaykit/city-builder-bits-bench",
+   "pos": [
+    4.4,
+    0.0,
+    -87.0
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/city-builder-bits-streetlight",
+   "pos": [
+    3.0,
+    0.0,
+    -85.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 4.8
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    1.95,
+    4.28,
+    -85.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.12,
+    0.3
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "glow": 1.3,
+   "texture": "blank"
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -7.29,
+    -0.1,
+    -92.29
+   ],
+   "turn": [
+    0,
+    257.7868666572835,
+    0
+   ],
+   "scale": [
+    7.110136331680716,
+    7.110136331680716,
+    7.110136331680716
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    12.32,
+    -0.1,
+    -83.03
+   ],
+   "turn": [
+    0,
+    9.571584408334996,
+    0
+   ],
+   "scale": [
+    7.6729505161950495,
+    7.6729505161950495,
+    7.6729505161950495
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    8.88,
+    -0.1,
+    -111.65
+   ],
+   "turn": [
+    0,
+    299.0237173096525,
+    0
+   ],
+   "scale": [
+    4.022504202717572,
+    4.022504202717572,
+    4.022504202717572
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.87,
+    -0.1,
+    -85.75
+   ],
+   "turn": [
+    0,
+    253.92013365220336,
+    0
+   ],
+   "scale": [
+    5.262413959913093,
+    5.262413959913093,
+    5.262413959913093
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    10.93,
+    -0.1,
+    -103.93
+   ],
+   "turn": [
+    0,
+    355.5866688820476,
+    0
+   ],
+   "scale": [
+    7.130363661312526,
+    7.130363661312526,
+    7.130363661312526
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.89,
+    -0.1,
+    -82.22
+   ],
+   "turn": [
+    0,
+    254.95448907714209,
+    0
+   ],
+   "scale": [
+    7.651240207135672,
+    7.651240207135672,
+    7.651240207135672
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.1,
+    0.0,
+    -136.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    2.1,
+    0.0,
+    -136.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.3,
+    -137.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.75,
+    -137.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    1.2,
+    -137.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -3.6,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -5.8,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -8.0,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -10.2,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -12.4,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -14.6,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    3.6,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    5.8,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    8.0,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    10.2,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    12.4,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    14.6,
+    0.05,
+    -138.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "museum/wooden-bicycle",
+   "pos": [
+    -3.4,
+    0.0,
+    -135.5
+   ],
+   "turn": [
+    0,
+    84,
+    0
+   ],
+   "scale": 2.3,
+   "detail": "high",
+   "tint": [
+    1.3,
+    1.25,
+    1.1
+   ]
+  },
+  {
+   "model": "kaykit/city-builder-bits-bench",
+   "pos": [
+    4.4,
+    0.0,
+    -127.0
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/city-builder-bits-streetlight",
+   "pos": [
+    3.0,
+    0.0,
+    -125.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 4.8
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    1.95,
+    4.28,
+    -125.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.12,
+    0.3
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "glow": 1.3,
+   "texture": "blank"
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -7.29,
+    -0.1,
+    -132.29
+   ],
+   "turn": [
+    0,
+    257.7868666572835,
+    0
+   ],
+   "scale": [
+    7.110136331680716,
+    7.110136331680716,
+    7.110136331680716
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    12.32,
+    -0.1,
+    -123.03
+   ],
+   "turn": [
+    0,
+    9.571584408334996,
+    0
+   ],
+   "scale": [
+    7.6729505161950495,
+    7.6729505161950495,
+    7.6729505161950495
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    8.88,
+    -0.1,
+    -151.65
+   ],
+   "turn": [
+    0,
+    299.0237173096525,
+    0
+   ],
+   "scale": [
+    4.022504202717572,
+    4.022504202717572,
+    4.022504202717572
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.87,
+    -0.1,
+    -125.75
+   ],
+   "turn": [
+    0,
+    253.92013365220336,
+    0
+   ],
+   "scale": [
+    5.262413959913093,
+    5.262413959913093,
+    5.262413959913093
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    10.93,
+    -0.1,
+    -143.93
+   ],
+   "turn": [
+    0,
+    355.5866688820476,
+    0
+   ],
+   "scale": [
+    7.130363661312526,
+    7.130363661312526,
+    7.130363661312526
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.89,
+    -0.1,
+    -122.22
+   ],
+   "turn": [
+    0,
+    254.95448907714209,
+    0
+   ],
+   "scale": [
+    7.651240207135672,
+    7.651240207135672,
+    7.651240207135672
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.1,
+    0.0,
+    -176.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    2.1,
+    0.0,
+    -176.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.3,
+    -177.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.75,
+    -177.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    1.2,
+    -177.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -3.6,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -5.8,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -8.0,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -10.2,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -12.4,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -14.6,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    3.6,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    5.8,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    8.0,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    10.2,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    12.4,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    14.6,
+    0.05,
+    -178.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "museum/wooden-bicycle",
+   "pos": [
+    -3.4,
+    0.0,
+    -175.5
+   ],
+   "turn": [
+    0,
+    84,
+    0
+   ],
+   "scale": 2.3,
+   "detail": "high",
+   "tint": [
+    1.3,
+    1.25,
+    1.1
+   ]
+  },
+  {
+   "model": "kaykit/city-builder-bits-bench",
+   "pos": [
+    4.4,
+    0.0,
+    -167.0
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/city-builder-bits-streetlight",
+   "pos": [
+    3.0,
+    0.0,
+    -165.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 4.8
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    1.95,
+    4.28,
+    -165.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.12,
+    0.3
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "glow": 1.3,
+   "texture": "blank"
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -7.29,
+    -0.1,
+    -172.29
+   ],
+   "turn": [
+    0,
+    257.7868666572835,
+    0
+   ],
+   "scale": [
+    7.110136331680716,
+    7.110136331680716,
+    7.110136331680716
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    12.32,
+    -0.1,
+    -163.03
+   ],
+   "turn": [
+    0,
+    9.571584408334996,
+    0
+   ],
+   "scale": [
+    7.6729505161950495,
+    7.6729505161950495,
+    7.6729505161950495
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    8.88,
+    -0.1,
+    -191.65
+   ],
+   "turn": [
+    0,
+    299.0237173096525,
+    0
+   ],
+   "scale": [
+    4.022504202717572,
+    4.022504202717572,
+    4.022504202717572
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.87,
+    -0.1,
+    -165.75
+   ],
+   "turn": [
+    0,
+    253.92013365220336,
+    0
+   ],
+   "scale": [
+    5.262413959913093,
+    5.262413959913093,
+    5.262413959913093
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    10.93,
+    -0.1,
+    -183.93
+   ],
+   "turn": [
+    0,
+    355.5866688820476,
+    0
+   ],
+   "scale": [
+    7.130363661312526,
+    7.130363661312526,
+    7.130363661312526
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.89,
+    -0.1,
+    -162.22
+   ],
+   "turn": [
+    0,
+    254.95448907714209,
+    0
+   ],
+   "scale": [
+    7.651240207135672,
+    7.651240207135672,
+    7.651240207135672
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.1,
+    0.0,
+    -216.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    2.1,
+    0.0,
+    -216.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.3,
+    -217.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.75,
+    -217.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    1.2,
+    -217.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -3.6,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -5.8,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -8.0,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -10.2,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -12.4,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -14.6,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    3.6,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    5.8,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    8.0,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    10.2,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    12.4,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    14.6,
+    0.05,
+    -218.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "museum/wooden-bicycle",
+   "pos": [
+    -3.4,
+    0.0,
+    -215.5
+   ],
+   "turn": [
+    0,
+    84,
+    0
+   ],
+   "scale": 2.3,
+   "detail": "high",
+   "tint": [
+    1.3,
+    1.25,
+    1.1
+   ]
+  },
+  {
+   "model": "kaykit/city-builder-bits-bench",
+   "pos": [
+    4.4,
+    0.0,
+    -207.0
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/city-builder-bits-streetlight",
+   "pos": [
+    3.0,
+    0.0,
+    -205.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 4.8
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    1.95,
+    4.28,
+    -205.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.12,
+    0.3
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "glow": 1.3,
+   "texture": "blank"
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -7.29,
+    -0.1,
+    -212.29
+   ],
+   "turn": [
+    0,
+    257.7868666572835,
+    0
+   ],
+   "scale": [
+    7.110136331680716,
+    7.110136331680716,
+    7.110136331680716
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    12.32,
+    -0.1,
+    -203.03
+   ],
+   "turn": [
+    0,
+    9.571584408334996,
+    0
+   ],
+   "scale": [
+    7.6729505161950495,
+    7.6729505161950495,
+    7.6729505161950495
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    8.88,
+    -0.1,
+    -231.65
+   ],
+   "turn": [
+    0,
+    299.0237173096525,
+    0
+   ],
+   "scale": [
+    4.022504202717572,
+    4.022504202717572,
+    4.022504202717572
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.87,
+    -0.1,
+    -205.75
+   ],
+   "turn": [
+    0,
+    253.92013365220336,
+    0
+   ],
+   "scale": [
+    5.262413959913093,
+    5.262413959913093,
+    5.262413959913093
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    10.93,
+    -0.1,
+    -223.93
+   ],
+   "turn": [
+    0,
+    355.5866688820476,
+    0
+   ],
+   "scale": [
+    7.130363661312526,
+    7.130363661312526,
+    7.130363661312526
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.89,
+    -0.1,
+    -202.22
+   ],
+   "turn": [
+    0,
+    254.95448907714209,
+    0
+   ],
+   "scale": [
+    7.651240207135672,
+    7.651240207135672,
+    7.651240207135672
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -2.1,
+    0.0,
+    -256.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    2.1,
+    0.0,
+    -256.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    1.7,
+    0.24
+   ],
+   "color": [
+    0.3,
+    0.26,
+    0.22
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.3,
+    -257.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    0.75,
+    -257.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    3.15,
+    1.2,
+    -257.4
+   ],
+   "turn": [
+    -0.0,
+    143.1301023541561,
+    0
+   ],
+   "scale": [
+    0.1,
+    0.1,
+    3.5000000000000093
+   ],
+   "color": [
+    0.36,
+    0.31,
+    0.26
+   ]
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -3.6,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -5.8,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -8.0,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -10.2,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -12.4,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    -14.6,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    3.6,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    5.8,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    8.0,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    10.2,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    12.4,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-fence-wood-straight",
+   "pos": [
+    14.6,
+    0.05,
+    -258.1
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2
+  },
+  {
+   "model": "museum/wooden-bicycle",
+   "pos": [
+    -3.4,
+    0.0,
+    -255.5
+   ],
+   "turn": [
+    0,
+    84,
+    0
+   ],
+   "scale": 2.3,
+   "detail": "high",
+   "tint": [
+    1.3,
+    1.25,
+    1.1
+   ]
+  },
+  {
+   "model": "kaykit/city-builder-bits-bench",
+   "pos": [
+    4.4,
+    0.0,
+    -247.0
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/city-builder-bits-streetlight",
+   "pos": [
+    3.0,
+    0.0,
+    -245.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 4.8
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    1.95,
+    4.28,
+    -245.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.12,
+    0.3
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "glow": 1.3,
+   "texture": "blank"
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -7.29,
+    -0.1,
+    -252.29
+   ],
+   "turn": [
+    0,
+    257.7868666572835,
+    0
+   ],
+   "scale": [
+    7.110136331680716,
+    7.110136331680716,
+    7.110136331680716
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    12.32,
+    -0.1,
+    -243.03
+   ],
+   "turn": [
+    0,
+    9.571584408334996,
+    0
+   ],
+   "scale": [
+    7.6729505161950495,
+    7.6729505161950495,
+    7.6729505161950495
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    8.88,
+    -0.1,
+    -271.65
+   ],
+   "turn": [
+    0,
+    299.0237173096525,
+    0
+   ],
+   "scale": [
+    4.022504202717572,
+    4.022504202717572,
+    4.022504202717572
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.87,
+    -0.1,
+    -245.75
+   ],
+   "turn": [
+    0,
+    253.92013365220336,
+    0
+   ],
+   "scale": [
+    5.262413959913093,
+    5.262413959913093,
+    5.262413959913093
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    10.93,
+    -0.1,
+    -263.93
+   ],
+   "turn": [
+    0,
+    355.5866688820476,
+    0
+   ],
+   "scale": [
+    7.130363661312526,
+    7.130363661312526,
+    7.130363661312526
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  },
+  {
+   "model": "shape/dendrite",
+   "pos": [
+    -12.89,
+    -0.1,
+    -242.22
+   ],
+   "turn": [
+    0,
+    254.95448907714209,
+    0
+   ],
+   "scale": [
+    7.651240207135672,
+    7.651240207135672,
+    7.651240207135672
+   ],
+   "color": [
+    0.24,
+    0.23,
+    0.24
+   ]
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    1.95,
+    4.0,
+    35.0
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "radius": 12,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    1.95,
+    4.0,
+    -5.0
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "radius": 12,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    1.95,
+    4.0,
+    -45.0
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "radius": 12,
+   "strength": 1.0,
+   "flicker": true
+  },
+  {
+   "pos": [
+    1.95,
+    4.0,
+    -85.0
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "radius": 12,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    1.95,
+    4.0,
+    -125.0
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "radius": 12,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    1.95,
+    4.0,
+    -165.0
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "radius": 12,
+   "strength": 1.0,
+   "flicker": true
+  },
+  {
+   "pos": [
+    1.95,
+    4.0,
+    -205.0
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "radius": 12,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    1.95,
+    4.0,
+    -245.0
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.62
+   ],
+   "radius": 12,
+   "strength": 1.0,
+   "flicker": false
+  }
+ ],
+ "scatter": [],
+ "look": {
+  "fog_color": [
+   0.64,
+   0.66,
+   0.66
+  ],
+  "fog_range": [
+   5,
+   36
+  ],
+  "ambient": [
+   0.46,
+   0.47,
+   0.48
+  ],
+  "sun_color": [
+   0.24,
+   0.24,
+   0.22
+  ],
+  "sun_height": 50,
+  "sun_angle": 0,
+  "flicker": 0.4,
+  "zenith": [
+   0.5,
+   0.53,
+   0.56
+  ],
+  "stars": 0,
+  "effects": {
+   "dither": 1.3
+  }
+ },
+ "camera": {
+  "path": [
+   [
+    -0.15742491222235724,
+    1.8,
+    50,
+    -1.2,
+    1.3,
+    28
+   ],
+   [
+    -0.005310785574242326,
+    1.8,
+    22,
+    -1.2,
+    1.3,
+    0
+   ],
+   [
+    0.1676492989193555,
+    1.8,
+    -6,
+    -1.2,
+    1.3,
+    -28
+   ],
+   [
+    -0.3174496116720143,
+    1.8,
+    -34,
+    -1.2,
+    1.3,
+    -56
+   ],
+   [
+    0.44350841798953367,
+    1.8,
+    -62,
+    -1.2,
+    1.3,
+    -84
+   ],
+   [
+    -0.5363979981603347,
+    1.8,
+    -90,
+    -1.2,
+    1.3,
+    -112
+   ],
+   [
+    0.5891713014264501,
+    1.8,
+    -118,
+    -1.2,
+    1.3,
+    -140
+   ],
+   [
+    -0.5978815038730643,
+    1.8,
+    -146,
+    -1.2,
+    1.3,
+    -168
+   ],
+   [
+    0.5618771845507279,
+    1.8,
+    -174,
+    -1.2,
+    1.3,
+    -196
+   ],
+   [
+    -0.4838510441194982,
+    1.8,
+    -202,
+    -1.2,
+    1.3,
+    -224
+   ],
+   [
+    0.36963852243201867,
+    1.8,
+    -230,
+    -1.2,
+    1.3,
+    -252
+   ],
+   [
+    -0.4838510441194982,
+    1.8,
+    -202,
+    -1.2,
+    1.3,
+    -224
+   ],
+   [
+    0.5618771845507279,
+    1.8,
+    -174,
+    -1.2,
+    1.3,
+    -196
+   ],
+   [
+    -0.5978815038730643,
+    1.8,
+    -146,
+    -1.2,
+    1.3,
+    -168
+   ],
+   [
+    0.5891713014264501,
+    1.8,
+    -118,
+    -1.2,
+    1.3,
+    -140
+   ],
+   [
+    -0.5363979981603347,
+    1.8,
+    -90,
+    -1.2,
+    1.3,
+    -112
+   ],
+   [
+    0.44350841798953367,
+    1.8,
+    -62,
+    -1.2,
+    1.3,
+    -84
+   ],
+   [
+    -0.3174496116720143,
+    1.8,
+    -34,
+    -1.2,
+    1.3,
+    -56
+   ],
+   [
+    0.1676492989193555,
+    1.8,
+    -6,
+    -1.2,
+    1.3,
+    -28
+   ],
+   [
+    -0.005310785574242326,
+    1.8,
+    22,
+    -1.2,
+    1.3,
+    0
+   ]
+  ],
+  "seconds": 140,
+  "orbit": {
+   "center": [
+    0,
+    1.5,
+    0
+   ],
+   "radius": 14,
+   "height": 5
+  }
+ },
+ "walk": {
+  "spawn": [
+   -0.6,
+   32,
+   0
+  ],
+  "params": {
+   "eyeheight": 1.65,
+   "movespeed": 3,
+   "sprintmult": 3,
+   "jumpheight": 1.25,
+   "gravity": 15
+  }
+ }
+}

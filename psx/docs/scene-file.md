@@ -69,7 +69,7 @@ digits, `-` or `_`, and restart the editor. Pictures are cropped square and redu
 - On a shape: `"texture": "moon"`, and `"repeat": [across, up, deep]` for box, column, sphere, dome, ring and tube. `color` multiplies the picture.
 - On the ground: `"texture"` replaces the pattern, once per tile.
 
-More shapes: `knot`, `mobius`, `helix`, `attractor` (Lorenz), `sponge` (Menger) `spiral` (a climbable stair), `lattice` (a hollow cage), `buckyball`, `dendrite` (a branching cell or bare tree) and `gyroid` (one repeat; place copies side by side at the same size and they join).
+More shapes: `knot`, `mobius`, `helix`, `attractor` (Lorenz), `sponge` (Menger) `spiral` (a climbable stair), `lattice` (a hollow cage), `buckyball`, `dendrite` (a branching cell or bare tree), `grass` (a tuft, for scattering) and `gyroid` (one repeat; place copies side by side at the same size and they join).
 `walk.spawn` takes an optional fourth number, the height to start at: `[x, z, turn, height]`.
 
 ## Your own models
