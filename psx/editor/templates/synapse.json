@@ -1106,7 +1106,7 @@
    "glow": 0.06
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     0.0,
     17.0,
@@ -1127,7 +1127,7 @@
    "glow": 0.1
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     5.67,
     0.0,
@@ -1148,7 +1148,7 @@
    "glow": 0.1
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     -10.76,
     17.0,
@@ -1169,7 +1169,7 @@
    "glow": 0.1
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     10.48,
     0.0,
@@ -1190,7 +1190,7 @@
    "glow": 0.1
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     -2.72,
     17.0,
@@ -1211,7 +1211,7 @@
    "glow": 0.1
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     8.65,
     17.0,
@@ -1232,7 +1232,7 @@
    "glow": 0.1
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     10.52,
     0.0,
@@ -1253,7 +1253,7 @@
    "glow": 0.1
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     -27.17,
     17.0,
@@ -1274,7 +1274,7 @@
    "glow": 0.1
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     30.92,
     0.0,
@@ -1295,7 +1295,7 @@
    "glow": 0.1
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     -17.46,
     17.0,

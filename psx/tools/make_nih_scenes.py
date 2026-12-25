@@ -5,7 +5,7 @@ import numpy as np
 from scene_kit import *
 from scene_kit import lit as sh
 
-X = 'mine/nih-'; polar = lambda a, r: (float(r*np.sin(a)), float(r*np.cos(a)))
+X = 'museum/nih-'; polar = lambda a, r: (float(r*np.sin(a)), float(r*np.cos(a)))
 
 # 1 --- inside an empty virus shell, daylight coming through the gaps
 I, L = [obj(X + 'hpv-capsid', 0, -17, 0, 52, [0, 0, 0], detail='max', tint=[.66, .62, .6])], []

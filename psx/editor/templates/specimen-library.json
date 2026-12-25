@@ -241,7 +241,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-heart",
+   "model": "museum/nih-heart",
    "pos": [
     4.6,
     1.1,
@@ -420,7 +420,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-caffeine",
+   "model": "museum/nih-caffeine",
    "pos": [
     -4.6,
     1.1,
@@ -599,7 +599,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-brain",
+   "model": "museum/nih-brain",
    "pos": [
     4.6,
     1.1,
@@ -779,7 +779,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -4.6,
     1.1,
@@ -958,7 +958,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-lungs",
+   "model": "museum/nih-lungs",
    "pos": [
     4.6,
     1.1,
@@ -1137,7 +1137,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-gfp",
+   "model": "museum/nih-gfp",
    "pos": [
     -4.6,
     1.1,
@@ -1316,7 +1316,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-eye",
+   "model": "museum/nih-eye",
    "pos": [
     4.6,
     1.1,
@@ -1495,7 +1495,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-polio-capsid",
+   "model": "museum/nih-polio-capsid",
    "pos": [
     -4.6,
     1.1,
@@ -1679,7 +1679,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-kidney",
+   "model": "museum/nih-kidney",
    "pos": [
     4.6,
     1.1,
@@ -1859,7 +1859,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-neuron",
+   "model": "museum/nih-neuron",
    "pos": [
     -4.6,
     1.1,
@@ -2043,7 +2043,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-liver",
+   "model": "museum/nih-liver",
    "pos": [
     4.6,
     1.1,
@@ -2227,7 +2227,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-hpv-capsid",
+   "model": "museum/nih-hpv-capsid",
    "pos": [
     -4.6,
     1.1,
@@ -2406,7 +2406,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-bronchus",
+   "model": "museum/nih-bronchus",
    "pos": [
     4.6,
     1.1,
@@ -2585,7 +2585,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-pembrolizumab",
+   "model": "museum/nih-pembrolizumab",
    "pos": [
     -4.6,
     1.1,

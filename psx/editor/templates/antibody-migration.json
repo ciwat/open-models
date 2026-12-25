@@ -25,7 +25,7 @@
  },
  "items": [
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -41.45,
     17.21,
@@ -45,7 +45,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -35.49,
     17.94,
@@ -65,7 +65,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -29.54,
     16.35,
@@ -85,7 +85,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -24.83,
     16.1,
@@ -105,7 +105,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -17.67,
     16.87,
@@ -125,7 +125,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -12.76,
     16.67,
@@ -145,7 +145,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -5.94,
     17.62,
@@ -165,7 +165,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -0.74,
     17.05,
@@ -185,7 +185,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     2.83,
     18.4,
@@ -205,7 +205,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     6.31,
     17.48,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     9.76,
     16.68,
@@ -245,7 +245,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     13.39,
     17.8,
@@ -265,7 +265,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     15.78,
     16.93,
@@ -285,7 +285,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     19.12,
     18.07,
@@ -305,7 +305,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     22.37,
     16.22,
@@ -325,7 +325,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -77.44,
     25.47,
@@ -345,7 +345,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -70.96,
     25.24,
@@ -365,7 +365,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -62.85,
     26.57,
@@ -385,7 +385,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -55.82,
     24.86,
@@ -405,7 +405,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -48.45,
     24.26,
@@ -425,7 +425,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -41.18,
     24.59,
@@ -445,7 +445,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -35.28,
     25.59,
@@ -465,7 +465,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -30.0,
     23.92,
@@ -485,7 +485,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -26.24,
     24.32,
@@ -505,7 +505,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -22.6,
     24.11,
@@ -525,7 +525,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -18.71,
     24.77,
@@ -545,7 +545,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -15.2,
     24.44,
@@ -565,7 +565,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -9.6,
     23.98,
@@ -585,7 +585,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     -2.91,
     22.05,
@@ -605,7 +605,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     3.02,
     21.15,
@@ -625,7 +625,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     10.0,
     21.64,
@@ -645,7 +645,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     17.55,
     22.48,
@@ -665,7 +665,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     24.0,
     21.9,
@@ -685,7 +685,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     29.73,
     23.06,
@@ -705,7 +705,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     34.7,
     23.04,
@@ -725,7 +725,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     37.13,
     22.59,
@@ -745,7 +745,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     40.56,
     22.03,
@@ -765,7 +765,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     43.29,
     22.35,
@@ -785,7 +785,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     47.25,
     21.38,
@@ -805,7 +805,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     0.85,
     29.03,
@@ -825,7 +825,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     4.95,
     30.52,
@@ -845,7 +845,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     10.8,
     28.46,
@@ -865,7 +865,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     17.21,
     30.03,
@@ -885,7 +885,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     22.03,
     29.96,
@@ -905,7 +905,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     24.41,
     30.36,
@@ -925,7 +925,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     28.06,
     29.07,
@@ -945,7 +945,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     31.33,
     28.17,
@@ -965,7 +965,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     33.97,
     29.88,
@@ -985,7 +985,7 @@
    ]
   },
   {
-   "model": "mine/nih-antibody",
+   "model": "museum/nih-antibody",
    "pos": [
     2.4,
     -0.25,

@@ -255,7 +255,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-heart",
+   "model": "museum/nih-heart",
    "pos": [
     -6.8,
     1.35,
@@ -501,7 +501,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-brain",
+   "model": "museum/nih-brain",
    "pos": [
     6.8,
     1.35,
@@ -773,7 +773,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-kidney",
+   "model": "museum/nih-kidney",
    "pos": [
     -6.8,
     1.35,
@@ -1020,7 +1020,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-lungs",
+   "model": "museum/nih-lungs",
    "pos": [
     6.8,
     1.35,
@@ -1290,7 +1290,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-eye",
+   "model": "museum/nih-eye",
    "pos": [
     -6.8,
     1.35,
@@ -1536,7 +1536,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-liver",
+   "model": "museum/nih-liver",
    "pos": [
     6.8,
     1.35,
@@ -1812,7 +1812,7 @@
    "texture": "blank"
   },
   {
-   "model": "mine/nih-bronchus",
+   "model": "museum/nih-bronchus",
    "pos": [
     -6.8,
     1.35,
@@ -2382,7 +2382,7 @@
    ]
   },
   {
-   "model": "mine/nih-heart",
+   "model": "museum/nih-heart",
    "pos": [
     0.0,
     0.7,

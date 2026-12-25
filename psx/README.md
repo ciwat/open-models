@@ -40,6 +40,8 @@ There are 37 smaller themed templates too, from `treasure-vault` to `empty-pool`
 `tools/make_scenes.py`, `tools/make_quiet_scenes.py` and `tools/make_strange_scenes.py`, and their pictures by `tools/make_textures.py`.
 
 **NIH 3D scenes:** `capsid-cathedral`, `ward-at-night`, `protein-forest`, `synapse`, `airway`, `antibody-migration`, `specimen-library` and `the-fold`
+Here in open-models the NIH 3D models are already in the library, so those scenes load without fetching anything. The fetch script is only for getting the originals.
+
 need `python tools/fetch_nih.py` first (about 515 MB, public domain and CC-BY). The first conversion of each big model takes up to a minute.
 
 **Museum scans:** [docs/museum-scenes.md](docs/museum-scenes.md) plans 53 scenes. `python tools/fetch_museums.py find` looks up their models on Sketchfab
