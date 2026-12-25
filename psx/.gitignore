@@ -4,3 +4,9 @@ __pycache__/
 models/*
 !models/README.md
 /museum-picks.*
+# what the tools build: about 1 GB with every scene. The demo scenes are already in Git and stay there
+/max/psx_*.jxf
+/max/psx_*.png
+/max/psx_*.json
+/max/psx_*_credits.txt
+/max/psx_performance.csv

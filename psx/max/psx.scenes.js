@@ -3,10 +3,12 @@
 //      scene <name> also plays scenes made in the scene editor (psx_<name>_scene.json) | scenes = fill the menu
 //      step = new texture scramble | tempo <bpm> = step by itself on every beat, 0 = off
 //      walk 1|0 = walk around with [v8 psx.walk.js], or follow the guided camera
+//      keep <name> = keep that scene loaded beside the others, so going back to it is quick (needs outlet 10)
 //      set <param> <values> = override any psx.material param until "clear"
 // out: 0 material  1 sky  2 jit.gl.camera  3 world matrix  4 mover matrix  5 mover mesh  6 texture  7 sky mesh  8 psx.walk.js  9 scene menu
+//      10 kept scene: hubgeo, hubtex, hubon, mainon + a message
 autowatch = 1;
-outlets = 10;
+outlets = 11;
 
 var walking = 0, view = { pos: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], fwd: [0, 0, -1], tanfov: [0.829, 0.466], lap: 0 };
 var seed = 0, bpm = 0, beat = 0;
@@ -186,6 +188,21 @@ function effects(e) {
     if (w !== 1) out.snap = [320 / w, 180 / w];
     return out;
 }
+// a stitched map: the light and sky of the areas round this place, the nearest counting most
+function blend(areas, at) {
+    var out = {}, sum = 0, i, k, n;
+    for (i = 0; i < areas.length; i++) {
+        var a = areas[i], x = at[0] - a.at[0], z = at[2] - a.at[1], w = Math.exp(-(x * x + z * z) / 14000) + 1e-9;
+        sum += w;
+        for (k in a.look) {
+            var v = [].concat(a.look[k]);
+            out[k] = out[k] || v.map(function () { return 0; });
+            for (n = 0; n < v.length; n++) out[k][n] += v[n] * w;
+        }
+    }
+    for (k in out) for (n = 0; n < out[k].length; n++) out[k][n] /= sum;
+    return out;
+}
 function custom(s) {                    // scene file -> an entry like those in SCENES
     var k = s.look, m = s.mover, home = m ? s.items[m.item].pos : [0, -999, 0], c = s.camera || {}, path = c.path || [];
     var seconds = c.seconds || 40, o = c.orbit || { center: [0, 1.5, 0], radius: 10, height: 3 };
@@ -213,7 +230,7 @@ function custom(s) {                    // scene file -> an entry like those in 
                 if (l && l.radius > 0) lights.push([p[0], p[1] + 0.5, p[2], l.radius].concat(l.color));
             }
             var params = fx.drift ? { scramble_shift: [(t * fx.drift) % 1, (t * fx.drift * 0.37) % 1] } : null;
-            return { eye: eye, position: p, rotate: [0, turn, 0], lights: lights, params: params };
+            return { eye: eye, position: p, rotate: [0, turn, 0], lights: lights, params: params, look: k.areas ? blend(k.areas, walking ? view.pos : eye) : null };
         }
     };
 }
@@ -263,12 +280,20 @@ function reload() {
     var xy = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
     for (var i = 0; i < 6; i++) quad.setcell1d(i, xy[i][0], xy[i][1], 0);
     outlet(7, "jit_matrix", quad.name);
+    if (kept) { outlet(10, "hubon", "enable", current == kept ? 1 : 0); outlet(10, "mainon", "enable", current == kept ? 0 : 1); }
+    if (kept && current == kept) {
+        if (!keptready) { outlet(10, "hubtex", "read", "psx_" + kept + ".png"); outlet(10, "hubgeo", "read", "psx_" + kept + ".jxf"); outlet(10, "hubgeo", "bang"); }
+        keptready = 1;
+    } else {
+        outlet(3, "read", "psx_" + current + ".jxf"); outlet(3, "bang");
+    }
     outlet(6, "read", "psx_" + current + ".png");
-    outlet(3, "read", "psx_" + current + ".jxf"); outlet(3, "bang");
     outlet(4, "read", "psx_" + current + "_mover.jxf"); outlet(4, "bang");
     camera();
     params();
 }
+var kept = "", keptready = 0;
+function keep(name) { kept = name || ""; keptready = 0; }
 function reset() { clock = 0; last = Date.now(); }
 function speed(v) { rate = v; }
 function step() { seed = (seed + 1) % 65536; send(0, "scramble_seed", [seed]); }
@@ -296,6 +321,9 @@ function bang() {
 function frame(t) {
     var f = SCENES[current].frame(t), e = f.eye, i;
     send(0, "time", [t]);
+    if (f.look) for (var m in f.look) if (!overrides[m]) {
+        if (m == "zenith" || m == "stars") send(1, m, f.look[m]); else apply(m, f.look[m]);
+    }
     if (f.params) for (var n in f.params) if (!overrides[n]) send(0, n, f.params[n]);
     for (i = 0; i < 4; i++) {
         var l = f.lights[i] || [0, 0, 0, 1, 0, 0, 0];

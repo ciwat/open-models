@@ -4,6 +4,8 @@
 //   streets that repeat without a hitch.
 //   walkscene <name> [0|1]   load psx_<name>_walk.json and go to its start; 0 = load but stay off
 //   jump, respawn, shift x y z (move the camera and its history: no cut, speed kept)
+//   gatespot [reach]         find a clear, reachable place about that far from the start (outlet 2: gate x y z yaw)
+//   keep <name>              keep that scene's walking data in memory
 //   Extra signals: air (0|1), lap (times round a repeating street)
 //   Extra reports from outlet 2: step walk|run, jump, land <speed>   (use them for sounds)
 //   Extra params: see "jumping and head bob" below
@@ -296,18 +298,20 @@ function viewpoint() {
 // Data comes from tools/psx_bake.py: a height grid for the ground, plus solid spans [bottom, top]
 // in a grid of cells for everything standing on it.
 function walkscene(name, on) {
-    const text = readfile("psx_" + name + "_walk.json");
-    scenedata = null;
+    const text = name === kept && keptdata ? "" : readfile("psx_" + name + "_walk.json");
+    scenedata = name === kept ? keptdata : null;
     if (text) scenedata = JSON.parse(text);
-    else error("psx.walk: psx_" + name + "_walk.json not found, using a flat floor\n");
+    else if (!scenedata) error("psx.walk: psx_" + name + "_walk.json not found, using a flat floor\n");
     const s = scenedata;
     if (s) {
-        s.cells = new Map();
-        for (let i = 0; i < s.spans.length; i += 3) {
+        const ready = !!s.cells;
+        if (!ready) s.cells = new Map();
+        if (!ready) for (let i = 0; i < s.spans.length; i += 3) {
             const key = s.spans[i];
             if (!s.cells.has(key)) s.cells.set(key, []);
             s.cells.get(key).push([s.spans[i + 1] / 100, s.spans[i + 2] / 100]);
         }
+        if (name === kept) keptdata = s;
         params.maxslope = 0;
         for (const k of Object.keys(s.params)) if (k in params) params[k] = s.params[k];
         limits = s.bounds.slice();
@@ -316,6 +320,53 @@ function walkscene(name, on) {
     } else limits = null;
     respawn();
     enable(on === undefined ? 1 : on);
+}
+let kept = "", keptdata = null;
+function keep(name) { kept = name || ""; keptdata = null; }
+
+// Where to put a way out of this scene: walk outwards from the start in small steps, as the body would,
+// and take the furthest open place within reach. Reports "gate x y z yaw", with yaw facing back along the way.
+function gatespot(reach) {
+    const far = reach || 24, size = 0.7, step = params.stepheight, tall = params.eyeheight + params.headroom;
+    const start = scenedata ? scenedata.spawn : [0, 0], body = params.bodyradius, x0 = start[0], z0 = start[1];
+    const stand = (x, z, y) => {                                  // the floor here when coming from height y, or null
+        if (!free(x, z)) return null;
+        const t = terrain(x, z);
+        if (t > y + step) return null;
+        if (params.maxslope > 0 && Math.hypot(terrain(x + 0.6, z) - terrain(x - 0.6, z), terrain(x, z + 0.6) - terrain(x, z - 0.6)) / 1.2 > params.maxslope) return null;
+        const f = floorat(x, z, y + step);
+        if (y - f > 1.2) return null;                             // down a drop there may be no way back
+        return touching(x, z, (lo, hi) => hi > Math.max(f, y) + step && lo < Math.max(f, y) + tall) ? null : f;
+    };
+    const open = (x, z, y) => {                                   // room for the gate, on level ground
+        params.bodyradius = 0.95;
+        let bad = !free(x, z) || touching(x, z, (lo, hi) => hi > y + step && lo < y + 2.5);
+        params.bodyradius = body;
+        for (const [a, b] of [[0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]]) bad = bad || Math.abs(floorat(x + a, z + b, y + step) - y) > 0.4;
+        return !bad;
+    };
+    const first = floorat(x0, z0, (start[3] !== undefined ? start[3] : terrain(x0, z0)) + step), seen = new Set(["0,0"]);
+    let list = [{ i: 0, j: 0, y: first, d: 0, from: null }], best = null, last = list[0];
+    for (let n = 0; n < list.length && n < 9000; n++) {
+        const c = list[n], x = x0 + c.i * size, z = z0 + c.j * size;
+        last = c;
+        const away = Math.hypot(x - x0, z - z0);
+        if (away > 3 && (!best || away > best.away + 0.5) && open(x, z, c.y)) best = { away, x, z, y: c.y, from: c.from };
+        if (c.d >= far) continue;
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const key = (c.i + a) + "," + (c.j + b);
+            if (seen.has(key)) continue;
+            const y = stand(x + a * size, z + b * size, c.y);
+            if (y === null) continue;
+            seen.add(key);
+            list.push({ i: c.i + a, j: c.j + b, y, d: c.d + size, from: c });
+        }
+    }
+    if (!best) best = { x: x0 + last.i * size, z: z0 + last.j * size, y: last.y, from: last.from, away: Math.hypot(last.i, last.j) * size };
+    let back = best.from;                                         // look a few steps back, or the gate would only ever face along x or z
+    for (let i = 0; i < 6 && back && back.from; i++) back = back.from;
+    const bx = back ? x0 + back.i * size : x0, bz = back ? z0 + back.j * size : z0;
+    outlet(1, "gate", best.x, best.y, best.z, Math.atan2(bx - best.x, bz - best.z) * 180 / Math.PI);
 }
 function readfile(name) {
     const f = new File(name, "read");

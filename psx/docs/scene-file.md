@@ -52,6 +52,13 @@ The six large templates in `editor/templates/` are written by `python tools/make
 Run `python tools/make_worlds.py 5` for a different set of maps; things placed by hand move with the land's height,
 but it is worth walking the result to check nothing landed somewhere awkward.
 
+## Stitched maps and gates
+
+The ground shape `stitched` joins several landforms: `regions` is a list of `{"name", "at": [x, z], "half": [x, z], "lift", "ground": {...}}`, blended over `seam` units
+where they meet. Its own `pads` and `paths` lie over all of them; a path with a `floor` never goes lower than that, so it crosses water as a causeway.
+`look.areas` (`{"at": [x, z], "look": {...}}`) changes fog, sky and light from place to place, and a scatter rule with `box: [min x, min z, max x, max z]` stays inside it.
+`portals` lists the gates that `psx.overworld.js` uses: `name`, `title`, `pos`, `turn`, `radius` and the `scenes` behind it. `tools/make_overworld.py` writes all of this.
+
 ## Effects and new shapes
 
 `look.effects` sets per-scene effects, all optional: `silhouette` (0 to 1, surfaces go black), `scramble` (0 to 1) with

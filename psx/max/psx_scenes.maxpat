@@ -126,8 +126,9 @@
      "id": "js",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 10,
+     "numoutlets": 11,
      "outlettype": [
+      "",
       "",
       "",
       "",

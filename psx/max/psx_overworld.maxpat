@@ -1,0 +1,2699 @@
+{
+ "patcher": {
+  "fileversion": 1,
+  "appversion": {
+   "major": 9,
+   "minor": 0,
+   "revision": 0,
+   "architecture": "x64",
+   "modernui": 1
+  },
+  "classnamespace": "box",
+  "rect": [
+   60.0,
+   80.0,
+   1320.0,
+   900.0
+  ],
+  "boxes": [
+   {
+    "box": {
+     "id": "tog",
+     "maxclass": "toggle",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      "int"
+     ],
+     "patching_rect": [
+      20.0,
+      64.0,
+      24.0,
+      24.0
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "en",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      50.0,
+      65.0,
+      90.0,
+      22.0
+     ],
+     "text": "prepend enable"
+    }
+   },
+   {
+    "box": {
+     "id": "w",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 3,
+     "outlettype": [
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      110.0,
+      330.0,
+      22.0
+     ],
+     "text": "jit.world psx @fps 60 @size 1280 720"
+    }
+   },
+   {
+    "box": {
+     "id": "js",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 11,
+     "outlettype": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      440.0,
+      960.0,
+      22.0
+     ],
+     "text": "js psx.scenes.js"
+    }
+   },
+   {
+    "box": {
+     "id": "mat",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      550.0,
+      330.0,
+      22.0
+     ],
+     "text": "jit.gl.shader psxnode @name psxmat @file psx.material.jxs"
+    }
+   },
+   {
+    "box": {
+     "id": "skm",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      360.0,
+      550.0,
+      300.0,
+      22.0
+     ],
+     "text": "jit.gl.shader psxnode @name psxsky @file psx.sky.jxs"
+    }
+   },
+   {
+    "box": {
+     "id": "cam",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 3,
+     "outlettype": [
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      670.0,
+      550.0,
+      310.0,
+      22.0
+     ],
+     "text": "jit.gl.camera psxnode @tripod 0 @locklook 1 @lens_angle 50"
+    }
+   },
+   {
+    "box": {
+     "id": "g1",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      595.0,
+      120.0,
+      22.0
+     ],
+     "text": "jit.matrix @adapt 1"
+    }
+   },
+   {
+    "box": {
+     "id": "m1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      435.0,
+      110.0,
+      45.0,
+      22.0
+     ],
+     "text": "home",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "g2",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      665.0,
+      120.0,
+      22.0
+     ],
+     "text": "jit.matrix @adapt 1"
+    }
+   },
+   {
+    "box": {
+     "id": "m2",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      490.0,
+      110.0,
+      45.0,
+      22.0
+     ],
+     "text": "next",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "tx",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      670.0,
+      625.0,
+      370.0,
+      22.0
+     ],
+     "text": "jit.gl.texture psxnode @name psxpage @rectangle 0 @filter nearest"
+    }
+   },
+   {
+    "box": {
+     "id": "m3",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      545.0,
+      110.0,
+      55.0,
+      22.0
+     ],
+     "text": "test 6",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "c5",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      20.0,
+      780.0,
+      440.0,
+      22.0
+     ],
+     "text": "Low-res target, then nearest-neighbour upscale to the window"
+    }
+   },
+   {
+    "box": {
+     "id": "node",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 3,
+     "outlettype": [
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      805.0,
+      430.0,
+      22.0
+     ],
+     "text": "jit.gl.node psx @name psxnode @capture 1 @adapt 0 @dim 320 180"
+    }
+   },
+   {
+    "box": {
+     "id": "low",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      840.0,
+      330.0,
+      22.0
+     ],
+     "text": "jit.gl.texture psx @name psxlow @filter nearest"
+    }
+   },
+   {
+    "box": {
+     "id": "lay",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      875.0,
+      130.0,
+      22.0
+     ],
+     "text": "jit.gl.layer psx"
+    }
+   },
+   {
+    "box": {
+     "id": "c6",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      500.0,
+      780.0,
+      400.0,
+      22.0
+     ],
+     "text": "Resolution (exact fractions of 720p)"
+    }
+   },
+   {
+    "box": {
+     "id": "r0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      500.0,
+      805.0,
+      100.0,
+      22.0
+     ],
+     "text": "dim 320 180"
+    }
+   },
+   {
+    "box": {
+     "id": "q0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      500.0,
+      840.0,
+      100.0,
+      22.0
+     ],
+     "text": "set snap 320 180"
+    }
+   },
+   {
+    "box": {
+     "id": "t0",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      500.0,
+      870.0,
+      40.0,
+      22.0
+     ],
+     "text": "t b"
+    }
+   },
+   {
+    "box": {
+     "id": "r1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      610.0,
+      805.0,
+      100.0,
+      22.0
+     ],
+     "text": "dim 640 360"
+    }
+   },
+   {
+    "box": {
+     "id": "q1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      610.0,
+      840.0,
+      100.0,
+      22.0
+     ],
+     "text": "set snap 640 360"
+    }
+   },
+   {
+    "box": {
+     "id": "t1",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      610.0,
+      870.0,
+      40.0,
+      22.0
+     ],
+     "text": "t b"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-kd",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 4,
+     "outlettype": [
+      "",
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      210.0,
+      963.0,
+      50.0,
+      22.0
+     ],
+     "text": "key"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-ku",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 4,
+     "outlettype": [
+      "",
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      335.0,
+      963.0,
+      50.0,
+      22.0
+     ],
+     "text": "keyup"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-md",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 5,
+     "outlettype": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      450.0,
+      963.0,
+      80.0,
+      22.0
+     ],
+     "text": "modifiers 20"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-pd",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      210.0,
+      997.0,
+      110.0,
+      22.0
+     ],
+     "text": "prepend keydown"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-pu",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      335.0,
+      997.0,
+      100.0,
+      22.0
+     ],
+     "text": "prepend keyup"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-ch",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 3,
+     "outlettype": [
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      450.0,
+      997.0,
+      55.0,
+      22.0
+     ],
+     "text": "change"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-psp",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      515.0,
+      997.0,
+      100.0,
+      22.0
+     ],
+     "text": "prepend sprint"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-w2",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      640.0,
+      939.0,
+      70.0,
+      22.0
+     ],
+     "text": "Head bob"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-bb",
+     "maxclass": "flonum",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "bang"
+     ],
+     "patching_rect": [
+      710.0,
+      935.0,
+      55.0,
+      22.0
+     ],
+     "format": 6,
+     "minimum": 0.0,
+     "maximum": 4.0,
+     "parameter_enable": 0
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-pbb",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      640.0,
+      965.0,
+      80.0,
+      22.0
+     ],
+     "text": "prepend bob"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-w3",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      790.0,
+      939.0,
+      110.0,
+      22.0
+     ],
+     "text": "look without drag"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-il",
+     "maxclass": "toggle",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      "int"
+     ],
+     "patching_rect": [
+      900.0,
+      935.0,
+      24.0,
+      24.0
+     ],
+     "parameter_enable": 0
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-pil",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      790.0,
+      965.0,
+      110.0,
+      22.0
+     ],
+     "text": "prepend idlelook"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-rsp",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      930.0,
+      965.0,
+      60.0,
+      22.0
+     ],
+     "text": "respawn"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-m1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1000.0,
+      965.0,
+      65.0,
+      22.0
+     ],
+     "text": "mode fly"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-m2",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1075.0,
+      965.0,
+      75.0,
+      22.0
+     ],
+     "text": "mode walk"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-wk",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 3,
+     "outlettype": [
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      1045.0,
+      700.0,
+      22.0
+     ],
+     "text": "v8 psx.walk.js"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-hra",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      700.0,
+      1080.0,
+      65.0,
+      22.0
+     ],
+     "text": "route scn"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-hrb",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      775.0,
+      1080.0,
+      80.0,
+      22.0
+     ],
+     "text": "route param"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-lb2",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      900.0,
+      1015.0,
+      60.0,
+      22.0
+     ],
+     "text": "loadbang"
+    }
+   },
+   {
+    "box": {
+     "id": "wlk-sw",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      975.0,
+      1015.0,
+      300.0,
+      22.0
+     ],
+     "text": "sendwindow idlemouse 1, sendwindow mousewheel 1"
+    }
+   },
+   {
+    "box": {
+     "id": "t0a",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      20.0,
+      12.0,
+      900.0,
+      22.0
+     ],
+     "text": "THE OVERWORLD: six large maps in one, with gates to all the other scenes. First run  python tools/build_overworld.py"
+    }
+   },
+   {
+    "box": {
+     "id": "t1a",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      20.0,
+      34.0,
+      1150.0,
+      22.0
+     ],
+     "text": "1. Click the toggle.   2. Click in the render window.   WASD or arrows walk, drag looks, space jumps, shift runs, F = back to the start of the scene, N = next scene, O = back to the overworld."
+    }
+   },
+   {
+    "box": {
+     "id": "hud",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      150.0,
+      62.0,
+      800.0,
+      30.0
+     ],
+     "text": "Click the toggle to start",
+     "fontsize": 18.0
+    }
+   },
+   {
+    "box": {
+     "id": "tb",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 3,
+     "patching_rect": [
+      20.0,
+      145.0,
+      60.0,
+      22.0
+     ],
+     "text": "t b b b",
+     "outlettype": [
+      "",
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "ow",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 5,
+     "patching_rect": [
+      20.0,
+      330.0,
+      560.0,
+      22.0
+     ],
+     "text": "js psx.overworld.js",
+     "outlettype": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "m0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      380.0,
+      110.0,
+      45.0,
+      22.0
+     ],
+     "text": "start",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "m4",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      610.0,
+      110.0,
+      40.0,
+      22.0
+     ],
+     "text": "stop",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "n1",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      665.0,
+      110.0,
+      460.0,
+      22.0
+     ],
+     "text": "test = every built scene for 6 seconds each, timed into psx_performance.csv"
+    }
+   },
+   {
+    "box": {
+     "id": "n2",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      380.0,
+      145.0,
+      100.0,
+      22.0
+     ],
+     "text": "Scenes per trip"
+    }
+   },
+   {
+    "box": {
+     "id": "st",
+     "maxclass": "number",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      480.0,
+      145.0,
+      50.0,
+      22.0
+     ],
+     "outlettype": [
+      "",
+      ""
+     ],
+     "parameter_enable": 0,
+     "minimum": 1
+    }
+   },
+   {
+    "box": {
+     "id": "pst",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      540.0,
+      145.0,
+      90.0,
+      22.0
+     ],
+     "text": "prepend stops",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "n3",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      650.0,
+      145.0,
+      140.0,
+      22.0
+     ],
+     "text": "Seed (0 = always new)"
+    }
+   },
+   {
+    "box": {
+     "id": "sd",
+     "maxclass": "number",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      790.0,
+      145.0,
+      60.0,
+      22.0
+     ],
+     "outlettype": [
+      "",
+      ""
+     ],
+     "parameter_enable": 0
+    }
+   },
+   {
+    "box": {
+     "id": "psd",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      860.0,
+      145.0,
+      85.0,
+      22.0
+     ],
+     "text": "prepend seed",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "n4",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      380.0,
+      180.0,
+      130.0,
+      22.0
+     ],
+     "text": "Go straight to a gate"
+    }
+   },
+   {
+    "box": {
+     "id": "um",
+     "maxclass": "umenu",
+     "numinlets": 1,
+     "numoutlets": 3,
+     "patching_rect": [
+      515.0,
+      180.0,
+      110.0,
+      22.0
+     ],
+     "outlettype": [
+      "",
+      "",
+      ""
+     ],
+     "items": [
+      "night",
+      ",",
+      "waiting",
+      ",",
+      "store",
+      ",",
+      "body",
+      ",",
+      "stage",
+      ",",
+      "large",
+      ",",
+      "winter",
+      ",",
+      "alpine",
+      ",",
+      "crater",
+      ",",
+      "ruins",
+      ",",
+      "isle",
+      ",",
+      "canyon"
+     ],
+     "parameter_enable": 0
+    }
+   },
+   {
+    "box": {
+     "id": "pgo",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      640.0,
+      180.0,
+      75.0,
+      22.0
+     ],
+     "text": "prepend go",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "n5",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      380.0,
+      215.0,
+      520.0,
+      22.0
+     ],
+     "text": "Frame rate: 60 and synced for playing, or as fast as it goes to see how much is to spare"
+    }
+   },
+   {
+    "box": {
+     "id": "f0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      380.0,
+      240.0,
+      95.0,
+      22.0
+     ],
+     "text": "fps 60, sync 1",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "f1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      485.0,
+      240.0,
+      110.0,
+      22.0
+     ],
+     "text": "fps 1000, sync 0",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "lbs",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      1110.0,
+      110.0,
+      60.0,
+      22.0
+     ],
+     "text": "loadbang",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "dl",
+     "maxclass": "newobj",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1110.0,
+      140.0,
+      70.0,
+      22.0
+     ],
+     "text": "delay 1500",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "init",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1190.0,
+      140.0,
+      30.0,
+      22.0
+     ],
+     "text": "3",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "pk1",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      620.0,
+      997.0,
+      75.0,
+      22.0
+     ],
+     "text": "prepend key",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "rg",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      260.0,
+      1080.0,
+      65.0,
+      22.0
+     ],
+     "text": "route gate",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "pg",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      260.0,
+      1110.0,
+      80.0,
+      22.0
+     ],
+     "text": "prepend gate",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "rw",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      800.0,
+      1110.0,
+      65.0,
+      22.0
+     ],
+     "text": "route wld",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "rwp",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      800.0,
+      1140.0,
+      75.0,
+      22.0
+     ],
+     "text": "route param",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "hk",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      900.0,
+      1045.0,
+      380.0,
+      50.0
+     ],
+     "text": "viewsize 1280 720, hook scn pos v_pos, hook scn right v_right, hook scn up v_up, hook scn fwd v_fwd, hook scn tanfov v_tanfov, hook scn lap v_lap, hook wld pos w_pos",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "n6",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1080.0,
+      520.0,
+      200.0,
+      22.0
+     ],
+     "text": "The exit gate in each scene"
+    }
+   },
+   {
+    "box": {
+     "id": "gm",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      1080.0,
+      545.0,
+      120.0,
+      22.0
+     ],
+     "text": "jit.matrix @adapt 1",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "gmesh",
+     "maxclass": "newobj",
+     "numinlets": 9,
+     "numoutlets": 2,
+     "patching_rect": [
+      1080.0,
+      575.0,
+      640.0,
+      22.0
+     ],
+     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxgate @depth_enable 1 @blend_enable 0 @cull_face 0 @enable 0",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "gt",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      1080.0,
+      605.0,
+      370.0,
+      22.0
+     ],
+     "text": "jit.gl.texture psxnode @name psxgate @rectangle 0 @filter nearest",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "gr1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1210.0,
+      545.0,
+      140.0,
+      22.0
+     ],
+     "text": "read psx_gate.jxf, bang",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "gr2",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1460.0,
+      605.0,
+      110.0,
+      22.0
+     ],
+     "text": "read psx_gate.png",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "n7",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1080.0,
+      650.0,
+      280.0,
+      22.0
+     ],
+     "text": "The overworld stays loaded in its own mesh"
+    }
+   },
+   {
+    "box": {
+     "id": "hr",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 5,
+     "patching_rect": [
+      1080.0,
+      675.0,
+      200.0,
+      22.0
+     ],
+     "text": "route hubgeo hubtex hubon mainon",
+     "outlettype": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "hm",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      1080.0,
+      705.0,
+      120.0,
+      22.0
+     ],
+     "text": "jit.matrix @adapt 1",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "hmesh",
+     "maxclass": "newobj",
+     "numinlets": 9,
+     "numoutlets": 2,
+     "patching_rect": [
+      1080.0,
+      735.0,
+      640.0,
+      22.0
+     ],
+     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxhub @depth_enable 1 @blend_enable 0 @cull_face 0 @enable 0",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "ht",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      1080.0,
+      765.0,
+      370.0,
+      22.0
+     ],
+     "text": "jit.gl.texture psxnode @name psxhub @rectangle 0 @filter nearest",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   }
+  ],
+  "lines": [
+   {
+    "patchline": {
+     "source": [
+      "tog",
+      0
+     ],
+     "destination": [
+      "en",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "en",
+      0
+     ],
+     "destination": [
+      "w",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      0
+     ],
+     "destination": [
+      "mat",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      1
+     ],
+     "destination": [
+      "skm",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      2
+     ],
+     "destination": [
+      "cam",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      3
+     ],
+     "destination": [
+      "g1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "g1",
+      0
+     ],
+     "destination": [
+      "m1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      4
+     ],
+     "destination": [
+      "g2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "g2",
+      0
+     ],
+     "destination": [
+      "m2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      5
+     ],
+     "destination": [
+      "m2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      6
+     ],
+     "destination": [
+      "tx",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      7
+     ],
+     "destination": [
+      "m3",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "node",
+      0
+     ],
+     "destination": [
+      "low",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "low",
+      0
+     ],
+     "destination": [
+      "lay",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "r0",
+      0
+     ],
+     "destination": [
+      "node",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "r0",
+      0
+     ],
+     "destination": [
+      "t0",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "t0",
+      0
+     ],
+     "destination": [
+      "q0",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "q0",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "r1",
+      0
+     ],
+     "destination": [
+      "node",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "r1",
+      0
+     ],
+     "destination": [
+      "t1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "t1",
+      0
+     ],
+     "destination": [
+      "q1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "q1",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "w",
+      2
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      8
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-kd",
+      0
+     ],
+     "destination": [
+      "wlk-pd",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-ku",
+      0
+     ],
+     "destination": [
+      "wlk-pu",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-md",
+      0
+     ],
+     "destination": [
+      "wlk-ch",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-ch",
+      0
+     ],
+     "destination": [
+      "wlk-psp",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-bb",
+      0
+     ],
+     "destination": [
+      "wlk-pbb",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-il",
+      0
+     ],
+     "destination": [
+      "wlk-pil",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pd",
+      0
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pu",
+      0
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-psp",
+      0
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pbb",
+      0
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pil",
+      0
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-rsp",
+      0
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-m1",
+      0
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-m2",
+      0
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-wk",
+      0
+     ],
+     "destination": [
+      "cam",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-wk",
+      2
+     ],
+     "destination": [
+      "wlk-hra",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-hra",
+      0
+     ],
+     "destination": [
+      "wlk-hrb",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-hrb",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-lb2",
+      0
+     ],
+     "destination": [
+      "wlk-sw",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-sw",
+      0
+     ],
+     "destination": [
+      "w",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "w",
+      1
+     ],
+     "destination": [
+      "tb",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "tb",
+      2
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "tb",
+      1
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "tb",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ow",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ow",
+      1
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ow",
+      2
+     ],
+     "destination": [
+      "gmesh",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ow",
+      3
+     ],
+     "destination": [
+      "lay",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ow",
+      4
+     ],
+     "destination": [
+      "hud",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "m0",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "m1",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "m2",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "m3",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "m4",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "st",
+      0
+     ],
+     "destination": [
+      "pst",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "pst",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sd",
+      0
+     ],
+     "destination": [
+      "psd",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "psd",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "um",
+      1
+     ],
+     "destination": [
+      "pgo",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "pgo",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "f0",
+      0
+     ],
+     "destination": [
+      "w",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "f1",
+      0
+     ],
+     "destination": [
+      "w",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "lbs",
+      0
+     ],
+     "destination": [
+      "dl",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "lbs",
+      0
+     ],
+     "destination": [
+      "init",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "init",
+      0
+     ],
+     "destination": [
+      "st",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "dl",
+      0
+     ],
+     "destination": [
+      "m0",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "lbs",
+      0
+     ],
+     "destination": [
+      "gr1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "lbs",
+      0
+     ],
+     "destination": [
+      "gr2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "gr1",
+      0
+     ],
+     "destination": [
+      "gm",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "gm",
+      0
+     ],
+     "destination": [
+      "gmesh",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "gr2",
+      0
+     ],
+     "destination": [
+      "gt",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-kd",
+      0
+     ],
+     "destination": [
+      "pk1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "pk1",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-wk",
+      1
+     ],
+     "destination": [
+      "rg",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "rg",
+      0
+     ],
+     "destination": [
+      "pg",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "pg",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-wk",
+      2
+     ],
+     "destination": [
+      "rw",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "rw",
+      0
+     ],
+     "destination": [
+      "rwp",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "rwp",
+      0
+     ],
+     "destination": [
+      "ow",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-lb2",
+      0
+     ],
+     "destination": [
+      "hk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hk",
+      0
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      10
+     ],
+     "destination": [
+      "hr",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hr",
+      0
+     ],
+     "destination": [
+      "hm",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hm",
+      0
+     ],
+     "destination": [
+      "hmesh",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hr",
+      1
+     ],
+     "destination": [
+      "ht",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hr",
+      2
+     ],
+     "destination": [
+      "hmesh",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hr",
+      3
+     ],
+     "destination": [
+      "m1",
+      0
+     ]
+    }
+   }
+  ]
+ }
+}

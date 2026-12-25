@@ -1,0 +1,6799 @@
+{
+ "version": 1,
+ "name": "overworld",
+ "max_edge": 0,
+ "ground": {
+  "kind": "plain",
+  "shape": "stitched",
+  "bounds": [
+   -495,
+   -330,
+   495,
+   330
+  ],
+  "tile": 3.6,
+  "seam": 44,
+  "height": 10,
+  "feature": 60,
+  "seed": 1,
+  "hills": 0,
+  "water": 0,
+  "water_color": [
+   0.08,
+   0.34,
+   0.46
+  ],
+  "color": [
+   0.34,
+   0.48,
+   0.22
+  ],
+  "colors": {
+   "path": [
+    0.55,
+    0.45,
+    0.33
+   ]
+  },
+  "regions": [
+   {
+    "name": "winter-village",
+    "at": [
+     -330,
+     -165
+    ],
+    "half": [
+     165,
+     165
+    ],
+    "lift": 3,
+    "ground": {
+     "kind": "plain",
+     "bounds": [
+      -200,
+      -200,
+      200,
+      200
+     ],
+     "tile": 3.2,
+     "feature": 85,
+     "seed": 21,
+     "pads": [
+      [
+       0,
+       0,
+       56
+      ]
+     ],
+     "paths": [
+      {
+       "points": [
+        [
+         -185,
+         60
+        ],
+        [
+         -90,
+         30
+        ],
+        [
+         -30,
+         10
+        ],
+        [
+         0,
+         8
+        ],
+        [
+         40,
+         14
+        ],
+        [
+         110,
+         -20
+        ],
+        [
+         185,
+         -15
+        ]
+       ],
+       "width": 5
+      }
+     ],
+     "shape": "hills",
+     "height": 20,
+     "color": [
+      0.86,
+      0.89,
+      0.97
+     ],
+     "colors": {
+      "steep": [
+       0.5,
+       0.48,
+       0.52
+      ],
+      "path": [
+       0.55,
+       0.5,
+       0.48
+      ]
+     },
+     "steep": 0.8
+    }
+   },
+   {
+    "name": "alpine-pass",
+    "at": [
+     0,
+     -165
+    ],
+    "half": [
+     165,
+     165
+    ],
+    "lift": 4,
+    "ground": {
+     "kind": "plain",
+     "bounds": [
+      -200,
+      -200,
+      200,
+      200
+     ],
+     "tile": 3.2,
+     "feature": 75,
+     "seed": 4,
+     "pads": [
+      [
+       -54.8,
+       -20,
+       16
+      ],
+      [
+       -15.899999999999999,
+       60,
+       11
+      ]
+     ],
+     "paths": [
+      {
+       "points": [
+        [
+         5.3,
+         185
+        ],
+        [
+         -15.5,
+         148
+        ],
+        [
+         -32.8,
+         111
+        ],
+        [
+         -42.6,
+         74
+        ],
+        [
+         -42.8,
+         37
+        ],
+        [
+         -33.3,
+         0
+        ],
+        [
+         -16.2,
+         -37
+        ],
+        [
+         4.5,
+         -74
+        ],
+        [
+         24.3,
+         -111
+        ],
+        [
+         38.5,
+         -148
+        ],
+        [
+         44.0,
+         -185
+        ]
+       ],
+       "width": 6
+      }
+     ],
+     "shape": "valley",
+     "height": 46,
+     "color": [
+      0.3,
+      0.44,
+      0.2
+     ],
+     "colors": {
+      "steep": [
+       0.42,
+       0.38,
+       0.36
+      ],
+      "high": [
+       0.9,
+       0.92,
+       0.97
+      ],
+      "path": [
+       0.5,
+       0.38,
+       0.25
+      ]
+     },
+     "high": 24,
+     "steep": 0.8
+    }
+   },
+   {
+    "name": "crater-base",
+    "at": [
+     330,
+     -165
+    ],
+    "half": [
+     165,
+     165
+    ],
+    "lift": 9,
+    "ground": {
+     "kind": "plain",
+     "bounds": [
+      -200,
+      -200,
+      200,
+      200
+     ],
+     "tile": 3.2,
+     "feature": 70,
+     "seed": 3,
+     "pads": [
+      [
+       0,
+       0,
+       48,
+       0
+      ],
+      [
+       -60,
+       45,
+       12
+      ],
+      [
+       58,
+       -52,
+       9
+      ]
+     ],
+     "paths": [],
+     "shape": "craters",
+     "height": 16,
+     "color": [
+      0.46,
+      0.46,
+      0.5
+     ],
+     "colors": {
+      "steep": [
+       0.3,
+       0.3,
+       0.35
+      ],
+      "high": [
+       0.66,
+       0.66,
+       0.7
+      ]
+     },
+     "high": 4,
+     "steep": 0.55
+    }
+   },
+   {
+    "name": "sunken-ruins",
+    "at": [
+     -330,
+     165
+    ],
+    "half": [
+     165,
+     165
+    ],
+    "lift": 0.4,
+    "ground": {
+     "kind": "plain",
+     "bounds": [
+      -200,
+      -200,
+      200,
+      200
+     ],
+     "tile": 3.2,
+     "feature": 34,
+     "seed": 9,
+     "pads": [
+      [
+       0,
+       -6,
+       24,
+       0.5
+      ],
+      [
+       0,
+       -38,
+       16,
+       0.9
+      ]
+     ],
+     "paths": [
+      {
+       "points": [
+        [
+         0,
+         120
+        ],
+        [
+         6,
+         70
+        ],
+        [
+         0,
+         40
+        ],
+        [
+         0,
+         -30
+        ]
+       ],
+       "width": 5
+      }
+     ],
+     "shape": "marsh",
+     "height": 4.5,
+     "water": -0.4,
+     "water_color": [
+      0.13,
+      0.24,
+      0.17
+     ],
+     "color": [
+      0.27,
+      0.34,
+      0.17
+     ],
+     "colors": {
+      "shore": [
+       0.3,
+       0.25,
+       0.16
+      ],
+      "steep": [
+       0.3,
+       0.27,
+       0.2
+      ],
+      "path": [
+       0.45,
+       0.42,
+       0.36
+      ]
+     }
+    }
+   },
+   {
+    "name": "lighthouse-isle",
+    "at": [
+     0,
+     165
+    ],
+    "half": [
+     165,
+     165
+    ],
+    "lift": 0,
+    "ground": {
+     "kind": "plain",
+     "bounds": [
+      -200,
+      -200,
+      200,
+      200
+     ],
+     "tile": 3.2,
+     "feature": 70,
+     "seed": 11,
+     "pads": [
+      [
+       0,
+       0,
+       22
+      ],
+      [
+       58,
+       62,
+       12,
+       2.2
+      ],
+      [
+       -70,
+       40,
+       10
+      ]
+     ],
+     "paths": [
+      {
+       "points": [
+        [
+         58,
+         62
+        ],
+        [
+         34,
+         40
+        ],
+        [
+         12,
+         22
+        ],
+        [
+         0,
+         6
+        ]
+       ],
+       "width": 4
+      }
+     ],
+     "shape": "island",
+     "height": 26,
+     "water": 0,
+     "water_color": [
+      0.08,
+      0.36,
+      0.48
+     ],
+     "color": [
+      0.34,
+      0.5,
+      0.22
+     ],
+     "colors": {
+      "shore": [
+       0.83,
+       0.73,
+       0.5
+      ],
+      "steep": [
+       0.45,
+       0.4,
+       0.36
+      ],
+      "path": [
+       0.62,
+       0.5,
+       0.32
+      ]
+     },
+     "steep": 0.75
+    }
+   },
+   {
+    "name": "red-canyon",
+    "at": [
+     330,
+     165
+    ],
+    "half": [
+     165,
+     165
+    ],
+    "lift": 3,
+    "ground": {
+     "kind": "plain",
+     "bounds": [
+      -200,
+      -200,
+      200,
+      200
+     ],
+     "tile": 3.2,
+     "feature": 80,
+     "seed": 7,
+     "pads": [
+      [
+       39.4,
+       0,
+       15
+      ],
+      [
+       -41.1,
+       -95,
+       9
+      ]
+     ],
+     "paths": [],
+     "shape": "canyon",
+     "height": 34,
+     "color": [
+      0.78,
+      0.55,
+      0.32
+     ],
+     "colors": {
+      "steep": [
+       0.66,
+       0.3,
+       0.18
+      ],
+      "high": [
+       0.72,
+       0.42,
+       0.24
+      ]
+     },
+     "high": 22,
+     "steep": 0.6
+    }
+   }
+  ],
+  "pads": [
+   [
+    0,
+    -8,
+    44,
+    8
+   ],
+   [
+    -400,
+    -132,
+    11,
+    9
+   ],
+   [
+    27.51583541228957,
+    -283,
+    11,
+    14
+   ],
+   [
+    372,
+    -232,
+    11,
+    10
+   ],
+   [
+    -330,
+    192,
+    10,
+    1.6
+   ],
+   [
+    0,
+    122,
+    10
+   ],
+   [
+    380.44860516241374,
+    257,
+    12,
+    4
+   ],
+   [
+    0,
+    62,
+    10,
+    1.4
+   ]
+  ],
+  "paths": [
+   {
+    "points": [
+     [
+      0,
+      -40
+     ],
+     [
+      -24.596219880330946,
+      -61
+     ],
+     [
+      -41.65980612607479,
+      -85
+     ],
+     [
+      -39.57383802614782,
+      -145
+     ],
+     [
+      -14.6073482817123,
+      -205
+     ],
+     [
+      27.51583541228957,
+      -283
+     ]
+    ],
+    "width": 6,
+    "floor": 0.7
+   },
+   {
+    "points": [
+     [
+      -34,
+      -20
+     ],
+     [
+      -105,
+      -52
+     ],
+     [
+      -168,
+      -112
+     ],
+     [
+      -232,
+      -168
+     ],
+     [
+      -318,
+      -157
+     ],
+     [
+      -400,
+      -132
+     ]
+    ],
+    "width": 6,
+    "floor": 0.7
+   },
+   {
+    "points": [
+     [
+      34,
+      -20
+     ],
+     [
+      105,
+      -58
+     ],
+     [
+      196,
+      -112
+     ],
+     [
+      276,
+      -128
+     ],
+     [
+      330,
+      -150
+     ],
+     [
+      372,
+      -232
+     ]
+    ],
+    "width": 6,
+    "floor": 0.7
+   },
+   {
+    "points": [
+     [
+      -30,
+      14
+     ],
+     [
+      -104,
+      58
+     ],
+     [
+      -178,
+      118
+     ],
+     [
+      -240,
+      214
+     ],
+     [
+      -300,
+      262
+     ],
+     [
+      -330,
+      236
+     ],
+     [
+      -330,
+      192
+     ]
+    ],
+    "width": 6,
+    "floor": 0.7
+   },
+   {
+    "points": [
+     [
+      0,
+      26
+     ],
+     [
+      0,
+      62
+     ],
+     [
+      0,
+      92
+     ],
+     [
+      0,
+      122
+     ]
+    ],
+    "width": 6,
+    "floor": 0.7
+   },
+   {
+    "points": [
+     [
+      34,
+      10
+     ],
+     [
+      110,
+      22
+     ],
+     [
+      196,
+      14
+     ],
+     [
+      270.04193319029224,
+      15
+     ],
+     [
+      288.8527441551534,
+      70
+     ],
+     [
+      335.799811297885,
+      125
+     ],
+     [
+      385.51774506949596,
+      195
+     ],
+     [
+      380.44860516241374,
+      257
+     ]
+    ],
+    "width": 6,
+    "floor": 0.7
+   }
+  ]
+ },
+ "items": [
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-church-blue",
+   "pos": [
+    -330,
+    19.1,
+    -191
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 9
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-windmill-blue",
+   "pos": [
+    -284,
+    19.1,
+    -195
+   ],
+   "turn": [
+    0,
+    -50,
+    0
+   ],
+   "scale": 8
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-tavern-blue",
+   "pos": [
+    -354,
+    19.1,
+    -169
+   ],
+   "turn": [
+    0,
+    80,
+    0
+   ],
+   "scale": 7
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-market-blue",
+   "pos": [
+    -327,
+    19.1,
+    -147
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-blacksmith-blue",
+   "pos": [
+    -305,
+    19.04,
+    -165
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 7
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-well-blue",
+   "pos": [
+    -335,
+    19.1,
+    -169
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "smithsonian/woolly-mammoth-150k-56d31f12",
+   "pos": [
+    -392,
+    14.31,
+    -117
+   ],
+   "turn": [
+    -90,
+    40,
+    0
+   ],
+   "scale": 9,
+   "detail": "low"
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-b-blue",
+   "pos": [
+    -334,
+    19.1,
+    -135
+   ],
+   "turn": [
+    0,
+    180,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-a-blue",
+   "pos": [
+    -314,
+    19.1,
+    -141
+   ],
+   "turn": [
+    0,
+    210,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-b-blue",
+   "pos": [
+    -300,
+    19.08,
+    -148
+   ],
+   "turn": [
+    0,
+    250,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-a-blue",
+   "pos": [
+    -360,
+    19.1,
+    -189
+   ],
+   "turn": [
+    0,
+    60,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-b-blue",
+   "pos": [
+    -310,
+    19.1,
+    -191
+   ],
+   "turn": [
+    0,
+    -60,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-a-blue",
+   "pos": [
+    -346,
+    19.1,
+    -123
+   ],
+   "turn": [
+    0,
+    150,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-b-blue",
+   "pos": [
+    -304,
+    19.1,
+    -121
+   ],
+   "turn": [
+    0,
+    -140,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-castle-blue",
+   "pos": [
+    -54.8,
+    4.95,
+    -185
+   ],
+   "turn": [
+    0,
+    60,
+    0
+   ],
+   "scale": 11
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-tower-a-red",
+   "pos": [
+    -15.9,
+    4.28,
+    -105
+   ],
+   "turn": [
+    0,
+    -40,
+    0
+   ],
+   "scale": 8
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-a-blue",
+   "pos": [
+    -45.4,
+    4.43,
+    -53
+   ],
+   "turn": [
+    0,
+    80,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-windmill-red",
+   "pos": [
+    -20.7,
+    3.76,
+    -155
+   ],
+   "turn": [
+    0,
+    -70,
+    0
+   ],
+   "scale": 7
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-well-blue",
+   "pos": [
+    -41.5,
+    4.13,
+    -167
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/space-base-bits-basemodule-e",
+   "pos": [
+    330,
+    9.0,
+    -165
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-basemodule-a",
+   "pos": [
+    350,
+    9.0,
+    -165
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-tunnel-straight-a",
+   "pos": [
+    320,
+    9.0,
+    -165
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-basemodule-garage",
+   "pos": [
+    310,
+    9.0,
+    -165
+   ],
+   "turn": [
+    0,
+    20,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-basemodule-b",
+   "pos": [
+    330,
+    9.0,
+    -185
+   ],
+   "turn": [
+    0,
+    180,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-tunnel-straight-a",
+   "pos": [
+    330,
+    9.0,
+    -175
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-landingpad-large",
+   "pos": [
+    364,
+    9.0,
+    -135
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-lander-a",
+   "pos": [
+    364,
+    11.2,
+    -135
+   ],
+   "turn": [
+    0,
+    30,
+    0
+   ],
+   "scale": 4.5
+  },
+  {
+   "model": "kaykit/space-base-bits-cargodepot-c",
+   "pos": [
+    312,
+    9.0,
+    -185
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-drill-structure",
+   "pos": [
+    270,
+    11.69,
+    -120
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-windturbine-tall",
+   "pos": [
+    346,
+    9.02,
+    -195
+   ],
+   "turn": [
+    0,
+    30,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/space-base-bits-windturbine-tall",
+   "pos": [
+    357,
+    9.01,
+    -187
+   ],
+   "turn": [
+    0,
+    10,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "kaykit/space-base-bits-structure-tall",
+   "pos": [
+    298,
+    9.0,
+    -173
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "smithsonian/x3d-cm-exterior-shell-90k-uvs-150k-8ce88125",
+   "pos": [
+    388,
+    10.25,
+    -217
+   ],
+   "turn": [
+    0,
+    40,
+    0
+   ],
+   "scale": 7,
+   "detail": "low"
+  },
+  {
+   "model": "kaykit/space-base-bits-solarpanel",
+   "pos": [
+    351,
+    9.0,
+    -175
+   ],
+   "turn": [
+    0,
+    10,
+    0
+   ],
+   "scale": 5.5
+  },
+  {
+   "model": "kaykit/space-base-bits-solarpanel",
+   "pos": [
+    358,
+    9.0,
+    -175
+   ],
+   "turn": [
+    0,
+    10,
+    0
+   ],
+   "scale": 5.5
+  },
+  {
+   "model": "kaykit/space-base-bits-solarpanel",
+   "pos": [
+    365,
+    9.0,
+    -175
+   ],
+   "turn": [
+    0,
+    10,
+    0
+   ],
+   "scale": 5.5
+  },
+  {
+   "model": "kaykit/space-base-bits-solarpanel",
+   "pos": [
+    372,
+    9.0,
+    -175
+   ],
+   "turn": [
+    0,
+    10,
+    0
+   ],
+   "scale": 5.5
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -339,
+    1.76,
+    205
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.2
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -321,
+    2.05,
+    205
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -339,
+    1.6,
+    191
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -321,
+    1.6,
+    191
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -339,
+    0.94,
+    177
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -321,
+    0.94,
+    177
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.0
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -339,
+    0.92,
+    163
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.2
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -321,
+    0.92,
+    163
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -339,
+    1.05,
+    149
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -321,
+    1.05,
+    149
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -339,
+    1.3,
+    135
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "model": "kaykit/dungeon-remastered-pillar",
+   "pos": [
+    -321,
+    1.3,
+    135
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.0
+  },
+  {
+   "model": "kaykit/dungeon-remastered-wall-arched",
+   "pos": [
+    -330,
+    1.3,
+    121
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 2.2
+  },
+  {
+   "model": "kaykit/dungeon-remastered-wall-broken",
+   "pos": [
+    -339,
+    1.3,
+    121
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 2.2
+  },
+  {
+   "model": "kaykit/dungeon-remastered-wall-doorway",
+   "pos": [
+    -321,
+    1.3,
+    121
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 2.2
+  },
+  {
+   "model": "kaykit/dungeon-remastered-wall-cracked",
+   "pos": [
+    -348,
+    1.2,
+    131
+   ],
+   "turn": [
+    0,
+    90,
+    0
+   ],
+   "scale": 2.0
+  },
+  {
+   "model": "kaykit/dungeon-remastered-wall-broken",
+   "pos": [
+    -312,
+    1.2,
+    135
+   ],
+   "turn": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 2.0
+  },
+  {
+   "model": "kaykit/dungeon-remastered-stairs-wide",
+   "pos": [
+    -330,
+    1.3,
+    131
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "model": "kaykit/dungeon-remastered-rubble-large",
+   "pos": [
+    -316,
+    1.07,
+    183
+   ],
+   "turn": [
+    0,
+    60,
+    0
+   ],
+   "scale": 1.2
+  },
+  {
+   "model": "kaykit/dungeon-remastered-rubble-half",
+   "pos": [
+    -346,
+    0.9,
+    171
+   ],
+   "turn": [
+    0,
+    20,
+    0
+   ],
+   "scale": 1.5
+  },
+  {
+   "model": "shape/cluster",
+   "pos": [
+    -330,
+    1.3,
+    125
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 5,
+   "color": [
+    0.4,
+    0.95,
+    0.55
+   ],
+   "glow": 0.7
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-tower-b-red",
+   "pos": [
+    0,
+    18.97,
+    165
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 13
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-a-blue",
+   "pos": [
+    62,
+    2.2,
+    233
+   ],
+   "turn": [
+    0,
+    200,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-home-b-blue",
+   "pos": [
+    47,
+    2.2,
+    231
+   ],
+   "turn": [
+    0,
+    140,
+    0
+   ],
+   "scale": 6
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-tavern-green",
+   "pos": [
+    -70,
+    4.6,
+    205
+   ],
+   "turn": [
+    0,
+    70,
+    0
+   ],
+   "scale": 7
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-well-green",
+   "pos": [
+    12,
+    18.97,
+    157
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 5
+  },
+  {
+   "model": "shape/cluster",
+   "pos": [
+    -8,
+    18.97,
+    174
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 4,
+   "color": [
+    0.35,
+    0.85,
+    0.8
+   ],
+   "glow": 0.6
+  },
+  {
+   "model": "smithsonian/usnm-1444w-20m-150k-229eb703",
+   "pos": [
+    30,
+    5.42,
+    95
+   ],
+   "turn": [
+    0,
+    40,
+    0
+   ],
+   "scale": 7,
+   "detail": "low"
+  },
+  {
+   "model": "smithsonian/triceratops-20m-150k-8ce88125",
+   "pos": [
+    369.4,
+    3.31,
+    165
+   ],
+   "turn": [
+    0,
+    8,
+    112
+   ],
+   "scale": 16,
+   "detail": "low"
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    388.1,
+    2.94,
+    177
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2,
+    9,
+    2
+   ],
+   "color": [
+    0.75,
+    0.52,
+    0.34
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    347.8,
+    3.02,
+    151
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2,
+    5,
+    2
+   ],
+   "color": [
+    0.75,
+    0.52,
+    0.34
+   ]
+  },
+  {
+   "model": "kaykit/medieval-hexagon-pack-building-castle-red",
+   "pos": [
+    0.0,
+    8.0,
+    -8.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 9.5
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    0.0,
+    7.95,
+    -8.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    34,
+    0.3,
+    34
+   ],
+   "color": [
+    0.5,
+    0.47,
+    0.44
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    12.68,
+    8.0,
+    15.84
+   ],
+   "turn": [
+    0,
+    28,
+    0
+   ],
+   "scale": [
+    6.4,
+    0.5,
+    2.6
+   ],
+   "color": [
+    0.46,
+    0.42,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    12.68,
+    8.5,
+    15.84
+   ],
+   "turn": [
+    0,
+    28,
+    0
+   ],
+   "scale": [
+    5.6,
+    5.4,
+    0.5
+   ],
+   "color": [
+    0.72,
+    0.52,
+    0.2
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    12.79,
+    9.0,
+    16.05
+   ],
+   "turn": [
+    0,
+    28,
+    0
+   ],
+   "scale": [
+    4.6,
+    4.4,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "night-windows",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -12.68,
+    8.0,
+    15.84
+   ],
+   "turn": [
+    0,
+    -28,
+    0
+   ],
+   "scale": [
+    6.4,
+    0.5,
+    2.6
+   ],
+   "color": [
+    0.46,
+    0.42,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -12.68,
+    8.5,
+    15.84
+   ],
+   "turn": [
+    0,
+    -28,
+    0
+   ],
+   "scale": [
+    5.6,
+    5.4,
+    0.5
+   ],
+   "color": [
+    0.72,
+    0.52,
+    0.2
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -12.79,
+    9.0,
+    16.05
+   ],
+   "turn": [
+    0,
+    -28,
+    0
+   ],
+   "scale": [
+    4.6,
+    4.4,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "clock",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    26.59,
+    8.0,
+    -3.31
+   ],
+   "turn": [
+    0,
+    80,
+    0
+   ],
+   "scale": [
+    6.4,
+    0.5,
+    2.6
+   ],
+   "color": [
+    0.46,
+    0.42,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    26.59,
+    8.5,
+    -3.31
+   ],
+   "turn": [
+    0,
+    80,
+    0
+   ],
+   "scale": [
+    5.6,
+    5.4,
+    0.5
+   ],
+   "color": [
+    0.72,
+    0.52,
+    0.2
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    26.83,
+    9.0,
+    -3.27
+   ],
+   "turn": [
+    0,
+    80,
+    0
+   ],
+   "scale": [
+    4.6,
+    4.4,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "pigeonholes",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -26.59,
+    8.0,
+    -3.31
+   ],
+   "turn": [
+    0,
+    -80,
+    0
+   ],
+   "scale": [
+    6.4,
+    0.5,
+    2.6
+   ],
+   "color": [
+    0.46,
+    0.42,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -26.59,
+    8.5,
+    -3.31
+   ],
+   "turn": [
+    0,
+    -80,
+    0
+   ],
+   "scale": [
+    5.6,
+    5.4,
+    0.5
+   ],
+   "color": [
+    0.72,
+    0.52,
+    0.2
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -26.83,
+    9.0,
+    -3.27
+   ],
+   "turn": [
+    0,
+    -80,
+    0
+   ],
+   "scale": [
+    4.6,
+    4.4,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "cells",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    20.06,
+    8.0,
+    -26.07
+   ],
+   "turn": [
+    0,
+    132,
+    0
+   ],
+   "scale": [
+    6.4,
+    0.5,
+    2.6
+   ],
+   "color": [
+    0.46,
+    0.42,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    20.06,
+    8.5,
+    -26.07
+   ],
+   "turn": [
+    0,
+    132,
+    0
+   ],
+   "scale": [
+    5.6,
+    5.4,
+    0.5
+   ],
+   "color": [
+    0.72,
+    0.52,
+    0.2
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    20.24,
+    9.0,
+    -26.23
+   ],
+   "turn": [
+    0,
+    132,
+    0
+   ],
+   "scale": [
+    4.6,
+    4.4,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "stained-glass",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -20.06,
+    8.0,
+    -26.07
+   ],
+   "turn": [
+    0,
+    -132,
+    0
+   ],
+   "scale": [
+    6.4,
+    0.5,
+    2.6
+   ],
+   "color": [
+    0.46,
+    0.42,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -20.06,
+    8.5,
+    -26.07
+   ],
+   "turn": [
+    0,
+    -132,
+    0
+   ],
+   "scale": [
+    5.6,
+    5.4,
+    0.5
+   ],
+   "color": [
+    0.72,
+    0.52,
+    0.2
+   ]
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -20.24,
+    9.0,
+    -26.23
+   ],
+   "turn": [
+    0,
+    -132,
+    0
+   ],
+   "scale": [
+    4.6,
+    4.4,
+    0.2
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "earth",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -400.0,
+    8.6,
+    -132.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    9,
+    0.6,
+    9
+   ],
+   "color": [
+    0.42,
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/ring",
+   "pos": [
+    -400.0,
+    8.5,
+    -132.0
+   ],
+   "turn": [
+    0,
+    100,
+    0
+   ],
+   "scale": [
+    8.4,
+    8.4,
+    5
+   ],
+   "color": [
+    0.52,
+    0.49,
+    0.5
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -400.0,
+    12.7,
+    -132.0
+   ],
+   "turn": [
+    90,
+    100,
+    0
+   ],
+   "scale": [
+    6.6,
+    0.12,
+    6.6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "interference",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -400.0,
+    16.6,
+    -132.0
+   ],
+   "turn": [
+    0,
+    45,
+    0
+   ],
+   "scale": [
+    0.5,
+    90,
+    0.5
+   ],
+   "color": [
+    0.6,
+    0.78,
+    1.0
+   ],
+   "texture": "blank",
+   "glow": 1.3
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    27.52,
+    13.6,
+    -283.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    9,
+    0.6,
+    9
+   ],
+   "color": [
+    0.42,
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/ring",
+   "pos": [
+    27.52,
+    13.5,
+    -283.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    8.4,
+    8.4,
+    5
+   ],
+   "color": [
+    0.52,
+    0.49,
+    0.5
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    27.52,
+    17.7,
+    -283.0
+   ],
+   "turn": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    6.6,
+    0.12,
+    6.6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "interference",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    27.52,
+    21.6,
+    -283.0
+   ],
+   "turn": [
+    0,
+    45,
+    0
+   ],
+   "scale": [
+    0.5,
+    90,
+    0.5
+   ],
+   "color": [
+    0.55,
+    1.0,
+    0.6
+   ],
+   "texture": "blank",
+   "glow": 1.3
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    372.0,
+    9.6,
+    -232.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    9,
+    0.6,
+    9
+   ],
+   "color": [
+    0.42,
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/ring",
+   "pos": [
+    372.0,
+    9.5,
+    -232.0
+   ],
+   "turn": [
+    0,
+    20,
+    0
+   ],
+   "scale": [
+    8.4,
+    8.4,
+    5
+   ],
+   "color": [
+    0.52,
+    0.49,
+    0.5
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    372.0,
+    13.7,
+    -232.0
+   ],
+   "turn": [
+    90,
+    20,
+    0
+   ],
+   "scale": [
+    6.6,
+    0.12,
+    6.6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "interference",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    372.0,
+    17.6,
+    -232.0
+   ],
+   "turn": [
+    0,
+    45,
+    0
+   ],
+   "scale": [
+    0.5,
+    90,
+    0.5
+   ],
+   "color": [
+    0.8,
+    0.6,
+    1.0
+   ],
+   "texture": "blank",
+   "glow": 1.3
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -330.0,
+    1.2,
+    192.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    9,
+    0.6,
+    9
+   ],
+   "color": [
+    0.42,
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/ring",
+   "pos": [
+    -330.0,
+    1.1,
+    192.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    8.4,
+    8.4,
+    5
+   ],
+   "color": [
+    0.52,
+    0.49,
+    0.5
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -330.0,
+    5.3,
+    192.0
+   ],
+   "turn": [
+    90,
+    0,
+    0
+   ],
+   "scale": [
+    6.6,
+    0.12,
+    6.6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "interference",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    -330.0,
+    9.2,
+    192.0
+   ],
+   "turn": [
+    0,
+    45,
+    0
+   ],
+   "scale": [
+    0.5,
+    90,
+    0.5
+   ],
+   "color": [
+    0.4,
+    1.0,
+    0.75
+   ],
+   "texture": "blank",
+   "glow": 1.3
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    0.0,
+    7.92,
+    122.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    9,
+    0.6,
+    9
+   ],
+   "color": [
+    0.42,
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/ring",
+   "pos": [
+    0.0,
+    7.82,
+    122.0
+   ],
+   "turn": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    8.4,
+    8.4,
+    5
+   ],
+   "color": [
+    0.52,
+    0.49,
+    0.5
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    0.0,
+    12.02,
+    122.0
+   ],
+   "turn": [
+    90,
+    180,
+    0
+   ],
+   "scale": [
+    6.6,
+    0.12,
+    6.6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "interference",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    0.0,
+    15.92,
+    122.0
+   ],
+   "turn": [
+    0,
+    45,
+    0
+   ],
+   "scale": [
+    0.5,
+    90,
+    0.5
+   ],
+   "color": [
+    0.35,
+    0.85,
+    1.0
+   ],
+   "texture": "blank",
+   "glow": 1.3
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    380.45,
+    3.6,
+    257.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    9,
+    0.6,
+    9
+   ],
+   "color": [
+    0.42,
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "model": "shape/ring",
+   "pos": [
+    380.45,
+    3.5,
+    257.0
+   ],
+   "turn": [
+    0,
+    195,
+    0
+   ],
+   "scale": [
+    8.4,
+    8.4,
+    5
+   ],
+   "color": [
+    0.52,
+    0.49,
+    0.5
+   ]
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    380.45,
+    7.7,
+    257.0
+   ],
+   "turn": [
+    90,
+    195,
+    0
+   ],
+   "scale": [
+    6.6,
+    0.12,
+    6.6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "texture": "interference",
+   "repeat": [
+    1,
+    1,
+    1
+   ],
+   "glow": 0.9
+  },
+  {
+   "model": "shape/box",
+   "pos": [
+    380.45,
+    11.6,
+    257.0
+   ],
+   "turn": [
+    0,
+    45,
+    0
+   ],
+   "scale": [
+    0.5,
+    90,
+    0.5
+   ],
+   "color": [
+    1.0,
+    0.5,
+    0.25
+   ],
+   "texture": "blank",
+   "glow": 1.3
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -35.6,
+    3.41,
+    -126.84
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -35.6,
+    6.31,
+    -126.84
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -17.85,
+    4.08,
+    -185.23
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -17.85,
+    6.98,
+    -185.23
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    4.18,
+    4.55,
+    -230.11
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    4.18,
+    7.45,
+    -230.11
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    25.24,
+    10.38,
+    -269.11
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    25.24,
+    13.28,
+    -269.11
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -56.96,
+    5.65,
+    -35.39
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -56.96,
+    8.55,
+    -35.39
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -92.46,
+    8.62,
+    -51.39
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -92.46,
+    11.52,
+    -51.39
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -123.88,
+    19.14,
+    -76.33
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -123.88,
+    22.04,
+    -76.33
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -155.38,
+    32.49,
+    -106.33
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -155.38,
+    35.39,
+    -106.33
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -187.37,
+    20.29,
+    -135.06
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -187.37,
+    23.19,
+    -135.06
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -219.37,
+    10.52,
+    -163.06
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -219.37,
+    13.42,
+    -163.06
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -262.68,
+    15.75,
+    -168.71
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -262.68,
+    18.65,
+    -168.71
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -305.68,
+    18.73,
+    -163.21
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -305.68,
+    21.63,
+    -163.21
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -348.04,
+    18.76,
+    -152.65
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -348.04,
+    21.66,
+    -152.65
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -389.04,
+    12.72,
+    -140.15
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -389.04,
+    15.62,
+    -140.15
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    61.02,
+    17.83,
+    -29.24
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    61.02,
+    20.73,
+    -29.24
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    96.52,
+    30.85,
+    -48.24
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    96.52,
+    33.75,
+    -48.24
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    128.58,
+    40.8,
+    -66.64
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    128.58,
+    43.7,
+    -66.64
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    158.91,
+    30.24,
+    -84.64
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    158.91,
+    33.14,
+    -84.64
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    189.25,
+    21.95,
+    -102.64
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    189.25,
+    24.85,
+    -102.64
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    224.9,
+    9.86,
+    -113.09
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    224.9,
+    12.76,
+    -113.09
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    264.9,
+    11.11,
+    -121.09
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    264.9,
+    14.01,
+    -121.09
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    315.54,
+    8.74,
+    -139.14
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    315.54,
+    11.64,
+    -139.14
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    348.79,
+    8.7,
+    -176.6
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    348.79,
+    11.6,
+    -176.6
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    369.79,
+    9.25,
+    -217.6
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    369.79,
+    12.15,
+    -217.6
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -58.25,
+    0.69,
+    25.45
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -58.25,
+    3.59,
+    25.45
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -95.25,
+    0.2,
+    47.45
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -95.25,
+    3.1,
+    47.45
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -132.8,
+    0.03,
+    75.43
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -132.8,
+    2.93,
+    75.43
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -169.8,
+    0.17,
+    105.43
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -169.8,
+    3.07,
+    105.43
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -196.33,
+    0.33,
+    137.9
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -196.33,
+    3.23,
+    137.9
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -217.0,
+    0.38,
+    169.9
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -217.0,
+    3.28,
+    169.9
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -237.66,
+    0.86,
+    201.9
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -237.66,
+    3.76,
+    201.9
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -263.87,
+    0.34,
+    227.21
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -263.87,
+    3.24,
+    227.21
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -293.87,
+    0.85,
+    251.21
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -293.87,
+    3.75,
+    251.21
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -317.99,
+    0.61,
+    240.32
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -317.99,
+    3.51,
+    240.32
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -325.4,
+    1.1,
+    205.2
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -325.4,
+    4.0,
+    205.2
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    -4.6,
+    3.75,
+    51.2
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    -4.6,
+    6.65,
+    51.2
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    59.88,
+    0.87,
+    18.74
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    59.88,
+    3.77,
+    18.74
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    97.88,
+    0.06,
+    24.74
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    97.88,
+    2.96,
+    24.74
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    140.53,
+    0.02,
+    23.78
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    140.53,
+    2.92,
+    23.78
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    183.53,
+    10.4,
+    19.78
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    183.53,
+    13.3,
+    19.78
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    221.85,
+    19.17,
+    18.95
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    221.85,
+    22.07,
+    18.95
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    258.87,
+    5.69,
+    19.45
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    258.87,
+    8.59,
+    19.45
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    278.86,
+    2.6,
+    54.99
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    278.86,
+    5.5,
+    54.99
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    301.79,
+    2.79,
+    92.24
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    301.79,
+    5.69,
+    92.24
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    325.26,
+    2.81,
+    119.74
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    325.26,
+    5.71,
+    119.74
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    349.45,
+    2.76,
+    152.16
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    349.45,
+    5.66,
+    152.16
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    374.31,
+    2.97,
+    187.16
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    374.31,
+    5.87,
+    187.16
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/column",
+   "pos": [
+    377.38,
+    3.16,
+    238.03
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.22,
+    3,
+    0.22
+   ],
+   "color": [
+    0.26,
+    0.2,
+    0.17
+   ]
+  },
+  {
+   "model": "shape/sphere",
+   "pos": [
+    377.38,
+    6.06,
+    238.03
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.65,
+    0.55
+   ],
+   "color": [
+    1.0,
+    0.82,
+    0.5
+   ],
+   "glow": 1.4
+  },
+  {
+   "model": "shape/crystal",
+   "pos": [
+    0.0,
+    29.0,
+    -8.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    4,
+    4,
+    4
+   ],
+   "color": [
+    1.0,
+    0.86,
+    0.35
+   ],
+   "glow": 1.1
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    -330,
+    23.1,
+    -177
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 14,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -347,
+    22.6,
+    -167
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 11,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -312,
+    22.58,
+    -164
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 11,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -328,
+    22.6,
+    -153
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 10,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -392,
+    21.33,
+    -113
+   ],
+   "color": [
+    0.45,
+    0.65,
+    1.0
+   ],
+   "radius": 14,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -349.8,
+    22.03,
+    -147.0
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 8,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -333.6,
+    22.1,
+    -138.0
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 8,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -315.6,
+    22.1,
+    -143.4
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 8,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -303.0,
+    22.06,
+    -149.7
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 8,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -357.0,
+    22.1,
+    -186.6
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 8,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -312.0,
+    22.1,
+    -188.4
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 8,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -344.4,
+    22.1,
+    -127.2
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 8,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -306.6,
+    22.1,
+    -125.4
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 8,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -54.1,
+    9.95,
+    -173
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 16,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -46.6,
+    6.99,
+    -59
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 12,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -20.0,
+    10.28,
+    -113
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 14,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    330,
+    17.0,
+    -157
+   ],
+   "color": [
+    0.75,
+    0.85,
+    1.0
+   ],
+   "radius": 20,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    364,
+    17.9,
+    -127
+   ],
+   "color": [
+    1.0,
+    0.5,
+    0.3
+   ],
+   "radius": 20,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    308,
+    15.0,
+    -155
+   ],
+   "color": [
+    0.6,
+    0.9,
+    1.0
+   ],
+   "radius": 16,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    350,
+    15.0,
+    -181
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.4
+   ],
+   "radius": 14,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    270,
+    20.28,
+    -115
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.3
+   ],
+   "radius": 16,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    388,
+    16.25,
+    -211
+   ],
+   "color": [
+    0.6,
+    0.7,
+    1.0
+   ],
+   "radius": 14,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -330,
+    7.3,
+    129
+   ],
+   "color": [
+    0.4,
+    1.0,
+    0.55
+   ],
+   "radius": 24,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -339,
+    7.94,
+    177
+   ],
+   "color": [
+    0.35,
+    0.9,
+    0.7
+   ],
+   "radius": 14,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -321,
+    8.05,
+    149
+   ],
+   "color": [
+    0.35,
+    0.9,
+    0.7
+   ],
+   "radius": 14,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -326,
+    4.89,
+    231
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 12,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    0,
+    32.97,
+    169
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 26,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    55,
+    7.09,
+    227
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 13,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    -8,
+    22.97,
+    174
+   ],
+   "color": [
+    0.3,
+    0.9,
+    0.8
+   ],
+   "radius": 14,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -68,
+    8.6,
+    211
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 12,
+   "strength": 1,
+   "flicker": true
+  },
+  {
+   "pos": [
+    374.7,
+    12.32,
+    173
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 22,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    291.6,
+    8.13,
+    74
+   ],
+   "color": [
+    1.0,
+    0.68,
+    0.35
+   ],
+   "radius": 12,
+   "strength": 1,
+   "flicker": false
+  },
+  {
+   "pos": [
+    14.084146883576723,
+    11.0,
+    18.48842778576781
+   ],
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "radius": 9,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -14.084146883576723,
+    11.0,
+    18.48842778576781
+   ],
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "radius": 9,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    29.54423259036624,
+    11.0,
+    -2.790554669992088
+   ],
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "radius": 9,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -29.54423259036624,
+    11.0,
+    -2.790554669992088
+   ],
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "radius": 9,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    22.294344764321828,
+    11.0,
+    -28.073918190765745
+   ],
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "radius": 9,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -22.294344764321828,
+    11.0,
+    -28.073918190765745
+   ],
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "radius": 9,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -397.0455767409634,
+    12.0,
+    -132.5209445330008
+   ],
+   "color": [
+    0.6,
+    0.78,
+    1.0
+   ],
+   "radius": 15,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    27.51583541228957,
+    17.0,
+    -280.0
+   ],
+   "color": [
+    0.55,
+    1.0,
+    0.6
+   ],
+   "radius": 15,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    373.026060429977,
+    13.0,
+    -229.18092213764228
+   ],
+   "color": [
+    0.8,
+    0.6,
+    1.0
+   ],
+   "radius": 15,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -330.0,
+    4.6,
+    195.0
+   ],
+   "color": [
+    0.4,
+    1.0,
+    0.75
+   ],
+   "radius": 15,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    3.6739403974420594e-16,
+    11.319327688257637,
+    119.0
+   ],
+   "color": [
+    0.35,
+    0.85,
+    1.0
+   ],
+   "radius": 15,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    379.6721480271062,
+    7.0,
+    254.1022225211328
+   ],
+   "color": [
+    1.0,
+    0.5,
+    0.25
+   ],
+   "radius": 15,
+   "strength": 1.0,
+   "flicker": false
+  }
+ ],
+ "scatter": [
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-tree-single-a",
+    "kaykit/medieval-hexagon-pack-tree-single-b"
+   ],
+   "count": 336,
+   "scale": [
+    4,
+    8
+   ],
+   "slope": 0.9,
+   "spacing": 3.2,
+   "box": [
+    -495,
+    -330,
+    -165,
+    0
+   ]
+  },
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-rock-single-a",
+    "kaykit/medieval-hexagon-pack-rock-single-b"
+   ],
+   "count": 44,
+   "scale": [
+    5,
+    14
+   ],
+   "box": [
+    -495,
+    -330,
+    -165,
+    0
+   ]
+  },
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-tree-single-a",
+    "kaykit/medieval-hexagon-pack-tree-single-b"
+   ],
+   "count": 404,
+   "scale": [
+    4.5,
+    8
+   ],
+   "height": [
+    -16,
+    23
+   ],
+   "slope": 0.85,
+   "spacing": 3,
+   "box": [
+    -165,
+    -330,
+    165,
+    0
+   ]
+  },
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-rock-single-a",
+    "kaykit/medieval-hexagon-pack-rock-single-b"
+   ],
+   "count": 91,
+   "scale": [
+    6,
+    18
+   ],
+   "slope": 1.6,
+   "box": [
+    -165,
+    -330,
+    165,
+    0
+   ]
+  },
+  {
+   "models": [
+    "kaykit/space-base-bits-rock-a",
+    "kaykit/space-base-bits-rock-b"
+   ],
+   "count": 221,
+   "scale": [
+    3,
+    12
+   ],
+   "slope": 1.6,
+   "box": [
+    165,
+    -330,
+    495,
+    0
+   ]
+  },
+  {
+   "models": [
+    "kaykit/space-base-bits-rocks-a",
+    "kaykit/space-base-bits-rocks-b"
+   ],
+   "count": 74,
+   "scale": [
+    2.5,
+    6
+   ],
+   "box": [
+    165,
+    -330,
+    495,
+    0
+   ]
+  },
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-tree-single-a",
+    "kaykit/medieval-hexagon-pack-tree-single-b"
+   ],
+   "count": 265,
+   "scale": [
+    5,
+    10
+   ],
+   "height": [
+    0.7,
+    9.4
+   ],
+   "spacing": 3.5,
+   "box": [
+    -495,
+    0,
+    -165,
+    330
+   ]
+  },
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-waterplant-a",
+    "kaykit/medieval-hexagon-pack-waterplant-b",
+    "kaykit/medieval-hexagon-pack-waterplant-c"
+   ],
+   "count": 123,
+   "scale": [
+    4,
+    7
+   ],
+   "height": [
+    -0.9999999999999999,
+    0.2
+   ],
+   "solid": false,
+   "box": [
+    -495,
+    0,
+    -165,
+    330
+   ]
+  },
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-rock-single-a",
+    "kaykit/medieval-hexagon-pack-rock-single-b"
+   ],
+   "count": 53,
+   "scale": [
+    5,
+    13
+   ],
+   "box": [
+    -495,
+    0,
+    -165,
+    330
+   ]
+  },
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-tree-single-a",
+    "kaykit/medieval-hexagon-pack-tree-single-b"
+   ],
+   "count": 299,
+   "scale": [
+    4,
+    7.5
+   ],
+   "height": [
+    2.4,
+    14
+   ],
+   "slope": 0.75,
+   "spacing": 3,
+   "box": [
+    -165,
+    0,
+    165,
+    330
+   ]
+  },
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-rock-single-a",
+    "kaykit/medieval-hexagon-pack-rock-single-b"
+   ],
+   "count": 114,
+   "scale": [
+    5,
+    16
+   ],
+   "height": [
+    -1,
+    30
+   ],
+   "slope": 1.8,
+   "box": [
+    -165,
+    0,
+    165,
+    330
+   ]
+  },
+  {
+   "models": [
+    "kaykit/furniture-bits-cactus-medium-a",
+    "kaykit/furniture-bits-cactus-medium-b",
+    "kaykit/furniture-bits-cactus-small-a"
+   ],
+   "count": 190,
+   "scale": [
+    4,
+    8
+   ],
+   "slope": 0.45,
+   "spacing": 4,
+   "sink": 0.36,
+   "box": [
+    165,
+    0,
+    495,
+    330
+   ]
+  },
+  {
+   "models": [
+    "kaykit/medieval-hexagon-pack-rock-single-a",
+    "kaykit/medieval-hexagon-pack-rock-single-b"
+   ],
+   "count": 245,
+   "scale": [
+    5,
+    22
+   ],
+   "slope": 1.4,
+   "box": [
+    165,
+    0,
+    495,
+    330
+   ]
+  }
+ ],
+ "mover": {
+  "item": 208,
+  "motion": "spin",
+  "speed": 50,
+  "radius": 0,
+  "bob": 0.7,
+  "light": {
+   "color": [
+    1.0,
+    0.85,
+    0.5
+   ],
+   "radius": 26
+  }
+ },
+ "portals": [
+  {
+   "name": "night",
+   "title": "Out late",
+   "pos": [
+    13.57,
+    8.0,
+    17.52
+   ],
+   "turn": 28,
+   "radius": 2.2,
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "scenes": [
+    "rider-no-rider",
+    "compassion-underpass",
+    "farewell-street",
+    "last-game",
+    "sorrow-at-the-junction",
+    "throw",
+    "last-bus",
+    "parking-level",
+    "city",
+    "night-molecules"
+   ]
+  },
+  {
+   "name": "waiting",
+   "title": "Waiting",
+   "pos": [
+    -13.57,
+    8.0,
+    17.52
+   ],
+   "turn": -28,
+   "radius": 2.2,
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "scenes": [
+    "emperors-waiting-room",
+    "immortal-commute",
+    "last-platform",
+    "waiting-room",
+    "office-4am",
+    "good-dog",
+    "wrong-apartment",
+    "without-arms",
+    "unmailed"
+   ]
+  },
+  {
+   "name": "store",
+   "title": "Kept things",
+   "pos": [
+    28.46,
+    8.0,
+    -2.98
+   ],
+   "turn": 80,
+   "radius": 2.2,
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "scenes": [
+    "cast-store",
+    "saints-in-storage",
+    "fragments",
+    "extinction-line",
+    "specimen-library",
+    "memory-palace",
+    "sewing-circle"
+   ]
+  },
+  {
+   "name": "body",
+   "title": "Inside",
+   "pos": [
+    -28.46,
+    8.0,
+    -2.98
+   ],
+   "turn": -80,
+   "radius": 2.2,
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "scenes": [
+    "the-fold",
+    "synapse",
+    "airway",
+    "ward-at-night",
+    "anatomy",
+    "sponge-chapel"
+   ]
+  },
+  {
+   "name": "stage",
+   "title": "After the show",
+   "pos": [
+    21.48,
+    8.0,
+    -27.34
+   ],
+   "turn": 132,
+   "radius": 2.2,
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "scenes": [
+    "dance-without-music",
+    "bacchus-after",
+    "ten-labours-later"
+   ]
+  },
+  {
+   "name": "large",
+   "title": "The maps themselves",
+   "pos": [
+    -21.48,
+    8.0,
+    -27.34
+   ],
+   "turn": -132,
+   "radius": 2.2,
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "scenes": [
+    "alpine-pass",
+    "lighthouse-isle",
+    "red-canyon",
+    "winter-village",
+    "crater-base",
+    "sunken-ruins"
+   ]
+  },
+  {
+   "name": "winter",
+   "title": "The cold",
+   "pos": [
+    -400.0,
+    9.2,
+    -132.0
+   ],
+   "turn": 100,
+   "radius": 2.6,
+   "color": [
+    0.6,
+    0.78,
+    1.0
+   ],
+   "scenes": [
+    "the-last-mourner",
+    "procession",
+    "old-marcus",
+    "wooden-bicycle",
+    "one-bell",
+    "rosa",
+    "nursery-clock",
+    "dead-channel",
+    "mirror-lake",
+    "neural-winter",
+    "treasure-vault",
+    "crystal-room"
+   ]
+  },
+  {
+   "name": "alpine",
+   "title": "The heights",
+   "pos": [
+    27.52,
+    14.2,
+    -283.0
+   ],
+   "turn": 0,
+   "radius": 2.6,
+   "color": [
+    0.55,
+    1.0,
+    0.6
+   ],
+   "scenes": [
+    "snow-line",
+    "guide-not-returned",
+    "ten-thousand-bells",
+    "earth-witness",
+    "monsoon-stele",
+    "figurehead",
+    "colossus",
+    "floating-stairs",
+    "eclipse-stair",
+    "golden-angle",
+    "gyroid-bath",
+    "listening-ground"
+   ]
+  },
+  {
+   "name": "crater",
+   "title": "The dark sky",
+   "pos": [
+    372.0,
+    10.2,
+    -232.0
+   ],
+   "turn": 20,
+   "radius": 2.6,
+   "color": [
+    0.8,
+    0.6,
+    1.0
+   ],
+   "scenes": [
+    "chapel-on-the-moon",
+    "untranslated",
+    "apollo-site",
+    "asteroid-hop",
+    "nebula-dome",
+    "slow-orrery",
+    "mars",
+    "hangar",
+    "capsid-cathedral",
+    "signal-archive",
+    "cloud-chamber"
+   ]
+  },
+  {
+   "name": "ruins",
+   "title": "The marsh",
+   "pos": [
+    -330.0,
+    1.8,
+    192.0
+   ],
+   "turn": 0,
+   "radius": 2.6,
+   "color": [
+    0.4,
+    1.0,
+    0.75
+   ],
+   "scenes": [
+    "armour-in-the-reeds",
+    "heron",
+    "cauldron",
+    "river-of-kings",
+    "serpent-river",
+    "bone-orchard",
+    "fossils",
+    "protein-forest",
+    "radiolaria",
+    "cell-culture",
+    "dungeon",
+    "quarantine-garden",
+    "antibody-migration"
+   ]
+  },
+  {
+   "name": "isle",
+   "title": "The water",
+   "pos": [
+    0.0,
+    8.52,
+    122.0
+   ],
+   "turn": 180,
+   "radius": 2.6,
+   "color": [
+    0.35,
+    0.85,
+    1.0
+   ],
+   "scenes": [
+    "drowned-gallery",
+    "chapel-in-the-reservoir",
+    "the-diver",
+    "god-of-the-sea-wall",
+    "marooned",
+    "facing-inland",
+    "trilobite-tide",
+    "reef",
+    "coral-sea",
+    "whale-dig",
+    "attractor-shore",
+    "road-ending",
+    "tide-theatre",
+    "empty-pool"
+   ]
+  },
+  {
+   "name": "canyon",
+   "title": "The heat",
+   "pos": [
+    380.45,
+    4.2,
+    257.0
+   ],
+   "turn": 195,
+   "radius": 2.6,
+   "color": [
+    1.0,
+    0.5,
+    0.25
+   ],
+   "scenes": [
+    "coin-weather",
+    "shipbreakers",
+    "sundial-desert",
+    "ammonite-staircase",
+    "unfinished-letter",
+    "engine-room",
+    "cinerary-suburb",
+    "monolith-field",
+    "pipe-reactor",
+    "the-sleeper",
+    "statues"
+   ]
+  }
+ ],
+ "look": {
+  "fog_color": [
+   0.66,
+   0.74,
+   0.86
+  ],
+  "fog_range": [
+   90,
+   460
+  ],
+  "ambient": [
+   0.42,
+   0.46,
+   0.58
+  ],
+  "sun_color": [
+   0.75,
+   0.66,
+   0.5
+  ],
+  "sun_height": 38,
+  "sun_angle": 55,
+  "flicker": 0.4,
+  "zenith": [
+   0.2,
+   0.38,
+   0.72
+  ],
+  "stars": 0,
+  "areas": [
+   {
+    "at": [
+     -330,
+     -165
+    ],
+    "look": {
+     "fog_color": [
+      0.22,
+      0.25,
+      0.42
+     ],
+     "zenith": [
+      0.03,
+      0.05,
+      0.16
+     ],
+     "ambient": [
+      0.34,
+      0.38,
+      0.58
+     ],
+     "sun_color": [
+      0.18,
+      0.22,
+      0.38
+     ],
+     "stars": 1
+    }
+   },
+   {
+    "at": [
+     0,
+     -165
+    ],
+    "look": {
+     "fog_color": [
+      0.66,
+      0.74,
+      0.86
+     ],
+     "zenith": [
+      0.2,
+      0.38,
+      0.72
+     ],
+     "ambient": [
+      0.42,
+      0.46,
+      0.58
+     ],
+     "sun_color": [
+      0.75,
+      0.66,
+      0.5
+     ],
+     "stars": 0
+    }
+   },
+   {
+    "at": [
+     330,
+     -165
+    ],
+    "look": {
+     "fog_color": [
+      0.02,
+      0.02,
+      0.05
+     ],
+     "zenith": [
+      0,
+      0,
+      0.015
+     ],
+     "ambient": [
+      0.2,
+      0.22,
+      0.34
+     ],
+     "sun_color": [
+      0.95,
+      0.9,
+      0.8
+     ],
+     "stars": 1
+    }
+   },
+   {
+    "at": [
+     -330,
+     165
+    ],
+    "look": {
+     "fog_color": [
+      0.24,
+      0.36,
+      0.28
+     ],
+     "zenith": [
+      0.05,
+      0.12,
+      0.16
+     ],
+     "ambient": [
+      0.34,
+      0.44,
+      0.36
+     ],
+     "sun_color": [
+      0.3,
+      0.36,
+      0.22
+     ],
+     "stars": 0.3
+    }
+   },
+   {
+    "at": [
+     0,
+     165
+    ],
+    "look": {
+     "fog_color": [
+      0.62,
+      0.8,
+      0.88
+     ],
+     "zenith": [
+      0.16,
+      0.42,
+      0.8
+     ],
+     "ambient": [
+      0.45,
+      0.5,
+      0.6
+     ],
+     "sun_color": [
+      0.8,
+      0.68,
+      0.48
+     ],
+     "stars": 0
+    }
+   },
+   {
+    "at": [
+     330,
+     165
+    ],
+    "look": {
+     "fog_color": [
+      0.93,
+      0.66,
+      0.46
+     ],
+     "zenith": [
+      0.32,
+      0.46,
+      0.72
+     ],
+     "ambient": [
+      0.46,
+      0.36,
+      0.38
+     ],
+     "sun_color": [
+      0.85,
+      0.62,
+      0.4
+     ],
+     "stars": 0
+    }
+   }
+  ]
+ },
+ "camera": {
+  "path": [
+   [
+    0.0,
+    43.4,
+    150.0,
+    0.0,
+    12.0,
+    30.0
+   ],
+   [
+    112.9,
+    33.8,
+    141.0,
+    39.5,
+    12.0,
+    28.2
+   ],
+   [
+    212.1,
+    49.5,
+    114.9,
+    74.2,
+    12.0,
+    23.0
+   ],
+   [
+    285.8,
+    49.3,
+    75.0,
+    100.0,
+    12.0,
+    15.0
+   ],
+   [
+    325.0,
+    49.3,
+    26.0,
+    113.7,
+    12.0,
+    5.2
+   ],
+   [
+    325.0,
+    49.7,
+    -26.0,
+    113.7,
+    12.0,
+    -5.2
+   ],
+   [
+    285.8,
+    33.1,
+    -75.0,
+    100.0,
+    12.0,
+    -15.0
+   ],
+   [
+    212.1,
+    50.1,
+    -114.9,
+    74.2,
+    12.0,
+    -23.0
+   ],
+   [
+    112.9,
+    66.3,
+    -141.0,
+    39.5,
+    12.0,
+    -28.2
+   ],
+   [
+    0.0,
+    45.3,
+    -150.0,
+    0.0,
+    12.0,
+    -30.0
+   ],
+   [
+    -112.9,
+    50.6,
+    -141.0,
+    -39.5,
+    12.0,
+    -28.2
+   ],
+   [
+    -212.1,
+    49.7,
+    -114.9,
+    -74.2,
+    12.0,
+    -23.0
+   ],
+   [
+    -285.8,
+    41.1,
+    -75.0,
+    -100.0,
+    12.0,
+    -15.0
+   ],
+   [
+    -325.0,
+    38.6,
+    -26.0,
+    -113.7,
+    12.0,
+    -5.2
+   ],
+   [
+    -325.0,
+    31.4,
+    26.0,
+    -113.7,
+    12.0,
+    5.2
+   ],
+   [
+    -285.8,
+    30.0,
+    75.0,
+    -100.0,
+    12.0,
+    15.0
+   ],
+   [
+    -212.1,
+    30.0,
+    114.9,
+    -74.2,
+    12.0,
+    23.0
+   ],
+   [
+    -112.9,
+    38.4,
+    141.0,
+    -39.5,
+    12.0,
+    28.2
+   ]
+  ],
+  "seconds": 200,
+  "orbit": {
+   "center": [
+    0,
+    10,
+    0
+   ],
+   "radius": 60,
+   "height": 30
+  }
+ },
+ "walk": {
+  "spawn": [
+   0,
+   33,
+   0
+  ],
+  "params": {
+   "eyeheight": 1.65,
+   "movespeed": 6.0,
+   "sprintmult": 4.0,
+   "jumpheight": 2.2,
+   "gravity": 14.0,
+   "maxslope": 1.25
+  }
+ }
+}

@@ -365,7 +365,7 @@ const TABS = {
   },
   Ground() {
     const g = scene.ground, land = g.shape || '';
-    const form = pick([['', 'Flat or gentle'], ...Object.entries(landforms)], () => land, () => {});
+    const form = pick([['', 'Flat or gentle'], ...Object.entries(landforms).filter(([k]) => k !== 'stitched' || land === k)], () => land, () => {});
     form.onchange = () => reshape(() => {
       const v = form.value; if (!v) { delete g.shape; return; }
       if (!g.shape) { Object.assign(g, { kind: 'plain', bounds: [-200, -200, 200, 200], tile: 3.2, hills: 0, color: [.32, .44, .22], colors: { steep: [.45, .4, .36] }, seed: 1 }); Object.assign(scene.look, { fog_range: [60, 330] }); Object.assign(scene.walk.params, { movespeed: 5, sprintmult: 3.5, maxslope: 1.1 }); cam.dist = 360; }

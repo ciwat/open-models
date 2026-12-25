@@ -225,7 +225,7 @@ def tidy(s):
     for i, r in enumerate(s.setdefault('scatter', [])):
         models = r.get('models') or [r.get('model')]; pair = lambda k: r.get(k) is None or vec(r[k], 2)
         if not (all(isinstance(m, str) for m in models) and models and num(r.get('count', 100)) and 0 <= r.get('count', 100) <= 4000 and pair('scale') and pair('height')
-                and r.get('detail', 'high') in DETAIL and (r.get('area') is None or vec(r['area'], 3)) and all(num(r.get(k, 0)) for k in ('slope', 'spacing', 'sink', 'glow', 'seed'))):
+                and r.get('detail', 'high') in DETAIL and (r.get('area') is None or vec(r['area'], 3)) and (r.get('box') is None or vec(r['box'], 4)) and all(num(r.get(k, 0)) for k in ('slope', 'spacing', 'sink', 'glow', 'seed'))):
             raise SceneError('Scatter rule %d is not right: up to 4,000 copies of listed models.' % (i + 1))
         total += r.get('count', 100)
     if total > 8000: raise SceneError('Too many scattered copies: keep it under 8,000.')
@@ -235,12 +235,13 @@ def tidy(s):
     if g and g.get('shape') and (g['shape'] not in LANDFORMS or not all(num(g.get(k, 1)) for k in ('height', 'feature', 'seed', 'high', 'steep', 'tile'))
             or not all(vec(p, 3) or vec(p, 4) for p in g.get('pads') or []) or not all(len(p.get('points', [])) > 1 and all(vec(q, 2) for q in p['points']) and num(p.get('width', 4)) for p in g.get('paths') or [])
             or not all(vec(c, 3) for c in (g.get('colors') or {}).values() if c) or not (g.get('water') is None or num(g['water']))): raise SceneError('The landform settings are not right.')
+    if g and g.get('shape') == 'stitched' and not (g.get('regions') and all(isinstance(r.get('ground'), dict) and r['ground'].get('shape') in LANDFORMS and r['ground']['shape'] != 'stitched' and vec(r['ground'].get('bounds'), 4) and vec(r['ground'].get('color'), 3) and vec(r.get('at'), 2) and vec(r.get('half'), 2) and isinstance(r.get('name'), str) for r in g['regions'])): raise SceneError('A stitched ground needs a list of regions: see tools/make_overworld.py.')
     if g and g.get('kind') != 'none' and not (vec(g.get('bounds'), 4) and g['bounds'][0] < g['bounds'][2] and g['bounds'][1] < g['bounds'][3] and vec(g.get('color'), 3)): raise SceneError('The ground has a bad size or colour.')
     return s
 
 def build(scene, lib, out):
     """Write all files for a scene. Returns a report."""
-    t0 = time.time(); s = tidy(scene); name = s['name']; b = Bake(128, PAGE, 256); warn = []; m = Bake(); m.page = b.page; edge = s.get('max_edge', 3); said = io.StringIO()
+    t0 = time.time(); s = tidy(scene); name = s['name']; size = PAGE*(2 if (s.get('ground') or {}).get('shape') == 'stitched' else 1); b = Bake(128, size, 256); warn = []; m = Bake(); m.page = b.page; edge = s.get('max_edge', 3); said = io.StringIO()
     mover = s.get('mover') or {}; base = os.path.join(out, 'psx_' + name); os.makedirs(out, exist_ok=True)
     with contextlib.redirect_stdout(said):
         try:
@@ -271,7 +272,7 @@ def build(scene, lib, out):
         if wide*deep > 1_100_000: raise SceneError('The scene is too large to walk in: keep it under about 1000 x 1000 units.')
         big = wide*deep > 40000; extra = {}
         if g.get('shape') and h is not None:                                    # mountains: solid things can be high up
-            X, Z = np.meshgrid(b.ground[0], b.ground[1]); extra = dict(ceiling=float(h(X, Z).max()) + 14, step=float(max(1., max(wide, deep)/400)))
+            X, Z = np.meshgrid(b.ground[0], b.ground[1]); extra = dict(ceiling=float(h(X, Z).max()) + 14, step=float(max(1., max(wide, deep)/660)))
             if g.get('water') is not None: extra['wade'] = float(g['water']) - .7
         else:                                                                   # towers and stairs: solid all the way up
             solid = [q[..., 1].max() for i, q in enumerate(b.parts) if i not in b.groundparts and i not in b.softparts]; extra = dict(ceiling=max(7., min(max(solid, default=0) + 1, 90.)))
@@ -291,7 +292,7 @@ def build(scene, lib, out):
         if u.startswith('mine/'): warn.append('%s is your own model (%s): check that before sharing the built files' % (lib.row(u)['title'], lib.row(u)['license']))
     write_list(out)
     free = sum(f[2]**2 for f in b.page.free)
-    return dict(name=name, triangles=tris + (tm if mover else 0), texture=round(100*(1 - free/PAGE**2)), solid=spans, seconds=round(time.time() - t0, 1),
+    return dict(name=name, triangles=tris + (tm if mover else 0), texture=round(100*(1 - free/size**2)), solid=spans, seconds=round(time.time() - t0, 1),
                 warnings=warn + [l[9:].replace(lib.root or CACHE, '') for l in said.getvalue().splitlines() if l.startswith('warning: ')])
 
 def names(out): return sorted(os.path.basename(p)[4:-11] for p in glob.glob(os.path.join(out, 'psx_*_scene.json')))

@@ -3,7 +3,7 @@ import numpy as np
 from psx_shapes import checks, tile
 
 SHAPES = {'flat': 'Flat', 'hills': 'Rolling hills', 'mountains': 'Mountains', 'valley': 'Mountain valley', 'canyon': 'Canyon and mesas',
-          'craters': 'Craters', 'island': 'Island', 'dunes': 'Dunes', 'marsh': 'Marsh'}
+          'craters': 'Craters', 'island': 'Island', 'dunes': 'Dunes', 'marsh': 'Marsh', 'stitched': 'Stitched maps'}
 
 def smooth(t):
     t = np.clip(t, 0, 1); return t*t*(3 - 2*t)
@@ -28,12 +28,26 @@ def along(x, z, path):
         m = d < best; best = np.where(m, d, best); at = np.where(m, i + t, at)
     return best, at
 
+def stitches(g):
+    """The maps of a stitched ground: each region's own height function, centre, lift and settings."""
+    return [(height_function(r['ground']), float(r['at'][0]), float(r['at'][1]), float(r.get('lift', 0)), r) for r in g.get('regions') or []]
+
+def shares(g, x, z):
+    """How much each region counts at x, z: all of it inside, blended over `seam` units where two meet."""
+    s = max(float(g.get('seam', 40)), 1.); W = []; x, z = x + 26*noise(x/55, z/55, 71) + 9*noise(x/19, z/19, 72), z + 26*noise(x/55, z/55, 73) + 9*noise(x/19, z/19, 74)      # no straight joins
+    lo = [min(r['at'][i] - r['half'][i] for r in g['regions']) + s for i in (0, 1)]; hi = [max(r['at'][i] + r['half'][i] for r in g['regions']) - s for i in (0, 1)]; x, z = np.clip(x, lo[0], hi[0]), np.clip(z, lo[1], hi[1])
+    for r in g['regions']:
+        hx, hz = r['half']; W.append(smooth((hx + s/2 - np.abs(x - r['at'][0]))/s)*smooth((hz + s/2 - np.abs(z - r['at'][1]))/s) + 1e-9)
+    W = np.stack(W); return W/W.sum(0)
+
 def height_function(g):
     """g is the ground of a scene. Returns h(x, z) for numpy arrays."""
     shape = g.get('shape'); A = float(g.get('height', 10)); F = max(float(g.get('feature', 60)), 4.); seed = int(g.get('seed', 1))
     x0, z0, x1, z1 = g['bounds']; cx, cz = (x0 + x1)/2, (z0 + z1)/2; R = min(x1 - x0, z1 - z0)/2
+    sewn = stitches(g) if shape == 'stitched' else []
     def raw(x, z):
         u, v = x/F, z/F
+        if sewn: return sum(w*(f(x - cx_, z - cz_) + up) for w, (f, cx_, cz_, up, _) in zip(shares(g, x, z), sewn))
         if shape == 'hills': return A*(.5 + .5*fbm(u, v, seed))
         if shape == 'mountains':
             r = 1 - np.abs(fbm(u, v, seed, 5)); return A*np.clip(r, 0, 1)**3*(.7 + .5*noise(u*.5, v*.5, seed + 9)) + A*.06*fbm(u*5, v*5, seed + 3, 3)
@@ -68,13 +82,16 @@ def height_function(g):
         dense = np.concatenate([a + (b - a)*(np.arange(k)/k)[:, None] for a, b, k in zip(pts[:-1], pts[1:], n)] + [pts[-1:]])
         y = padded(dense[:, 0], dense[:, 1])
         for _ in range(6): y = np.r_[y[0], (y[:-2] + 2*y[1:-1] + y[2:])/4, y[-1]]
+        if p.get('floor') is not None: y = np.maximum(y, float(p['floor']))                # a causeway
         paths.append((dense.tolist(), y, float(p.get('width', 4))))
     def h(x, z):
         x = np.asarray(x, float); z = np.asarray(z, float); y = padded(x, z)
         for pts, py, w in paths:
             d, at = along(x, z, pts); k = smooth((w*2.2 - d)/(w*1.7)); y = y + (np.interp(at, np.arange(len(py)), py) - y)*k
         return y
-    h.paths = paths; h.pads = pads
+    h.paths = list(paths); h.pads = list(pads); h.own = paths
+    for f, a, b, up, r in sewn:                                # things keep off the regions' own roads and yards too
+        h.paths += [([[p + a, q + b] for p, q in pts], y + up, w) for pts, y, w in f.paths]; h.pads += [(p + a, q + b, s, y + up) for p, q, s, y in f.pads]
     return h
 
 def pattern(kind, color, color2, seed):
@@ -92,18 +109,8 @@ def add_terrain(b, g, rgb, picture=None):
     corner = [(0, 0), (1, 0), (1, 1), (0, 1)]                  # (row, column) offsets of a quad
     Q = lambda A: np.stack([A[i:len(zs) - 1 + i, j:len(xs) - 1 + j].reshape(-1, *A.shape[2:]) for i, j in corner], 1)
     P, N = Q(V), Q(n); C = P.mean(1); rise = (P[..., 1].max(1) - P[..., 1].min(1))/t; water = g.get('water')
-    c = g.get('colors') or {}; kind = g.get('kind', 'plain'); base = g['color']
-    layers = [('base', base, np.ones(len(P), bool))]
-    if c.get('shore') and water is not None: layers.append(('shore', c['shore'], C[:, 1] < water + 1.2))
-    if c.get('high'): layers.append(('high', c['high'], C[:, 1] + 4*noise(C[:, 0]/13, C[:, 2]/13, 5) > float(g.get('high', 12))))
-    if c.get('steep'): layers.append(('steep', c['steep'], rise > float(g.get('steep', .75))))
-    for pts, _, w in h.paths:
-        if c.get('path'): layers.append(('path', c['path'], along(C[:, 0], C[:, 2], pts)[0] < w*.5 + 1.2*noise(C[:, 0]/3, C[:, 2]/3, 11)))
-    which = np.zeros(len(P), int); imgs = []
-    for i, (name, col, mask) in enumerate(layers):
-        which[mask] = i
-        if picture and name == 'base': imgs.append(picture); continue
-        imgs.append(('ground-' + name, pattern(kind if name == 'base' else 'plain', rgb(col), rgb(g.get('color2') or base), 3 + i)))
+    if g.get('shape') == 'stitched': which, imgs = sewn_layers(g, h, C, rise, rgb); wet = [(r['ground'].get('water_color') or g.get('water_color'), m) for r, m in zip(g['regions'], owners(g, C))]
+    else: which, imgs = ground_layers(g, h, C, rise, rgb, picture); wet = [(g.get('water_color'), np.ones(len(P), bool))]
     first = len(b.parts)
     def quads(key, img, P, N, turn):
         x, y, s = b.page.add(key, img, img.size[0]); uv = np.array([(.5, .5), (.5, s - .5), (s - .5, s - .5), (s - .5, .5)])
@@ -115,17 +122,49 @@ def add_terrain(b, g, rgb, picture=None):
         if key[0] == 'picture': quads(key, img, P[m], N[m], 0*turn[m]); continue                    # kept straight, so it joins up
         if m.any(): quads(key, img, P[m], N[m], turn[m])
     if water is not None:
-        m = P[..., 1].min(1) < water
-        if m.any():
+        for i, (tone, mine) in enumerate(wet):
+            m = mine & (P[..., 1].min(1) < water)
+            if not m.any(): continue
             W = P[m].copy(); W[..., 1] = water; up = np.zeros_like(W); up[..., 1] = 1
-            quads('water', tile(rgb(g.get('water_color') or (.12, .3, .42)), seed=17, amount=.1), W, up, turn[m])
+            quads('water' if len(wet) == 1 else 'water%d' % i, tile(rgb(tone or (.12, .3, .42)), seed=17, amount=.1), W, up, turn[m])
     b.groundparts += range(first, len(b.parts)); b.ground = (xs, zs, h)
     return h
+
+def owners(g, C):
+    """Which quads belong to which region, with a ragged edge."""
+    k = shares(g, C[:, 0] + 9*noise(C[:, 0]/17, C[:, 2]/17, 31), C[:, 2] + 9*noise(C[:, 0]/17, C[:, 2]/17, 47)).argmax(0); return [k == i for i in range(len(g['regions']))]
+
+def sewn_layers(g, h, C, rise, rgb):
+    which = np.zeros(len(C), int); imgs = []
+    for (f, a, b, up, r), mine in zip(stitches(g), owners(g, C)):
+        w, im = ground_layers(dict(r['ground'], water=(g.get('water') if r['ground'].get('water') is not None else None), high=float(r['ground'].get('high', 12)) + up), f, C - [a, 0, b], rise, rgb, None, tall=C[:, 1])
+        which[mine] = w[mine] + len(imgs); imgs += [((k, r['name']), i) for k, i in im]
+    for pts, _, w in h.own: which[along(C[:, 0], C[:, 2], pts)[0] < w*.5 + 1.2*noise(C[:, 0]/3, C[:, 2]/3, 11)] = len(imgs)
+    imgs.append(('ground-road', pattern('plain', rgb((g.get('colors') or {}).get('path') or (.5, .4, .3)), rgb((.5, .4, .3)), 9)))
+    return which, imgs
+
+def ground_layers(g, h, C, rise, rgb, picture, tall=None):
+    """One pattern for the base, the steep parts, the heights, the shore and the paths, and which quad gets which."""
+    water = g.get('water'); C = C if tall is None else np.stack([C[:, 0], tall, C[:, 2]], 1)
+    c = g.get('colors') or {}; kind = g.get('kind', 'plain'); base = g['color']
+    layers = [('base', base, np.ones(len(C), bool))]
+    if c.get('shore') and water is not None: layers.append(('shore', c['shore'], C[:, 1] < water + 1.2))
+    if c.get('high'): layers.append(('high', c['high'], C[:, 1] + 4*noise(C[:, 0]/13, C[:, 2]/13, 5) > float(g.get('high', 12))))
+    if c.get('steep'): layers.append(('steep', c['steep'], rise > float(g.get('steep', .75))))
+    for pts, _, w in h.paths:
+        if c.get('path'): layers.append(('path', c['path'], along(C[:, 0], C[:, 2], pts)[0] < w*.5 + 1.2*noise(C[:, 0]/3, C[:, 2]/3, 11)))
+    which = np.zeros(len(C), int); imgs = []
+    for i, (name, col, mask) in enumerate(layers):
+        which[mask] = i
+        if picture and name == 'base': imgs.append(picture); continue
+        imgs.append(('ground-' + name, pattern(kind if name == 'base' else 'plain', rgb(col), rgb(g.get('color2') or base), 3 + i)))
+    return which, imgs
 
 def place_scatter(rule, g, h, seed):
     """Where the copies of one scatter rule go: rows of x, y, z, turn, size."""
     r = np.random.default_rng([int(rule.get('seed', 0)), seed]); want = int(rule.get('count', 100))
     x0, z0, x1, z1 = g['bounds']; area = rule.get('area'); m = 3
+    if rule.get('box'): q = rule['box']; x0, z0, x1, z1 = max(x0, q[0]), max(z0, q[1]), min(x1, q[2]), min(z1, q[3])
     if area: x0, z0, x1, z1 = max(x0, area[0] - area[2]), max(z0, area[1] - area[2]), min(x1, area[0] + area[2]), min(z1, area[1] + area[2])
     if x1 - x0 <= 2*m or z1 - z0 <= 2*m: return np.zeros((0, 5))
     n = want*8; x = r.uniform(x0 + m, x1 - m, n); z = r.uniform(z0 + m, z1 - m, n); y = h(x, z)

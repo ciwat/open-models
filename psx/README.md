@@ -16,6 +16,26 @@ The scenes render at 320 x 180 and scale up 4x to a 1280 x 720 window.
 
 ![Sculpture garden, anatomy theatre and desert](docs/sculpture-anatomy.png)
 
+## The overworld
+
+`max/psx_overworld.maxpat` is one large map, sewn together from six of the big landscapes, with gates to all the other scenes.
+
+```sh
+python tools/build_overworld.py --only 20     # a quick start: the overworld and the 20 quickest scenes
+python tools/build_overworld.py               # everything: 107 scenes, about 1.1 GB, 5 minutes or more
+```
+
+Then open the patch, click the toggle and click in the render window. Walk into one of the six paintings round the castle, or follow a road to
+the gate in each land (a beam of light stands over it). Each takes you through three of its scenes, picked by a seeded shuffle, so none comes up twice
+until all have been seen. Every scene has a glowing gate somewhere you can walk to, which leads on, and in the end back to the overworld.
+
+- **N** skips to the next scene, **O** goes back, **F** returns to the start of the scene.
+- **Scenes per trip** and **Seed** are in the patch. The same seed always gives the same trips; 0 is different every time.
+- **test 6** shows every built scene for six seconds each and lists the slowest. All visits are timed into `psx_performance.csv`, beside the patch.
+  Click **fps 1000, sync 0** first to see how much speed is to spare; otherwise everything that keeps up reads 60.
+
+Which gate leads where is set in `tools/make_overworld.py`: change `POOLS`, run it, then `python tools/build_overworld.py overworld --rebuild`.
+
 ## Make your own scenes
 
 ```sh
