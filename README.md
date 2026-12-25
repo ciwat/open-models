@@ -27,6 +27,19 @@ node src/cli.mjs build nasa --force         # rebuild after changing config.json
 
 The first build downloads the source repositories into `.cache/` (ignored by Git). Behind an HTTP proxy, set `NODE_USE_ENV_PROXY=1`.
 
+## Museum scans and the PSX scene toolkit
+
+[`psx/`](psx/README.md) holds the PSX-style renderer and scene editor for Max 9, with scripts that fetch museum and NIH 3D scans into `psx/models/` (not committed; the originals are large). To add reduced copies of them to the library:
+
+```sh
+python psx/tools/fetch_museums.py find      # then: ... get
+npm ci
+node src/cli.mjs build museum
+npm run verify
+```
+
+Non-commercial models are skipped.
+
 ## Sources not yet run
 
 `polyhaven`, `smithsonian`, `threedscans` and `ambientcg` pass tests against mocked responses, but **have never run against the live services**. Nothing from them is in `assets/` yet.

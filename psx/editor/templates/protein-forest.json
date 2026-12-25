@@ -1,0 +1,234 @@
+{
+ "version": 1,
+ "name": "protein-forest",
+ "max_edge": 3,
+ "ground": {
+  "kind": "plain",
+  "color": [
+   0.3,
+   0.33,
+   0.27
+  ],
+  "color2": [
+   0.3,
+   0.33,
+   0.27
+  ],
+  "bounds": [
+   -80,
+   -80,
+   80,
+   80
+  ],
+  "tile": 3,
+  "hills": 0,
+  "shape": "marsh",
+  "height": 1.8,
+  "feature": 26,
+  "seed": 15,
+  "water": -0.25,
+  "water_color": [
+   0.26,
+   0.32,
+   0.32
+  ],
+  "colors": {
+   "path": [
+    0.4,
+    0.38,
+    0.32
+   ]
+  },
+  "pads": [],
+  "paths": [
+   {
+    "points": [
+     [
+      0,
+      70
+     ],
+     [
+      5,
+      38
+     ],
+     [
+      -4,
+      12
+     ],
+     [
+      6,
+      -14
+     ],
+     [
+      -2,
+      -46
+     ],
+     [
+      4,
+      -74
+     ]
+    ],
+    "width": 4
+   }
+  ]
+ },
+ "items": [
+  {
+   "model": "kaykit/furniture-bits-chair-stool",
+   "pos": [
+    3.2,
+    0.6,
+    14.0
+   ],
+   "turn": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    5,
+    5,
+    24
+   ],
+   "color": [
+    0.7,
+    0.95,
+    0.75
+   ],
+   "radius": 14,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    -9,
+    5,
+    -4
+   ],
+   "color": [
+    1.0,
+    0.8,
+    0.6
+   ],
+   "radius": 14,
+   "strength": 1.0,
+   "flicker": false
+  },
+  {
+   "pos": [
+    11,
+    5,
+    -30
+   ],
+   "color": [
+    0.65,
+    0.8,
+    1.0
+   ],
+   "radius": 15,
+   "strength": 1.0,
+   "flicker": false
+  }
+ ],
+ "scatter": [
+  {
+   "model": "mine/nih-gfp",
+   "count": 44,
+   "scale": [
+    6,
+    12
+   ],
+   "slope": 2,
+   "spacing": 8.5,
+   "sink": 0.09,
+   "tint": [
+    0.62,
+    0.6,
+    0.56
+   ]
+  },
+  {
+   "model": "mine/nih-pembrolizumab",
+   "count": 20,
+   "scale": [
+    13,
+    21
+   ],
+   "slope": 2,
+   "spacing": 10,
+   "sink": 0.06,
+   "tint": [
+    1.0,
+    0.92,
+    0.85
+   ],
+   "seed": 3
+  }
+ ],
+ "look": {
+  "fog_color": [
+   0.6,
+   0.66,
+   0.62
+  ],
+  "fog_range": [
+   9,
+   66
+  ],
+  "ambient": [
+   0.44,
+   0.47,
+   0.46
+  ],
+  "sun_color": [
+   0.3,
+   0.3,
+   0.24
+  ],
+  "sun_height": 50,
+  "sun_angle": 60,
+  "flicker": 0.4,
+  "zenith": [
+   0.42,
+   0.5,
+   0.5
+  ],
+  "stars": 0,
+  "effects": {
+   "dither": 1.2
+  }
+ },
+ "camera": {
+  "path": [],
+  "seconds": 130,
+  "orbit": {
+   "center": [
+    0,
+    5,
+    0
+   ],
+   "radius": 24,
+   "height": 13
+  }
+ },
+ "walk": {
+  "spawn": [
+   4,
+   44,
+   10
+  ],
+  "params": {
+   "eyeheight": 1.65,
+   "movespeed": 2.8,
+   "sprintmult": 2.4,
+   "jumpheight": 1.25,
+   "gravity": 15,
+   "maxslope": 1.2
+  }
+ }
+}

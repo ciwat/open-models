@@ -131,3 +131,12 @@ test('4K PBR maps are all downscaled to the limit', async () => {
   const r = await reduce(doc, async () => 0);
   for (const t of r.doc.getRoot().listTextures()) assert.equal((await sharp(t.getImage()).metadata()).width, config.textureMax);
 });
+
+test('museum credits are read, and unclear ones are refused', async () => {
+  const { parseCredit } = await import('../src/adapters/museum.mjs');
+  const a = parseCredit('Stele by Cleveland Museum of Art, Ohio on Sketchfab, CC0, https://sketchfab.com/3d-models/abc\n');
+  assert.deepEqual([a.title, a.creator, a.license], ['Stele', 'Cleveland Museum of Art, Ohio', 'CC0-1.0']);
+  const b = parseCredit('Brain by HRA, NIH 3D 3DPX-020960, CC-BY 4.0, https://3d.nih.gov/entries/3DPX-020960');
+  assert.deepEqual([b.title, b.creator, b.license], ['Brain', 'HRA', 'CC-BY-4.0']);
+  assert.equal(parseCredit('Bell by X on Sketchfab, CC BY-ND, https://sketchfab.com/3d-models/abc'), null);
+});

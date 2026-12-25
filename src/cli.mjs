@@ -5,7 +5,7 @@ import { ROOT } from './util.mjs';
 import { readManifest, writeManifest } from './manifest.mjs';
 import { gallery } from './gallery.mjs';
 
-const SOURCES = ['nasa', 'kaykit', 'khronos', 'polyhaven', 'smithsonian', 'ambientcg', 'threedscans', 'quaternius', 'manual'];
+const SOURCES = ['nasa', 'kaykit', 'khronos', 'polyhaven', 'smithsonian', 'ambientcg', 'threedscans', 'quaternius', 'manual', 'museum'];
 const [cmd, ...args] = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(`--${name}`); return i < 0 ? undefined : args[i + 1]; };
 // Accept "a,b" or "a, b" (cmd splits the latter into two arguments).
