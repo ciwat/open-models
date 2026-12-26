@@ -26,7 +26,9 @@ POOLS = {
  'body':    ('Inside', ['the-fold', 'synapse', 'airway', 'ward-at-night', 'anatomy', 'sponge-chapel']),
  'stage':   ('After the show', ['dance-without-music', 'bacchus-after', 'ten-labours-later']),
  'large':   ('The maps themselves', ['alpine-pass', 'lighthouse-isle', 'red-canyon', 'winter-village', 'crater-base', 'sunken-ruins']),
+ 'basins':  ('The basins', ['still-tarn', 'quicksilver', 'four-humours', 'caldera', 'drowned-cloister', 'walking-tide', 'undertow', 'culture-dish']),
 }
+BASIN = (14, -74, 19)                                            # a dried-out hollow behind the castle: where, and how wide. The gate to the fluid scenes stands on its floor
 
 def make():
     regions, shift = [], {}
@@ -35,11 +37,12 @@ def make():
     side = lambda x, z, *p: [[x + a, z + b] for a, b in p]
     canyon = lambda z: float(60*np.sin(z/200*3.1 + 7)); valley = lambda z: float(44*np.sin(z/200*2.6 + 4))
     g = dict(kind='plain', shape='stitched', bounds=[-495, -330, 495, 330], tile=3.6, seam=44, height=10, feature=60, seed=1, hills=0, water=0, water_color=[.08, .34, .46], color=[.34, .48, .22], colors=dict(path=[.55, .45, .33]), regions=regions,
-             pads=[[0, -8, 44, 8], [-400, -132, 11, 9], [valley(-118), -283, 11, 14], [372, -232, 11, 10], [-330, 192, 10, 1.6], [0, 122, 10], [330 + canyon(92), 257, 12, 4], [0, 62, 10, 1.4]],
+             hollows=[dict(at=[BASIN[0], BASIN[1]], radius=BASIN[2], depth=6.2, ragged=.22, lip=.7, seed=4, bed=[[1.0, [.5, .46, .36]], [.8, [.7, .67, .58]], [.66, [.42, .38, .32]], [.4, [.3, .29, .28]]])],
+             pads=[[0, -8, 44, 8], [BASIN[0], BASIN[1], 24, 8], [-400, -132, 11, 9], [valley(-118), -283, 11, 14], [372, -232, 11, 10], [-330, 192, 10, 1.6], [0, 122, 10], [330 + canyon(92), 257, 12, 4], [0, 62, 10, 1.4]],
              paths=[dict(points=p, width=6, floor=.7) for p in (
                  [[0, -40], [valley(130), -35 - 26], [valley(80), -85], [valley(20), -145], [valley(-40), -205], [valley(-118), -283]],
                  [[-34, -20], [-105, -52], [-168, -112], [-232, -168], [-318, -157], [-400, -132]], [[34, -20], [105, -58], [196, -112], [276, -128], [330, -150], [372, -232]],
-                 [[-30, 14], [-104, 58], [-178, 118], [-240, 214], [-300, 262], [-330, 236], [-330, 192]], [[0, 26], [0, 62], [0, 92], [0, 122]],
+                 [[-30, 14], [-104, 58], [-178, 118], [-240, 214], [-300, 262], [-330, 236], [-330, 192]], [[0, 26], [0, 62], [0, 92], [0, 122]], [[7, -44], [10, -58], [BASIN[0], BASIN[1]]],
                  [[34, 10], [110, 22], [196, 14], [330 + canyon(-150), 15], [330 + canyon(-95), 70], [330 + canyon(-40), 125], [330 + canyon(30), 195], [330 + canyon(92), 257]])])
     h = height_function(g); y = lambda x, z: float(h(np.float64(x), np.float64(z)))
     I, L, scatter, areas = [], [], [], []; roads = [np.array(p['points'], float) for p in g['paths']]
@@ -75,11 +78,15 @@ def make():
         I += [sh('box', *at(0, 0), (6.4, .5, 2.6), (.46, .42, .4), a), sh('box', *at(0, .5), (5.6, 5.4, .5), (.72, .52, .2), a), pic('box', *at(.24, 1), (4.6, 4.4, .2), picture, turn=a, glow=.9)]
         L.append(lamp(*at(3, 3), (1., .84, .6), 9)); gates.append(dict(name=name, title=POOLS[name][0], pos=[round(v, 2) for v in at(1.9, .0)], turn=a, radius=2.2, color=[1., .84, .6], scenes=POOLS[name][1]))
     # --- a gate in each land, with a light standing over it that shows from far away
-    lands = [('winter', -400, -132, 100, (.6, .78, 1.)), ('alpine', valley(-118), -283, 0, (.55, 1., .6)), ('crater', 372, -232, 20, (.8, .6, 1.)), ('ruins', -330, 192, 0, (.4, 1., .75)), ('isle', 0, 122, 180, (.35, .85, 1.)), ('canyon', 330 + canyon(92), 257, 195, (1., .5, .25))]
+    lands = [('winter', -400, -132, 100, (.6, .78, 1.)), ('alpine', valley(-118), -283, 0, (.55, 1., .6)), ('crater', 372, -232, 20, (.8, .6, 1.)), ('ruins', -330, 192, 0, (.4, 1., .75)), ('isle', 0, 122, 180, (.35, .85, 1.)), ('canyon', 330 + canyon(92), 257, 195, (1., .5, .25)), ('basins', BASIN[0], BASIN[1], -14, (.86, .92, 1.))]
     for name, x, z, a, tint in lands:
         g0 = y(x, z); q = np.radians(a); sx, cz_ = float(np.sin(q)), float(np.cos(q)); I += [sh('column', x, g0 - .4, z, (9, .6, 9), (.42, .4, .4)), sh('ring', x, g0 - .5, z, (8.4, 8.4, 5), (.52, .49, .5), a), pic('column', x, g0 + 3.7, z, (6.6, .12, 6.6), 'interference', turn=[90, a, 0], glow=.9),
             sh('box', x, g0 + 7.6, z, (.5, 90, .5), tint, 45, texture='blank', glow=1.3)]
         L.append(lamp(float(x + 3*sx), g0 + 3, float(z + 3*cz_), tint, 15)); gates.append(dict(name=name, title=POOLS[name][0], pos=[round(float(x), 2), round(g0 + .2, 2), round(float(z), 2)], turn=a, radius=2.6, color=list(tint), scenes=POOLS[name][1]))
+    # --- round the dry floor, a stone for each fluid scene with a bead of what is in it
+    for i, n in enumerate(POOLS['basins'][1]):
+        q = np.radians(-14 + 22.5 + 45*i); x, z = float(BASIN[0] + 11.5*np.sin(q)), float(BASIN[1] + 11.5*np.cos(q)); e = y(x, z); f = load(n)['fluid']['fluids'][0]
+        I += [sh('column', x, e - .5, z, (1.3, 1.7, 1.3), (.5, .48, .46)), sh('sphere', x, e + 1.15, z, (.7, .7, .7), f['color'], glow=.9)]
     for road in roads:                                          # lamps along the roads
         for p, q in zip(road[:-1], road[1:]):
             n = int(np.hypot(*(q - p))//34)

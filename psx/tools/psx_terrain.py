@@ -100,10 +100,20 @@ def pressed(o, x, z, y):
     With `from` and `to` it is a ramp: level, then falling by `depth` from one to the other, then level again."""
     if o.get('from'):
         (ax, az), (bx, bz) = o['from'], o['to']; k = ((x - ax)*(bx - ax) + (z - az)*(bz - az))/((bx - ax)**2 + (bz - az)**2); return y - float(o['depth'])*np.clip(k, 0, 1)
-    r = float(o['radius']); seed = int(o.get('seed', 5)); d = (along(x, z, o['points'])[0] if o.get('points') else np.hypot(x - o['at'][0], z - o['at'][1]))/r
-    d = d*(1 + float(o.get('ragged', .2))*noise(x/r*1.8 + 3.1, z/r*1.8, seed)); k = smooth(1 - d)
+    d = within(o, x, z); k = smooth(1 - d)
     if o.get('level') is not None: b = smooth((1.9 - d)/.6); y = y*(1 - b) + float(o['level'])*b            # flatten what is under it first
     return y - float(o['depth'])*k + float(o.get('lip', 0))*np.exp(-((d - 1.12)*4.5)**2)
+
+def within(o, x, z):
+    """How far out from the middle of a hollow: 0 there, 1 at its ragged edge."""
+    r = float(o['radius']); d = (along(x, z, o['points'])[0] if o.get('points') else np.hypot(x - o['at'][0], z - o['at'][1]))/r
+    return d*(1 + float(o.get('ragged', .2))*noise(x/r*1.8 + 3.1, z/r*1.8, int(o.get('seed', 5))))
+
+def beds(g, C):
+    """The colours of a dry hollow, outermost first: `bed` lists [share of the radius, colour], like the rings a pond leaves."""
+    for i, o in enumerate(g.get('hollows') or []):
+        for j, (share, color) in enumerate(o.get('bed') or [] if not o.get('from') else []):
+            yield 'bed%d-%d' % (i, j), color, within(o, C[:, 0], C[:, 2]) < share
 
 def pattern(kind, color, color2, seed):
     if kind == 'checks': return checks(color, color2)
@@ -150,6 +160,7 @@ def sewn_layers(g, h, C, rise, rgb):
     for (f, a, b, up, r), mine in zip(stitches(g), owners(g, C)):
         w, im = ground_layers(dict(r['ground'], water=(g.get('water') if r['ground'].get('water') is not None else None), high=float(r['ground'].get('high', 12)) + up), f, C - [a, 0, b], rise, rgb, None, tall=C[:, 1])
         which[mine] = w[mine] + len(imgs); imgs += [((k, r['name']), i) for k, i in im]
+    for name, color, m in beds(g, C): which[m] = len(imgs); imgs.append(('ground-' + name, pattern('plain', rgb(color), rgb(color), 13)))
     for pts, _, w in h.own: which[along(C[:, 0], C[:, 2], pts)[0] < w*.5 + 1.2*noise(C[:, 0]/3, C[:, 2]/3, 11)] = len(imgs)
     imgs.append(('ground-road', pattern('plain', rgb((g.get('colors') or {}).get('path') or (.5, .4, .3)), rgb((.5, .4, .3)), 9)))
     return which, imgs
@@ -162,6 +173,7 @@ def ground_layers(g, h, C, rise, rgb, picture, tall=None):
     if c.get('shore') and water is not None: layers.append(('shore', c['shore'], C[:, 1] < water + 1.2))
     if c.get('high'): layers.append(('high', c['high'], C[:, 1] + 4*noise(C[:, 0]/13, C[:, 2]/13, 5) > float(g.get('high', 12))))
     if c.get('steep'): layers.append(('steep', c['steep'], rise > float(g.get('steep', .75))))
+    layers += beds(g, C)
     for pts, _, w in h.paths:
         if c.get('path'): layers.append(('path', c['path'], along(C[:, 0], C[:, 2], pts)[0] < w*.5 + 1.2*noise(C[:, 0]/3, C[:, 2]/3, 11)))
     which = np.zeros(len(C), int); imgs = []

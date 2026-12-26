@@ -23,7 +23,7 @@ python tools/build_scene.py editor/templates/still-tarn.json
 
 Two older rooms are flooded as well: `empty-pool` has water left at its deep end, and in `tide-theatre` it moves round the operating table.
 
-`python tools/make_basin_scenes.py` writes them again. They are not behind a gate of the overworld: pick them from the menu.
+`python tools/make_basin_scenes.py` writes them again. In the overworld they are behind the gate in the dry basin, a short road behind the castle; the two rooms are behind The water. Or pick any of them from the menu.
 
 ## In the patch
 
@@ -42,6 +42,7 @@ Press a hollow into ground that has a landform (`flat` will do), and pour someth
 | Hollow | Meaning |
 |---|---|
 | `at` or `points` | a round hollow, or a bed along a line of points |
+| `bed` | colours for a dry one, widest first: `[[1.0, [0.5, 0.46, 0.36]], [0.4, [0.3, 0.29, 0.28]]]` paints it out to the edge, then the middle 40% |
 | `radius`, `depth` | to the edge, and at the middle |
 | `ragged` | 0 = a clean edge, 0.7 = very uneven |
 | `lip` | height of a raised rim |
