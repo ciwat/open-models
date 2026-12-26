@@ -17,7 +17,8 @@ autowatch = 1;
 inlets = 1;
 outlets = 5;
 
-const PAGE = 128, GRAIN = 0.08, { min, max, sin, cos, floor, hypot, PI } = Math;
+// "max" itself is Max's own name, in every script
+const PAGE = 128, GRAIN = 0.08, { min, max: larger, sin, cos, floor, hypot, PI } = Math;
 let pool = null, on = 1, where = "gpu", rate = 1, last = 0, clock = 0, answered = 0, asked = 0, moving = 0, still = null, page = null, ground = null, ticks = 0;
 let facts = {}, ghosts = [0], poured = 0, shown = "";
 
@@ -74,7 +75,7 @@ function fluid(v) {
     moving = 0; tell("mesh", 0); lie(); say("The fluid lies still: fluid 1 sets it moving");
 }
 function backend(name) { where = name == "cpu" ? "cpu" : "gpu"; if (pool && on) { tell("backend", where); facts = {}; } }
-function pace(v) { rate = min(max(v, 0), 4); }
+function pace(v) { rate = min(larger(v, 0), 4); }
 function bench() { if (pool && moving && answered) { say("Timing 200 steps ..."); tell("bench", 200); } else say("No moving fluid to time"); }
 
 // ---------- what the external answers ----------
@@ -114,7 +115,7 @@ function view(...a) {
 }
 function body(i, p, r) {                 // an unseen ball that pushes the fluid aside, sent only while it is near
     const reach = pool.bound, near = p && Math.abs(p[0]) < reach && Math.abs(p[2]) < reach && p[1] < 1.5;
-    if (near) tell("ghost", i, p[0], p[1], p[2], max(r, 0.16));
+    if (near) tell("ghost", i, p[0], p[1], p[2], larger(r, 0.16));
     else if (ghosts[i]) tell("ghost", i, "off");
     ghosts[i] = near ? 1 : 0;
 }
@@ -128,7 +129,7 @@ function pull(t) {
 function swirl(mover) {
     const w = pool.well, S = pool.scale;
     if (!w) return;
-    const k = w.breathe ? max(sin(clock / w.breathe * 2 * PI + 0.6) * 1.4, 0) : 1, p = w.on == "mover" ? mover : [w.pos[0] / S, w.pos[1] / S, w.pos[2] / S];
+    const k = w.breathe ? larger(sin(clock / w.breathe * 2 * PI + 0.6) * 1.4, 0) : 1, p = w.on == "mover" ? mover : [w.pos[0] / S, w.pos[1] / S, w.pos[2] / S];
     if (k > 0.01) tell("well", p[0], p[1], p[2], w.strength / S * min(k, 1), w.radius / S, (w.swirl || 0) * min(k, 1)); else tell("well", "off");
 }
 function stream() {
@@ -150,7 +151,7 @@ function whole() { outlet(3, "param", "scramble_shift", 0, 0); outlet(3, "param"
 function paint() {
     if (!page) page = new JitterMatrix(4, "char", PAGE, PAGE);
     const c = [0, 1, 2, 3].map((i) => (pool.fluids[i] || pool.fluids[i & 1] || pool.fluids[0]).color), px = new Uint8Array(PAGE * PAGE * 4);
-    const ease = (x) => { x = min(max((x - 2 * GRAIN - 0.01) / (0.98 - 4 * GRAIN), 0), 1); return x * x * (3 - 2 * x); }, rnd = (x, y) => { const s = sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - floor(s); };
+    const ease = (x) => { x = min(larger((x - 2 * GRAIN - 0.01) / (0.98 - 4 * GRAIN), 0), 1); return x * x * (3 - 2 * x); }, rnd = (x, y) => { const s = sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - floor(s); };
     for (let y = 0; y < PAGE; y++) for (let x = 0; x < PAGE; x++) {
         const u = ease((x + 0.5) / PAGE), v = ease(1 - (y + 0.5) / PAGE), o = (y * PAGE + x) * 4, wave = sin((x + 2.5 * sin(y * 0.7)) * 0.62) * sin((y + 2.5 * sin(x * 0.5)) * 0.55);
         const lit = 0.9 + 0.13 * wave + (wave > 0.72 ? 0.32 : 0) + 0.1 * (rnd(x >> 1, y >> 1) - 0.5);
@@ -178,7 +179,7 @@ function lie() {                         // the surface at rest: a flat sheet ov
         }
     }
     if (still) still.freepeer();
-    still = new JitterMatrix(12, "float32", max(out.length / 12, 3)); still.copyarraytomatrix(Float32Array.from(out));
+    still = new JitterMatrix(12, "float32", larger(out.length / 12, 3)); still.copyarraytomatrix(Float32Array.from(out));
     outlet(0, "jit_matrix", still.name);
 }
 function anything() {}

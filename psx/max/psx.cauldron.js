@@ -17,7 +17,8 @@ outlets = 7;
 const N = 64, PAGE = 128, POT = 0.46;           // cells across, texture page, radius of the pot as a share of the grid
 const VISCOUS = 5, PRESSURE = 10, BASE = 0.25, SLOSH = 0.3, CEILING = 1;
 
-const { min, max, exp, log, sqrt, abs, pow, cos, sin, atan2, floor, hypot, PI } = Math;      // kept close: looking them up in every cell is slow
+// "max" itself is Max's own name, in every script
+const { min, max: larger, exp, log, sqrt, abs, pow, cos, sin, atan2, floor, hypot, PI } = Math;      // kept close: looking them up in every cell is slow
 
 // ---------- the liquid ----------
 // Lengths are shares of the grid, speeds are cells a step, 60 steps a second. The original ran on 256 cells: k carries its settings over.
@@ -54,7 +55,7 @@ const read = (q, x, y, n) => {
 };
 // what a spot is like to stir: thick or thin, set or flowing
 Fluid.prototype.tables = function (base) {
-    const m = [...this.slots, base].map((s) => s || base), L = (v) => log(max(v, 1e-4));
+    const m = [...this.slots, base].map((s) => s || base), L = (v) => log(larger(v, 1e-4));
     this.m = { tau: m.map((s) => s.tau_y), K: m.map((s) => L(s.K)), n: m.map((s) => s.n), m: m.map((s) => s.m), lo: m.map((s) => L(s.eta_min)), hi: m.map((s) => L(s.eta_max)),
                ea: m.map((s) => s.Ea), drag: m.map((s) => s.drag), damp: m.map((s) => s.damp), level: m.map((s) => s.level), slope: m.map((s) => s.slope_y) };
 };
@@ -86,12 +87,12 @@ Fluid.prototype.step = function () {
         const at = C[q], tot = c0[at] + c1[at] + c2[at] + c3[at] + BASE + 1e-4, w0 = c0[at] / tot, w1 = c1[at] / tot, w2 = c2[at] / tot, w3 = c3[at] / tot, w4 = BASE / tot;
         const mixof = (t) => w0 * t[0] + w1 * t[1] + w2 * t[2] + w3 * t[3] + w4 * t[4];
         const dudx = (ax[at + 1] - ax[at - 1]) * 0.5, dvdy = (ay[at + n] - ay[at - n]) * 0.5, sh = (ax[at + n] - ax[at - n] + ay[at + 1] - ay[at - 1]) * 0.5;
-        const g = max(sqrt(2 * (dudx * dudx + dvdy * dvdy) + sh * sh), 1e-4), nn = min(max(mixof(m.n), 0.25), 1.4);
+        const g = larger(sqrt(2 * (dudx * dudx + dvdy * dvdy) + sh * sh), 1e-4), nn = min(larger(mixof(m.n), 0.25), 1.4);
         const lo = exp(mixof(m.lo)), hi = exp(mixof(m.hi));
         let e = exp(mixof(m.K) + (nn - 1) * log(g)) + mixof(m.tau) * (1 - exp(-mixof(m.m) * g)) / g;
-        e *= exp(mixof(m.ea) * (1 / max(1 + ath[at], 0.05) - 1));
-        e = min(max(e, lo), hi);
-        const u = min(max((e - 0.3 * hi) / (0.6 * hi), 0), 1), set = u * u * (3 - 2 * u);      // 1 = not yielding at all
+        e *= exp(mixof(m.ea) * (1 / larger(1 + ath[at], 0.05) - 1));
+        e = min(larger(e, lo), hi);
+        const u = min(larger((e - 0.3 * hi) / (0.6 * hi), 0), 1), set = u * u * (3 - 2 * u);      // 1 = not yielding at all
         eta[at] = solid[at] ? lo : e; drag[at] = solid[at] ? 0 : mixof(m.damp) + mixof(m.drag) * e * set;
     }
     // thickness spreads motion to the neighbours
@@ -125,7 +126,7 @@ Fluid.prototype.step = function () {
     }
     for (let q = 0; q < len; q++) {
         const at = C[q], t = ath[at], around = (ath[at - 1] + ath[at + 1] + ath[at - n] + ath[at + n]) * 0.25;
-        th[at] = min(max((t + S.kd * (around - t)) * (1 - S.cool), -0.5), 3);
+        th[at] = min(larger((t + S.kd * (around - t)) * (1 - S.cool), -0.5), 3);
     }
     S.carry();
 };
@@ -163,7 +164,7 @@ Fluid.prototype.carry = function () {
         let lev = 0, sl = 0;
         for (let s = 0; s < 4; s++) { lev += d[s][at] / sum * m.level[s]; sl += d[s][at] / sum * m.slope[s]; }
         sl *= S.steep;
-        const e = min(max((sqrt(gx * gx + gy * gy) - sl) / (sl + 0.0005), 0), 1), move = min(lev * S.slump * e * e * (3 - 2 * e) + S.mix, 0.95);
+        const e = min(larger((sqrt(gx * gx + gy * gy) - sl) / (sl + 0.0005), 0), 1), move = min(lev * S.slump * e * e * (3 - 2 * e) + S.mix, 0.95);
         for (let s = 0; s < 4; s++) if (S.slots[s]) { const k = c[s]; d[s][at] += move * ((k[at - 1] + k[at + 1] + k[at - n] + k[at + n]) * 0.25 - d[s][at]); }
     }
     // nothing is lost: what the spoon pushes aside or the coarse grid smears away is put back in proportion
@@ -171,7 +172,7 @@ Fluid.prototype.carry = function () {
         const k = c[s], w = d[s];
         let was = 0, is = 0;
         for (let q = 0; q < len; q++) { const at = C[q]; was += k[at]; if (solid[at] || !(w[at] > 0)) w[at] = 0; else if (w[at] > 2) w[at] = 2; is += w[at]; }
-        had[s] = S.keep === 0 || is < 1e-6 ? 1 : min(max(was / is, 0.9), 1.1);
+        had[s] = S.keep === 0 || is < 1e-6 ? 1 : min(larger(was / is, 0.9), 1.1);
     }
     for (const e of S.pours) for (let q = 0; q < len; q++) {
         const at = C[q], x = (at % n + 0.5) / n - e.x, y = ((at / n | 0) + 0.5) / n - e.y;
@@ -204,7 +205,7 @@ function face(a, b, c, uv, light) {      // a flat triangle
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], nr = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
     corner(a, uv[0], nr, light); corner(b, uv[1], nr, light); corner(c, uv[2], nr, light);
 }
-function box(at, half, uv, light) {      // twelve triangles, turned to a direction in the level
+function brick(at, half, uv, light) {      // twelve triangles, turned to a direction in the level
     const [ex, ez] = half.turn, q = (i, j, k) => [at[0] + ex * i * half.x - ez * k * half.z, at[1] + j * half.y, at[2] + ez * i * half.x + ex * k * half.z], t = [uv, uv, uv];
     for (const s of [-1, 1]) for (const [f, g] of [[0, 1], [1, 2], [2, 0]]) {
         const p = (a, b) => { const w = [0, 0, 0]; w[3 - f - g] = s; w[f] = a; w[g] = b; return q(...w); }, w = s > 0 ? [p(-1, -1), p(1, -1), p(1, 1), p(-1, 1)] : [p(-1, 1), p(1, 1), p(1, -1), p(-1, -1)];
@@ -233,7 +234,7 @@ function heights() {                     // the surface: what lies there, and th
     const c = fluid.c, p = fluid.p, by = SLOSH / (fluid.k * fluid.k), mean = fluid.total;
     for (let q = 0; q < fluid.cells.length; q++) {
         const at = fluid.cells[q], w = p[at] * by;
-        lie[at] = 0.05 * (min(c[0][at] + c[1][at] + c[2][at] + c[3][at], 2) - mean) + 0.06 * max(-0.9, min(w, 0.9));
+        lie[at] = 0.05 * (min(c[0][at] + c[1][at] + c[2][at] + c[3][at], 2) - mean) + 0.06 * larger(-0.9, min(w, 0.9));
     }
 }
 function surface(x, y) { return read(lie, x * N - 0.5, y * N - 0.5, N); }          // x, y as shares of the grid
@@ -262,7 +263,7 @@ function tools() {                       // the spoon, and what is being poured
             const a = c[k], b = c[(k + 1) % 4], p = (e, q) => [e[0] + q[0], e[1], e[2] + q[1]], foot = [x, y0, z];
             face(p(foot, a), p(top, a), p(top, b), t, d); face(p(foot, a), p(top, b), p(foot, b), t, d);
         }
-        box([x, y0, z], { x: sp.a * f * 0.8, y: 0.035, z: 0.012, turn: [cos(sp.turn), sin(sp.turn)] }, wood, d);
+        brick([x, y0, z], { x: sp.a * f * 0.8, y: 0.035, z: 0.012, turn: [cos(sp.turn), sin(sp.turn)] }, wood, d);
     }
     if (pouring && fluid.pours.length) {
         const e = fluid.pours[0], X = (e.x - 0.5) * f, Z = (e.y - 0.5) * f, k = cabinet.ingredients.indexOf(pouring), uv = uvat(8 * k + 4, 68), low = level() + surface(e.x, e.y) - 0.01, s = 0.022, g = [0.1, 0.1, 0.1];
@@ -288,8 +289,8 @@ function paint() {
         const at = S.cells[q], x = at % N, y = at / N | 0, tot = c[0][at] + c[1][at] + c[2][at] + c[3][at] + BASE, w0 = c[0][at] / tot, w1 = c[1][at] / tot, w2 = c[2][at] / tot, w3 = c[3][at] / tot, w4 = BASE / tot;
         const of = (i) => w0 * rgb[0][i] + w1 * rgb[1][i] + w2 * rgb[2][i] + w3 * rgb[3][i] + w4 * rgb[4][i];
         const u = S.wu[at] - 0.5, v = S.wv[at] - 0.5, ring = floor(hypot(u, v) * 9) + floor((atan2(v, u) + PI) * 1.2732395);      // rings and spokes, stretched by the stirring
-        const gx = (lie[at + 1] - lie[at - 1]) * 30, gy = (lie[at + N] - lie[at - N]) * 30, bent = max(0, 1 - hypot(gx + 0.4, gy - 0.5) * 2.2);
-        const heat = max(S.th[at], 0) * (w0 * hot[0] + w1 * hot[1] + w2 * hot[2] + w3 * hot[3] + w4 * hot[4]);
+        const gx = (lie[at + 1] - lie[at - 1]) * 30, gy = (lie[at + N] - lie[at - N]) * 30, bent = larger(0, 1 - hypot(gx + 0.4, gy - 0.5) * 2.2);
+        const heat = larger(S.th[at], 0) * (w0 * hot[0] + w1 * hot[1] + w2 * hot[2] + w3 * hot[3] + w4 * hot[4]);
         const lit = (ring & 1 ? 1.1 : 0.88) * (1 - 0.35 * min(hypot(gx, gy), 1)) + heat, shine = 0.5 * bent * bent * (w0 * gl[0] + w1 * gl[1] + w2 * gl[2] + w3 * gl[3] + w4 * gl[4]);
         texel(x, y, 255 * (of(0) * lit + shine), 255 * (of(1) * lit + shine), 255 * (of(2) * lit + shine));
     }
@@ -327,7 +328,7 @@ function streaks() {
         if (t < 0.01) continue;
         got += t - (c[0][at] ** 2 + c[1][at] ** 2 + c[2][at] ** 2 + c[3][at] ** 2) / t; weight += t;
     }
-    return weight ? min(max(1 - got / weight / best, 0), 1) * min(best / 0.4, 1) : 0;
+    return weight ? min(larger(1 - got / weight / best, 0), 1) * min(best / 0.4, 1) : 0;
 }
 function recipe() {                      // what the scene should become
     const all = shares(), sum = all.reduce((a, q) => a + q.v, 0), amount = reachk * (1 - exp(-sum / 0.22)), out = { r: 0, g: 0, b: 0, tint: 0 };
@@ -401,7 +402,7 @@ function pot(x, y, z, size) {
     say("1 to 9 and 0 pour, look into the pot to stir, V tips it out, B puts it away");
 }
 function stir(how) { stirring = String(how); }
-function strength(v) { reachk = min(max(v, 0), 1); }
+function strength(v) { reachk = min(larger(v, 0), 1); }
 function carry(v) { keepbrew = v ? 1 : 0; }
 function keydown(code) {
     if (code >= 48 && code <= 57) { if (holding == code) return; holding = code; if (vat) pour(code == 48 ? 10 : code - 48); return; }        // a held key repeats
