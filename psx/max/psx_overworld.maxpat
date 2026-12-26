@@ -178,7 +178,7 @@
    },
    {
     "box": {
-     "id": "m1",
+     "id": "b_home",
      "maxclass": "message",
      "numinlets": 2,
      "numoutlets": 1,
@@ -215,7 +215,7 @@
    },
    {
     "box": {
-     "id": "m2",
+     "id": "b_next",
      "maxclass": "message",
      "numinlets": 2,
      "numoutlets": 1,
@@ -252,7 +252,7 @@
    },
    {
     "box": {
-     "id": "m3",
+     "id": "b_test",
      "maxclass": "message",
      "numinlets": 2,
      "numoutlets": 1,
@@ -1599,6 +1599,63 @@
       ""
      ]
     }
+   },
+   {
+    "box": {
+     "id": "m1",
+     "maxclass": "newobj",
+     "numinlets": 9,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      625.0,
+      640.0,
+      22.0
+     ],
+     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxpage @depth_enable 1 @blend_enable 0 @cull_face 0"
+    }
+   },
+   {
+    "box": {
+     "id": "m2",
+     "maxclass": "newobj",
+     "numinlets": 9,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      695.0,
+      640.0,
+      22.0
+     ],
+     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxpage @depth_enable 1 @blend_enable 0 @cull_face 0"
+    }
+   },
+   {
+    "box": {
+     "id": "m3",
+     "maxclass": "newobj",
+     "numinlets": 9,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20.0,
+      735.0,
+      640.0,
+      22.0
+     ],
+     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxsky @depth_enable 1 @blend_enable 0 @cull_face 0"
+    }
    }
   ],
   "lines": [
@@ -2253,7 +2310,7 @@
    {
     "patchline": {
      "source": [
-      "m1",
+      "b_home",
       0
      ],
      "destination": [
@@ -2265,7 +2322,7 @@
    {
     "patchline": {
      "source": [
-      "m2",
+      "b_next",
       0
      ],
      "destination": [
@@ -2277,7 +2334,7 @@
    {
     "patchline": {
      "source": [
-      "m3",
+      "b_test",
       0
      ],
      "destination": [
