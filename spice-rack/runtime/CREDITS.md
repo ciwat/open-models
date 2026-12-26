@@ -23,3 +23,7 @@ Models without a colour map in the library (deer skull, dancer figurine) get a p
 | `picture-frame` | pictureframe large A | Kay Lousberg | CC0-1.0 | 60 → 60 | [source](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0) |
 
 Rebuild: see the `ciwat/open-models` repository, `spice-rack/pack/build_pack.mjs`.
+
+## Camera
+
+`camrig.js` is from https://github.com/ciwat/camrig (the same author as this pack), shipped unmodified.

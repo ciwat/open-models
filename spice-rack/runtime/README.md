@@ -10,29 +10,27 @@ A Max 9 / Jitter patch: a non-Newtonian fluid (chocolate, caramel, milk, nougat,
 
 The last page, **Bones & art (sample pack)**, holds 12 CC0 models: a deer skull, bison femur, vertebra, sabre tooth, tusk, bison teeth, two porcelain vases, a dancer figurine, an incense burner, a ritual vessel and a picture frame. They are OBJ files in `models/`, loaded with `jit.gl.model`.
 
-## Camera: keys and mouse
+## Camera
 
-Click the render window (or the patch) first, then:
+The **camera** menu in the camera strip picks the rig:
 
-| Keys | Action |
+- **sliders**: the preset, turntable and number-box camera (the strip below).
+- **walk / fly / orbit**: the `camrig.js` camera from the `camrig` repo (https://github.com/ciwat/camrig), so the controls are the ones that repo documents. Click the render window first.
+
+| Input | Action |
 |---|---|
-| W / S | move the look-at point forward / back (relative to where you are facing) |
-| A / D | strafe left / right |
-| Q / E | down / up |
-| R / F | zoom in / out |
-| J / L | orbit left / right |
-| I / K | tilt up / down |
-| H | home (resets the camera) |
-| SHIFT | 3x speed while held |
-| ESC | releases a stuck key |
+| Drag | look (orbit in orbit mode); shift-drag pans, alt-drag dollies in orbit mode |
+| W A S D or arrows | move |
+| Shift | sprint while held, brake on release |
+| Q / E | down / up in fly and orbit modes |
+| Wheel | walking speed, or zoom |
+| Tab | next mode |
+| F | home (a 3/4 view of the pot) |
+| - / = | slower / faster |
 
-Mouse in the render window: drag to orbit, shift-drag to pan. The **keys** toggle, **key spd** and **mouse** sensitivity are at the right end of the camera strip. Movement is relative to the current azimuth and scales with the distance, and it goes through the same **ease ms** smoothing as the sliders, so the number boxes always show where the camera is. `camkeys.js` does the work.
+The **move**, **look** and **eye** boxes set walking speed, look sensitivity (degrees per pixel) and walking eye height above the floor.
 
-### Walk mode (first person)
-
-Set the **camera** menu in the camera strip to **walk** for a feet-on-the-floor view. **Hold the left mouse button and drag** in the render window to look around (drag right turns right, drag up looks up); J/L and I/K also turn and look. W/A/S/D walk with a little inertia and head bob, SHIFT runs, Q/E crouch or stand taller (the **eye** box sets the eye height above the floor, 1.5 by default, which puts you a little above the cauldron rim), and H returns you to the start spot. You cannot walk through the cauldron or off the floor. The rack ring still faces you, since it follows where you stand. Switch back to **orbit** and the orbit camera picks up where you left it; **keys off** turns the keyboard off (the sliders still work).
-
-Max cannot capture the pointer from a patch, so the look is drag-to-look rather than a hidden, endless cursor.
+How it fits this scene: `camrig.js` works Y up and this scene is Z up, so `camrig_zup.js` turns its position and rotation 90 degrees about x. It also gives camrig the floor height and the cauldron's size, so walking has a floor, an edge, and a solid cauldron you can't pass through, and it sends the camera's azimuth to the rack ring, which keeps facing you. The scene is about the size of a person's room, with the cauldron about a unit tall. Everything else stays in `camrig.js`; the unmodified file from the repo is what is shipped, so you can replace it with a newer copy.
 
 ## Melting
 
@@ -49,7 +47,8 @@ The shelf is a ring around the cauldron, and the 12 slots of the page sit on the
 | `nn_cauldron_herbs.maxpat` | the patch |
 | `cauldron_surface.jxs` | 2.5D liquid-surface shader (used by default) |
 | `cauldron_surface_herbs.jxs` | optional variant that also lifts the surface under herbs (needs the patch regenerated with `--mesh-shader herbs`) |
-| `camkeys.js` | keyboard and mouse camera control |
+| `camrig.js` | the walk / fly / orbit camera from the camrig repo (a `v8` script, Max 9) |
+| `camrig_zup.js` | turns camrig's Y-up camera into this scene's Z-up one, and tells it where the floor and cauldron are |
 | `herbs.js` | the rack: reads `herbs.json`, builds the shelf, moves the herbs, drives the fluid effects |
 | `herbs.json` | the catalog: 96 items. Edit it, or add items; the `_doc` field lists every option |
 | `models/` | OBJ + MTL + texture for each model item |

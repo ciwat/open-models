@@ -1195,7 +1195,7 @@ for i, (nm, dv, pn) in enumerate(VL):
 # ================================================================ 2.5D scene: liquid mesh + pot + spoon + camera
 tV = gltex("V_col", (DYE, DYE), 232, "@filter linear @rectangle 0")
 p.con(view, 0, tV, 0)
-cam = p.obj(f"jit.gl.camera {CTX} @position 0 -2.2 2.0 @lookat 0 0 -0.1 @up 0 0 1 @lens_angle 45 @near_clip 0.05 @far_clip 40", 1, 2, wx, 262, extra={"outlettype": ["", ""]})
+cam = p.obj(f"jit.gl.camera {CTX} @tripod 0 @locklook 1 @position 0 -2.2 2.0 @lookat 0 0 -0.1 @up 0 0 1 @lens_angle 45 @near_clip 0.05 @far_clip 40", 1, 2, wx, 262, extra={"outlettype": ["", ""]})
 # ---- three-point light rig (GL lights: pot, spoon, ground) ----
 def light_rig(name, pos, col, inten, label, i_pres, ambient_target=False):
     L = p.obj(f"jit.gl.light {CTX} @name {name} @position {pos[0]} {pos[1]} {pos[2]} @diffuse {col[0]*inten:.3f} {col[1]*inten:.3f} {col[2]*inten:.3f} 1 @specular {col[0]*inten:.3f} {col[1]*inten:.3f} {col[2]*inten:.3f} 1 @ambient 0 0 0 1",
@@ -1236,7 +1236,7 @@ numctl("relief", 0.25, "hscale", ["mesh", "herbs"], wx, 470, pres=(790, 24))
 # ---- camera rig: its own strip -------------------------------------------------------------------
 CAMY = 608
 p.panel(10, CAMY, 1230, 68, (0.86, 0.87, 0.92, 1.0))
-ct_ = p.com("CAMERA   keys: WASD move  Q/E down/up  R/F zoom  J/L I/K orbit  H home  (SHIFT = fast)   mouse: drag = orbit, shift-drag = pan   |  camera menu: walk = first person (drag to look, Q/E crouch/stand)", wx, 1900); S(ct_, 18, CAMY + 2, 1100, 14)
+ct_ = p.com("CAMERA   menu: sliders = presets + turntable   |   walk / fly / orbit (camrig): drag = look or orbit, WASD/arrows move, Q/E down/up, shift sprints, wheel = speed/zoom, Tab next mode, F home, -/= speed", wx, 1900); S(ct_, 18, CAMY + 2, 1210, 14)
 CAM_NAMES = ["T", "A", "D", "F", "TX", "TY", "TZ"]               # pak/unpack order
 cam_pak = p.obj("pak 50. 0. 2.6 45. 0. 0. -0.1", 7, 1, wx, 2000)
 cam_unp = p.obj("unpack 0. 0. 0. 0. 0. 0. 0.", 1, 7, wx, 2030); p.con(cam_pak, 0, cam_unp, 0)
@@ -1290,50 +1290,46 @@ rm_ = p.msg(" ".join(f"{v}" for v in CAM_PRESETS[0][1]), wx + 140, 2580); ru_ = 
 zp = p.msg("0", wx + 300, 2580)
 p.con(rst, 0, rm_, 0); p.con(rm_, 0, ru_, 0); p.con(rst, 0, zp, 0); p.con(zp, 0, tp_f, 1); p.con(zp, 0, az_pk, 1)
 for j, key in enumerate(CAM_KEYS): p.con(ru_, j, CAM_FLO[key], 0)
-# ---- keyboard + mouse camera (camkeys.js): WASD / QE / RF / JL / IK / H, mouse drag = orbit, shift-drag = pan ----
+# ---- camrig.js (your camrig repo): walk / fly / orbit with mouse + keys, through camrig_zup.js (camrig is Y up, this scene is Z up) ----
 CKY = 2700
-ck = p.obj("js camkeys.js", 1, 4, wx, CKY, extra={"outlettype": ["", "", "", ""]})
-key_o = p.obj("key", 1, 4, wx + 200, CKY - 60, extra={"outlettype": ["int", "int", "int", "int"]}); keyup_o = p.obj("keyup", 1, 4, wx + 260, CKY - 60, extra={"outlettype": ["int", "int", "int", "int"]})
-kpre = p.obj("prepend key", 1, 1, wx + 200, CKY - 30); kupre = p.obj("prepend keyup", 1, 1, wx + 260, CKY - 30)
+ck = p.obj("v8 camrig.js", 1, 3, wx, CKY, extra={"outlettype": ["", "", ""]})
+zup = p.obj("js camrig_zup.js", 1, 3, wx, CKY + 60, extra={"outlettype": ["", "", ""]})
+p.con(ck, 0, zup, 0); p.con(zup, 1, ck, 0)                 # zup also sends camrig its walls / ground / home
+p.con(world, 1, ck, 0); p.con(world, 2, ck, 0)             # jit.world draw bang + mouse/wheel dump
+key_o = p.obj("key", 1, 4, wx + 200, CKY - 60, extra={"outlettype": ["int", "int", "int", "int"]}); keyup_o = p.obj("keyup", 1, 4, wx + 280, CKY - 60, extra={"outlettype": ["int", "int", "int", "int"]})
+kpre = p.obj("prepend keydown", 1, 1, wx + 200, CKY - 30); kupre = p.obj("prepend keyup", 1, 1, wx + 280, CKY - 30)
 p.con(key_o, 0, kpre, 0); p.con(kpre, 0, ck, 0); p.con(keyup_o, 0, kupre, 0); p.con(kupre, 0, ck, 0)
-p.con(world, 2, ck, 0)                                   # jit.world window: mouse / key / keyup messages
-p.con(fr, 3, ck, 0)                                      # a frame bang moves the camera
-az_fb = p.obj("prepend az", 1, 1, wx + 340, CKY - 30); p.con(cam_unp, 1, az_fb, 0); p.con(az_fb, 0, ck, 0)
-ds_fb = p.obj("prepend dist", 1, 1, wx + 420, CKY - 30); p.con(cam_unp, 2, ds_fb, 0); p.con(ds_fb, 0, ck, 0)
-ck_route = p.obj("route tx ty tz az tilt dist", 1, 7, wx, CKY + 40)
-p.con(ck, 0, ck_route, 0)
-for j, key_ in enumerate(("tx", "ty", "tz", "az", "tilt", "dist")):
-    acc = p.obj("+ 0.", 2, 1, wx + 100 * j, CKY + 80)
-    p.con(ck_route, j, acc, 0); p.con(CAM_FLO[key_], 0, acc, 1)
-    if key_ == "az":
-        wrap = p.obj("expr $f1-720.*floor(($f1+360.)/720.)", 1, 1, wx + 100 * j, CKY + 110); p.con(acc, 0, wrap, 0); p.con(wrap, 0, CAM_FLO[key_], 0)
-    else:
-        p.con(acc, 0, CAM_FLO[key_], 0)
-p.con(ck, 1, rst, 0)                                     # H = camera home
-mode_m = p.add({"maxclass": "umenu", "outlettype": ["int", "", ""], "parameter_enable": 0, "items": ["orbit", ",", "walk", ",", "keys off"]}, wx + 700, CKY, 60, 22, 1, 3)
+mods = p.obj("modifiers 20", 1, 6, wx + 380, CKY - 60, extra={"outlettype": ["int"] * 6}); mchg = p.obj("change", 1, 1, wx + 380, CKY - 30); mpre = p.obj("prepend sprint", 1, 1, wx + 380, CKY)
+p.con(mods, 0, mchg, 0); p.con(mchg, 0, mpre, 0); p.con(mpre, 0, ck, 0)
+lb_c = p.obj("loadbang", 1, 1, wx + 500, CKY - 90)
+setw = p.msg("sendwindow idlemouse 1, sendwindow mousewheel 1", wx + 500, CKY - 60); p.con(lb_c, 0, setw, 0); p.con(setw, 0, world, 0)
+setv = p.msg("viewsize 880 700, lens 45, clip 0.05 40", wx + 760, CKY - 60); p.con(lb_c, 0, setv, 0); p.con(setv, 0, ck, 0)
+dl_c = p.obj("delay 600", 2, 1, wx + 500, CKY - 30); init_m = p.msg("init", wx + 500, CKY); p.con(lb_c, 0, dl_c, 0); p.con(dl_c, 0, init_m, 0); p.con(init_m, 0, zup, 0)
+# the camera mode: sliders (the preset/turntable rig below) or one of camrig's three modes
+mode_m = p.add({"maxclass": "umenu", "outlettype": ["int", "", ""], "parameter_enable": 0, "items": ["sliders", ",", "walk", ",", "fly", ",", "orbit"]}, wx + 700, CKY, 60, 22, 1, 3)
 S(mode_m, 1000, CAMY + 34, 54, 22)
 mode_l = p.com("camera", wx + 700, CKY - 50); S(mode_l, 1000, CAMY + 18, 54, 15)
 mlm = p.obj("loadmess 0", 1, 1, wx + 700, CKY - 30); p.con(mlm, 0, mode_m, 0)
 m_t = p.obj("t b i", 1, 2, wx + 700, CKY + 30); p.con(mode_m, 0, m_t, 0)
-walk_e = p.obj("expr $i1==1", 1, 1, wx + 700, CKY + 60); orb_e = p.obj("expr $i1!=1", 1, 1, wx + 800, CKY + 60); ken_e = p.obj("expr $i1!=2", 1, 1, wx + 900, CKY + 60)
-for e_ in (walk_e, orb_e, ken_e): p.con(m_t, 1, e_, 0)
-wlk_pre = p.obj("prepend walk", 1, 1, wx + 700, CKY + 90); p.con(walk_e, 0, wlk_pre, 0); p.con(wlk_pre, 0, ck, 0)
-ken = p.obj("prepend enable", 1, 1, wx + 900, CKY + 90); p.con(ken_e, 0, ken, 0); p.con(ken, 0, ck, 0)
-gate_walk = p.obj("gate 1", 2, 1, wx + 700, CKY + 120); p.con(walk_e, 0, gate_walk, 0)      # walk pose -> camera
-gate_orb = p.obj("gate 1", 2, 1, wx + 800, CKY + 120); p.con(orb_e, 0, gate_orb, 0)         # orbit pose -> camera
-gate_caz = p.obj("gate 1", 2, 1, wx + 900, CKY + 120); p.con(orb_e, 0, gate_caz, 0)         # orbit camaz -> rack
-p.con(ck, 2, gate_walk, 1); p.con(gate_walk, 0, cam, 0)
-wcz_pre = p.obj("prepend param camaz", 1, 1, wx + 1000, CKY + 90); wcz_s = p.obj(f"s {N('herbs')}", 1, 0, wx + 1000, CKY + 120)
-p.con(ck, 3, wcz_pre, 0); p.con(wcz_pre, 0, wcz_s, 0)
-# world-space facts the walker needs: floor height, cauldron radius
-fl_e = vexpr("0.12-{D}-0.3", ["R", "D"], pot_unp, wx + 1100, CKY + 30); fl_p = p.obj("prepend floor", 1, 1, wx + 1100, CKY + 60); p.con(fl_e, 0, fl_p, 0); p.con(fl_p, 0, ck, 0)
-pr_e = vexpr("2.2*{R}+0.15", ["R", "D"], pot_unp, wx + 1200, CKY + 30); pr_p = p.obj("prepend pot", 1, 1, wx + 1200, CKY + 60); p.con(pr_e, 0, pr_p, 0); p.con(pr_p, 0, ck, 0)
-eye_f = p.flo(wx + 1300, CKY, lo=0.35, hi=3.2); S(eye_f, 1161, CAMY + 34, 55, 20)
-eye_lm = p.obj("loadmess 1.5", 1, 1, wx + 1300, CKY - 30); p.con(eye_lm, 0, eye_f, 0)
-eye_p = p.obj("prepend eye", 1, 1, wx + 1300, CKY + 30); p.con(eye_f, 0, eye_p, 0); p.con(eye_p, 0, ck, 0)
-eye_l = p.com("eye", wx + 1300, CKY - 50); S(eye_l, 1161, CAMY + 18, 50, 15)
-for lbl_, nm_, dflt_, px_, wy_ in (("key spd", "speed", 1.0, 1058, 800), ("mouse", "sens", 0.35, 1110, 900)):
-    fl_ = p.flo(wx + wy_, CKY, lo=0.05, hi=10.0); S(fl_, px_, CAMY + 34, 48, 20)
+sl_e = p.obj("expr $i1==0", 1, 1, wx + 700, CKY + 60); rg_e = p.obj("expr $i1>0", 1, 1, wx + 800, CKY + 60)
+p.con(m_t, 1, sl_e, 0); p.con(m_t, 1, rg_e, 0)
+ll_m = p.obj("prepend locklook", 1, 1, wx + 700, CKY + 90); p.con(sl_e, 0, ll_m, 0); p.con(ll_m, 0, cam, 0)   # sliders aim at a look-at point; camrig sets the rotation itself
+en_m = p.obj("prepend enable", 1, 1, wx + 800, CKY + 90); p.con(rg_e, 0, en_m, 0); p.con(en_m, 0, ck, 0)
+msel = p.obj("sel 1 2 3", 1, 4, wx + 900, CKY + 60); p.con(m_t, 1, msel, 0)
+for k_, nm_ in enumerate(("walk", "fly", "orbit")):
+    mm_ = p.msg(f"mode {nm_}", wx + 900 + 70 * k_, CKY + 90); p.con(msel, k_, mm_, 0); p.con(mm_, 0, ck, 0)
+gate_orb = p.obj("gate 1", 2, 1, wx + 700, CKY + 120); p.con(sl_e, 0, gate_orb, 0)     # slider pose -> camera
+gate_caz = p.obj("gate 1", 2, 1, wx + 800, CKY + 120); p.con(sl_e, 0, gate_caz, 0)     # slider azimuth -> rack
+gate_cr = p.obj("gate 1", 2, 1, wx + 900, CKY + 120); p.con(rg_e, 0, gate_cr, 0)       # camrig pose -> camera
+gate_crz = p.obj("gate 1", 2, 1, wx + 1000, CKY + 120); p.con(rg_e, 0, gate_crz, 0)    # camrig azimuth -> rack
+p.con(zup, 0, gate_cr, 1); p.con(gate_cr, 0, cam, 0); p.con(zup, 2, gate_crz, 1)
+# world-space facts camrig needs: floor height and cauldron radius (-> walls, ground)
+fl_e = vexpr("0.12-{D}-0.3", ["R", "D"], pot_unp, wx + 1100, CKY + 30); fl_p = p.obj("prepend floor", 1, 1, wx + 1100, CKY + 60); p.con(fl_e, 0, fl_p, 0); p.con(fl_p, 0, zup, 0)
+pr_e = vexpr("2.2*{R}", ["R", "D"], pot_unp, wx + 1200, CKY + 30); pr_p = p.obj("prepend pot", 1, 1, wx + 1200, CKY + 60); p.con(pr_e, 0, pr_p, 0); p.con(pr_p, 0, zup, 0)
+# lens through camrig too, so it knows the field of view
+fov_c = p.obj("prepend lens", 1, 1, wx + 1300, CKY + 30); p.con(CAM_FLO["fov"], 0, fov_c, 0); p.con(fov_c, 0, ck, 0)
+for lbl_, nm_, dflt_, px_, wy_ in (("move", "movespeed", 2.0, 1058, 1400), ("look", "looksens", 0.25, 1110, 1500), ("eye", "eyeheight", 1.65, 1161, 1600)):
+    fl_ = p.flo(wx + wy_, CKY, lo=0.01 if nm_ != "eyeheight" else 0.2, hi=20.0 if nm_ == "movespeed" else (2.0 if nm_ == "looksens" else 5.0)); S(fl_, px_, CAMY + 34, 48, 20)
     lm_ = p.obj(f"loadmess {dflt_}", 1, 1, wx + wy_, CKY - 30); p.con(lm_, 0, fl_, 0)
     pp_ = p.obj(f"prepend {nm_}", 1, 1, wx + wy_, CKY + 30); p.con(fl_, 0, pp_, 0); p.con(pp_, 0, ck, 0)
     ll_ = p.com(lbl_, wx + wy_, CKY - 50); S(ll_, px_, CAMY + 18, 50, 15)
@@ -1349,8 +1345,8 @@ for j in range(3): p.con(cam_unp, 4 + j, cam_look, 1 + j)
 fov_pre = p.obj("prepend lens_angle", 1, 1, wx + 1400, 2050); p.con(cam_unp, 3, fov_pre, 0)
 p.con(cam_out, 0, gate_orb, 1); p.con(cam_look, 0, gate_orb, 1); p.con(gate_orb, 0, cam, 0); p.con(fov_pre, 0, cam, 0)
 caz_pre = p.obj("prepend param camaz", 1, 1, wx + 1400, 2100); caz_s = p.obj(f"s {N('herbs')}", 1, 0, wx + 1400, 2130)   # the rack ring faces the camera
-p.con(cam_unp, 1, gate_caz, 1); p.con(gate_caz, 0, caz_pre, 0); p.con(caz_pre, 0, caz_s, 0)
-p.con(m_t, 0, cam_pak, 0)   # back to orbit: re-send the orbit pose (the pak outputs on bang)
+p.con(cam_unp, 1, gate_caz, 1); p.con(gate_caz, 0, caz_pre, 0); p.con(gate_crz, 0, caz_pre, 0); p.con(caz_pre, 0, caz_s, 0)
+p.con(m_t, 0, cam_pak, 0)   # back to sliders: re-send the orbit pose (the pak outputs on bang)
 
 # pot geometry (world: plane spans -1..1, so world radius = 2*R). unpack outlets: R, depth
 ZT = 0.12
@@ -1573,6 +1569,6 @@ JXS_BASE = (JXS.replace("cauldron_surface_herbs", "cauldron_surface")
 assert "hTex" not in JXS_BASE and "hbump" not in JXS_BASE
 open(os.path.join(A.out, "cauldron_surface.jxs"), "w").write(JXS_BASE)
 HERE = os.path.dirname(os.path.abspath(__file__))
-for fn in ("herbs.js", "herbs.json", "camkeys.js"):
+for fn in ("herbs.js", "herbs.json", "camrig.js", "camrig_zup.js"):
     if os.path.abspath(HERE) != os.path.abspath(A.out) and os.path.exists(os.path.join(HERE, fn)): shutil.copy(os.path.join(HERE, fn), os.path.join(A.out, fn))
 print("boxes:", len(p.boxes), "lines:", len(p.lines), "| validation:", errs if errs else "none")
