@@ -1,0 +1,22 @@
+{
+  "about": "Each gate holds a note. Together they are one chord, but you can never stand near enough to hear it.",
+  "room": {"kind": "valley"},
+  "steps": {"kind": "grass", "gain": 0.16},
+  "emitters": [
+    {"name": "gate-night", "sound": "tone", "pos": [13.57, 10.5, 17.52], "freq": 110, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 24, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-waiting", "sound": "tone", "pos": [-13.57, 10.5, 17.52], "freq": 146.83, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 24, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-store", "sound": "tone", "pos": [28.46, 10.5, -2.98], "freq": 164.81, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 24, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-body", "sound": "tone", "pos": [-28.46, 10.5, -2.98], "freq": 220, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 24, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-stage", "sound": "tone", "pos": [21.48, 10.5, -27.34], "freq": 246.94, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 24, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-large", "sound": "tone", "pos": [-21.48, 10.5, -27.34], "freq": 329.63, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 24, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-winter", "sound": "tone", "pos": [-400.0, 11.7, -132.0], "freq": 98, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 34, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-alpine", "sound": "tone", "pos": [27.52, 16.7, -283.0], "freq": 130.81, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 34, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-crater", "sound": "tone", "pos": [372.0, 12.7, -232.0], "freq": 196, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 34, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-ruins", "sound": "tone", "pos": [-330.0, 4.3, 192.0], "freq": 293.66, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 34, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-isle", "sound": "tone", "pos": [0.0, 11.02, 122.0], "freq": 123.47, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 34, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "gate-canyon", "sound": "tone", "pos": [380.45, 6.7, 257.0], "freq": 174.61, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 34, "gain": 0.22, "room": 1.4, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "190 + 300*noise(t/11) + 4*y", "color": "0.25 + 0.4*smooth(20, 70, y)", "gain": "0.03 + (0.05 + 0.25*smooth(12, 60, y))*noise(t/14, 2)", "room": 0},
+    {"name": "sea", "sound": "water-loop", "gain": "0.3*smooth(7, 1, y)*smooth(60, 100, z)*smooth(170, 120, abs(x))", "room": 0},
+    {"name": "far-away", "sound": "drone-glass-loop", "gain": 0.07, "pitch": -12, "breathe": [18, 8, 24, [50, 130]], "first": [40, 80], "room": 1}
+  ]
+}

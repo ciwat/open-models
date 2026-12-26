@@ -35,6 +35,11 @@ def main():
             try: j = json.loads(line); print('%3d/%d  %-24s %7s triangles  %5.1f s' % (count, len(todo), n, format(j['triangles'], ','), j['seconds']), flush=True)
             except ValueError: bad.append(n); print('%3d/%d  %-24s FAILED: %s' % (count, len(todo), n, (line or r.stderr.strip())[-300:]), flush=True)
     sys.path.insert(0, HERE); from build_scene import write_list; write_list(out)                                          # once more, now that nothing else is writing it
+    import build_sound
+    for n in build_sound.names():                                                                                        # sound takes no time, so it is always fresh
+        if n in build_sound.DEMOS or os.path.isfile(os.path.join(out, 'psx_%s.jxf' % n)):
+            try: build_sound.build(n, out)
+            except build_sound.SoundError as e: bad.append(n); print('No sound for %s: %s' % (n, e))
     size = sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out) if f.startswith('psx_'))
     print('\nDone in %d min. The scene files take %.1f GB. Open max/psx_overworld.maxpat in Max.' % (round((time.time() - t0)/60), size/1e9)); return 1 if bad else 0
 

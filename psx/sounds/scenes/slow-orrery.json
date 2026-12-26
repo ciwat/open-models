@@ -1,0 +1,16 @@
+{
+  "about": "Every planet holds one note and forgets it for a while. The moon carries its own round the room.",
+  "room": {"kind": "hall", "level": 0.6},
+  "steps": {"kind": "stone", "gain": 0.17},
+  "silence": [5, 12],
+  "emitters": [
+    {"name": "sun", "sound": "tone", "item": 25, "freq": 73.42, "color": "0.25 + 0.2*noise(t/8)", "near": 3, "far": 22, "gain": 0.3, "breathe": [9, 6, 12, [8, 24]], "room": 1},
+    {"name": "giant", "sound": "tone", "item": 31, "freq": 110, "color": 0.4, "near": 2, "far": 16, "gain": 0.24, "breathe": [7, 5, 10, [10, 26]], "room": 1.2},
+    {"name": "static", "sound": "tone", "item": 29, "freq": 164.81, "color": 0.2, "near": 1.5, "far": 15, "gain": 0.2, "breathe": [6, 4, 9, [9, 30]], "room": 1.2},
+    {"name": "cells", "sound": "tone", "item": 33, "freq": 369.99, "color": 0.1, "near": 1.5, "far": 15, "gain": 0.13, "breathe": [5, 3, 8, [12, 34]], "room": 1.4},
+    {"name": "pebble", "sound": "tone", "item": 27, "freq": 440, "color": 0.05, "near": 1, "far": 14, "gain": 0.12, "breathe": [4, 3, 7, [14, 30]], "room": 1.4},
+    {"name": "moon", "sound": "tone", "on": "mover", "freq": 293.66, "color": "0.1 + 0.6*smooth(6, 1.5, dist)", "near": 1.5, "far": 17, "gain": 0.24, "doppler": 6, "room": 1.5},
+    {"name": "gears", "sound": "tick", "pos": [0, 1.2, 0], "every": 3, "pitch": -14, "near": 1, "far": 18, "gain": 0.18, "room": 1.4},
+    {"name": "chairs", "sound": ["creak-1", "creak-2"], "item": 34, "every": [40, 110], "first": [25, 70], "near": 2, "far": 40, "gain": 0.22, "room": 1.6, "vary": 2, "alone": true}
+  ]
+}

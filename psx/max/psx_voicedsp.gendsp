@@ -1,0 +1,173 @@
+{
+ "patcher": {
+  "fileversion": 1,
+  "appversion": {
+   "major": 9,
+   "minor": 0,
+   "revision": 0,
+   "architecture": "x64",
+   "modernui": 1
+  },
+  "classnamespace": "dsp.gen",
+  "rect": [
+   80,
+   80,
+   1040,
+   860
+  ],
+  "boxes": [
+   {
+    "box": {
+     "id": "code",
+     "maxclass": "codebox",
+     "code": "// One of the 24 voices in psx_voice.maxpat. psx.sound.js sets every param; see docs/sound.md.\r\n// It plays a stretch of the scene's sound bank, or makes a tone, wind or mains hum, and places it round the camera.\r\nBuffer bank(\"psxbank\");\r\nDelay ears(4800);\r\nParam v_kind(0);        // 0 sample, 1 tone, 2 wind, 3 buzz\r\nParam v_from(0);        // where the sample starts in the bank\r\nParam v_len(0);         // its length in samples\r\nParam v_loop(0);        // 1 = go round\r\nParam v_go(0);          // counts up: start again from the beginning\r\nParam v_speed(1);       // playing speed, 1 = as recorded\r\nParam v_freq(110);      // pitch of the made sounds, in hertz\r\nParam v_color(0.3);     // their brightness, 0 to 1\r\nParam v_gain(0);\r\nParam v_fade(0.03);     // seconds the loudness takes to follow\r\nParam v_room(0);        // how much goes to the room\r\nParam v_side(0);        // -1 left, 1 right\r\nParam v_front(1);       // 1 ahead, -1 behind\r\nParam v_cut(16000);     // air, walls: everything above this is dulled\r\nParam v_wide(0);        // 1 = all round you, from nowhere\r\nParam v_new(0);         // counts up when the voice is given to another sound: jump, don't glide\r\n\r\nHistory h_go(0); History h_new(0); History h_pos(0); History h_on(0);\r\nHistory h_gain(0); History h_room(0); History h_side(0); History h_front(1); History h_cut(16000); History h_wide(0);\r\nHistory h_speed(1); History h_freq(110); History h_color(0.3);\r\nHistory h_p1(0); History h_p2(0.3); History h_p3(0.6); History h_w1(0); History h_w2(0);\r\nHistory h_low(0); History h_band(0); History h_drop(1);\r\nHistory h_a(0); History h_b(0); History h_l(0); History h_r(0);\r\n\r\n// each memory is read once here and written once at the end\r\nc_go = h_go; c_new = h_new; c_pos = h_pos; c_on = h_on; c_gain = h_gain;\r\nc_room = h_room; c_side = h_side; c_front = h_front; c_cut = h_cut; c_wide = h_wide;\r\nc_speed = h_speed; c_freq = h_freq; c_color = h_color; c_p1 = h_p1; c_p2 = h_p2;\r\nc_p3 = h_p3; c_w1 = h_w1; c_w2 = h_w2; c_low = h_low; c_band = h_band;\r\nc_drop = h_drop; c_a = h_a; c_b = h_b; c_l = h_l; c_r = h_r;\r\ny = 0; outl = 0; outr = 0; k = 0; jump = 0;\r\nif (v_new != c_new) { jump = 1; }\r\nc_new = v_new;\r\nif (v_go != c_go) { c_pos = 0; c_on = 1; }\r\nc_go = v_go;\r\n\r\n// glide to the latest settings, which arrive once per picture\r\nk = 1 - exp(-1 / (samplerate * 0.03));\r\nif (jump) { k = 1; }\r\nc_side = c_side + (v_side - c_side) * k;\r\nc_front = c_front + (v_front - c_front) * k;\r\nc_cut = c_cut + (v_cut - c_cut) * k;\r\nc_wide = c_wide + (v_wide - c_wide) * k;\r\nc_speed = c_speed + (v_speed - c_speed) * k;\r\nc_freq = c_freq + (v_freq - c_freq) * k;\r\nc_color = c_color + (v_color - c_color) * k;\r\ng = 1 - exp(-1 / (samplerate * max(v_fade, 0.001)));\r\nc_gain = c_gain + (v_gain - c_gain) * g;\r\nc_room = c_room + (v_room - c_room) * g;\r\n\r\nif (c_gain > 0.00002 || c_room > 0.00002) {\r\n    if (v_kind < 0.5) {\r\n        if (c_on > 0.5 && v_len > 1) {\r\n            n = floor(c_pos); f = c_pos - n; q = 1 - f; i = v_from + n;\r\n            // four samples through a rounded curve: the soft top end of the console's sound chip\r\n            y = (peek(bank, i - 1, 0) * q * q * q\r\n               + peek(bank, i, 0) * (4 - 6 * f * f + 3 * f * f * f)\r\n               + peek(bank, i + 1, 0) * (4 - 6 * q * q + 3 * q * q * q)\r\n               + peek(bank, i + 2, 0) * f * f * f) / 6;\r\n            c_pos = c_pos + c_speed * 22050 / samplerate;\r\n            if (c_pos >= v_len) {\r\n                if (v_loop > 0.5) { c_pos = c_pos - v_len; }\r\n                else { c_on = 0; c_pos = 0; }\r\n            }\r\n        }\r\n    }\r\n    else if (v_kind < 1.5) {\r\n        // two strings a hair apart, so it breathes, and overtones as it brightens\r\n        c_p1 = c_p1 + c_freq / samplerate; c_p1 = c_p1 - floor(c_p1);\r\n        c_p2 = c_p2 + (c_freq + 0.23) / samplerate; c_p2 = c_p2 - floor(c_p2);\r\n        c_p3 = c_p3 + (c_freq * 2 - 0.31) / samplerate; c_p3 = c_p3 - floor(c_p3);\r\n        y = 0.4 * sin(twopi * c_p1) + 0.4 * sin(twopi * c_p2)\r\n          + c_color * (0.3 * sin(twopi * c_p3) + 0.2 * sin(3 * twopi * c_p1) + 0.12 * c_color * sin(5 * twopi * c_p2) + 0.08 * c_color * sin(4 * twopi * c_p3));\r\n    }\r\n    else if (v_kind < 2.5) {\r\n        // noise through a band that wanders with two slow, unrelated gusts\r\n        c_w1 = c_w1 + 0.071 / samplerate; c_w1 = c_w1 - floor(c_w1);\r\n        c_w2 = c_w2 + 0.113 / samplerate; c_w2 = c_w2 - floor(c_w2);\r\n        w = 0.5 * sin(twopi * c_w1) + 0.5 * sin(twopi * c_w2 + 2 * sin(twopi * c_w1));\r\n        c = 2 * sin(pi * min(c_freq * (1 + 0.35 * w), samplerate * 0.15) / samplerate);\r\n        d = 1.1 - 0.95 * c_color;\r\n        c_low = c_low + c * c_band;\r\n        c_band = c_band + c * (noise() - c_low - d * c_band);\r\n        y = (0.5 * c_low + 0.5 * c_band) * (0.75 + 0.35 * w) * sqrt(d) * 2.4;\r\n    }\r\n    else {\r\n        // mains: a hum an octave up from the socket, a rasp, and a tube that sometimes gives out\r\n        c_p1 = c_p1 + c_freq / samplerate; c_p1 = c_p1 - floor(c_p1);\r\n        c_w1 = c_w1 + 7 / samplerate;\r\n        if (c_w1 >= 1) {\r\n            c_w1 = c_w1 - 1; c_w2 = 1;\r\n            if (c_color > 0.6 && noise() > 1.7 - c_color) { c_w2 = 0; }\r\n        }\r\n        c_drop = c_drop + (c_w2 - c_drop) * 0.01;\r\n        s = sin(twopi * c_p1);\r\n        y = (0.5 * s + 0.25 * sin(2 * twopi * c_p1 + 1) + c_color * 0.5 * (s * s * s * s * s * s * s * s * s) * (1 + 0.5 * noise())) * c_drop;\r\n    }\r\n\r\n    // distance and walls take the top off; so does being behind you\r\n    c = min(c_cut * (0.8 + 0.2 * c_front), samplerate * 0.45);\r\n    k = 1 - exp(-twopi * c / samplerate);\r\n    c_a = c_a + (y - c_a) * k; c_b = c_b + (c_a - c_b) * k; y = c_b;\r\n}\r\nears.write(y);\r\n\r\n// the far ear hears it later, softer and duller\r\nside = clip(c_side, -1, 1) * (1 - c_wide);\r\nlate = samplerate * 0.00063;\r\nnear = 2;\r\nsl = ears.read(near + max(side, 0) * late);\r\nsr = ears.read(near + max(0 - side, 0) * late);\r\nw1 = ears.read(samplerate * 0.0113); w2 = ears.read(samplerate * 0.0171);\r\nsl = sl + (0.7 * w1 - sl * 0.3) * c_wide; sr = sr + (0.7 * w2 - sr * 0.3) * c_wide;\r\nk = 1 - exp(-twopi * min(18000 * exp(-2.0 * max(side, 0)), samplerate * 0.45) / samplerate); c_l = c_l + (sl - c_l) * k;\r\nk = 1 - exp(-twopi * min(18000 * exp(-2.0 * max(0 - side, 0)), samplerate * 0.45) / samplerate); c_r = c_r + (sr - c_r) * k;\r\noutl = c_l * sqrt(0.5 * (1 - 0.82 * side));\r\noutr = c_r * sqrt(0.5 * (1 + 0.82 * side));\r\nout1 = outl * c_gain; out2 = outr * c_gain;\r\nout3 = outl * c_room; out4 = outr * c_room;\r\n\r\nh_go = c_go; h_new = c_new; h_pos = c_pos; h_on = c_on; h_gain = c_gain;\r\nh_room = c_room; h_side = c_side; h_front = c_front; h_cut = c_cut; h_wide = c_wide;\r\nh_speed = c_speed; h_freq = c_freq; h_color = c_color; h_p1 = c_p1; h_p2 = c_p2;\r\nh_p3 = c_p3; h_w1 = c_w1; h_w2 = c_w2; h_low = c_low; h_band = c_band;\r\nh_drop = c_drop; h_a = c_a; h_b = c_b; h_l = c_l; h_r = c_r;\r\n",
+     "fontface": 0,
+     "fontname": "<Monospaced>",
+     "fontsize": 12.0,
+     "numinlets": 1,
+     "numoutlets": 4,
+     "outlettype": [
+      "",
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20,
+      50,
+      980,
+      720
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "in0",
+     "maxclass": "newobj",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      20,
+      14,
+      40,
+      22
+     ],
+     "text": "in 1"
+    }
+   },
+   {
+    "box": {
+     "id": "out0",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      20,
+      790,
+      45,
+      22
+     ],
+     "text": "out 1"
+    }
+   },
+   {
+    "box": {
+     "id": "out1",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      130,
+      790,
+      45,
+      22
+     ],
+     "text": "out 2"
+    }
+   },
+   {
+    "box": {
+     "id": "out2",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      240,
+      790,
+      45,
+      22
+     ],
+     "text": "out 3"
+    }
+   },
+   {
+    "box": {
+     "id": "out3",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      350,
+      790,
+      45,
+      22
+     ],
+     "text": "out 4"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "patchline": {
+     "source": [
+      "code",
+      0
+     ],
+     "destination": [
+      "out0",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      1
+     ],
+     "destination": [
+      "out1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      2
+     ],
+     "destination": [
+      "out2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      3
+     ],
+     "destination": [
+      "out3",
+      0
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -8,5 +8,6 @@ models/*
 /max/psx_*.jxf
 /max/psx_*.png
 /max/psx_*.json
+/max/psx_*_sounds.wav
 /max/psx_*_credits.txt
 /max/psx_performance.csv

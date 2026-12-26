@@ -7,6 +7,7 @@
 //   gatespot [reach]         find a clear, reachable place about that far from the start (outlet 2: gate x y z yaw)
 //   aiming 0|1               the mouse is busy with psx.works.js: don't look around with it
 //   sight x y z  x y z reach  is anything in the way from one point to within reach of another? (outlet 2: seen 0|1)
+//   hear n  x y z  x y z reach  the same for psx.sound.js (outlet 2: heard n 0|1)
 //   keep <name>              keep that scene's walking data in memory
 //   Extra signals: air (0|1), lap (times round a repeating street)
 //   Extra reports from outlet 2: step walk|run, jump, land <speed>   (use them for sounds)
@@ -440,7 +441,9 @@ function crowding(x, z) {
 function blocked(x, z) { return crowding(x, z) > 0; }
 
 // Looks for the ground or something solid between two points, stopping short of the second by "reach".
-function sight(x0, y0, z0, x1, y1, z1, reach) {
+function sight(x0, y0, z0, x1, y1, z1, reach) { outlet(1, "seen", clearline(x0, y0, z0, x1, y1, z1, reach)); }
+function hear(n, x0, y0, z0, x1, y1, z1, reach) { outlet(1, "heard", n, clearline(x0, y0, z0, x1, y1, z1, reach)); }
+function clearline(x0, y0, z0, x1, y1, z1, reach) {
     const s = scenedata, d = [x1 - x0, y1 - y0, z1 - z0], far = Math.hypot(...d), step = Math.max(0.2, far / 300);
     let seen = 1;
     if (s) for (let t = 0.4; t < far - reach && seen; t += step) {
@@ -451,7 +454,7 @@ function sight(x0, y0, z0, x1, y1, z1, reach) {
         const list = s.cells.get(j * s.nx + i);
         if (list) for (const span of list) if (y > span[0] && y < span[1]) seen = 0;
     }
-    outlet(1, "seen", seen);
+    return seen;
 }
 
 // Moves the camera, its smoothing and its history together, so nothing sees a jump.

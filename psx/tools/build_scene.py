@@ -2,7 +2,8 @@
 """Build a scene file into everything Max needs:
 python tools/build_scene.py max/psx_<name>_scene.json [--library path/to/open-models] [--out max]
 
-Writes psx_<name>.jxf, _mover.jxf, .png, _walk.json, _works.json, _credits.txt and the scene list for the patch menu.
+Writes psx_<name>.jxf, _mover.jxf, .png, _walk.json, _works.json, _credits.txt and the scene list for the patch menu,
+and the sound if sounds/scenes/<name>.json exists.
 The format is described in docs/scene-file.md. Without --library, models are downloaded once and kept.
 """
 import argparse, contextlib, glob, io, json, os, re, struct, time, urllib.parse, urllib.request
@@ -11,7 +12,7 @@ import trimesh
 from PIL import Image
 from psx_bake import Bake, rot_y
 from psx_shapes import SQ, checks, column, maths_quads, picture_quads, solid_quads, surface, tile
-import psx_works
+import build_sound, psx_works
 from psx_terrain import SHAPES as LANDFORMS, add_terrain, height_function, place_scatter
 
 DEMOS = 'dungeon city mars hangar fossils reef statues anatomy colossus'.split()
@@ -297,6 +298,8 @@ def build(scene, lib, out):
         for u in used: r = lib.row(u); f.write('%s: %s\n' % (r['title'], ', '.join(v for v in (r.get('creator') or ('' if r['source'] == 'mine' else r['source']), r['license'], r['sourceUrl']) if v)))
     for u in used:
         if u.startswith('mine/'): warn.append('%s is your own model (%s): check that before sharing the built files' % (lib.row(u)['title'], lib.row(u)['license']))
+    try: build_sound.build(name, out)
+    except build_sound.SoundError as e: warn.append('no sound: %s' % e)
     write_list(out)
     free = sum(f[2]**2 for f in b.page.free)
     return dict(name=name, triangles=tris + (tm if mover else 0), texture=round(100*(1 - free/size**2)), solid=spans, seconds=round(time.time() - t0, 1),

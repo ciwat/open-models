@@ -1,0 +1,219 @@
+{
+ "patcher": {
+  "fileversion": 1,
+  "appversion": {
+   "major": 9,
+   "minor": 0,
+   "revision": 0,
+   "architecture": "x64",
+   "modernui": 1
+  },
+  "classnamespace": "dsp.gen",
+  "rect": [
+   80,
+   80,
+   1040,
+   860
+  ],
+  "boxes": [
+   {
+    "box": {
+     "id": "in0",
+     "maxclass": "newobj",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      20,
+      14,
+      40,
+      22
+     ],
+     "text": "in 1"
+    }
+   },
+   {
+    "box": {
+     "id": "in1",
+     "maxclass": "newobj",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      130,
+      14,
+      40,
+      22
+     ],
+     "text": "in 2"
+    }
+   },
+   {
+    "box": {
+     "id": "in2",
+     "maxclass": "newobj",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      240,
+      14,
+      40,
+      22
+     ],
+     "text": "in 3"
+    }
+   },
+   {
+    "box": {
+     "id": "in3",
+     "maxclass": "newobj",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      350,
+      14,
+      40,
+      22
+     ],
+     "text": "in 4"
+    }
+   },
+   {
+    "box": {
+     "id": "code",
+     "maxclass": "codebox",
+     "code": "// The space all the voices share, built like the PlayStation's reverb: two reflecting lines a side, one of them crossing\r\n// over, four early taps, then two all-pass stages. in1 in2 = dry, in3 in4 = what the voices send here.\r\nDelay sameL(48000); Delay sameR(48000); Delay diffL(48000); Delay diffR(48000);\r\nDelay ap1L(9600); Delay ap1R(9600); Delay ap2L(9600); Delay ap2R(9600);\r\nParam r_size(0.5);      // 0 cupboard, 1 cathedral\r\nParam r_wall(0.6);      // how much each reflection keeps\r\nParam r_damp(4000);     // hertz: what a wall gives back\r\nParam r_level(0.5);     // loudness of the room\r\nParam r_master(0.8);\r\n\r\nHistory s_size(0.5); History s_level(0); History s_master(0); History s_wall(0); History hush(0);\r\nHistory a1(0); History a2(0); History a3(0); History a4(0); History dc1(0); History dc2(0);\r\n\r\nc_s_size = s_size; c_s_level = s_level; c_s_master = s_master; c_s_wall = s_wall; c_hush = hush;\r\nc_a1 = a1; c_a2 = a2; c_a3 = a3; c_a4 = a4; c_dc1 = dc1;\r\nc_dc2 = dc2;\r\nk = 1 - exp(-1 / (samplerate * 0.05)); u = 1;\r\n// another room: go quiet, let the old one drain, then change over\r\nif (abs(c_s_size - r_size) > 0.0001) { c_hush = samplerate * 0.45; c_s_size = r_size; }\r\nif (c_hush > 0) { c_hush = c_hush - 1; u = 0; }\r\nc_s_level = c_s_level + (r_level * u - c_s_level) * k;\r\nc_s_wall = r_wall * u;\r\nc_s_master = c_s_master + (r_master - c_s_master) * k;\r\n\r\nz = samplerate * (0.012 + 0.155 * c_s_size);\r\nc = 1 - exp(-twopi * min(r_damp, samplerate * 0.4) / samplerate);\r\nx1 = in3 * u * 0.6; x2 = in4 * u * 0.6;\r\nc_a1 = c_a1 + (x1 + sameL.read(z) * c_s_wall - c_a1) * c;\r\nc_a2 = c_a2 + (x2 + sameR.read(z * 1.037) * c_s_wall - c_a2) * c;\r\nc_a3 = c_a3 + (x1 + diffR.read(z * 0.761) * c_s_wall - c_a3) * c;\r\nc_a4 = c_a4 + (x2 + diffL.read(z * 0.793) * c_s_wall - c_a4) * c;\r\nsameL.write(c_a1); sameR.write(c_a2); diffL.write(c_a3); diffR.write(c_a4);\r\n\r\ny1 = 0.62 * sameL.read(z * 0.31) + 0.48 * sameL.read(z * 0.83) + 0.55 * diffL.read(z * 0.47) + 0.4 * diffL.read(z * 0.69);\r\ny2 = 0.62 * sameR.read(z * 0.33) + 0.48 * sameR.read(z * 0.87) + 0.55 * diffR.read(z * 0.43) + 0.4 * diffR.read(z * 0.73);\r\n\r\nb = samplerate * (0.0047 + 0.0061 * c_s_size);\r\nt = ap1L.read(b); w = y1 - 0.62 * t; ap1L.write(w); y1 = w * 0.62 + t;\r\nt = ap1R.read(b * 1.09); w = y2 - 0.62 * t; ap1R.write(w); y2 = w * 0.62 + t;\r\nt = ap2L.read(b * 0.61); w = y1 - 0.58 * t; ap2L.write(w); y1 = w * 0.58 + t;\r\nt = ap2R.read(b * 0.57); w = y2 - 0.58 * t; ap2R.write(w); y2 = w * 0.58 + t;\r\n\r\nm1 = (in1 + y1 * c_s_level) * c_s_master; m2 = (in2 + y2 * c_s_level) * c_s_master;\r\n// take out any standing offset, and lean on the loudest moments instead of clipping them\r\nc_dc1 = c_dc1 + (m1 - c_dc1) * 0.0006; c_dc2 = c_dc2 + (m2 - c_dc2) * 0.0006;\r\nm1 = m1 - c_dc1; m2 = m2 - c_dc2;\r\nout1 = clip(m1 / sqrt(1 + m1 * m1 * 0.9), -0.98, 0.98); out2 = clip(m2 / sqrt(1 + m2 * m2 * 0.9), -0.98, 0.98);\r\n\r\ns_size = c_s_size; s_level = c_s_level; s_master = c_s_master; s_wall = c_s_wall; hush = c_hush;\r\na1 = c_a1; a2 = c_a2; a3 = c_a3; a4 = c_a4; dc1 = c_dc1;\r\ndc2 = c_dc2;\r\n",
+     "fontface": 0,
+     "fontname": "<Monospaced>",
+     "fontsize": 12.0,
+     "numinlets": 4,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20,
+      50,
+      980,
+      720
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "out0",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      20,
+      790,
+      45,
+      22
+     ],
+     "text": "out 1"
+    }
+   },
+   {
+    "box": {
+     "id": "out1",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      130,
+      790,
+      45,
+      22
+     ],
+     "text": "out 2"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "patchline": {
+     "source": [
+      "in0",
+      0
+     ],
+     "destination": [
+      "code",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "in1",
+      0
+     ],
+     "destination": [
+      "code",
+      1
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "in2",
+      0
+     ],
+     "destination": [
+      "code",
+      2
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "in3",
+      0
+     ],
+     "destination": [
+      "code",
+      3
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      0
+     ],
+     "destination": [
+      "out0",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      1
+     ],
+     "destination": [
+      "out1",
+      0
+     ]
+    }
+   }
+  ]
+ }
+}

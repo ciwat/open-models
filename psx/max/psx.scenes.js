@@ -8,8 +8,9 @@
 // out: 0 material  1 sky  2 jit.gl.camera  3 world matrix  4 mover matrix  5 mover mesh  6 texture  7 sky mesh  8 psx.walk.js  9 scene menu
 //      10 kept scene: hubgeo, hubtex, hubon, mainon + a message
 //      11 psx.works.js: scene <name>, and the view every frame
+//      12 psx.sound.js: the same, and the time
 autowatch = 1;
-outlets = 12;
+outlets = 13;
 
 var walking = 0, view = { pos: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], fwd: [0, 0, -1], tanfov: [0.829, 0.466], lap: 0 };
 var seed = 0, bpm = 0, beat = 0;
@@ -290,7 +291,7 @@ function reload() {
     }
     outlet(6, "read", "psx_" + current + ".png");
     outlet(4, "read", "psx_" + current + "_mover.jxf"); outlet(4, "bang");
-    outlet(11, "scene", current);
+    outlet(11, "scene", current); outlet(12, "scene", current);
     camera();
     params();
 }
@@ -336,11 +337,12 @@ function frame(t) {
     outlet(5, "rotatexyz", f.rotate[0], f.rotate[1], f.rotate[2]);
     if (walking) {
         send(1, "cam_fwd", view.fwd); send(1, "cam_right", mul(view.right, view.tanfov[0])); send(1, "cam_up", mul(view.up, view.tanfov[1]));
-        outlet(11, ["view", 1].concat(view.pos, mul(view.right, view.tanfov[0]), mul(view.up, view.tanfov[1]), view.fwd, f.position));
+        watch(["view", 1].concat(view.pos, mul(view.right, view.tanfov[0]), mul(view.up, view.tanfov[1]), view.fwd, f.position), t);
         return;
     }
     var h = Math.tan(FOV * Math.PI / 360);
     var fwd = norm([e[3] - e[0], e[4] - e[1], e[5] - e[2]]), right = norm(cross(fwd, [0, 1, 0])), up = cross(right, fwd);
     send(1, "cam_fwd", fwd); send(1, "cam_right", mul(right, h * ASPECT)); send(1, "cam_up", mul(up, h));
-    outlet(11, ["view", 0].concat(e.slice(0, 3), mul(right, h * ASPECT), mul(up, h), fwd, f.position));
+    watch(["view", 0].concat(e.slice(0, 3), mul(right, h * ASPECT), mul(up, h), fwd, f.position), t);
 }
+function watch(v, t) { outlet(11, v); outlet(12, "time", t); outlet(12, v); }

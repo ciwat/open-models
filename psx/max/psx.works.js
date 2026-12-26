@@ -14,7 +14,7 @@ var COLOR = [[1, 0.72, 0.2], [0.25, 0.85, 1], [0.45, 1, 0.45], [1, 0.35, 0.85]];
 var W = 640, H = 360, HOLD = 0.22, REACH = 0.6;    // label screen; seconds until a click is a hold; how far the pull goes, in half screen heights
 var pull = 0.9, stay = 6;
 
-var name = "", data = null, moving = {}, win = [1280, 720], mouseat = [0, 0];   // -1..1, right and up
+var name = "", data = null, sounds = null, moving = {}, win = [1280, 720], mouseat = [0, 0];   // -1..1, right and up
 var down = 0, since = 0, held = 0, last = 0, tick = 0, wires = 0, pick = 0, show = 0, open = 0, until = 0, sent = 0;
 var aim = [0, 0], speed = [0, 0], focus = 0, target = 0, near = [], drawn = "", seenflag = 1;
 var cam = null, matrix = new JitterMatrix(12, "float32", 6);
@@ -28,7 +28,7 @@ function readjson(file) {
 }
 function scene(s) {
     name = s; release(); until = 0; show = 0; wires = pick = 0; focus = target = 0; near = []; drawn = "";
-    data = readjson("psx_" + s + "_works.json"); moving = {};
+    data = readjson("psx_" + s + "_works.json"); sounds = readjson("psx_" + s + "_sound.json"); moving = {};
     if (data) {
         for (var i = 0; i < data.moving.length; i++) moving[data.moving[i]] = 1;
         outlet(0, ["param", "works_split"].concat(data.split));
@@ -220,6 +220,11 @@ function draw() {
         s.list.forEach(function (l) { wrap(l[0] + ", " + l[1], 74).slice(0, 1).forEach(function (m) { lines.push([m, l[2]]); }); });
         if (s.more) lines.push(["and " + s.more + " more", [0.72, 0.72, 0.78]]);
         if (s.ai) lines.push([s.ai + " AI-generated shapes and surfaces", COLOR[3]]);
+        if (sounds) {
+            sounds.credits.slice(0, 4).forEach(function (l) { lines.push([("Sound: " + l).substr(0, 74), COLOR[2]]); });
+            if (sounds.credits.length > 4) lines.push(["and " + (sounds.credits.length - 4) + " more sounds", [0.72, 0.72, 0.78]]);
+            if (sounds.generated) lines.push([sounds.generated + " AI-generated sound" + (sounds.generated > 1 ? "s" : ""), COLOR[3]]);
+        }
     }
     if (lines.length) {
         var wide = 0;

@@ -1,0 +1,10 @@
+{
+  "about": "There is no music while you are looking at her.",
+  "room": {"kind": "hall", "level": 0.65, "damp": 4200},
+  "steps": {"kind": "wood", "gain": 0.2},
+  "emitters": [
+    {"name": "music-box", "sound": "music-box", "on": "mover", "offset": [0, 1.6, 0], "when": "facing < 0.15 && t > 4", "every": 0.44, "order": "turns", "pitch": -7, "notes": [0, null, 7, 12, null, null, 8, null, 7, 3, null, null, -2, null, 5, 10, null, null, 7, null, 5, 2, null, null, -4, null, 3, 8, null, null, 7, null, 3, 0, null, null, -5, null, 2, 7, null, null, 3, null, null, null, null, null], "near": 3, "far": 34, "gain": 0.32, "room": 1.5, "vary": 0.06},
+    {"name": "stage", "sound": "creak-2", "pos": ["0.6*sin(t)", 1.3, -7.5], "when": "facing > 0.95 && dist < 9", "again": [25, 60], "near": 2, "far": 22, "gain": 0.16, "room": 1.2, "vary": 2},
+    {"name": "house", "sound": "drone-choir-loop", "gain": "0.1*smooth(-2, 13, z)", "muffle": 0.45, "breathe": [10, 6, 14, [30, 80]], "first": [20, 40], "room": 1}
+  ]
+}

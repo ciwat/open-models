@@ -76,8 +76,9 @@
      "id": "js",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 12,
+     "numoutlets": 13,
      "outlettype": [
+      "",
       "",
       "",
       "",
@@ -1924,6 +1925,523 @@
       ""
      ]
     }
+   },
+   {
+    "box": {
+     "id": "snd-c0",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1760,
+      360,
+      900,
+      22
+     ],
+     "text": "SOUND: comes on with the patch, once a scene that has any is showing. Headphones place it best. Scenes get theirs from sounds/scenes: python tools/build_sound.py"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-on",
+     "maxclass": "toggle",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      1760,
+      390,
+      24,
+      22
+     ],
+     "outlettype": [
+      "int"
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "snd-c1",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1788,
+      391,
+      60,
+      22
+     ],
+     "text": "audio on"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-lv",
+     "maxclass": "flonum",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      1860,
+      390,
+      55,
+      22
+     ],
+     "outlettype": [
+      "",
+      "bang"
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "snd-c2",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1918,
+      391,
+      65,
+      22
+     ],
+     "text": "loudness"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-plv",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      1860,
+      418,
+      90,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "prepend level"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-m0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1995,
+      390,
+      55,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "mute 1"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-m1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      2055,
+      390,
+      55,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "mute 0"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-m2",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      2120,
+      390,
+      50,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "report"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-c3",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      2173,
+      391,
+      185,
+      22
+     ],
+     "text": "print what every sound is doing"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-m3",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      2360,
+      390,
+      50,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "reload"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-c4",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      2413,
+      391,
+      170,
+      22
+     ],
+     "text": "after building sounds again"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-rm",
+     "maxclass": "flonum",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      2600,
+      390,
+      55,
+      22
+     ],
+     "outlettype": [
+      "",
+      "bang"
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "snd-prm",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      2600,
+      418,
+      95,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "prepend reverb"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-c5",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      2658,
+      391,
+      150,
+      22
+     ],
+     "text": "reverb, 1 = as written"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-js",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 6,
+     "patching_rect": [
+      1760,
+      455,
+      900,
+      22
+     ],
+     "outlettype": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "text": "v8 psx.sound.js"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-txt",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1760,
+      482,
+      900,
+      22
+     ],
+     "text": "What is sounding is shown here"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-poly",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 5,
+     "patching_rect": [
+      1760,
+      525,
+      330,
+      22
+     ],
+     "outlettype": [
+      "signal",
+      "signal",
+      "signal",
+      "signal",
+      "int"
+     ],
+     "text": "poly~ psx_voice 24"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-room",
+     "maxclass": "newobj",
+     "numinlets": 4,
+     "numoutlets": 2,
+     "patching_rect": [
+      1760,
+      560,
+      330,
+      22
+     ],
+     "outlettype": [
+      "signal",
+      "signal"
+     ],
+     "text": "gen~ psx_roomdsp"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-dac",
+     "maxclass": "newobj",
+     "numinlets": 2,
+     "numoutlets": 0,
+     "patching_rect": [
+      1760,
+      595,
+      60,
+      22
+     ],
+     "text": "dac~ 1 2"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-buf",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      2110,
+      525,
+      110,
+      22
+     ],
+     "outlettype": [
+      "float",
+      "bang"
+     ],
+     "text": "buffer~ psxbank"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-ld",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      2110,
+      560,
+      55,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "loaded"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-r",
+     "maxclass": "newobj",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "patching_rect": [
+      2260,
+      525,
+      80,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "r psxsound"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-c6",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      2345,
+      526,
+      450,
+      22
+     ],
+     "text": "from your patch: play bell | stop bell | set bell gain 0.5 | cue storm 0.8"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-s",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      2260,
+      560,
+      95,
+      22
+     ],
+     "text": "s psxsoundout"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-c7",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      2360,
+      561,
+      400,
+      22
+     ],
+     "text": "to your patch: start bell, stop bell, scene one-bell"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-lb",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      1830,
+      595,
+      60,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "loadbang"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-l1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1900,
+      595,
+      30,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "1"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-l2",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1940,
+      595,
+      35,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "0.8"
+    }
+   },
+   {
+    "box": {
+     "id": "snd-l3",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1985,
+      595,
+      35,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "1."
+    }
    }
   ],
   "lines": [
@@ -3231,6 +3749,402 @@
      ],
      "destination": [
       "wk-tex",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      12
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-wk",
+      1
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pd",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-on",
+      0
+     ],
+     "destination": [
+      "snd-dac",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-lv",
+      0
+     ],
+     "destination": [
+      "snd-plv",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-plv",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-rm",
+      0
+     ],
+     "destination": [
+      "snd-prm",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-prm",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-m0",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-m1",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-m2",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-m3",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-js",
+      0
+     ],
+     "destination": [
+      "snd-poly",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-js",
+      1
+     ],
+     "destination": [
+      "snd-room",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-js",
+      2
+     ],
+     "destination": [
+      "snd-buf",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-js",
+      3
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-js",
+      4
+     ],
+     "destination": [
+      "snd-txt",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-js",
+      5
+     ],
+     "destination": [
+      "snd-s",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-buf",
+      1
+     ],
+     "destination": [
+      "snd-ld",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-ld",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-r",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-poly",
+      0
+     ],
+     "destination": [
+      "snd-room",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-poly",
+      1
+     ],
+     "destination": [
+      "snd-room",
+      1
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-poly",
+      2
+     ],
+     "destination": [
+      "snd-room",
+      2
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-poly",
+      3
+     ],
+     "destination": [
+      "snd-room",
+      3
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-room",
+      0
+     ],
+     "destination": [
+      "snd-dac",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-room",
+      1
+     ],
+     "destination": [
+      "snd-dac",
+      1
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-lb",
+      0
+     ],
+     "destination": [
+      "snd-l1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-lb",
+      0
+     ],
+     "destination": [
+      "snd-l2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-lb",
+      0
+     ],
+     "destination": [
+      "snd-l3",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-l1",
+      0
+     ],
+     "destination": [
+      "snd-on",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-l2",
+      0
+     ],
+     "destination": [
+      "snd-lv",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-l3",
+      0
+     ],
+     "destination": [
+      "snd-rm",
       0
      ]
     }

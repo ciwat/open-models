@@ -88,8 +88,8 @@ Take the mouse to the edge of the picture to turn. Right-click empty sky for a l
 |---|---|
 | Amber | Museum scans: the `museum` and `smithsonian` parts of open-models |
 | Blue | The rest of open-models: KayKit, NASA, Khronos, Poly Haven |
-| Green | Your own files, from `models/` and `textures/` |
-| Pink | AI-generated: shapes, terrain and pictures made by code that Claude wrote |
+| Green | Your own files, from `models/`, `textures/` and `sounds/` |
+| Pink | AI-generated: shapes, terrain, pictures and sounds made by code that Claude wrote |
 
 Scans and pictures reduced for a scene are still credited to whoever made the original, never as AI-generated.
 The library records who made a 3D model, which for a sculpture is often the museum that scanned it. The artists of some works are in
@@ -98,6 +98,22 @@ A picture of your own in `textures/` needs a text file of the same name: `Title 
 
 `max/psx.works.js` runs this. It takes `drift 0.` to `drift 1.` (the pull of the reticule), `linger 6` (seconds a credit stays) and `page` (open the
 web page of the last work). Scenes built before this was added need building once more.
+
+## Sound
+
+Scenes can have sound: drones that come and go, bells, drips, a clock that stops while you watch it, footsteps. Everything is placed
+round the camera, dulled by walls, bent by movement and given the echo of its room. Long silences are part of it. **M** mutes.
+
+Eight scenes have it so far: `dungeon` and `city` straight away, and `one-bell`, `waiting-room`, `slow-orrery`, `dance-without-music`,
+`winter-village` and `overworld` once you have built them and run
+
+```
+python tools/build_sound.py
+```
+
+A scene's sounds are a short text file in `sounds/scenes/`, where loudness, pitch, position and timing can follow the moving object, the
+time you have spent there, how still you stand or which way you look. Your own patches can start sounds and be started by them.
+[docs/sound.md](docs/sound.md) has all of it.
 
 ## Walk around
 

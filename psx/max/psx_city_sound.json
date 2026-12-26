@@ -1,0 +1,147 @@
+{
+ "about": "Out late. The car comes round again whether anyone called it or not.",
+ "room": {
+  "kind": "valley",
+  "level": 0.4
+ },
+ "steps": {
+  "kind": "road",
+  "gain": 0.22
+ },
+ "emitters": [
+  {
+   "name": "siren",
+   "sound": "siren-loop",
+   "on": "mover",
+   "near": 5,
+   "far": 61,
+   "gain": 0.32,
+   "when": "pulse(t/52, 0.4)",
+   "ease": [
+    0.05,
+    0.4
+   ],
+   "doppler": 1.6,
+   "room": 1.4
+  },
+  {
+   "name": "engine",
+   "sound": "engine-loop",
+   "on": "mover",
+   "offset": [
+    0,
+    0.4,
+    0
+   ],
+   "near": 3,
+   "far": 55,
+   "gain": 0.42,
+   "pitch": "mspeed*0.35 - 2",
+   "doppler": 1.6,
+   "room": 0.6
+  },
+  {
+   "name": "night",
+   "sound": "air-loop",
+   "gain": "0.14 + 0.08*noise(t/11)",
+   "room": 0
+  },
+  {
+   "name": "dog",
+   "sound": "dog-far",
+   "around": [
+    38,
+    60
+   ],
+   "every": [
+    24,
+    75
+   ],
+   "first": [
+    12,
+    30
+   ],
+   "far": 110,
+   "gain": 0.5,
+   "muffle": 0.35,
+   "room": 2.5,
+   "walls": false,
+   "vary": 1
+  },
+  {
+   "name": "upstairs",
+   "sound": "tavern-loop",
+   "pos": [
+    -8,
+    7,
+    "z - 6"
+   ],
+   "near": 2,
+   "far": 30,
+   "gain": 0.12,
+   "muffle": 0.45,
+   "breathe": [
+    4,
+    14,
+    6,
+    [
+     25,
+     60
+    ]
+   ],
+   "doppler": 0,
+   "walls": false
+  }
+ ],
+ "name": "city",
+ "samples": {
+  "siren-loop": [
+   4,
+   41895,
+   1
+  ],
+  "engine-loop": [
+   41907,
+   44100,
+   1
+  ],
+  "air-loop": [
+   86015,
+   198450,
+   1
+  ],
+  "dog-far": [
+   284473,
+   35280,
+   0
+  ],
+  "tavern-loop": [
+   319761,
+   242550,
+   1
+  ],
+  "step-road-1": [
+   562319,
+   7497,
+   0
+  ],
+  "step-road-2": [
+   569824,
+   7497,
+   0
+  ],
+  "step-road-3": [
+   577329,
+   7497,
+   0
+  ],
+  "step-road-4": [
+   584834,
+   7497,
+   0
+  ]
+ },
+ "bank": "psx_city_sounds.wav",
+ "credits": [],
+ "generated": 6
+}

@@ -1,0 +1,16 @@
+{
+  "about": "Snow, and people indoors. A warmer one.",
+  "room": {"kind": "valley"},
+  "steps": {"kind": "snow", "gain": 0.34},
+  "emitters": [
+    {"name": "wind", "sound": "wind", "freq": "230 + 260*noise(t/9)", "color": 0.35, "gain": "0.05 + 0.22*noise(t/13, 2)*smooth(8, 45, y)", "room": 0},
+    {"name": "church", "sound": "bell-church", "item": 0, "offset": [0, 13, 0], "every": [60, 140], "first": [9, 20], "near": 12, "far": 230, "gain": 0.8, "room": 1.5, "walls": false},
+    {"name": "church-again", "sound": "bell-church", "item": 0, "offset": [0, 13, 0], "after": "church", "delay": 2.7, "near": 12, "far": 230, "gain": 0.62, "room": 1.5, "walls": false},
+    {"name": "tavern", "sound": "tavern-loop", "item": 2, "offset": [0, 1.6, 0], "near": 3, "far": 30, "gain": 0.42, "muffle": "0.45*smooth(4, 14, dist)", "room": 0.5, "reach": 5},
+    {"name": "hearth", "sound": "fire-loop", "item": 4, "offset": [0, 1.2, 0], "near": 2, "far": 18, "gain": 0.5, "room": 0.3, "reach": 5},
+    {"name": "smith", "sound": ["anvil-1", "anvil-2"], "item": 4, "offset": [0, 1.2, 0], "when": "noise(t/8, 3) > 0.55", "every": [0.62, 0.7], "near": 3, "far": 75, "gain": 0.3, "room": 1.4, "reach": 5, "vary": 0.15},
+    {"name": "mill", "sound": "sail-loop", "item": 1, "offset": [0, 8, 0], "near": 5, "far": 62, "gain": 0.4, "pitch": "-3 + 4*noise(t/13, 2)", "room": 0.6, "reach": 6},
+    {"name": "mammoth", "sound": "mammoth", "item": 6, "offset": [0, 3, 0], "every": [55, 140], "first": [30, 60], "near": 10, "far": 190, "gain": 0.75, "room": 2, "walls": false, "vary": 1.5},
+    {"name": "dog", "sound": "dog-far", "around": [40, 70], "every": [40, 120], "first": [25, 50], "far": 130, "gain": 0.35, "muffle": 0.3, "room": 2, "walls": false}
+  ]
+}

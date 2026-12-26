@@ -1,0 +1,14 @@
+{
+  "about": "The clock stops while you watch it. The chime announces nothing. The planet can be heard at the window.",
+  "room": {"kind": "room", "level": 0.45},
+  "steps": {"kind": "carpet", "gain": 0.3},
+  "silence": [8, 20],
+  "emitters": [
+    {"name": "clock", "sound": ["tick", "tock"], "item": 43, "offset": [-0.3, 0, 0], "order": "turns", "every": 1, "first": 2, "gain": "facing > 0.94 && dist < 9 ? 0 : 0.34", "near": 1, "far": 17, "room": 0.8},
+    {"name": "tubes", "sound": "buzz", "places": [[-7, 3.9, -4], [0, 3.9, -4], [7, 3.9, -4], [-7, 3.9, 4], [7, 3.9, 4]], "freq": 100, "color": 0.35, "near": 0.8, "far": 8, "gain": 0.075, "room": 0.2},
+    {"name": "dead-tube", "sound": "neon", "pos": [0, 3.85, 4], "every": [9, 40], "near": 1, "far": 16, "gain": 0.2, "room": 1, "vary": 0.6},
+    {"name": "chime", "sound": "chime", "pos": [-8.2, 2.6, 8.4], "every": [90, 200], "first": [35, 60], "near": 2, "far": 30, "gain": 0.35, "muffle": 0.15, "room": 1.8, "alone": true},
+    {"name": "planet", "sound": "drone-low-loop", "gain": "0.55*smooth(4, -8.5, z)*smooth(15, 50, t)", "pitch": "0.6*noise(t/20) - 5", "room": 0.3},
+    {"name": "someone", "sound": "sigh", "around": [1.4, 2.2], "height": 1, "when": "still > 24", "once": true, "gain": "visits > 1 ? 0.3 : 0.14", "near": 1, "far": 8, "room": 0.7, "walls": false}
+  ]
+}
