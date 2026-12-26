@@ -1,0 +1,66 @@
+<jittershader name="psx.label">
+  <description>Flat text and lines over the picture, for psx.works.js. Positions are in pixels of a 640 x 360 screen, whatever the window size.</description>
+
+  <param name="aim" type="vec3" default="320. 180. 1."><description>Where the reticule is, x and y, and how wide open</description></param>
+  <param name="show" type="vec2" default="1. 1."><description>Opacity of the text, opacity of the reticule</description></param>
+  <param name="tex0" type="int" default="0" />
+  <param name="jit_position" type="vec3" state="POSITION" />
+  <param name="jit_texcoord" type="vec2" state="TEXCOORD" />
+  <param name="jit_normal"   type="vec3" state="NORMAL" />
+  <param name="jit_color"    type="vec4" state="COLOR" />
+
+  <language name="glsl" version="1.5">
+    <bind param="aim" program="vp" />
+    <bind param="show" program="vp" />
+    <bind param="jit_position" program="vp" />
+    <bind param="jit_texcoord" program="vp" />
+    <bind param="jit_normal" program="vp" />
+    <bind param="jit_color" program="vp" />
+    <bind param="tex0" program="fp" />
+
+    <program name="vp" type="vertex">
+<![CDATA[
+#version 330 core
+in vec3 jit_position;
+in vec2 jit_texcoord;
+in vec3 jit_normal;             // x = 1: moves with the reticule. y z = offset added after it opens
+in vec4 jit_color;
+uniform vec3 aim;
+uniform vec2 show;
+out jit_PerVertex {
+    vec2 uv;
+    vec4 color;
+} jit_out;
+void main() {
+    vec2 p = jit_position.xy;
+    float a = show.x;
+    if (jit_normal.x > 0.5) { p = floor(aim.xy + p*aim.z + 0.5) + jit_normal.yz; a = show.y; }
+    gl_Position = vec4(p.x/320.0 - 1.0, 1.0 - p.y/180.0, 0.0, 1.0);
+    jit_out.uv = jit_texcoord;
+    jit_out.color = vec4(jit_color.rgb, jit_color.a*a);
+}
+]]>
+    </program>
+    <program name="fp" type="fragment">
+<![CDATA[
+#version 330 core
+in jit_PerVertex {
+    vec2 uv;
+    vec4 color;
+} jit_in;
+layout (location = 0) out vec4 outColor;
+uniform sampler2D tex0;
+bool magenta(vec3 c) { return c.r > 0.8 && c.g < 0.2 && c.b > 0.8; }
+bool green(vec3 c)   { return c.r < 0.2 && c.g > 0.8 && c.b < 0.2; }
+void main() {
+    ivec2 size = textureSize(tex0, 0);
+    vec2 uv = jit_in.uv;                        // from the top of the image
+    if (!(magenta(texelFetch(tex0, ivec2(0), 0).rgb) && green(texelFetch(tex0, ivec2(0, size.y - 1), 0).rgb))) uv.y = 1.0 - uv.y;
+    float ink = texelFetch(tex0, clamp(ivec2(uv*vec2(size)), ivec2(0), size - 1), 0).g;
+    if (ink < 0.5) discard;
+    outColor = jit_in.color;
+}
+]]>
+    </program>
+  </language>
+</jittershader>

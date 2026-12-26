@@ -7,7 +7,7 @@ Needs:       pip install -r requirements.txt
 
 Planes: 0-2 position, 3-4 texcoord, 5-7 normal, 8-10 baked light / 2, 11 flicker phase.
 """
-import argparse, json, struct
+import argparse, json, re, struct
 import numpy as np
 from PIL import Image
 import trimesh
@@ -31,7 +31,11 @@ class Page:
         block = block or slot
         self.img = Image.new('RGBA', (size, size), (0, 0, 0, 255)); self.slot = slot; self.size = size
         self.rects = {}; self.free = [(x, y, block) for y in range(0, size, block) for x in range(0, size, block)]
-        self.swatches = []
+        self.swatches = []; self.things = []; self.current = 0      # every separate object that is placed, for the credits
+    def begin(self, key, **more):
+        """What is baked from here on belongs to this object: a model's "source/id", "shape/..." or "ground"."""
+        self.things.append(dict(more, key=key)); self.current = len(self.things); return self.current
+    def end(self): self.current = 0
     def add(self, key, img, size=None):
         if key in self.rects: return self.rects[key]
         size = size or self.slot
@@ -55,7 +59,7 @@ class Page:
 class Bake:
     """Triangle soup: P positions, T texcoords (image space, v down), N normals, E emission, H flicker phase."""
     def __init__(self, slot=128, size=256, block=None):
-        self.page = Page(slot, size, block); self.parts = []; self.cache = {}; self.lights = []; self.ground = None; self.groundparts = []; self.softparts = []
+        self.page = Page(slot, size, block); self.parts = []; self.cache = {}; self.lights = []; self.ground = None; self.groundparts = []; self.softparts = []; self.tags = {}
     def load(self, path):
         if path in self.cache: return self.cache[path]
         out = []
@@ -161,7 +165,7 @@ class Bake:
         R = rot_y(turn[1]) @ r(np.radians(turn[2]), [0, 0, 1])[:3, :3] @ r(np.radians(turn[0]), [1, 0, 0])[:3, :3] @ rot_y(turn[3] if len(turn) > 3 else 0)
         Q = P @ R.T; lo, hi = Q.reshape(-1, 3).min(0), Q.reshape(-1, 3).max(0); o = (lo + hi)/2
         if not center: o[1] = lo[1]
-        self.soup((Q - o)*size/(hi - lo).max() + pos, T.copy(), N @ R.T, None, max_edge)
+        self.page.begin(model_key(path)); self.soup((Q - o)*size/(hi - lo).max() + pos, T.copy(), N @ R.T, None, max_edge); self.page.end()
     def add(self, path, pos=(0, 0, 0), ry=0, scale=1, tilt=None, max_edge=0, glow=None):
         """glow(raw_uv, centroids) -> (n,3) emission or None."""
         P, T, N, raw = self.load(path)
@@ -171,8 +175,9 @@ class Bake:
         N2 /= np.maximum(np.linalg.norm(N2, axis=-1, keepdims=True), 1e-9)
         E = np.zeros_like(P2)
         if glow is not None: E += glow(raw, P.mean(1))[:, None, :]
-        self.soup(P2, T.copy(), N2, E, max_edge)
-    def soup(self, P, T, N, E=None, max_edge=0):
+        self.page.begin(model_key(path)); self.soup(P2, T.copy(), N2, E, max_edge); self.page.end()
+    def soup(self, P, T, N, E=None, max_edge=0, tag=None):
+        """tag: which object this is, or one number per triangle; otherwise the one that page.begin() named."""
         if E is None: E = np.zeros_like(P)
         A = np.concatenate([P, T, N, E], -1)
         while max_edge:                                        # bisect longest edges; no T-junctions
@@ -182,11 +187,15 @@ class Bake:
             B = A[big]; k = k[big]; i = np.arange(len(B))
             a, b, c = B[i, k], B[i, (k + 1) % 3], B[i, (k + 2) % 3]; m = (a + b)/2
             A = np.concatenate([A[~big], np.stack([a, m, c], 1), np.stack([m, b, c], 1)])
-        self.parts.append(A)
+        if tag is None:
+            tag = self.page.current
+            if not tag: tag = self.page.begin('shape/plain'); self.page.end()
+        self.tags[len(self.parts)] = tag; self.parts.append(A)
     def quad_grid(self, key, tile, xs, zs, height=None):
         """Horizontal ground; every quad shows the whole tile."""
         x, y, s = self.page.add(key, tile, tile.size[0]); h = height or (lambda x, z: 0*x)
-        self.ground = (np.asarray(xs, float), np.asarray(zs, float), h); first = len(self.parts)
+        self.ground = (np.asarray(xs, float), np.asarray(zs, float), h); first = len(self.parts); mine = not self.page.current
+        if mine: self.page.begin('ground')
         X, Z = np.meshgrid(xs, zs); V = np.stack([X, h(X, Z), Z], -1).astype(float)
         e = .02; n = np.stack([h(X - e, Z) - h(X + e, Z), 2*e + 0*X, h(X, Z - e) - h(X, Z + e)], -1)
         n = n/np.linalg.norm(n, axis=-1, keepdims=True)
@@ -197,6 +206,7 @@ class Bake:
                          np.stack([np.broadcast_to((np.array(uv[k])*s + [x, y])/self.page.size, (V[k].size//3, 2)) for k in q], 1),
                          np.stack([n[k].reshape(-1, 3) for k in q], 1))
         for q in ((a, b, c), (a, c, d)): self.soup(*tri(q))
+        if mine: self.page.end()
         self.groundparts += range(first, len(self.parts))
     def light(self, pos, color, radius, phase=0., core=0.):
         """Static light. phase in (0,1) flickers. Vertices within `core` glow fully."""
@@ -239,7 +249,12 @@ class Bake:
         d['spans'] = spans.ravel().tolist()
         with open(name + '_walk.json', 'w') as f: json.dump(d, f, separators=(',', ':'))
         return len(spans)
-    def finish(self, name, shadows=True):
+    def owners(self):
+        """The object each triangle belongs to: its place in page.things, from 1. 0 = none."""
+        return np.concatenate([np.broadcast_to(np.asarray(self.tags.get(i, 0), int), len(p)) for i, p in enumerate(self.parts)])
+    def finish(self, name, shadows=True, number=None):
+        """number: new numbers for page.things (number[0] = 0), from psx_works.py. The number rides along as the
+        length of the normal, 1 + number: psx.material.jxs reads it there, and lighting ignores it."""
         A = np.concatenate(self.parts); V = A.reshape(-1, 11).copy()
         P, N, E = V[:, :3], V[:, 5:8], V[:, 8:11].copy(); H = np.zeros(len(V)); best = np.zeros(len(V))
         ray = None
@@ -262,6 +277,7 @@ class Bake:
             s = w*col.max() > best[i]; best[i[s]] = (w*col.max())[s]; H[i[s]] = phase
         out = np.empty((len(V), 12), '>f4')
         out[:, :3] = P; out[:, 3] = V[:, 3]; out[:, 4] = 1 - V[:, 4]; out[:, 5:8] = N
+        if number is not None: out[:, 5:8] = N/np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)*(1 + np.repeat(np.asarray(number)[self.owners()], 3))[:, None]
         out[:, 8:11] = np.clip(E/2, 0, 1); out[:, 11] = H
         write_jxf(name + '.jxf', out)
         return len(V)//3
@@ -269,6 +285,10 @@ class Bake:
         im = self.page.img.convert('RGB')
         im.putpixel((0, 0), (255, 0, 255)); im.putpixel((0, self.page.size - 1), (0, 255, 0))   # which way up: read by psx.material
         im.save(name + '.png')
+
+def model_key(path):
+    """assets/<source>/<id>/model.glb -> source/id"""
+    m = re.search(r'([^/\\]+)[/\\]([^/\\]+)[/\\]model\.glb$', str(path)); return m[1] + '/' + m[2] if m else 'mine/' + re.split(r'[/\\]', str(path))[-1]
 
 def write_jxf(path, a):
     """1-D float32 matrix, one cell per vertex. Everything is big-endian."""

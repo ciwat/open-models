@@ -76,6 +76,29 @@ For large maps (400 x 400 and up), open one of the templates such as `alpine-pas
 or choose a **Landform** in the Ground tab. These scenes are much heavier than the small ones: up to about 400,000
 triangles, and a 15 to 60 MB mesh file after **Build for Max**.
 
+## Who made this?
+
+![Credits and outlines in four scenes](docs/credits.png)
+
+**Right-click** something in the render window to see its title and creator. **Hold** the right button, or the **C** key, and
+everything is outlined in the colour of its source while a reticule follows the mouse and drifts towards nearby works.
+Take the mouse to the edge of the picture to turn. Right-click empty sky for a list of what is in the scene.
+
+| Colour | Source |
+|---|---|
+| Amber | Museum scans: the `museum` and `smithsonian` parts of open-models |
+| Blue | The rest of open-models: KayKit, NASA, Khronos, Poly Haven |
+| Green | Your own files, from `models/` and `textures/` |
+| Pink | AI-generated: shapes, terrain and pictures made by code that Claude wrote |
+
+Scans and pictures reduced for a scene are still credited to whoever made the original, never as AI-generated.
+The library records who made a 3D model, which for a sculpture is often the museum that scanned it. The artists of some works are in
+`data/artists.json`, checked against the museums' own records; add more there as `"source/id": "Name, year"`.
+A picture of your own in `textures/` needs a text file of the same name: `Title by Creator, LICENCE, https://...`
+
+`max/psx.works.js` runs this. It takes `drift 0.` to `drift 1.` (the pull of the reticule), `linger 6` (seconds a credit stays) and `page` (open the
+web page of the last work). Scenes built before this was added need building once more.
+
 ## Walk around
 
 Turn on `walk` in the patch, then click the render window.

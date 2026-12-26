@@ -19,7 +19,7 @@ baking = threading.Lock()
 
 def version():
     h = hashlib.sha256()
-    for f in ('psx_bake.py', 'psx_shapes.py', 'psx_terrain.py', 'build_scene.py'): h.update(open(os.path.join(HERE, f), 'rb').read())
+    for f in ('psx_bake.py', 'psx_shapes.py', 'psx_terrain.py', 'psx_works.py', 'build_scene.py'): h.update(open(os.path.join(HERE, f), 'rb').read())
     if os.path.isdir(TEXTURES):
         for f in sorted(os.listdir(TEXTURES)): h.update(('%s %d' % (f, os.stat(os.path.join(TEXTURES, f)).st_mtime_ns)).encode())
     return h.hexdigest()[:12]

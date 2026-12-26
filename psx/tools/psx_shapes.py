@@ -16,6 +16,20 @@ def tile(rgb, n=64, seed=1, amount=.18, slabs=None):
                 v[np.ix_(y[:2], x)] *= .45; v[np.ix_(y, x[:2])] *= .45; v[np.ix_(y[2:3], x[2:])] *= 1.25
     return Image.fromarray(np.clip(v[..., None]*np.array(rgb), 0, 255).astype('u1'))
 
+def whole(name):
+    """Everything one call bakes counts as one object, unless it is already part of another."""
+    def wrap(f):
+        @functools.wraps(f)
+        def g(b, *a, **k):
+            mine = not b.page.current
+            if mine: b.page.begin('shape/' + name)
+            try: return f(b, *a, **k)
+            finally:
+                if mine: b.page.end()
+        return g
+    return wrap
+
+@whole('box')
 def box(b, key, tile_, x, z, w, h, d, y=0.):
     """Textured block; each side shows the whole tile."""
     px, py, s = b.page.add(key, tile_, tile_.size[0]); X, Y, Z = w/2, h, d/2; c = np.array([x, y, z])
@@ -35,6 +49,7 @@ def surface(b, key, img, V, U, max_edge=0):
 
 SQ = [(0, 1), (1, 1), (1, 0), (0, 0)]
 
+@whole('column')
 def column(b, key, img, x, z, r, h, y=0., sides=8):
     a = np.arange(sides + 1)*2*np.pi/sides; c, s = x + r*np.sin(a), z + r*np.cos(a); k = max(int(round(h/2.2)), 1); V = []
     for i in range(sides):
@@ -42,6 +57,7 @@ def column(b, key, img, x, z, r, h, y=0., sides=8):
             lo, hi = y + h*j/k, y + h*(j + 1)/k; V.append([(c[i], lo, s[i]), (c[i + 1], lo, s[i + 1]), (c[i + 1], hi, s[i + 1]), (c[i], hi, s[i])])
     surface(b, key, img, V, [SQ]*len(V))
 
+@whole('steps')
 def tier(b, key, img, r0, r1, y0, y1, seg=28):
     """One step of a round theatre: riser at r0, tread from r0 to r1."""
     a = np.arange(seg + 1)*2*np.pi/seg; C, S = np.sin(a), np.cos(a); V = []

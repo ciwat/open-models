@@ -2,10 +2,11 @@
 """Rebuild the demo scenes from the open-models repo:
 cd max && python ../tools/bake_demo_scenes.py path/to/open-models [scene ...]
 Files are written to the current folder."""
-import sys
+import json, os, sys
 import numpy as np
 from PIL import Image
 from psx_bake import Bake
+import psx_works
 from psx_shapes import SQ, box, checks, column, surface, tier, tile
 ROOT = sys.argv[1].rstrip('/') + '/assets/kaykit/'
 D = lambda n: ROOT + 'dungeon-remastered-' + n + '/model.glb'
@@ -309,8 +310,9 @@ WALK = {
     'colossus': dict(radius=30, bounds=(-30, -30, 30, 30), spawn=(-1, 19, 0), params=dict(eyeheight=1.65, movespeed=3.4, sprintmult=2.6)),
 }
 
+with open(os.path.join(sys.argv[1], 'manifest.jsonl'), encoding='utf-8') as f: ROWS = {r['source'] + '/' + r['id']: r for r in map(json.loads, f)}
 only = sys.argv[2:]
 for f in (dungeon, city, mars, hangar, fossils, reef, statues, anatomy, colossus):
     n = f.__name__
     if only and n not in only: continue
-    w, m = f(); k = w.walkdata('psx_' + n, **WALK[n]); print(k, 'solid spans,', end=' '); print(n, w.finish('psx_' + n), 'triangles, mover', m.finish('psx_' + n + '_mover')); w.save_page('psx_' + n)
+    w, m = f(); number = psx_works.write('psx_' + n, dict(name=n), w, m, ROWS); k = w.walkdata('psx_' + n, **WALK[n]); print(k, 'solid spans,', end=' '); print(n, w.finish('psx_' + n, number=number), 'triangles, mover', m.finish('psx_' + n + '_mover', number=number)); w.save_page('psx_' + n)

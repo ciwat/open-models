@@ -126,8 +126,9 @@
      "id": "js",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 11,
+     "numoutlets": 12,
      "outlettype": [
+      "",
       "",
       "",
       "",
@@ -2036,6 +2037,273 @@
       ""
      ]
     }
+   },
+   {
+    "box": {
+     "id": "wk-c0",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1760.0,
+      60.0,
+      760.0,
+      22.0
+     ],
+     "text": "CREDITS: right-click something for its title and creator. Hold the right button (or C) for the reticule and coloured outlines."
+    }
+   },
+   {
+    "box": {
+     "id": "wk-js",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 6,
+     "patching_rect": [
+      1760.0,
+      150.0,
+      560.0,
+      22.0
+     ],
+     "text": "js psx.works.js",
+     "outlettype": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-page",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1760.0,
+      90.0,
+      45.0,
+      22.0
+     ],
+     "text": "page",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-c1",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1810.0,
+      90.0,
+      230.0,
+      22.0
+     ],
+     "text": "open the web page of the last work"
+    }
+   },
+   {
+    "box": {
+     "id": "wk-d0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      2060.0,
+      90.0,
+      60.0,
+      22.0
+     ],
+     "text": "drift 0.",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-d1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      2130.0,
+      90.0,
+      65.0,
+      22.0
+     ],
+     "text": "drift 0.9",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-c2",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      2200.0,
+      90.0,
+      140.0,
+      22.0
+     ],
+     "text": "pull of the reticule"
+    }
+   },
+   {
+    "box": {
+     "id": "wk-txt",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1760.0,
+      185.0,
+      760.0,
+      22.0
+     ],
+     "text": "The last credit is shown here"
+    }
+   },
+   {
+    "box": {
+     "id": "wk-mesh",
+     "maxclass": "newobj",
+     "numinlets": 9,
+     "numoutlets": 2,
+     "patching_rect": [
+      1760.0,
+      230.0,
+      760.0,
+      22.0
+     ],
+     "text": "jit.gl.mesh psx @draw_mode triangles @shader psxlabel @texture psxfont @depth_enable 0 @blend_enable 1 @blend_mode 6 7 @cull_face 0 @layer 20 @enable 0",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-sh",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      1760.0,
+      260.0,
+      330.0,
+      22.0
+     ],
+     "text": "jit.gl.shader psx @name psxlabel @file psx.label.jxs",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-tex",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      1760.0,
+      290.0,
+      370.0,
+      22.0
+     ],
+     "text": "jit.gl.texture psx @name psxfont @rectangle 0 @filter nearest",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-lb",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      2160.0,
+      260.0,
+      60.0,
+      22.0
+     ],
+     "text": "loadbang",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-rd",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      2160.0,
+      290.0,
+      115.0,
+      22.0
+     ],
+     "text": "read psx_font.png",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-rt",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      2340.0,
+      150.0,
+      70.0,
+      22.0
+     ],
+     "text": "route seen",
+     "outlettype": [
+      "",
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "wk-sn",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      2340.0,
+      175.0,
+      85.0,
+      22.0
+     ],
+     "text": "prepend seen",
+     "outlettype": [
+      ""
+     ]
+    }
    }
   ],
   "lines": [
@@ -3271,6 +3539,222 @@
      ],
      "destination": [
       "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      11
+     ],
+     "destination": [
+      "wk-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "w",
+      2
+     ],
+     "destination": [
+      "wk-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pd",
+      0
+     ],
+     "destination": [
+      "wk-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pu",
+      0
+     ],
+     "destination": [
+      "wk-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-js",
+      0
+     ],
+     "destination": [
+      "mat",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-js",
+      1
+     ],
+     "destination": [
+      "wk-mesh",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-js",
+      2
+     ],
+     "destination": [
+      "wk-sh",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-js",
+      3
+     ],
+     "destination": [
+      "wlk-wk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-js",
+      4
+     ],
+     "destination": [
+      "wk-txt",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-js",
+      5
+     ],
+     "destination": [
+      "w",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-wk",
+      1
+     ],
+     "destination": [
+      "wk-rt",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-rt",
+      0
+     ],
+     "destination": [
+      "wk-sn",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-sn",
+      0
+     ],
+     "destination": [
+      "wk-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-page",
+      0
+     ],
+     "destination": [
+      "wk-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-d0",
+      0
+     ],
+     "destination": [
+      "wk-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-d1",
+      0
+     ],
+     "destination": [
+      "wk-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-lb",
+      0
+     ],
+     "destination": [
+      "wk-rd",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wk-rd",
+      0
+     ],
+     "destination": [
+      "wk-tex",
       0
      ]
     }

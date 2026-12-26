@@ -79,6 +79,12 @@ digits, `-` or `_`, and restart the editor. Pictures are cropped square and redu
 More shapes: `knot`, `mobius`, `helix`, `attractor` (Lorenz), `sponge` (Menger) `spiral` (a climbable stair), `lattice` (a hollow cage), `buckyball`, `dendrite` (a branching cell or bare tree), `grass` (a tuft, for scattering) and `gyroid` (one repeat; place copies side by side at the same size and they join).
 `walk.spawn` takes an optional fourth number, the height to start at: `[x, z, turn, height]`.
 
+## Credits in the scene
+
+Each build writes `psx_<name>_works.json`: a record per work (`kind`, `title`, `credit` lines, `url`), and for every object its record, centre and size.
+The same object numbers are in the geometry, as the length of the normals (1 + number), where `psx.material.jxs` reads them to draw outlines.
+`tools/psx_works.py` describes the file. Pictures listed in `textures/generated.txt` count as AI-generated; others are credited from their own `.txt` file.
+
 ## Your own models
 
 Files in `models/` are named `mine/<file name>` in a scene, in small letters with `-` for anything else: `My Lung (scan).stl` is `mine/my-lung-scan`.

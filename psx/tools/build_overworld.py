@@ -23,7 +23,7 @@ def main():
     weight = lambda n: os.path.getsize(os.path.join(TEMPLATES, n + '.json')) + (3e6 if json.load(open(os.path.join(TEMPLATES, n + '.json'), encoding='utf-8')).get('scatter') else 0)
     if a.scenes: names = [n for n in a.scenes if n != '-']
     elif a.only: names = sorted(names, key=weight)[:a.only]
-    done = lambda n: all(os.path.isfile(os.path.join(out, 'psx_%s%s' % (n, e))) for e in ('.jxf', '.png', '_walk.json', '_scene.json'))
+    done = lambda n: all(os.path.isfile(os.path.join(out, 'psx_%s%s' % (n, e))) for e in ('.jxf', '.png', '_walk.json', '_scene.json', '_works.json'))
     todo = [n for n in ['overworld'] + names if a.rebuild or not done(n)]; print('%d to build, %d already there' % (len(todo), len(names) + 1 - len(todo)), flush=True)
     if os.path.isdir(out) and shutil.disk_usage(out).free < 3e9: print('Under 3 GB is free on this disk: everything together needs about 2 GB.')
     t0 = time.time(); bad = []; count = 0

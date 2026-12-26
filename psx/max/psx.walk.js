@@ -5,6 +5,8 @@
 //   walkscene <name> [0|1]   load psx_<name>_walk.json and go to its start; 0 = load but stay off
 //   jump, respawn, shift x y z (move the camera and its history: no cut, speed kept)
 //   gatespot [reach]         find a clear, reachable place about that far from the start (outlet 2: gate x y z yaw)
+//   aiming 0|1               the mouse is busy with psx.works.js: don't look around with it
+//   sight x y z  x y z reach  is anything in the way from one point to within reach of another? (outlet 2: seen 0|1)
 //   keep <name>              keep that scene's walking data in memory
 //   Extra signals: air (0|1), lap (times round a repeating street)
 //   Extra reports from outlet 2: step walk|run, jump, land <speed>   (use them for sounds)
@@ -437,6 +439,21 @@ function crowding(x, z) {
 }
 function blocked(x, z) { return crowding(x, z) > 0; }
 
+// Looks for the ground or something solid between two points, stopping short of the second by "reach".
+function sight(x0, y0, z0, x1, y1, z1, reach) {
+    const s = scenedata, d = [x1 - x0, y1 - y0, z1 - z0], far = Math.hypot(...d), step = Math.max(0.2, far / 300);
+    let seen = 1;
+    if (s) for (let t = 0.4; t < far - reach && seen; t += step) {
+        const x = x0 + d[0] * t / far, y = y0 + d[1] * t / far, z = z0 + d[2] * t / far;
+        if (y < terrain(x, z) - 0.1) { seen = 0; break; }
+        const i = Math.floor((x - s.x) / s.cell), j = Math.floor((z - s.z) / s.cell);
+        if (i < 0 || j < 0 || i >= s.nx || j >= s.nz) continue;
+        const list = s.cells.get(j * s.nx + i);
+        if (list) for (const span of list) if (y > span[0] && y < span[1]) seen = 0;
+    }
+    outlet(1, "seen", seen);
+}
+
 // Moves the camera, its smoothing and its history together, so nothing sees a jump.
 function shift(x, y, z) {
     for (const s of [goal, cur]) s.target = add(s.target, [x, y, z], 1);
@@ -621,15 +638,18 @@ function drive(...v) { rates = [0, 1, 2, 3, 4].map(i => v[i] || 0); }
 // ---------- mouse input from jit.world ----------
 // x y button cmd/ctrl shift caps option/alt ctrl(mac) left right middle
 function mouse(...a) {
-    const down = a[2];
+    const down = a[2] && !a[9] && !busy;      // the right button belongs to psx.works.js
     if (!enabled || !down) { lastmouse = null; return; }
     drag(a[0], a[1], a[4], a[6]);
 }
 
 function mouseidle(...a) {
-    if (!enabled || !idle || cammode === "orbit") { lastmouse = null; return; }
+    if (!enabled || busy || !idle || cammode === "orbit") { lastmouse = null; return; }
     drag(a[0], a[1], 0, 0);
 }
+
+let busy = 0;
+function aiming(v) { busy = v ? 1 : 0; lastmouse = null; }
 
 function mouseidleout() { lastmouse = null; }
 

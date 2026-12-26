@@ -33,6 +33,15 @@
   <param name="l2_color" type="vec3" default="0. 0. 0." />
   <param name="l3_color" type="vec3" default="0. 0. 0." />
 
+  <param name="works" type="float" default="0."><description>Outlines what things are made from, in the colour of their source. 0 = off. Needs geometry built with a _works.json file</description></param>
+  <param name="works_pick" type="float" default="0."><description>Strength of the outline of one object</description></param>
+  <param name="works_focus" type="float" default="0."><description>Number of that object</description></param>
+  <param name="works_split" type="vec4" default="0. 0. 0. 0."><description>Last object number of: museums, open-models, own files, everything but the ground</description></param>
+  <param name="works_museum" type="vec3" default="1. 0.72 0.2" />
+  <param name="works_library" type="vec3" default="0.25 0.85 1." />
+  <param name="works_own" type="vec3" default="0.45 1. 0.45" />
+  <param name="works_ai" type="vec3" default="1. 0.35 0.85" />
+
   <param name="tex0" type="int" default="0" />
   <param name="mvp"   type="mat4" state="MODELVIEW_PROJECTION_MATRIX" />
   <param name="world" type="mat4" state="WORLD_MATRIX" />
@@ -69,6 +78,14 @@
     <bind param="jit_texcoord" program="vp" />
     <bind param="jit_normal" program="vp" />
     <bind param="jit_color" program="vp" />
+    <bind param="works" program="vp" />
+    <bind param="works_pick" program="vp" />
+    <bind param="works_focus" program="vp" />
+    <bind param="works_split" program="vp" />
+    <bind param="works_museum" program="vp" />
+    <bind param="works_library" program="vp" />
+    <bind param="works_own" program="vp" />
+    <bind param="works_ai" program="vp" />
     <bind param="affine" program="fp" />
     <bind param="silhouette" program="fp" />
     <bind param="scramble" program="fp" />
@@ -110,11 +127,21 @@ uniform vec3 l0_color;
 uniform vec3 l1_color;
 uniform vec3 l2_color;
 uniform vec3 l3_color;
+uniform float works;
+uniform float works_pick;
+uniform float works_focus;
+uniform vec4 works_split;
+uniform vec3 works_museum;
+uniform vec3 works_library;
+uniform vec3 works_own;
+uniform vec3 works_ai;
 
 out jit_PerVertex {
     vec2 uv;
     vec4 shade;                 // rgb = light, a = fog, times k
     vec3 uvk;                   // uv times k, k
+    vec4 tag;                   // colour and strength of the outline
+    vec3 corner;                // which corner of the triangle
 } jit_out;
 
 vec3 point(vec4 l, vec3 col, vec3 p, vec3 n) {
@@ -159,6 +186,20 @@ void main() {
     vec2 uv = vec2(jit_texcoord.x, mix(jit_texcoord.y, 1.0 - jit_texcoord.y, flipv));
     jit_out.uv = uv;
     jit_out.uvk = vec3(uv*k, k);
+
+    // the length of the normal is 1 + the number of the object: see Bake.finish
+    float id = floor(length(jit_normal) - 0.5);
+    int c = gl_VertexID % 3;
+    jit_out.corner = vec3(c == 0 ? 1.0 : 0.0, c == 1 ? 1.0 : 0.0, c == 2 ? 1.0 : 0.0);
+    vec4 tag = vec4(0.0);
+    if (id > 0.5 && works + works_pick > 0.0) {
+        if (id < works_split.x + 0.5) tag = vec4(works_museum, 0.75);
+        else if (id < works_split.y + 0.5) tag = vec4(works_library, 0.6);
+        else if (id < works_split.z + 0.5) tag = vec4(works_own, 0.6);
+        else tag = vec4(works_ai, id < works_split.w + 0.5 ? 0.35 : 0.14);
+        tag.a = max(tag.a*works, abs(id - works_focus) < 0.5 ? works_pick : 0.0);
+    }
+    jit_out.tag = tag;
 }
 ]]>
     </program>
@@ -169,6 +210,8 @@ in jit_PerVertex {
     vec2 uv;
     vec4 shade;
     vec3 uvk;
+    vec4 tag;
+    vec3 corner;
 } jit_in;
 
 layout (location = 0) out vec4 outColor;
@@ -237,7 +280,16 @@ void main() {
     vec4 shade = jit_in.shade/jit_in.uvk.z;
     if (t.a < 0.5) discard;
     vec3 c = clamp(t.rgb*shade.rgb, 0.0, 1.0)*(1.0 - clamp(silhouette, 0.0, 1.0));
-    outColor = vec4(quantize(mix(c, fog_color, clamp(shade.a, 0.0, 1.0))), 1.0);
+    c = mix(c, fog_color, clamp(shade.a, 0.0, 1.0));
+    vec3 w = fwidth(jit_in.corner);
+    if (jit_in.tag.a > 0.0) {                   // lines along the edges; the smallest triangles mostly just take the colour
+        vec3 near = step(w*vec3(1.0, 1.1, 1.1), jit_in.corner);
+        float small = max(w.x, max(w.y, w.z));
+        float line = mix(1.0 - near.x*near.y*near.z, 1.0 - near.x, smoothstep(0.12, 0.25, small));  // small triangles: one edge of three
+        line = max(mix(line, line*0.5 + 0.2, smoothstep(0.4, 0.9, small)), 0.14);
+        c = mix(c, jit_in.tag.rgb, line*jit_in.tag.a*(1.0 - 0.6*clamp(shade.a, 0.0, 1.0)));
+    }
+    outColor = vec4(quantize(c), 1.0);
 }
 ]]>
     </program>

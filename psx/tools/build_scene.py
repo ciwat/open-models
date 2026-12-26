@@ -2,7 +2,7 @@
 """Build a scene file into everything Max needs:
 python tools/build_scene.py max/psx_<name>_scene.json [--library path/to/open-models] [--out max]
 
-Writes psx_<name>.jxf, _mover.jxf, .png, _walk.json, _credits.txt and the scene list for the patch menu.
+Writes psx_<name>.jxf, _mover.jxf, .png, _walk.json, _works.json, _credits.txt and the scene list for the patch menu.
 The format is described in docs/scene-file.md. Without --library, models are downloaded once and kept.
 """
 import argparse, contextlib, glob, io, json, os, re, struct, time, urllib.parse, urllib.request
@@ -11,6 +11,7 @@ import trimesh
 from PIL import Image
 from psx_bake import Bake, rot_y
 from psx_shapes import SQ, checks, column, maths_quads, picture_quads, solid_quads, surface, tile
+import psx_works
 from psx_terrain import SHAPES as LANDFORMS, add_terrain, height_function, place_scatter
 
 DEMOS = 'dungeon city mars hangar fossils reef statues anatomy colossus'.split()
@@ -175,12 +176,17 @@ def arrange(item, P, N, pos=None):
     return (P*S) @ R.T + pos, n/np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
 
 def add_item(b, page, lib, item, edge, pos=None):
-    P, T, N = piece(page, lib, item); P, N = arrange(item, P, N, pos)
-    b.soup(P, T.copy(), N, np.full_like(P, float(item.get('glow', 0))), 0 if is_scan(item['model']) else item.get('max_edge', edge))
+    P, T, N = piece(page, lib, item); P, N = arrange(item, P, N, pos); page.page.begin(item['model'], texture=item.get('texture') if item['model'].startswith('shape/') else None)
+    b.soup(P, T.copy(), N, np.full_like(P, float(item.get('glow', 0))), 0 if is_scan(item['model']) else item.get('max_edge', edge)); page.page.end()
 
 def add_ground(b, g):
     """Returns the height function when there is a landform."""
     if not g or g.get('kind', 'plain') == 'none': return
+    b.page.begin('ground', texture=g.get('texture'))
+    try: return lay_ground(b, g)
+    finally: b.page.end()
+
+def lay_ground(b, g):
     if g.get('shape'): return add_terrain(b, g, rgb, picture(g['texture'], g['color']) if g.get('texture') else None)
     x0, z0, x1, z1 = g['bounds']; t = max(float(g.get('tile', 2)), .5); hill = float(g.get('hills', 0)); c = rgb(g['color'])
     line = lambda a, e: a + t*np.arange(int(np.ceil((e - a)/t - 1e-6)) + 1)
@@ -205,8 +211,8 @@ def add_scatter(b, page, lib, scene):
             R = np.stack([rot_y(a) for a in mine[:, 3]]); Q = np.einsum('kj,nij->nki', P0.reshape(-1, 3), R)*mine[:, 4, None, None] + mine[:, None, :3]
             M = np.einsum('kj,nij->nki', N0.reshape(-1, 3), R); total += Q.shape[0]*len(P0)
             if total > 700000: raise SceneError('Scattering makes more than 700,000 triangles. Lower the counts.')
-            first = len(b.parts)
-            b.soup(Q.reshape(-1, 3, 3), np.tile(T, (len(mine), 1, 1)), M.reshape(-1, 3, 3), np.full((len(mine)*len(P0), 3, 3), float(rule.get('glow', 0))))
+            first = len(b.parts); start = len(b.page.things) + 1; b.page.things += [dict(key=model, texture=rule.get('texture') if model.startswith('shape/') else None) for _ in mine]
+            b.soup(Q.reshape(-1, 3, 3), np.tile(T, (len(mine), 1, 1)), M.reshape(-1, 3, 3), np.full((len(mine)*len(P0), 3, 3), float(rule.get('glow', 0))), tag=np.repeat(np.arange(start, start + len(mine)), len(P0)))
             if rule.get('solid') is False: b.softparts += range(first, len(b.parts))
     return warn
 
@@ -278,7 +284,8 @@ def build(scene, lib, out):
             solid = [q[..., 1].max() for i, q in enumerate(b.parts) if i not in b.groundparts and i not in b.softparts]; extra = dict(ceiling=max(7., min(max(solid, default=0) + 1, 90.)))
         if big: extra.update(cell=.4, spacing=.16, quick=True)
         spans = b.walkdata(base, [float(v) for v in bounds], w.get('spawn', [0, 0, 0]), w.get('params') or {}, **extra)
-        tris = b.finish(base); tm = m.finish(base + '_mover'); b.save_page(base)
+        number = psx_works.write(base, s, b, m, lib.rows)
+        tris = b.finish(base, number=number); tm = m.finish(base + '_mover', number=number); b.save_page(base)
     far = (s.get('look') or {}).get('fog_range', [0, 0])[1]*1.15
     if far > 150:
         with open(base + '_walk.json') as f: walk = json.load(f)
