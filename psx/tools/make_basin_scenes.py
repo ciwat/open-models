@@ -29,12 +29,13 @@ basin('quicksilver', land(38, (.42, .41, .42), [dict(at=[0, 0], radius=8.4, dept
       dict(at=[0, 0], level=-.5, particles=8000, pull=.17, fluids=[fluid((.74, .77, .82), viscosity=30)], well=dict(on='mover', strength=1.7, radius=3.), about='weak gravity; the lamp pulls the metal up after it'), mover=mv, spawn=(3, 14, 0), orbit=(15, 6, 0), seconds=100, walk=dict(gravity=2.4, jumpheight=2.6))
 
 # 3 --- four humours in a round pit, stirred by a rod nobody holds. Tests: several fluids mixing, colours from the page
+#       All weigh the same: black bile was heavier once, and within a minute it lay on the bottom with the others over it
 I = []
 for k in range(12):
     a = k*np.pi/6; I += [sh('column', 11.4*np.sin(a), 0, 11.4*np.cos(a), (.9, 4.6, .9), (.46, .4, .38)), sh('box', 11.4*np.sin(a), 4.6, 11.4*np.cos(a), (1.3, .4, 1.3), (.5, .44, .4), float(np.degrees(a)))]
 I += [sh('ring', 0, 6.4, 0, (12, 12, 3), (.55, .45, .3), [90, 0, 0], glow=.15)]
 basin('four-humours', land(26, (.3, .26, .27), [dict(at=[0, 0], radius=8.6, depth=2.3, ragged=.05)], kind='slabs'), look((.07, .045, .06), (.02, .01, .03), (9, 38), (.3, .26, .3), (.2, .16, .14), 60, flicker=.5), I,
-      dict(at=[0, 0], level=-.3, particles=9000, fill='sectors', separation=.1, fluids=[fluid((.62, .08, .1), 1., 90), fluid((.92, .74, .2), .9, 70), fluid((.1, .09, .14), 1.25, 140), fluid((.8, .84, .82), .95, 60)], stir=dict(radius=.42, reach=.52, seconds=9), about='blood, yellow bile, black bile and phlegm'),
+      dict(at=[0, 0], level=-.3, particles=9000, fill='sectors', separation=.3, fluids=[fluid((.62, .08, .1), 1., 90), fluid((.92, .74, .2), 1., 70), fluid((.1, .09, .14), 1., 140), fluid((.8, .84, .82), 1., 60)], stir=dict(radius=.42, reach=.52, seconds=9), about='blood, yellow bile, black bile and phlegm'),
       [lamp(8*np.sin(a), 2.6, 8*np.cos(a), (1., .66, .36), 10, True) for a in np.arange(6)*np.pi/3 + .3], spawn=(2.9, 14.2, 0), orbit=(9.8, 5, -.6), seconds=90)
 
 # 4 --- a caldera that keeps filling itself. Tests: thick fluid that gives off light, falling in
