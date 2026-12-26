@@ -96,7 +96,10 @@ def height_function(g):
     return h
 
 def pressed(o, x, z, y):
-    """A hollow pushed into the ground: round about `at`, or a bed that follows `points`. Ragged edge, soft floor, and a lip that keeps fluid in."""
+    """A hollow pushed into the ground: round about `at`, or a bed that follows `points`. Ragged edge, soft floor, and a lip that keeps fluid in.
+    With `from` and `to` it is a ramp: level, then falling by `depth` from one to the other, then level again."""
+    if o.get('from'):
+        (ax, az), (bx, bz) = o['from'], o['to']; k = ((x - ax)*(bx - ax) + (z - az)*(bz - az))/((bx - ax)**2 + (bz - az)**2); return y - float(o['depth'])*np.clip(k, 0, 1)
     r = float(o['radius']); seed = int(o.get('seed', 5)); d = (along(x, z, o['points'])[0] if o.get('points') else np.hypot(x - o['at'][0], z - o['at'][1]))/r
     d = d*(1 + float(o.get('ragged', .2))*noise(x/r*1.8 + 3.1, z/r*1.8, seed)); k = smooth(1 - d)
     if o.get('level') is not None: b = smooth((1.9 - d)/.6); y = y*(1 - b) + float(o['level'])*b            # flatten what is under it first

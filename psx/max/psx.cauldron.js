@@ -8,11 +8,11 @@
 //      carry 0|1                   keep the brew when the scene changes
 //      report                      what is in it, and what the solver costs
 //      scene <name>, view ...      from psx.scenes.js | pot x y z size | pot none   from psx.walk.js
-// out: 0 mesh  1 its texture  2 psx.scenes.js  3 psx.walk.js  4 psx.sound.js  5 text for the patch  6 its own copy of psx.material
+// out: 0 mesh  1 its texture  2 psx.scenes.js  3 psx.walk.js  4 psx.sound.js  5 text for the patch  6 its own copy of psx.material  7 psx.fluid.js: brew ...
 // The ingredients, and what each does to a scene, are in cauldron.json.
 autowatch = 1;
 inlets = 1;
-outlets = 7;
+outlets = 8;
 
 const N = 64, PAGE = 128, POT = 0.46;           // cells across, texture page, radius of the pot as a share of the grid
 const VISCOUS = 5, PRESSURE = 10, BASE = 0.25, SLOSH = 0.3, CEILING = 1;
@@ -354,10 +354,18 @@ function change(dt) {                    // the scene follows the pot, a little 
     }
     const off = mood.tint == 0 && TIMES.every((k) => mood[k] == 1) && PLUS.every((k) => mood[k] == 0);
     const list = off ? ["off"] : [mood.r, mood.g, mood.b, mood.tint, mood.fog, mood.light, mood.lamps, mood.snap, mood.flicker, mood.stars, mood.silhouette, mood.scramble, mood.sway, mood.coarse, mood.smooth, mood.time].map(round);
+    topool();
     const text = list.join(" ") + "/" + round(mood.gravity) + " " + round(mood.pace);
     if (text == sentmood) return;
     sentmood = text;
     outlet(2, "brew", ...list); outlet(3, "brew", round(mood.gravity), round(mood.pace));
+}
+// the pool of the scene, if it has one, turns towards the brew: as thick, as light, as slow and as hot
+let sentpool = "";
+function topool() {
+    const all = shares(), sum = all.reduce((a, q) => a + q.v, 0), k = min(mood.tint / 0.5, 1), of = (f) => sum ? all.reduce((a, q) => a + f(q.m) * q.v, 0) / sum : 0;
+    const list = !(k > 0.01) ? ["off"] : [of((m) => min(m.eta_max / 60, 1)) * k, mood.gravity, of((m) => m.glow || 0) * 0.5 * k, mood.time, mood.r, mood.g, mood.b, min(mood.tint, 1)].map(round), text = list.join(" ");
+    if (text !== sentpool) { sentpool = text; outlet(7, "brew", ...list); }
 }
 function cue(word, v) { v = round(v); if (sentcue[word] !== v) { sentcue[word] = v; outlet(4, "cue", word, v); } }
 
@@ -413,7 +421,7 @@ function keyup(code) { if (code == holding) { holding = 0; if (!until) pouring =
 function scene(name) {
     scenename = name; away(); holding = 0; asked = 0;
     if (!keepbrew && fluid) { tip(); calm(); }
-    sentmood = "";
+    sentmood = ""; sentpool = "";
     if (fluid) change(0);
 }
 function anything() {}

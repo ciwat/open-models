@@ -26,7 +26,7 @@
    {"box": {"id": "flu-c2", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [2235, 1230, 40, 22], "text": "Pace"}},
    {"box": {"id": "flu-pa", "maxclass": "flonum", "numinlets": 1, "numoutlets": 2, "patching_rect": [2275, 1230, 55, 22], "outlettype": ["", "bang"], "format": 6, "minimum": 0.0, "maximum": 4.0, "parameter_enable": 0}},
    {"box": {"id": "flu-ppa", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2335, 1230, 80, 22], "text": "prepend pace", "outlettype": [""]}},
-   {"box": {"id": "flu-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 5, "patching_rect": [1760, 1265, 760, 22], "text": "v8 psx.fluid.js", "outlettype": ["", "", "", "", ""]}},
+   {"box": {"id": "flu-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 6, "patching_rect": [1760, 1265, 760, 22], "text": "v8 psx.fluid.js", "outlettype": ["", "", "", "", "", ""]}},
    {"box": {"id": "flu-mesh", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 1365, 660, 22], "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxfluidmat @texture psxfluid @depth_enable 1 @blend_enable 0 @cull_face 0 @enable 0", "outlettype": ["jit_matrix", ""]}},
    {"box": {"id": "flu-tex", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 1335, 370, 22], "text": "jit.gl.texture psxnode @name psxfluid @rectangle 0 @filter nearest", "outlettype": ["jit_gl_texture", ""]}},
    {"box": {"id": "flu-fc", "maxclass": "newobj", "numinlets": 1, "numoutlets": 7, "patching_rect": [2150, 1300, 370, 22], "text": "fluid.compute 1000 none", "outlettype": ["", "", "", "", "", "", ""]}},
@@ -59,7 +59,7 @@
    {"box": {"id": "cat-p8", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2210, 767, 145, 22], "text": "pour nougat 2", "outlettype": [""]}},
    {"box": {"id": "cat-p9", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2360, 767, 145, 22], "text": "pour milk_chocolate 2", "outlettype": [""]}},
    {"box": {"id": "cat-c3", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [2520, 740, 230, 22], "text": "two seconds of each, in the order of the keys"}},
-   {"box": {"id": "cat-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 7, "patching_rect": [1760, 805, 900, 22], "text": "v8 psx.cauldron.js", "outlettype": ["", "", "", "", "", "", ""]}},
+   {"box": {"id": "cat-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 8, "patching_rect": [1760, 805, 900, 22], "text": "v8 psx.cauldron.js", "outlettype": ["", "", "", "", "", "", "", ""]}},
    {"box": {"id": "cat-mesh", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 840, 640, 22], "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxpotmat @texture psxpot @depth_enable 1 @blend_enable 0 @cull_face 0 @enable 0", "outlettype": ["jit_matrix", ""]}},
    {"box": {"id": "cat-tex", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 870, 370, 22], "text": "jit.gl.texture psxnode @name psxpot @rectangle 0 @filter nearest", "outlettype": ["jit_gl_texture", ""]}},
    {"box": {"id": "cat-mat", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2420, 840, 350, 22], "text": "jit.gl.shader psxnode @name psxpotmat @file psx.material.jxs", "outlettype": ["jit_gl_shader", ""]}},
@@ -2943,6 +2943,8 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["cat-js", 7], "destination": ["flu-js", 0]}},
+   {"patchline": {"source": ["flu-js", 5], "destination": ["snd-js", 0]}},
    {"patchline": {"source": ["flu-pa", 0], "destination": ["flu-ppa", 0]}},
    {"patchline": {"source": ["flu-on", 0], "destination": ["flu-js", 0]}},
    {"patchline": {"source": ["flu-off", 0], "destination": ["flu-js", 0]}},

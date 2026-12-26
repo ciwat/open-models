@@ -31,6 +31,7 @@ Sound comes on with the patch. **M** mutes. `report` prints what every sound is 
 | Key | Meaning |
 |---|---|
 | `room` | `kind`: `none`, `closet`, `room`, `hall`, `church`, `cavern`, `pipe`, `valley`. Or your own `size` (0 to 1), `wall` (0 to 0.92, how much each echo keeps), `damp` (hertz), `level` |
+| `fluid` | loudness of the moving fluid's own sounds, if the scene has any: see [fluid.md](fluid.md) |
 | `steps` | your footsteps: `stone`, `wood`, `carpet`, `snow`, `grass`, `road`, `metal`, `water`, `sand`, with `gain` and `room` |
 | `silence` | seconds that nothing marked `alone` may start after another such sound has ended |
 | `level` | loudness of the whole scene |

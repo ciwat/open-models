@@ -88,10 +88,11 @@ for i in range(20):
     if i not in (0, 19): I.append(slab(x, 0, z, 6.6, 13, .5, 'subway-tile', 2.6, (.72, .78, .74), turn=yaw))
     if i % 2 and i != 19: x, z = polar(a, 20.2); I.append(sh('box', x, 7, z, (2, 4, .2), (.55, .68, .72), yaw, glow=.6))
 I += [pic('column', 0, 13, 0, (43, .4, 43), 'caustics', color=(.5, .6, .62)), sh('box', 0, 0, 0, (.5, .95, .5), (.5, .54, .56)), sh('box', 0, .95, 0, (1.1, .14, 2.6), (.68, .72, .72)), obj(MONITOR, 1.9, .03, -.6, 2.1, [0, -25, 0], detail='max'),
-      sh('box', 1.95, 0, -.75, (.9, 1.2, .3), (.4, .43, .44), -25), pic('column', 0, 4.6, 0, (2.4, .35, 2.4), 'blank', color=(.8, .84, .74), glow=.4), sh('box', 0, 4.9, 0, (.12, 8, .12), (.3, .32, .33)), obj(F + 'chair-stool', -1.7, 0, .7, 1, 30)]
+      sh('box', 1.95, 0, -.75, (.9, 1.2, .3), (.4, .43, .44), -25), pic('column', 0, 4.6, 0, (2.4, .35, 2.4), 'blank', color=(.8, .84, .74), glow=.4), sh('box', 0, 4.9, 0, (.12, 8, .12), (.3, .32, .33)), obj(F + 'chair-stool', -1.7, 0, .7, 1, 30, wet=True)]
 mv = carried(I, pic('box', 0, 5.2, -18, (9, 5, .2), 'spectrogram', (2, 1, 1), color=(.6, 1., .75), glow=.8), speed=0, bob=.35, light=(.4, 1., .65), reach=13)
 L += [lamp(0, 4, 0, (.95, 1., .86), 13), lamp(-10, 8, -8, (.45, .62, .66), 17), lamp(11, 8, 4, (.45, .62, .66), 17)]
-scene('tide-theatre', dict(floor(21, one), texture='caustics', tile=4.2, color=[.6, .72, .7]), look((.05, .085, .085), (.01, .02, .02), (14, 70), (.42, .46, .44), (.08, .09, .09), flicker=.4), I, L, mv, spawn=(0, 18, 0), bounds=[-19.6, -19.6, 19.6, 19.6], orbit=(7, 5.6, 2), seconds=90)
+scene('tide-theatre', dict(floor(21, one), shape='flat', height=1, texture='caustics', tile=1.4, color=[.6, .72, .7], hollows=[{'from': [0, 7], 'to': [0, 11.2], 'depth': -.75}]), look((.05, .085, .085), (.01, .02, .02), (14, 70), (.42, .46, .44), (.08, .09, .09), flicker=.4), I, L, mv, spawn=(0, 18, 0), bounds=[-19.6, -19.6, 19.6, 19.6], orbit=(7, 5.6, 2), seconds=90,
+      fluid=dict(at=[0, 3], level=.64, room=True, particles=12000, fluids=[dict(color=[.1, .24, .25], viscosity=40)], tide=dict(lean=2.4, seconds=7, angle=35), about='it came in during the operation'))
 
 # 7 --- an audience seated by the golden angle, waiting for a light bulb to speak
 I = []; turn = np.pi*(3 - 5**.5)

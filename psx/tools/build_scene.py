@@ -240,6 +240,7 @@ def tidy(s):
     if not isinstance(fx, dict) or not all(num(v) for v in fx.values()): raise SceneError('The effects are not right.')
     g = s.get('ground')
     for o in (g or {}).get('hollows') or []:
+        if isinstance(o, dict) and vec(o.get('from'), 2) and vec(o.get('to'), 2) and list(o['from']) != list(o['to']) and num(o.get('depth')): continue
         if not (isinstance(o, dict) and num(o.get('radius')) and o['radius'] > .5 and num(o.get('depth')) and all(num(o.get(k, 0)) for k in ('ragged', 'lip', 'seed')) and (o.get('level') is None or num(o['level']))
                 and (vec(o.get('at'), 2) or isinstance(o.get('points'), list) and len(o['points']) > 1 and all(vec(p, 2) for p in o['points']))): raise SceneError('A hollow needs "at" or "points", a radius and a depth.')
     if s.get('fluid'):

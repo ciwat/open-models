@@ -13,7 +13,7 @@ from psx_adpcm import RATE, squeeze
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SOUNDS = os.path.join(ROOT, 'sounds'); SCENES = os.path.join(SOUNDS, 'scenes')
 MADE = ('tone', 'wind', 'buzz'); GUARD = 4; TYPES = ('.wav', '.aif', '.aiff', '.flac', '.mp3', '.ogg')
 FIELDS = set('name sound pos on item places offset repeat around height near far walls reach wide gain pitch freq color muffle room doppler every first lasts chance notes order vary when again once ease breathe after delay alone about'.split())
-WORDS = set('t now x y z mx my mz mdist mspeed speed still moved air steps quiet visits walking hour dist facing r plays since'.split())
+WORDS = set('t now x y z mx my mz mdist mspeed speed still moved air steps quiet visits walking hour dist facing r plays since fluidx fluidy fluidz fluidwet fluidwade fluidsway fluidswirl fluidpour fluidthick fluidheat fluidsplash'.split())
 CALLS = set('sin cos abs sqrt exp floor min max pow clamp smooth noise pulse random'.split())
 DEMOS = 'dungeon city mars hangar fossils reef statues anatomy colossus'.split()
 class SoundError(ValueError): pass

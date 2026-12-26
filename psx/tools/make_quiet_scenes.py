@@ -7,18 +7,19 @@ from scene_kit import lit as sh
 
 # 1 --- a drained indoor pool; light still ripples on the ceiling
 I, L = room(30, 46, 9.4, 'pool-tile', 'caustics', 2.2, (.95, .95, .92), 5), []
-top = 2.4
-I += [slab(-11, 0, 0, 8, top, 46, 'pool-tile', 1.6), slab(11, 0, 0, 8, top, 46, 'pool-tile', 1.6), slab(0, 0, 19.5, 14, top, 7, 'pool-tile', 1.6), slab(0, 0, -19.5, 14, top, 7, 'pool-tile', 1.6)]
+top = 2.4; low = 1.6; fall = lambda z: -low*float(np.clip((3.4 - z)/11.2, 0, 1))                                          # the floor falls away towards the deep end
+I += [slab(-11, -low, 0, 8, top + low, 46, 'pool-tile', 1.6), slab(11, -low, 0, 8, top + low, 46, 'pool-tile', 1.6), slab(0, 0, 19.5, 14, top, 7, 'pool-tile', 1.6), slab(0, -low, -19.5, 14, top + low, 7, 'pool-tile', 1.6)]
 for i in range(7): I.append(slab(4.5, 0, 15.5 - i*.55, 5, top - (i + 1)*.3, .6, 'pool-tile', 1.6, (.8, .9, .9)))
-for x in (-3.5, 0, 3.5): I.append(sh('box', x, .01, -2, (.35, .03, 26), (.1, .2, .28)))                                   # lane lines
+for x in (-3.5, 0, 3.5): I += [sh('box', x, .01, 7.2, (.35, .03, 7.6), (.1, .2, .28)), sh('box', x, -low/2 + .01, -2.2, (.35, .03, 11.3), (.1, .2, .28), [-float(np.degrees(np.arctan(low/11.2))), 0, 0]), sh('box', x, .01 - low, -11.4, (.35, .03, 7.2), (.1, .2, .28))]     # lane lines
 for i in range(6):
     z = -18.5 + i*7.4
     for s in (-1, 1): I.append(sh('box', s*14.95, 6, z, (.2, 2.4, 4.6), (.62, .74, .72), glow=.5))                        # high windows
     if i % 2 == 0: L.append(lamp(-9, 7, z, (.66, .78, .76), 16)); L.append(lamp(9, 7, z, (.66, .78, .76), 16, i == 2))
 for x in (-3.5, 0, 3.5): I += [sh('box', x, top, -16.7, (.9, .6, .9), (.7, .72, .7)), sh('box', x, top + .6, -16.5, (.8, .12, 1.1), (.24, .4, .44))]
-I += [obj(F + 'chair-b', .6, 0, -3, 1.05, 25), pic('column', 0, 7.1, -22.9, (1.8, .12, 1.8), 'clock', turn=[90, 0, 0], glow=.35)]
-scene('empty-pool', dict(floor(23, (.8, .9, .88)), texture='pool-tile', bounds=[-15, -23, 15, 23], tile=1.6), look((.3, .42, .41), (.1, .16, .17), (14, 62), (.3, .37, .36), (.06, .08, .08), flicker=.25), I, L,
-      spawn=(-3, 9, -12), path=aisle(9, 17, -14, 5.2, 1.4), seconds=90, max_edge=2.5)
+I += [obj(F + 'chair-b', .6, fall(-1.8), -1.8, 1.05, 25, wet=True), pic('column', 0, 7.1, -22.9, (1.8, .12, 1.8), 'clock', turn=[90, 0, 0], glow=.35)]
+scene('empty-pool', dict(floor(23, (.8, .9, .88)), shape='flat', height=1, texture='pool-tile', bounds=[-15.2, -23.8, 15.2, 23.8], tile=1.4, hollows=[{'from': [0, 3.4], 'to': [0, -7.8], 'depth': low}]), look((.3, .42, .41), (.1, .16, .17), (14, 62), (.3, .37, .36), (.06, .08, .08), flicker=.25), I, L,
+      spawn=(-3, 9, -12), path=aisle(9, 17, -14, 5.2, 1.4), seconds=90, max_edge=2.5,
+      fluid=dict(at=[0, -12], level=-.55, room=True, particles=9000, fluids=[dict(color=[.32, .56, .54], viscosity=35)], tide=dict(lean=2.2, seconds=11, angle=20), about='what is left at the deep end, still moving'))
 
 # 2 --- the last platform: a lit, empty train that is not going anywhere
 I, L = [slab(0, 0, 0, 9, 1.2, 84, 'concrete', 3, (.95, .93, .88)), slab(-12.2, 0, 0, .4, 7, 84, 'subway-tile', 2.4, (.9, .92, .8)), slab(12.2, 0, 0, .4, 7, 84, 'subway-tile', 2.4, (.9, .92, .8)), slab(0, 7, 0, 25, .4, 84, 'concrete', 4, (.45, .46, .44))], []

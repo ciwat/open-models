@@ -14,12 +14,13 @@ def floor(half, color, kind='slabs', tile=2, **more): return dict(dict(kind=kind
 def look(fog, zenith, far, ambient, sun=(.4, .36, .34), height=45, angle=35, stars=0, flicker=.4, **effects):
     return dict(fog_color=list(fog), fog_range=list(far), ambient=list(ambient), sun_color=list(sun), sun_height=height, sun_angle=angle, flicker=flicker, zenith=list(zenith), stars=stars, effects=effects)
 
-def scene(name, ground, look_, items, lights=(), mover=None, spawn=(0, 8, 0), bounds=None, orbit=(14, 5, 1.5), seconds=60, walk=None, scatter=(), max_edge=3, path=()):
+def scene(name, ground, look_, items, lights=(), mover=None, spawn=(0, 8, 0), bounds=None, orbit=(14, 5, 1.5), seconds=60, walk=None, scatter=(), max_edge=3, path=(), fluid=None):
     s = dict(version=1, name=name, max_edge=max_edge, ground=ground, items=items, lights=list(lights), scatter=list(scatter), look=look_,
              camera=dict(path=[list(p) for p in path], seconds=seconds, orbit=dict(center=[0, orbit[2], 0], radius=orbit[0], height=orbit[1])),
              walk=dict(spawn=list(spawn), params=dict(dict(eyeheight=1.65, movespeed=2.8, sprintmult=2.4, jumpheight=1.25, gravity=15), **(walk or {}))))
     if bounds: s['walk']['bounds'] = list(bounds)
     if mover: s['mover'] = mover
+    if fluid: s['fluid'] = fluid
     with open(os.path.join(HERE, '..', 'editor', 'templates', name + '.json'), 'w') as f: json.dump(s, f, indent=1)
     print(name, len(items), 'objects')
 

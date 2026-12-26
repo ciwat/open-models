@@ -21,6 +21,8 @@ python tools/build_scene.py editor/templates/still-tarn.json
 | `undertow` | a whirlpool that comes and goes, in the steepest hollow |
 | `culture-dish` | four fluids that keep apart, nearly weightless |
 
+Two older rooms are flooded as well: `empty-pool` has water left at its deep end, and in `tide-theatre` it moves round the operating table.
+
 `python tools/make_basin_scenes.py` writes them again. They are not behind a gate of the overworld: pick them from the menu.
 
 ## In the patch
@@ -62,6 +64,32 @@ Press a hollow into ground that has a landform (`flat` will do), and pour someth
 An object with `"wet": true` pushes the fluid aside: boxes and columns by their shape, everything else as an egg of its size.
 
 `build_scene.py` warns when the fluid would run off the map, when slopes are steeper than about 50 degrees, and when the fluid is less than three particles deep. All lengths are scaled so that the particles fill the hollow exactly, and gravity with them, so a large pool moves as slowly as it should.
+
+### Flooded rooms
+
+With `"room": true` the walls count too. Boxes and columns that stand in the fluid's way keep it in, and furniture made of them pushes it aside. Anything else that should do so needs `"wet": true`. Pick a `level` below the top of whatever has to hold it, and pour `at` a free piece of floor.
+
+The ground still needs a landform (`flat`). To give a floor a deep end, press in a ramp: `{"from": [0, 3], "to": [0, -8], "depth": 1.6}` falls from one point to the other and stays there. A negative depth rises.
+
+## The cauldron
+
+What is in the cauldron changes the pool as well as the scene: thick brews thicken it, violet goo makes it light, nougat slows it down, ember makes it glow, and all of them colour it. Tip the pot out (**V**) and it goes back.
+
+## Sound
+
+Every pool makes its own sound: lapping at the shore nearest to you, a splash as you step in, water round your legs as you wade, a stream where one falls, a low turning in a whirlpool, and bubbles when it is thick or hot. Thick fluid sounds lower. Your footsteps fade under it.
+
+`"fluid": 0.5` at the top of a scene's sound file makes all of that half as loud, 0 turns it off. The same measures can be used in formulas:
+
+| Word | Meaning |
+|---|---|
+| `fluidsway` | how much the pool is moving, 0 to 1 |
+| `fluidwet`, `fluidwade`, `fluidsplash` | how deep you stand, how fast you go through it, and stepping in |
+| `fluidswirl`, `fluidpour` | a whirlpool, a stream |
+| `fluidthick`, `fluidheat` | what it is like |
+| `fluidx`, `fluidy`, `fluidz` | the shore nearest to you, for a `pos` |
+
+The movement is worked out from what drives the pool, your own steps and the fastest particle, not by listening to the particles.
 
 ## Limits
 

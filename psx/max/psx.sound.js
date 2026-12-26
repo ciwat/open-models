@@ -3,6 +3,7 @@
 // in:  scene <name>, view <...>, time <seconds> every frame (psx.scenes.js, last outlet)
 //      step walk|run, jump, land <speed>, heard <n> 0|1 (psx.walk.js, middle outlet) | loaded (the bank has been read)
 //      pot x y z | pot off   the cauldron of psx.cauldron.js
+//      fluid 1|0             the pool of psx.fluid.js, which also sends cues: fluidx y z (its shore nearest to you), fluidsway, fluidwade, fluidwet, fluidswirl, fluidpour, fluidthick, fluidheat, fluidsplash
 //      play <name> | stop <name> | set <name> <field> <value or formula> | unset <name> | cue <word> <number>
 //      mute 0|1 (or the M key) | level 0..1 | reverb 1. | solo <name>, solo = all again | report | reload
 //      scramble, scramble_seed, scramble_cells, scramble_shift (psx.scenes.js): the texture scramble, done to the sound bank
@@ -104,6 +105,7 @@ function scene(name) {
         room();
         bank = data.bank || ""; if (!bank) ready = 1;         // read a moment later, when the outgoing sounds have faded
         if (potat) potsounds();
+        if (pooled) poolsounds();
     } else { outlet(1, "r_level", 0); outlet(4, "set", "No sound in this scene yet"); }
     outlet(5, "scene", name); sent = "";
 }
@@ -373,7 +375,7 @@ function foot(gain, shift) {
     const e = { name: "", d: {}, loud: 9, voice: null }, v = claim(e), smp = data.samples[names[pick]];
     if (!v) return;
     v.by = null; v.free = Date.now() + 450; v.fresh = 0;                   // nothing to follow: it is always at your feet
-    const g = gain * (s.gain === undefined ? 0.3 : s.gain) * between([0.8, 1.1]);
+    const g = gain * (1 - 0.75 * (cues.fluidwet || 0)) * (s.gain === undefined ? 0.3 : s.gain) * between([0.8, 1.1]);
     const all = { kind: 0, fade: 0.001, from: smp[0], len: smp[1], loop: 0, speed: Math.pow(2, (shift + between([-1.2, 1.2])) / 12), side: footsteps % 2 ? 0.14 : -0.14, front: 1, cut: 9000, wide: 0, gain: g, room: g * (s.room === undefined ? 1 : s.room), new: v.go, go: v.go };
     for (const k in all) put(v, k, all[k]);
 }
@@ -403,11 +405,34 @@ const POTSOUNDS = [
     { name: "pot-pour", sound: "wind", freq: "620 + 260*noise(t*9)", color: 0.6, gain: "0.16*potpour", near: 1, far: 12, room: 0.8, reach: 0.9 },
     { name: "pot-bubble", sound: "tone", every: [0.12, 0.9], when: "potheat > 0.05", freq: 210, vary: 9, lasts: 0.09, gain: "0.1 + 0.2*potheat", near: 1, far: 12, room: 1, reach: 0.9 }
 ];
-function potsounds() { emitters = emitters.filter((e) => !e.pot).concat(POTSOUNDS.map((d, k) => { const e = emitter(Object.assign({ pos: potat }, d), 0); e.pot = 1; return e; })); emitters.forEach((e, i) => { e.i = i; }); }
+function potsounds() { emitters = emitters.filter((e) => !e.pot || e.pool).concat(POTSOUNDS.map((d, k) => { const e = emitter(Object.assign({ pos: potat }, d), 0); e.pot = 1; return e; })); emitters.forEach((e, i) => { e.i = i; }); }
 function pot(x, y, z) {
-    if (x === "off") { potat = null; emitters.filter((e) => e.pot).forEach(end); emitters = emitters.filter((e) => !e.pot); return; }
+    if (x === "off") { potat = null; emitters.filter((e) => e.pot && !e.pool).forEach(end); emitters = emitters.filter((e) => !e.pot || e.pool); emitters.forEach((e, i) => { e.i = i; }); return; }
     potat = [x, y, z];
-    if (data) { emitters.filter((e) => e.pot).forEach(end); potsounds(); }
+    if (data) { emitters.filter((e) => e.pot && !e.pool).forEach(end); potsounds(); }
+}
+// ---- moving fluid: made here too. Each scene can turn it down with "fluid": 0.5 in its sound file, or use the same cues in its own formulas ----
+let pooled = 0;
+const LOW = "*(1 - 0.6*fluidthick)";        // thick fluid sounds lower
+const POOLSOUNDS = [
+    { name: "fluid-lap", sound: "wind", pos: ["fluidx", "fluidy", "fluidz"], freq: "(260 + 380*fluidsway + 160*noise(t*1.7))" + LOW, color: 0.55, gain: "fluidsway*(0.05 + 0.2*noise(t*0.9)*noise(t*2.3, 3))", near: 1.5, far: 20, doppler: 0 },
+    { name: "fluid-lap-2", sound: "wind", pos: ["fluidx", "fluidy", "fluidz"], freq: "(900 + 700*noise(t*3.1, 5))" + LOW, color: 0.7, gain: "fluidsway*0.16*pow(noise(t*1.3, 7), 3)*(1 - 0.8*fluidthick)", near: 1, far: 14, doppler: 0 },
+    { name: "fluid-wade", sound: "wind", freq: "(380 + 520*fluidwade + 260*noise(t*5))" + LOW, color: 0.6, gain: "fluidwade*(0.07 + 0.16*noise(t*3.7, 2))" },
+    { name: "fluid-splash", sound: "wind", freq: "(500 + 1500*fluidsplash + 300*noise(t*11, 4))" + LOW, color: 0.45, gain: "0.5*fluidsplash", room: 1.6 },
+    { name: "fluid-swirl", sound: "wind", pos: ["poolx", "pooly", "poolz"], freq: "(120 + 260*fluidswirl + 60*sin(t*2.1))" + LOW, color: 0.75, gain: "0.26*fluidswirl*(0.7 + 0.3*sin(t*2.1))", near: 3, far: 24, doppler: 0 },
+    { name: "fluid-pour", sound: "wind", pos: ["pourx", "poury", "pourz"], freq: "(700 + 300*noise(t*9))" + LOW, color: 0.55, gain: "0.2*fluidpour", near: 1.5, far: 20, doppler: 0 },
+    { name: "fluid-bubble", sound: "tone", pos: ["fluidx", "fluidy", "fluidz"], every: [0.15, 1.1], when: "fluidheat + fluidthick*fluidsway > 0.15", freq: 190, vary: 10, lasts: 0.1, gain: "0.06 + 0.16*min(fluidheat + 0.4*fluidthick, 1)", near: 2, far: 18, doppler: 0 }
+];
+function poolsounds() {
+    const much = data.fluid === undefined ? 1 : +data.fluid;
+    emitters = emitters.filter((e) => !e.pool);
+    if (much > 0) emitters = emitters.concat(POOLSOUNDS.map((d) => { const e = emitter(Object.assign({ walls: false }, d, { gain: much + "*(" + d.gain + ")" }), 0); e.pool = e.pot = 1; return e; }));
+    emitters.forEach((e, i) => { e.i = i; });
+}
+function fluid(v) {
+    pooled = v ? 1 : 0;
+    emitters.filter((e) => e.pool).forEach(end);
+    if (pooled && data) poolsounds(); else { emitters = emitters.filter((e) => !e.pool); emitters.forEach((e, i) => { e.i = i; }); }
 }
 function cue(word, v) { cues[word] = v === undefined ? 1 : v; }
 function mute(v) { muted = v ? 1 : 0; master(); sent = ""; }

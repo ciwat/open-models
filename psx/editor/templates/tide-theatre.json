@@ -20,9 +20,24 @@
    21,
    21
   ],
-  "tile": 4.2,
+  "tile": 1.4,
   "hills": 0,
-  "texture": "caustics"
+  "shape": "flat",
+  "height": 1,
+  "texture": "caustics",
+  "hollows": [
+   {
+    "from": [
+     0,
+     7
+    ],
+    "to": [
+     0,
+     11.2
+    ],
+    "depth": -0.75
+   }
+  ]
  },
  "items": [
   {
@@ -7710,7 +7725,8 @@
     30,
     0
    ],
-   "scale": 1
+   "scale": 1,
+   "wet": true
   },
   {
    "model": "shape/box",
@@ -7869,5 +7885,30 @@
    ],
    "radius": 13
   }
+ },
+ "fluid": {
+  "at": [
+   0,
+   3
+  ],
+  "level": 0.64,
+  "room": true,
+  "particles": 12000,
+  "fluids": [
+   {
+    "color": [
+     0.1,
+     0.24,
+     0.25
+    ],
+    "viscosity": 40
+   }
+  ],
+  "tide": {
+   "lean": 2.4,
+   "seconds": 7,
+   "angle": 35
+  },
+  "about": "it came in during the operation"
  }
 }
