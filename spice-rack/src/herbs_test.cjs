@@ -62,7 +62,7 @@ ok(maxr <= P.R + 1e-6, 'stays inside the pot wall (max r=' + maxr.toFixed(3) + '
 ok(maxspeed <= 0.0200001, 'speed clamp holds (' + maxspeed.toFixed(4) + ')');
 const zs = H * P.hscale;
 const basil = parts.filter(p => p.type === 0), nut = parts.filter(p => p.type === 11), pep = parts.filter(p => p.type === 1);
-if (basil.length) ok(Math.abs(basil[0].z - (zs + herbs[0].buoyancy * herbs[0].size)) < 0.03, 'basil floats near surface+buoyancy*r  z=' + basil[0].z.toFixed(3) + ' target ' + (zs + 0.8 * 0.05).toFixed(3));
+if (basil.length) ok(Math.abs(basil[0].z - (zs - 0.9 * basil[0].dent + herbs[0].buoyancy * herbs[0].size)) < 0.03, 'basil floats near surface+buoyancy*r  z=' + basil[0].z.toFixed(3) + ' target ' + (zs + 0.8 * 0.05).toFixed(3));
 if (nut.length) ok(nut[0].z < zs, 'nutmeg (buoyancy -0.6) rides below the surface z=' + nut[0].z.toFixed(3) + ' < ' + zs.toFixed(3));
 ok(parts.every(p => p.z > 0.12 - 0.7), 'nothing falls through the pot floor');
 // 3. flow carries herbs: angular displacement of floaters should be nonzero & same sign as swirl
@@ -162,11 +162,11 @@ ok(created.slice(c0).filter(o => o.msgs.rotate).every(o => o.msgs.rotate.every(N
 A._setrb((ix, iy) => { const cell = [0, 0, 0, 0]; const ORD2 = [1, 2, 3, 0]; const c = [0, 0, 0.4, 0]; for (let k = 0; k < 4; k++) cell[ORD2[k]] = c[k]; return cell; });
 A.param('hscale', 0.25); A.clear(); A.param('dropx', 0.5); A.param('dropy', 0.5); A.param('spread', 0.02);
 const idx = id => A._state().herbs.findIndex(h => h.id === id);
-function run(id, frames, n) { A.clear(); for (let i = 0; i < n; i++) { B.selectg(idx(id)); A.add('pinch'); } const trace = []; for (let f = 0; f < frames; f++) { A.bang(); trace.push(A._state().parts.filter(p => p.alive && A._state().herbs[p.type].id === id).map(p => ({ x: p.x, y: p.y, z: p.z, hd: p.hd, act: p.act }))); } return trace; }
+function run(id, frames, n) { A.clear(); for (let i = 0; i < n; i++) { B.selectg(idx(id)); A.add('pinch'); } const trace = []; for (let f = 0; f < frames; f++) { A.bang(); trace.push(A._state().parts.filter(p => p.alive && A._state().herbs[p.type].id === id).map(p => ({ x: p.x, y: p.y, z: p.z, hd: p.hd, act: p.act, dent: p.dent }))); } return trace; }
 let tr = run('newt', 400, 1), last = tr[tr.length - 1][0], first = tr[10][0];
 ok(Math.hypot(last.x - first.x, last.y - first.y) > 0.03, 'newt swims on its own (moved ' + Math.hypot(last.x - first.x, last.y - first.y).toFixed(3) + ' uv in 390 frames, still fluid)');
 ok(tr.every(fr => fr.every(p => Math.hypot(p.x - .5, p.y - .5) <= 0.46 + 1e-6)), 'swimmer stays inside the wall');
-const zsurf = 0.4 * 0.25; ok(Math.abs(last.z - (zsurf + 0.25 * 0.05)) < 0.03, 'newt floats at the surface z=' + last.z.toFixed(3));
+const zsurf = 0.4 * 0.25; ok(Math.abs(last.z - (zsurf - 0.9 * last.dent + 0.25 * 0.05)) < 0.03, 'newt floats at the surface z=' + last.z.toFixed(3));
 tr = run('frog', 600, 1); let zs2 = tr.map(fr => fr[0].z); const zmax = Math.max(...zs2.slice(60)), zmin = Math.min(...zs2.slice(60));
 ok(zmax - zmin > 0.02, 'frog hops: vertical range ' + (zmax - zmin).toFixed(3));
 tr = run('bat', 500, 1); zs2 = tr.map(fr => fr[0].z).slice(80);
@@ -274,4 +274,37 @@ ok(bad === 0, 'all 96 items run 120 frames without NaN');
   A.param('melt', 0);
 }
 
+
+// ---- the surface under a herb: footprint, slope, dent, no-penetration
+{
+  const rbf = fn => A._setrb((ix, iy) => { const c = [0, 0, fn(ix, iy), 0], cell = [0, 0, 0, 0]; for (let k = 0; k < 4; k++) cell[[1, 2, 3, 0][k]] = c[k]; return cell; });
+  const live = id => A._state().parts.filter(p => p.alive && A._state().herbs[p.type].id === id);
+  const go = (n) => { for (let i = 0; i < n; i++) A.bang(); };
+  const set = () => { A.clear(); A.param('hscale', 0.25); A.param('dent', 1.5); A.param('tilt', 0.8); A.param('dropx', 0.5); A.param('dropy', 0.5); A.param('spread', 0.005); B.selectg(idx('basil')); A.add('pinch'); };
+  // slope toward +x (uv): leans toward -x (the normal), world x = uv x
+  A.param('yflip', 0); rbf((ix, iy) => 0.2 + 0.8 * (ix + 0.5) / 64); set(); go(300);
+  let b = live('basil').sort((p, q) => Math.hypot(p.x - .5, p.y - .5) - Math.hypot(q.x - .5, q.y - .5))[0];
+  ok(b.tg > 2 && b.tg < 12, 'a herb on a slope leans with it (tilt ' + b.tg.toFixed(1) + ' deg)');
+  let up = B.qrot(B.qaxis(b.tg, b.tax, b.tay, 0), [0, 0, 1]);
+  ok(up[0] < -0.02 && Math.abs(up[1]) < 0.02, 'the lean follows the surface normal (rises toward +x, up vector x=' + up[0].toFixed(3) + ')');
+  // slope toward +y (uv), no flip then flipped
+  rbf((ix, iy) => 0.2 + 0.8 * (iy + 0.5) / 64); set(); go(300); b = live('basil').sort((p, q) => Math.hypot(p.x - .5, p.y - .5) - Math.hypot(q.x - .5, q.y - .5))[0];
+  up = B.qrot(B.qaxis(b.tg, b.tax, b.tay, 0), [0, 0, 1]); ok(up[1] < -0.02, 'y slope (no flip): leans toward -y (' + up[1].toFixed(3) + ')');
+  A.param('yflip', 1); set(); go(300); b = live('basil').sort((p, q) => Math.hypot(p.x - .5, p.y - .5) - Math.hypot(q.x - .5, q.y - .5))[0];
+  up = B.qrot(B.qaxis(b.tg, b.tax, b.tay, 0), [0, 0, 1]); ok(up[1] > 0.02, 'y slope with yflip: world y is flipped, so it leans toward +y (' + up[1].toFixed(3) + ')');
+  A.param('yflip', 0);
+  // flat fluid: a dent is written for the GPU and the herb rests in it
+  rbf(() => 0.4); set(); go(300); b = live('basil')[0]; const bi = A._state().parts.indexOf(b);
+  const hw = hpCells[bi + ',3,0'];
+  ok(b.dent > 0.005 && hw < 0 && Math.abs(hw * 0.25 + b.dent) < 1e-6, 'a floating herb presses a dent: depth ' + b.dent.toFixed(4) + ' world, HP w ' + hw.toFixed(4) + ' (h units)');
+  ok(b.tg < 0.5, 'flat fluid: no lean (' + b.tg.toFixed(2) + ')');
+  A.param('dent', 0); go(120); ok(live('basil')[0].dent < 0.002, 'dent 0 turns the dent off');
+  A.param('dent', 1.5);
+  // the surface rises 0.2 world in one frame: the herb comes with it, it cannot be swallowed
+  set(); rbf(() => 0.4); go(300); b = live('basil')[0]; const z0 = b.z;
+  rbf(() => 1.2); go(1); ok(b.z > z0 + 0.05, 'surface jumps up: the herb is carried (' + (b.z - z0).toFixed(3) + ' in one frame)');
+  go(60); const zeqN = 1.2 * 0.25 - 0.9 * b.dent + 0.8 * 0.05; ok(Math.abs(b.z - zeqN) < 0.03, 'and settles on the new surface (z=' + b.z.toFixed(3) + ', target ' + zeqN.toFixed(3) + ')');
+  // no jitter on a sharp staircase in the readback: smooth path across cells
+  rbf((ix) => (ix % 2) * 0.4 + 0.2); set(); go(200); b = live('basil')[0]; const zs0 = []; for (let i = 0; i < 20; i++) { A.bang(); zs0.push(b.z); } ok(Math.max(...zs0) - Math.min(...zs0) < 0.01, 'a stepped height map does not make the herb jitter (' + (Math.max(...zs0) - Math.min(...zs0)).toFixed(4) + ')');
+}
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED', '| gl objects created:', created.length, 'removed:', removed);

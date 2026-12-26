@@ -38,6 +38,7 @@ var P = {
   grav: 1.0, carry: 1.0, hscale: 0.25, bh: 0.25, slosh: 0.3, R: 0.46, pdepth: 0.7, sim: 256,
   yflip: 0, hbump: 1.0, hocc: 0.8, shelf: 1, markers: 1, occl: 1.0, stain: 1.0, fxseed: 0,
   melt: 0, meltsec: 12, meltamt: 1.0, meltinto: -1,        // melting: on/off, seconds to melt, substance amount, target slot (-1 = per item)
+  dent: 1.5, tilt: 0.8,                                      // herbs press a dent (with a raised rim) into the surface; they tilt to its slope
   camaz: 0, shelfspan: 220, shelffollow: 1                  // shelf ring: camera azimuth (deg), arc of the 12 slots (deg), follow the camera
 };
 var ORD = [1, 2, 3, 0];      // texture channel c lives in matrix plane ORD[c] (ARGB matrices)
@@ -249,7 +250,7 @@ function angdiff(a, b) { var d = a - b; while (d > Math.PI) d -= 6.2831853; whil
 
 // ------------------------------------------------------------------ particles
 function mkPart() { return { alive: 0, type: 0, x: 0.5, y: 0.5, z: 1, vx: 0, vy: 0, vz: 0, pitch: 0, roll: 0, yaw: 0, tp: 0, tr: 0,
-                              hd: 0, ph: 0, cd: 0, dive: 0, act: 0, circ: 0, melt: 0, mslot: 0, em: 0, kind: "", objs: [], shown: 0 }; }
+                              hd: 0, ph: 0, cd: 0, dive: 0, act: 0, circ: 0, melt: 0, mslot: 0, em: 0, zs: NaN, dent: 0, sx: 0, sy: 0, tg: 0, tax: 0, tay: 0, kind: "", objs: [], shown: 0 }; }
 function initParts() { parts = []; for (var i = 0; i < NH; i++) parts.push(mkPart()); }
 function rnd() { return Math.random(); }
 function rsym() { return rnd() * 2 - 1; }
@@ -276,7 +277,7 @@ function spawn(type, x, y, vx, vy) {
   p.tp = rsym() * 9 * d.tumble; p.tr = rsym() * 9 * d.tumble;
   p.hd = rnd() * 6.2831853; p.ph = rnd() * 6.2831853; p.cd = 20 + rnd() * 50; p.dive = 0; p.act = 0;
   p.circ = (rnd() < 0.5 ? -1 : 1) * (0.006 + rnd() * 0.012);
-  p.melt = 0; p.em = 0; p.mslot = meltSlot(d);
+  p.melt = 0; p.em = 0; p.mslot = meltSlot(d); p.zs = NaN; p.dent = 0; p.sx = 0; p.sy = 0; p.tg = 0;
   hpDirty = true;
 }
 function ringPoint(spread) {
@@ -315,6 +316,18 @@ function cell(ix, iy) {
   return out;
 }
 function at(u, v) { return cell(Math.floor(u * NRB), Math.floor(v * NRB)); }
+// surface height at (x, y): bilinear between readback cell centres (the readback is 64x64, so nearest-cell sampling steps)
+function hbil(u, v) {
+  var gx = u * NRB - 0.5, gy = v * NRB - 0.5, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
+  var a = cell(ix, iy)[2], b = cell(ix + 1, iy)[2], c = cell(ix, iy + 1)[2], e = cell(ix + 1, iy + 1)[2];
+  return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + e * fx) * fy;
+}
+// the herb rests on a footprint, not a point: centre + four taps on its rim, and the slope across them (h-units per uv)
+function surface(x, y, ru) {
+  var q = Math.max(ru * 0.9, 0.75 / NRB);
+  var c = hbil(x, y), e = hbil(x + q, y), w = hbil(x - q, y), n = hbil(x, y + q), s = hbil(x, y - q);
+  return { h: 0.4 * c + 0.15 * (e + w + n + s), gx: (e - w) / (2 * q), gy: (n - s) / (2 * q) };
+}
 // fluid velocity (cells/frame), surface height (h units), spoon mask, plus ring-based swirl and mask gradient
 function field(x, y, ru) {
   var c = at(x, y);
@@ -335,8 +348,12 @@ function stepPart(p) {
   var rw = d.size * P.sizex;          // world radius
   var ru = rw * 0.5 * Math.max(0.8, d.fp * 0.6);   // uv radius
   var f = field(p.x, p.y, ru);
-  var zs = f.h * P.hscale;            // world z of the liquid surface here
-  var zeq = zs + d.buoyancy * rw;     // where this herb floats
+  var sf = surface(p.x, p.y, ru);
+  var zraw = sf.h * P.hscale;         // world z of the liquid surface under the footprint (readback is a few frames old)
+  p.zs = (p.zs !== p.zs) ? zraw : p.zs + (zraw - p.zs) * 0.55;       // NaN = just spawned
+  var zs = p.zs;
+  var zsq = (d.behave === "fly") ? zs : zs - p.dent * 0.9;           // it rests in its own dent
+  var zeq = zsq + d.buoyancy * rw;    // where this herb floats
   var zfloor = ZT - P.pdepth + rw * 0.8;
   var dx = p.x - 0.5, dy = p.y - 0.5, r = Math.sqrt(dx * dx + dy * dy), lim = P.R - ru * 1.05;
   var cs, sn, des, sp;
@@ -355,6 +372,7 @@ function stepPart(p) {
   }
   if (p.z < zs + rw) p.vz *= (B === "fly" ? 1 : 0.90);   // viscous drag once wet
   p.z += p.vz;
+  if (B !== "fly") { var zmin = zeq - 0.4 * rw; if (p.z < zmin) { p.z = zmin; if (p.vz < 0) p.vz = 0; } }   // the surface rising cannot swallow it
   if (p.z < zfloor) { p.z = zfloor; if (p.vz < 0) p.vz = 0; }
 
   var air = clamp((p.z - zs) / (rw * 3 + 0.03), 0, 1);       // 1 = in the air, 0 = on the surface
@@ -402,6 +420,16 @@ function stepPart(p) {
     if (vn > 0) { p.vx -= 1.3 * vn * nx; p.vy -= 1.3 * vn * ny; }
     if (B !== "float") p.hd += angdiff(Math.atan2(-dy, -dx), p.hd) * 0.4;
   }
+  // the dent it presses into the surface (with a raised rim, drawn by the GPU), and the tilt it takes from the slope
+  var rwm = rw * Math.pow(1 - p.melt, 0.7);
+  var wg = clamp(1 - Math.abs(p.z - zs) / (rwm * 1.5 + 0.02), 0, 1);
+  p.dent += (P.dent * rwm * (0.30 + 0.35 * (1 - clamp(d.buoyancy, 0, 1))) * wg - p.dent) * 0.25;
+  var swx = P.hscale * sf.gx * 0.5, swy = P.hscale * sf.gy * 0.5 * (P.yflip ? -1 : 1);   // surface slope in world x / y
+  p.sx += (swx - p.sx) * 0.3; p.sy += (swy - p.sy) * 0.3;
+  var sm = Math.sqrt(p.sx * p.sx + p.sy * p.sy);
+  if (sm > 1e-5) {
+    p.tg = Math.min(35, Math.atan(sm) * R2D * P.tilt * clamp(1 - air, 0, 1)); p.tax = p.sy / sm; p.tay = -p.sx / sm;   // axis = z x normal
+  } else p.tg = 0;
   // melting: anything touching the liquid shrinks, sinks a little and dissolves into the substance below it
   p.em = 0;
   if (P.melt > 0.5 && d.melts) {
@@ -523,6 +551,7 @@ function pushGl(p) {
   if (!p.shown) { for (i = 0; i < p.objs.length; i++) p.objs[i].o.message("enable", 1); p.shown = 1; }
   var yaw = P.yflip ? -p.yaw : p.yaw;
   var qp = qeuler(p.pitch, p.roll, yaw);
+  if (p.tg > 0.3) qp = qmul(qaxis(p.tg, p.tax, p.tay, 0), qp);        // lean with the surface
   placeParts(p.objs, d, w[0], w[1], p.z - p.melt * d.size * P.sizex * 0.4, qp, p.ph, p.act, rw);
 }
 
@@ -545,7 +574,7 @@ function writeHP() {
     setTex(i, 0, p.x, p.y, rad, vis);
     setTex(i, 1, d.color[0], d.color[1], d.color[2], p.mslot);     // w = substance slot that melting feeds
     setTex(i, 2, amp, d.occlusion * P.occl, d.stain * P.stain, p.em);   // w = melt emission this frame
-    setTex(i, 3, p.vx * P.sim, p.vy * P.sim, 1, 0);       // cells/frame: used as the herb's solid velocity
+    setTex(i, 3, p.vx * P.sim, p.vy * P.sim, 1, -p.dent / Math.max(P.hscale, 0.01));   // w = dent depth in h units (negative = down)       // cells/frame: used as the herb's solid velocity
   }
 }
 function writeHE() {
@@ -560,7 +589,7 @@ function writeHE() {
     put(i, 2, fx.aniso, fx.angle, fx.react, fx.rmul);
   }
 }
-function herbsSurfaceZ(p) { var f = at(p.x, p.y); return f[2] * P.hscale; }
+function herbsSurfaceZ(p) { return (p.zs !== p.zs) ? at(p.x, p.y)[2] * P.hscale : p.zs; }
 
 // ------------------------------------------------------------------ shelf (3D) + presentation rack
 function clearShelf() {

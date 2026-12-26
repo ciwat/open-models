@@ -166,13 +166,31 @@ SOLID = solid_src()
 RB = """Param bh(0.25);
 Param slosh(0.3);
 
-s = sample(in1, norm);
-c = sample(in2, norm);
+o = 0.00390625;
+s = 0.25 * (sample(in1, norm + vec(o, o)) + sample(in1, norm + vec(0.0 - o, o)) + sample(in1, norm + vec(o, 0.0 - o)) + sample(in1, norm - vec(o, o)));
+c = 0.25 * (sample(in2, norm + vec(o, o)) + sample(in2, norm + vec(0.0 - o, o)) + sample(in2, norm + vec(o, 0.0 - o)) + sample(in2, norm - vec(o, o)));
 q = sample(in3, norm);
 h = min(c.x + c.y + c.z + c.w, 2.0) + bh + slosh * clamp(s.z, -3.0, 3.0);
 spf = (q.w > 15.5) * q.x;
 out1 = vec(s.x, s.y, h, spf);
 """
+# DENT: the surface the eye sees = S_state with each herb's dent added into the pressure plane (the mesh and the lit normals both read pressure * slosh).
+# profile = (1 - q/2) exp(-q/2), q = d^2/r^2: a dent whose raised rim returns the displaced liquid (zero net volume). HP row3.w = depth in h units (negative = down)
+DENT = """Param slosh(0.3);
+
+s = sample(in1, norm);
+dh = 0.0;
+for (k = 0; k < @NH@; k += 1) {
+  hu = (k + 0.5) / @NH@.0;
+  a = sample(in2, vec(hu, 0.125));
+  g = sample(in2, vec(hu, 0.875));
+  d = norm - vec(a.x, a.y);
+  r = max(a.z * 1.15, 0.0005);
+  q = dot(d, d) / (r * r);
+  dh = dh + g.w * (1.0 - 0.5 * q) * exp(0.0 - 0.5 * q) * (q < 36.0);
+}
+out1 = vec(s.x, s.y, clamp(s.z, -3.0, 3.0) + dh / max(slosh, 0.05), s.w);
+""".replace("@NH@", str(NH))
 HSPLAT1 = """hh = 0.0;
 occ = 0.0;
 fp = 0.0;
@@ -835,7 +853,8 @@ for tgt, idx in ((rheo, 3), (vch, 3), (pch, 2), (grad, 1), (cpass, 4), (view, 6)
 cx = X0 + 330
 mS = p.msg("jit_gl_texture S_state", cx, 560); mC = p.msg("jit_gl_texture C_state", cx + 160, 560)
 mM = p.msg("jit_gl_texture MT", cx, 600);      mE = p.msg("jit_gl_texture ET", cx + 160, 600); mB = p.msg("jit_gl_texture ST", cx + 320, 600)
-for t_, i_ in ((dye, 1), (cpass, 1), (view, 1)): p.con(mS, 0, t_, i_)
+for t_, i_ in ((dye, 1), (cpass, 1)): p.con(mS, 0, t_, i_)
+mSD = p.msg("jit_gl_texture S_disp", cx + 480, 560); p.con(mSD, 0, view, 1)
 for t_, i_ in ((rheo, 1), (view, 3)): p.con(mC, 0, t_, i_)
 for t_, i_ in ((rheo, 2), (cpass, 2), (view, 4)): p.con(mM, 0, t_, i_)
 for t_, i_ in ((force, 1), (cpass, 3), (view, 5)): p.con(mE, 0, t_, i_)
@@ -843,7 +862,7 @@ p.con(mB, 0, solid, 1)
 lb = p.obj("loadbang", 0, 1, cx, 500); dl = p.obj("delay 600", 2, 1, cx, 530)
 ib = p.btn(cx + 100, 500); ib_lab = p.com("init", cx + 130, 502)
 p.con(lb, 0, dl, 0)
-for m_ in (mS, mC, mM, mE, mB): p.con(dl, 0, m_, 0); p.con(ib, 0, m_, 0)
+for m_ in (mS, mC, mM, mE, mB, mSD): p.con(dl, 0, m_, 0); p.con(ib, 0, m_, 0)
 
 recv("force", grad, X0 - 100, 540); recv("sim", force, X0 - 140, 160); recv("force", force, X0 - 100, 185); recv("reset", force, X0 - 20, 185)
 recv("sim", adv, X0 - 60, 210); recv("therm", therm, X0 - 60, 590)
@@ -854,6 +873,7 @@ recv("pot", solid, X0 - 260, 160)
 # ================================================================ herbs: GPU side + js
 tHP = gltex("HP", (NH, 4), 230, "@filter nearest @rectangle 0")
 tH1 = gltex("H1", (DYE, DYE), 255, "@filter linear @rectangle 0")
+tSD = gltex("S_disp", (SIM, SIM), 330, "@filter linear")
 tH2 = gltex("H2", (DYE, DYE), 280, "@filter linear @rectangle 0")
 mHPx = p.obj(f"jit.matrix {N('hp')} 4 float32 {NH} 4", 1, 2, wx + 260, 230, extra={"outlettype": ["jit_matrix", ""]})
 p.con(mHPx, 0, tHP, 0)
@@ -861,10 +881,11 @@ HX = X0 + 700
 hs1 = pix(p, HSPLAT1, 1, HX, 160, f"@dim {DYE} {DYE}")
 hs2 = pix(p, HSPLAT2, 1, HX + 260, 160, f"@dim {DYE} {DYE}")
 rbp = pix(p, RB, 3, HX, 330, "@dim 64 64")
+dentp = pix(p, DENT, 2, HX + 520, 160, f"@dim {SIM} {SIM}"); tdn = p.obj(f"t {TT}", 1, 1, HX + 520, 210); p.con(dentp, 0, tdn, 0); p.con(tdn, 0, tSD, 0)
 th1 = p.obj(f"t {TT}", 1, 1, HX, 210); th2 = p.obj(f"t {TT}", 1, 1, HX + 260, 210)
 p.con(hs1, 0, th1, 0); p.con(th1, 0, tH1, 0); p.con(hs2, 0, th2, 0); p.con(th2, 0, tH2, 0)
 mHPm = p.msg("jit_gl_texture HP", HX, 120)
-p.con(mHPm, 0, hs1, 0); p.con(mHPm, 0, hs2, 0); p.con(mHPm, 0, solid, 2); p.con(mHPm, 0, cpass, 7)
+p.con(mHPm, 0, hs1, 0); p.con(mHPm, 0, hs2, 0); p.con(mHPm, 0, solid, 2); p.con(mHPm, 0, cpass, 7); p.con(mHPm, 0, dentp, 1)
 mH1 = p.msg("jit_gl_texture H1", HX, 560); mH2 = p.msg("jit_gl_texture H2", HX + 140, 560)
 p.con(mH1, 0, view, 7); p.con(mH2, 0, view, 8)
 for m_ in (mHPm, mH1, mH2): p.con(dl, 0, m_, 0); p.con(ib, 0, m_, 0)
@@ -875,7 +896,8 @@ p.con(mC, 0, rbp, 1); p.con(tsol, 1, rbp, 2)
 tHE = gltex("HE", (NH, 4), 305, "@filter nearest @rectangle 0")
 mHEx = p.obj(f"jit.matrix {N('he')} 4 float32 {NH} 4", 1, 2, wx + 260, 305, extra={"outlettype": ["jit_matrix", ""]})
 p.con(mHEx, 0, tHE, 0)
-tb2 = p.obj("t b b b", 1, 3, HX, 500); p.con(jsx, 0, tb2, 0); p.con(tb2, 2, mHEx, 0); p.con(tb2, 1, mHPx, 0); p.con(tb2, 0, mHPm, 0)   # js done: matrix -> HP texture -> splat passes
+tb2 = p.obj("t b b b b", 1, 4, HX, 500); p.con(jsx, 0, tb2, 0); p.con(tb2, 3, mHEx, 0); p.con(tb2, 2, mHPx, 0); p.con(tb2, 1, mHPm, 0)
+mDS = p.msg("jit_gl_texture S_state", HX + 520, 120); p.con(tb2, 0, mDS, 0); p.con(mDS, 0, dentp, 0)      # last: S_state -> the dented copy   # js done: matrix -> HP texture -> splat passes
 asr = p.obj(f"jit.gl.asyncread {CTX}", 1, 2, HX + 260, 400, extra={"outlettype": ["jit_matrix", ""]})
 p.con(rbp, 0, asr, 0); p.con(asr, 0, jsx, 0)
 # keyed effect fields: splat each herb's effect profile into 3 sim-resolution textures that the solver passes read
@@ -893,7 +915,7 @@ for t_, i_ in ((force, 2), (rheo, 5), (therm, 2), (view, 10)): p.con(mE2, 0, t_,
 for t_, i_ in ((force, 3), (cpass, 6), (view, 11)): p.con(mE3, 0, t_, i_)
 for t_, i_ in ((rheo, 4), (cpass, 5), (view, 9)): p.con(mE1, 0, t_, i_)
 for m_ in (mHEm, mE1, mE2, mE3): p.con(dl, 0, m_, 0); p.con(ib, 0, m_, 0)
-recv("herbs", jsx, HX - 70, 460); recv("rb", rbp, HX - 70, 330); recv("hs2", hs2, HX + 190, 160); recv("hsolid", solid, X0 - 330, 160)
+recv("herbs", jsx, HX - 70, 460); recv("rb", rbp, HX - 70, 330); recv("dent", dentp, HX + 460, 160); recv("hs2", hs2, HX + 190, 160); recv("hsolid", solid, X0 - 330, 160)
 lbp = p.obj("loadbang", 0, 1, HX + 300, 460); mpl = p.msg("planes " + ("argb" if A.planes == "argb" else "rgba"), HX + 300, 490); msim = p.msg(f"param sim {SIM}", HX + 380, 490)
 p.con(lbp, 0, mpl, 0); p.con(lbp, 0, msim, 0); p.con(mpl, 0, jsx, 0); p.con(msim, 0, jsx, 0)
 p.com("0 solid(pot wall + spoon)  1 emit  2 advect  3 rheology(4 substances + base liquid)  4 viscous x%d  5 div  6 pressure x%d  7 grad  8 thermal  9 warp-map  10 composition  11 view" % (NV, NP), X0, 140, 1000)
@@ -1056,7 +1078,7 @@ POTX = 640
 pot_pak = p.obj("pak 0.46 0.7", 2, 1, 1000, 1600); pot_unp = p.obj("unpack 0. 0.", 1, 2, 1000, 1630); p.con(pot_pak, 0, pot_unp, 0)
 f_R = numctl("pot radius", 0.46, "R", ["pot", "mesh", "herbs"], 700, 1520, pres=(POTX, 300), lo=0.2, hi=0.49, dests=[(pot_pak, 0)])
 f_bh = numctl("base thick", 0.25, "bh", ["base", "mesh", "rb", "herbs"], 800, 1520, pres=(POTX + 66, 300), lo=0.0, hi=2.0)
-f_sl = numctl("slosh", 0.3, "slosh", ["view", "mesh", "rb", "herbs"], 900, 1520, pres=(POTX + 132, 300), lo=0.0, hi=3.0)
+f_sl = numctl("slosh", 0.3, "slosh", ["view", "mesh", "rb", "herbs", "dent"], 900, 1520, pres=(POTX + 132, 300), lo=0.0, hi=3.0)
 f_dp = numctl("pot depth", 0.7, "pdepth", ["herbs"], 1000, 1520, pres=(POTX + 198, 300), lo=0.2, hi=1.5, dests=[(pot_pak, 1)])
 numctl("marble", 0.35, "warp_amt", "view", 700, 1700, pres=(POTX, 348), lo=0.0, hi=1.0)
 numctl("rings", 10.0, "chk", "view", 800, 1700, pres=(POTX + 66, 348), lo=1.0, hi=40.0)
@@ -1223,7 +1245,7 @@ numctl("key az", 0.0, "kaz", [], wx + 1600, 1700, pres=(18 + 10 * 80, 556), lo=-
 kx = p.obj("expr 3.2*sin($f1*0.0174533)", 1, 1, wx + 1600, 1800); ky = p.obj("expr 0-3.2*cos($f1*0.0174533)", 1, 1, wx + 1700, 1800)
 p.con(kaz_tt, 1, kx, 0); p.con(kaz_tt, 0, ky, 0); p.con(kx, 0, kaz_pk, 1); p.con(ky, 0, kaz_pk, 2); p.con(kaz_pk, 0, key_l, 0)
 MESH_H = (A.mesh_shader == "herbs")
-mesh = p.obj(f"jit.gl.gridshape {CTX} @shape plane @dim 160 160 @shader csurf @texture C_state V_col S_state{' H1' if MESH_H else ''} @lighting_enable 0 @enable 0", 1, 2, wx, 322, extra={"outlettype": ["jit_matrix", ""]})
+mesh = p.obj(f"jit.gl.gridshape {CTX} @shape plane @dim 160 160 @shader csurf @texture C_state V_col S_disp{' H1' if MESH_H else ''} @lighting_enable 0 @enable 0", 1, 2, wx, 322, extra={"outlettype": ["jit_matrix", ""]})
 surf_sh = p.obj(f"jit.gl.shader {CTX} @name csurf @file {'cauldron_surface_herbs.jxs' if MESH_H else 'cauldron_surface.jxs'}", 1, 2, wx + 200, 322, extra={"outlettype": ["", ""]})
 recv("mesh", surf_sh, wx - 60, 322)   # param messages go to the shader object, not the gridshape
 bar_label("2.5D", 670, 40)
@@ -1460,6 +1482,7 @@ numctl("melt amt", 1.0, "meltamt", ["herbs"], 800, 3960, pres=(922, RY + 128), l
 numctl("melt into", -1.0, "meltinto", ["herbs"], 900, 3960, pres=(988, RY + 128), lo=-1.0, hi=3.0)
 numctl("rack arc", 220.0, "shelfspan", ["herbs"], 1000, 3960, pres=(1054, RY + 128), lo=60.0, hi=330.0)
 numctl("follow cam", 1.0, "shelffollow", ["herbs"], 1100, 3960, pres=(1120, RY + 128), lo=0.0, hi=1.0)
+numctl("dent", 1.5, "dent", ["herbs"], 1200, 3960, pres=(1184, RY + 128), lo=0.0, hi=5.0)
 rr_b = p.btn(600, 3900); S(rr_b, 188, RY + 140, 24, 24); rr_l = p.com("reroll", 630, 3900); S(rr_l, 216, RY + 144, 50, 15)
 rr_m = p.msg("reroll", 600, 3930); p.con(rr_b, 0, rr_m, 0); p.con(rr_m, 0, jsx, 0)
 # shelf paging: 12 items per page, any number of pages (the page label shows the category)

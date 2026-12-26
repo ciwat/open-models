@@ -32,6 +32,10 @@ The **move**, **look** and **eye** boxes set walking speed, look sensitivity (de
 
 How it fits this scene: `camrig.js` works Y up and this scene is Z up, so `camrig_zup.js` turns its position and rotation 90 degrees about x. It also gives camrig the floor height and the cauldron's size, so walking has a floor, an edge, and a solid cauldron you can't pass through, and it sends the camera's azimuth to the rack ring, which keeps facing you. The scene is about the size of a person's room, with the cauldron about a unit tall. Everything else stays in `camrig.js`; the unmodified file from the repo is what is shipped, so you can replace it with a newer copy.
 
+## Herbs and the liquid surface
+
+Each herb now rests on its footprint (its centre plus four points on its rim, read from the surface height with smooth interpolation), not on one point, so it follows the surface without stair-stepping. It leans with the slope under it, it can't be swallowed when the surface rises, and it presses a dent into the surface: a dimple with a raised rim, drawn into both the 2.5D mesh and the lit view (the **dent** box sets how deep; 0 turns it off). The dent goes through the pressure plane, so it needs **slosh** above 0. The herb sits in its own dent, and other herbs don't feel it, so there is no feedback loop. Surface height is read back as a 4x4 average per cell, not a single sample.
+
 ## Melting
 
 Set **melt 0/1** to 1 and anything that touches the liquid shrinks, sinks a little and dissolves into it, feeding the substance under it, until it is gone (**melt sec** is the time, **melt amt** how much substance it releases). **melt into** picks the substance slot 0 to 3, or -1 to let each item choose (`meltsub` in `herbs.json`, otherwise by its id). An item can opt out with `"melt": false`. It starts off.
