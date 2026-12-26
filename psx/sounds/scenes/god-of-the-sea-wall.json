@@ -1,0 +1,13 @@
+{
+  "about": "He has been about to throw for two thousand years. The sea has stopped worrying.",
+  "room": {"kind": "valley", "level": 0.5},
+  "steps": {"kind": "stone", "gain": 0.24},
+  "emitters": [
+    {"name": "sea", "sound": "sea-loop", "gain": "0.42*smooth(0.2, 0.6, noise(t/21, 6))", "room": 0},
+    {"name": "horn", "sound": "groan-1", "pos": [0, 14, -90], "every": [34, 40], "first": [10, 18], "near": 30, "far": 300, "gain": 0.6, "pitch": -3, "muffle": 0.35, "vary": 0.05, "room": 2.2, "walls": false},
+    {"name": "gull", "sound": ["gull-1", "gull-2"], "around": [25, 60], "height": [10, 20], "every": [12, 45], "far": 110, "gain": 0.22, "room": 1.4, "vary": 2, "walls": false},
+    {"name": "god", "sound": "bell-great", "item": 0, "offset": [0, 18, 0], "when": "dist < 40 && still > 8", "again": [60, 140], "near": 20, "far": 120, "gain": 0.6, "pitch": -7, "room": 2, "reach": 16},
+    {"name": "wind", "sound": "wind", "freq": "200 + 260*noise(t/10)", "color": 0.45, "gain": "0.26*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "lamps", "sound": "buzz", "places": [[-3.0, 8.3, 62.0], [3.0, 8.3, 38.0]], "freq": 100, "color": 0.4, "near": 1, "far": 9, "gain": 0.08}
+  ]
+}

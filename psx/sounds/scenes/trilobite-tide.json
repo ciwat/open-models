@@ -1,0 +1,13 @@
+{
+  "about": "Four hundred and fifty million years ago, and something with lights is looking.",
+  "room": {"kind": "cavern", "level": 0.35},
+  "steps": {"kind": "sand", "gain": 0.18},
+  "emitters": [
+    {"name": "sea", "sound": "sea-loop", "gain": "0.16*smooth(0.2, 0.6, noise(t/21, 6))", "room": 0, "muffle": 0.35},
+    {"name": "lander", "sound": "engine-loop", "on": "mover", "near": 3, "far": 40, "gain": 0.26, "pitch": 9, "muffle": 0.35, "doppler": 1.5, "room": 0.8},
+    {"name": "sonar", "sound": "beep", "on": "mover", "every": 5, "near": 3, "far": 60, "gain": 0.2, "pitch": 2, "room": 3},
+    {"name": "scuttle", "sound": "tick", "places": [[16.5, 0.7, 16.9], [24.0, -0.1, 14.5], [-39.2, 0.1, -42.7], [-20.2, -0.1, 53.0], [6.2, 0.4, 50.5], [-3.2, 0.2, -19.8], [-10.5, 0.4, 7.4], [25.0, -0.6, 7.4], [44.9, 2.0, -7.8], [16.3, 0.7, -4.1], [7.1, 0.2, -24.3], [-3.8, -0.1, 43.6], [37.0, 0.5, 42.2], [-53.8, 0.7, 14.8], [-6.7, 1.8, 54.9], [-24.4, 0.6, -3.7], [11.3, -0.1, -25.0], [31.0, -0.1, -34.8], [20.4, 1.3, -2.8], [21.7, 0.6, -42.5], [-56.3, 0.5, -20.1], [-35.3, 0.6, 2.3], [-9.0, 0.5, -11.9], [41.5, 2.1, -6.5], [-49.0, 0.4, -21.0], [15.0, -0.0, 43.9], [-4.9, 1.0, 21.4], [-28.1, 0.2, 16.6]], "every": [0.12, 1.4], "when": "still > 2", "near": 1.5, "far": 14, "gain": 0.16, "pitch": -3, "vary": 6},
+    {"name": "bubbles", "sound": ["bubble-1", "bubble-2"], "around": [3, 14], "height": [0, 2], "every": [5, 18], "far": 28, "gain": 0.24, "vary": 4, "walls": false},
+    {"name": "reeds", "sound": "drone-choir-loop", "gain": 0.07, "pitch": -10, "muffle": 0.45, "breathe": [12, 8, 14, [25, 60]], "room": 0.8}
+  ]
+}

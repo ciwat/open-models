@@ -1,0 +1,12 @@
+{
+  "about": "The train comes through and does not stop. He is not waiting for that one.",
+  "room": {"kind": "cavern", "level": 0.5},
+  "steps": {"kind": "stone", "gain": 0.22},
+  "emitters": [
+    {"name": "train", "sound": "engine-loop", "on": "mover", "near": 6, "far": 70, "gain": 0.6, "pitch": -7, "muffle": 0.15, "doppler": 1.3, "room": 1.2, "walls": false},
+    {"name": "rails", "sound": "static-loop", "on": "mover", "near": 6, "far": 60, "gain": 0.16, "muffle": 0.3, "doppler": 1.3, "room": 0.8, "walls": false},
+    {"name": "announcement", "sound": "chime", "pos": [0, 4, 8], "every": [50, 120], "first": [15, 25], "near": 4, "far": 50, "gain": 0.28, "pitch": -2, "muffle": 0.3, "room": 2.2},
+    {"name": "tubes", "sound": "buzz", "places": [[0.0, 2.5, -17.0], [0.0, 2.5, -12.0], [0.0, 2.5, -2.0], [0.0, 2.5, 8.0], [0.0, 2.5, 13.0], [90.0, 1.3, 0.0]], "freq": 100, "color": 0.35, "near": 0.8, "far": 9, "gain": 0.06, "room": 0.2},
+    {"name": "him", "sound": "bowl", "item": 80, "offset": [0, 1.5, 0], "when": "dist < 5 && still > 6", "again": [40, 90], "near": 1.5, "far": 20, "gain": 0.4, "pitch": 3, "room": 1.6}
+  ]
+}

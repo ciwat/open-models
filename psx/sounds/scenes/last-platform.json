@@ -1,0 +1,13 @@
+{
+  "about": "Lit, empty, and on time.",
+  "room": {"kind": "cavern", "level": 0.5},
+  "steps": {"kind": "stone", "gain": 0.24},
+  "silence": [8, 20],
+  "emitters": [
+    {"name": "tubes", "sound": "buzz", "places": [[0.0, 6.5, 34.5], [0.0, 6.5, 27.5], [0.0, 6.5, 20.5], [0.0, 6.5, -0.5], [0.0, 6.5, -7.5], [0.0, 6.5, -14.5], [0.0, 6.5, -28.5], [0.0, 6.5, -42.5], [8.2, 3.8, 14.0], [8.2, 3.8, -7.0]], "freq": 100, "color": 0.35, "near": 0.8, "far": 9, "gain": 0.08, "room": 0.2},
+    {"name": "clock", "sound": "tick", "places": [[0.0, 4.9, 31.0], [0.0, 4.9, 3.0], [0.0, 4.9, -25.0]], "every": 1, "near": 1, "far": 14, "gain": 0.18, "room": 1},
+    {"name": "idle", "sound": "engine-loop", "pos": [8, 1.5, "z"], "near": 2, "far": 12, "gain": 0.17, "pitch": -10, "muffle": 0.4, "room": 0.6},
+    {"name": "elsewhere", "sound": "train-far", "around": [60, 80], "every": [60, 150], "first": [25, 50], "far": 160, "gain": 0.55, "room": 2.4, "alone": true, "walls": false},
+    {"name": "announcement", "sound": "chime", "pos": [0, 5.5, 0], "every": [70, 170], "first": [40, 80], "near": 6, "far": 60, "gain": 0.28, "room": 2, "alone": true}
+  ]
+}

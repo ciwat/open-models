@@ -4,6 +4,8 @@
 //      step walk|run, jump, land <speed>, heard <n> 0|1 (psx.walk.js, middle outlet) | loaded (the bank has been read)
 //      play <name> | stop <name> | set <name> <field> <value or formula> | unset <name> | cue <word> <number>
 //      mute 0|1 (or the M key) | level 0..1 | reverb 1. | solo <name>, solo = all again | report | reload
+//      scramble, scramble_seed, scramble_cells, scramble_shift (psx.scenes.js): the texture scramble, done to the sound bank
+//      glitch 0..1 = how much of that reaches the sound
 // out: 0 poly~ psx_voice  1 gen~ psx_roomdsp  2 buffer~ psxbank  3 psx.walk.js  4 text for the patch
 //      5 start <name>, stop <name>, scene <name>: hang anything you like on these
 autowatch = 1;
@@ -19,7 +21,7 @@ const FORMULAS = ["gain", "pitch", "freq", "color", "muffle", "room"];
 
 let bank = "", scenename = "", data = null, emitters = [], voices = [], ready = 0, waited = 0, visits = {}, cues = {}, given = {};
 let picture = 0, clock = 0, last = 0, cam = null, eye = null, home = null, pace = 0, still = 0, moved = 0, mspeed = 0, mvel = [0, 0, 0], mlast = null;
-let quiet = 99, hush = 0, air = 0, footsteps = 0, muted = 0, loud = 0.8, wet = 1, only = "", ray = 0, talk = 0, sent = "";
+let quiet = 99, hush = 0, air = 0, footsteps = 0, muted = 0, loud = 0.8, wet = 1, only = "", follow_ = 1, torn = { scramble: 0, seed: 0, cells: 16, shift: 0 }, tornsent = {}, ray = 0, talk = 0, sent = "";
 for (let i = 0; i < VOICES; i++) voices.push({ n: i + 1, by: null, sent: {}, free: 0, go: 0, fresh: 0 });
 
 // ---- small helpers ----
@@ -271,6 +273,15 @@ function update(e, dt) {
 }
 
 // ---- every frame ----
+function scramble(v) { torn.scramble = v; }
+function scramble_seed(v) { torn.seed = v; }
+function scramble_cells(v) { torn.cells = v; }
+function scramble_shift(x, y) { torn.shift = x + (y || 0) / 16; }
+function glitch(v) { follow_ = clamp(v, 0, 1); }
+function tear() {                       // the same amount, seed and cell size as the picture: 4 cells = half a second at a time, 64 = crumbs
+    const now = { scramble: torn.scramble * follow_, seed: torn.seed % 1024, block: Math.max(64, Math.round(2 * RATE / Math.max(torn.cells, 1))), slide: torn.shift % 1, total: data ? data.length || 0 : 0 };
+    for (const k in now) if (tornsent[k] !== now[k] && (k != "slide" || now.scramble > 0)) { tornsent[k] = now[k]; outlet(0, "setvalue", 0, "v_" + k, now[k]); }
+}
 function time(t) { picture = t; }       // the picture's clock ("now"), for sounds tied to something that moves by it. Everything else keeps real time
 function view() {
     const a = arrayfromargs(arguments), now = Date.now(), dt = last ? Math.min((now - last) / 1000, 0.25) : 0, was = eye, unit = (v) => { const l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return v.map((x) => x / l); };
@@ -284,6 +295,7 @@ function view() {
         if (waited > 4) ready = 1;
         return;
     }
+    tear();
     clock += dt; quiet += dt;
     if (was && dt > 0) {
         const go = Math.sqrt((eye[0] - was[0]) ** 2 + (eye[2] - was[2]) ** 2);

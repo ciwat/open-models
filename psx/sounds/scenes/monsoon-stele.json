@@ -1,0 +1,12 @@
+{
+  "about": "Rain.",
+  "room": {"kind": "valley", "level": 0.35},
+  "steps": {"kind": "water", "gain": 0.22},
+  "emitters": [
+    {"name": "rain", "sound": "rain-loop", "gain": "0.26 + 0.14*noise(t/14)", "room": 0.2},
+    {"name": "gutters", "sound": "water-loop", "pos": [0, 1, -2], "near": 2, "far": 20, "gain": 0.22},
+    {"name": "thunder", "sound": "thunder", "around": [60, 110], "height": [20, 40], "every": [35, 110], "first": [12, 40], "far": 230, "gain": "0.35 + 0.4*r", "room": 1.6, "vary": 3, "walls": false},
+    {"name": "frogs", "sound": "frog", "around": [8, 24], "height": 0, "every": [3, 18], "far": 44, "gain": 0.14, "vary": 4, "walls": false},
+    {"name": "bowl", "sound": "bowl", "item": 0, "offset": [0, 2.5, 0], "when": "still > 9 && dist < 16", "again": [45, 100], "near": 3, "far": 36, "gain": 0.5, "pitch": -2, "room": 2, "reach": 4}
+  ]
+}

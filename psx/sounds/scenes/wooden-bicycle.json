@@ -1,0 +1,13 @@
+{
+  "about": "Something is being wheeled along behind you. It stops when you stop.",
+  "room": {"kind": "valley", "level": 0.35},
+  "steps": {"kind": "road", "gain": 0.2},
+  "emitters": [
+    {"name": "behind", "sound": "wheel-loop", "pos": ["x + 0.8", 0.6, "z + 6"], "when": "speed > 0.7", "ease": [0.7, 0.25], "near": 3, "far": 16, "gain": 0.55, "pitch": 4, "doppler": 0, "walls": false},
+    {"name": "bell", "sound": "bell-small", "pos": ["x", "1.2", "z + 9"], "when": "still > 11", "again": [40, 100], "near": 4, "far": 24, "gain": 0.22, "pitch": 2, "room": 1, "walls": false},
+    {"name": "lamps", "sound": "buzz", "places": [[3.0, 4.6, 35.0], [3.0, 4.6, -5.0], [3.0, 4.6, -45.0], [3.0, 4.6, -85.0], [3.0, 4.6, -125.0], [3.0, 4.6, -165.0], [3.0, 4.6, -205.0], [3.0, 4.6, -245.0]], "freq": 100, "color": 0.4, "near": 1, "far": 10, "gain": 0.1},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.07*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3},
+    {"name": "fog", "sound": "motorway-loop", "gain": 0.05, "muffle": 0.55, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]},
+    {"name": "owl", "sound": "owl", "around": [30, 55], "height": [4, 9], "every": [50, 140], "far": 110, "gain": 0.26, "room": 2, "vary": 0.6, "walls": false}
+  ]
+}

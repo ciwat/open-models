@@ -1,0 +1,15 @@
+{
+  "about": "Forty-two desks. One of them is still being used, never the near ones.",
+  "room": {"kind": "room", "level": 0.45},
+  "steps": {"kind": "carpet", "gain": 0.3},
+  "silence": [10, 25],
+  "emitters": [
+    {"name": "tubes", "sound": "buzz", "places": [[-21.0, 3.0, 17.8], [-21.0, 3.0, 4.6], [-14.0, 3.0, 17.8], [-14.0, 3.0, -15.2], [-7.0, 3.0, -2.0], [-7.0, 3.0, -15.2], [0.0, 3.0, 11.2], [0.0, 3.0, -2.0], [7.0, 3.0, 11.2], [14.0, 3.0, -8.6], [21.0, 3.0, 4.6], [21.0, 3.0, -8.6]], "freq": 100, "color": 0.35, "near": 0.8, "far": 9, "gain": 0.08, "room": 0.2},
+    {"name": "typing", "sound": ["type-1", "type-2", "type-3"], "around": [15, 24], "height": 0.8, "every": [0.09, 0.34], "when": "noise(t/3, 8) > 0.62 && still > 1", "far": 40, "gain": 0.16, "vary": 1.5, "room": 0.8, "walls": false},
+    {"name": "phone", "sound": "phone-far", "pos": [-21, 0.9, -10], "every": [80, 200], "first": [30, 60], "near": 2, "far": 44, "gain": 0.3, "muffle": 0.1, "alone": true},
+    {"name": "machine", "sound": "engine-loop", "pos": [24, 1, -18], "near": 1, "far": 17, "gain": 0.12, "pitch": 5, "muffle": 0.45, "breathe": [0.5, 25, 2, [30, 60]], "first": 0},
+    {"name": "screen", "sound": "static-loop", "item": 196, "near": 0.5, "far": 6, "gain": 0.14, "reach": 1.5},
+    {"name": "four-oclock", "sound": "felt", "every": [6, 17], "notes": [0, -2, null, 3, -5], "order": "random", "when": "hour >= 4 && hour < 5", "gain": 0.18, "room": 1.5},
+    {"name": "dead-tube", "sound": "neon", "pos": [7, 3.1, -2], "every": [15, 50], "near": 1, "far": 16, "gain": 0.18}
+  ]
+}

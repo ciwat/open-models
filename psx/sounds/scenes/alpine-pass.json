@@ -1,0 +1,13 @@
+{
+  "about": "Height, mostly. The wind takes over as you climb.",
+  "room": {"kind": "valley"},
+  "steps": {"kind": "grass", "gain": 0.2},
+  "emitters": [
+    {"name": "wind", "sound": "wind", "freq": "190 + 300*noise(t/9) + 3*y", "color": "0.25 + 0.4*smooth(10, 60, y)", "gain": "0.03 + (0.06 + 0.3*smooth(5, 50, y))*noise(t/12, 2)", "room": 0},
+    {"name": "herd", "sound": ["bell-small"], "around": [25, 50], "height": [-4, 2], "every": [3, 26], "far": 90, "gain": 0.1, "pitch": -9, "vary": 2.5, "room": 1.4, "walls": false},
+    {"name": "mill", "sound": "sail-loop", "item": 3, "offset": [0, 7, 0], "near": 5, "far": 60, "gain": 0.4, "room": 0.6, "reach": 6},
+    {"name": "flag", "sound": ["flap-1", "flap-2"], "item": 5, "offset": [0, 5, 0], "every": [1.5, 6], "near": 3, "far": 40, "gain": 0.3, "room": 0.6, "reach": 5},
+    {"name": "crow", "sound": ["crow-1", "crow-2"], "around": [30, 60], "height": [6, 14], "every": [25, 80], "far": 110, "gain": 0.3, "room": 1.8, "vary": 1.5, "walls": false},
+    {"name": "castle", "sound": "bell-church", "item": 0, "offset": [0, 10, 0], "every": [90, 200], "first": [30, 60], "near": 15, "far": 230, "gain": 0.6, "pitch": -4, "room": 1.8, "walls": false}
+  ]
+}

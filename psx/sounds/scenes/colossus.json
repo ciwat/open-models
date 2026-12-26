@@ -1,0 +1,11 @@
+{
+  "about": "Wind over things too big to have been left by accident. A fish goes by overhead.",
+  "room": {"kind": "valley", "level": 0.45},
+  "steps": {"kind": "sand", "gain": 0.26},
+  "emitters": [
+    {"name": "wind", "sound": "wind", "freq": "200 + 280*noise(t/10)", "color": 0.4, "gain": "0.26*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "fish", "sound": "flap-2", "on": "mover", "every": [1.1, 1.4], "near": 3, "far": 30, "gain": 0.24, "pitch": -4, "vary": 1.5, "room": 1},
+    {"name": "stone", "sound": "grind", "places": [[-6.5, 1, -2], [16, 1, -14], [-1.5, 1, -11]], "every": [40, 110], "first": [20, 50], "near": 4, "far": 60, "gain": 0.4, "pitch": -7, "room": 2, "walls": false},
+    {"name": "hollow", "sound": "tone", "pos": [5.4, 2, 1.5], "freq": "61.7 + 2*noise(t/5)", "color": 0.35, "near": 2, "far": 15, "gain": 0.3, "breathe": [6, 8, 9, [10, 30]], "room": 1.2, "walls": false}
+  ]
+}

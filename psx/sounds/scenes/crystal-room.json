@@ -1,0 +1,12 @@
+{
+  "about": "It hums when you come close, and holds its breath when you leave.",
+  "room": {"kind": "room", "level": 0.55},
+  "steps": {"kind": "wood", "gain": 0.2},
+  "silence": [10, 30],
+  "emitters": [
+    {"name": "crystal", "sound": "tone", "on": "mover", "freq": "220 + 110*smooth(4, 0.8, dist)", "color": "0.1 + 0.6*smooth(4, 0.8, dist)", "near": 0.8, "far": 7, "gain": 0.26, "room": 1.4},
+    {"name": "over-it", "sound": "drone-glass-loop", "on": "mover", "near": 0.8, "far": 8, "gain": 0.12, "room": 1.6},
+    {"name": "candle", "sound": "fire-loop", "item": 23, "offset": [0, 0.3, 0], "near": 0.5, "far": 4, "gain": 0.2, "pitch": 4, "reach": 1.5},
+    {"name": "door", "sound": "creak-1", "pos": [-2, 1.2, 4.4], "every": [60, 160], "near": 1, "far": 14, "gain": 0.16, "alone": true}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "about": "No air, so nothing out there makes a sound. This is all you.",
+  "room": {"kind": "none"},
+  "steps": {"kind": "carpet", "gain": 0.12},
+  "emitters": [
+    {"name": "air", "sound": "breath-loop", "gain": "0.13 + 0.1*smooth(2, 6, speed)", "pitch": 3, "room": 0},
+    {"name": "blood", "sound": "heart", "every": 0.95, "when": "still > 6", "gain": 0.16, "muffle": 0.3, "room": 0},
+    {"name": "houston", "sound": "quindar", "every": [35, 120], "first": [15, 30], "gain": 0.08, "muffle": 0.3, "room": 0},
+    {"name": "carrier", "sound": "static-loop", "gain": 0.05, "muffle": 0.25, "breathe": [0.3, [2, 6], 0.3, [25, 80]], "room": 0},
+    {"name": "suit", "sound": "tone", "freq": 118, "color": 0.4, "gain": 0.025, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]}
+  ]
+}

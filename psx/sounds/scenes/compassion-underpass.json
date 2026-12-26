@@ -1,0 +1,12 @@
+{
+  "about": "The motorway goes over. Under it, a bell if you wait.",
+  "room": {"kind": "cavern", "level": 0.5},
+  "steps": {"kind": "stone", "gain": 0.24},
+  "silence": [8, 20],
+  "emitters": [
+    {"name": "motorway", "sound": "motorway-loop", "pos": ["x", 9, "z"], "near": 8, "far": 30, "gain": 0.34, "muffle": 0.35, "room": 0.7, "walls": false},
+    {"name": "candles", "sound": "fire-loop", "item": 19, "offset": [0, 0.6, 1.5], "near": 0.8, "far": 7, "gain": 0.16, "pitch": 5, "room": 0.3},
+    {"name": "bowl", "sound": "bowl", "item": 19, "offset": [0, 1, 1], "when": "still > 8 && dist < 12", "again": [40, 90], "near": 2, "far": 26, "gain": 0.6, "room": 1.6, "alone": true},
+    {"name": "drip", "sound": ["drip-1", "drip-3"], "places": [[-8, 0.1, 5], [9, 0.1, -12], [-10, 0.1, -26]], "every": [6, 28], "near": 1, "far": 30, "gain": 0.4, "room": 2.4, "vary": 3}
+  ]
+}

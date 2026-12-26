@@ -1,0 +1,12 @@
+{
+  "about": "It is said clearly, twice, and in order. You just do not know it.",
+  "room": {"kind": "church", "level": 0.6},
+  "steps": {"kind": "stone", "gain": 0.2},
+  "emitters": [
+    {"name": "text", "sound": "felt", "pos": [0, 14, -30], "notes": [0, 1, 7, null, 6, null, 0, 1, 7, null, 3, null, null, null, null, -5, -4, 2, null, null, null, null, null, null], "order": "turns", "every": 0.55, "near": 10, "far": 80, "gain": 0.4, "pitch": -2, "room": 1.6, "walls": false},
+    {"name": "answer", "sound": "pluck", "pos": [2, 14, -30], "notes": [null, null, null, null, null, null, null, null, null, null, null, null, -12, null, -11, null, -5, null, null, null, null, null, null, null], "order": "turns", "every": 0.55, "near": 10, "far": 80, "gain": 0.3, "room": 1.6, "walls": false},
+    {"name": "slab", "sound": "drone-low-loop", "on": "mover", "near": 4, "far": 44, "gain": 0.4, "room": 0.8, "walls": false},
+    {"name": "glyphs", "sound": "tick", "around": [6, 18], "height": [3, 14], "every": [2, 10], "far": 44, "gain": 0.12, "vary": 7, "room": 2.4, "walls": false},
+    {"name": "lamp", "sound": "buzz", "item": 70, "offset": [0, 1.6, 0], "freq": 100, "color": 0.2, "near": 0.6, "far": 6, "gain": 0.06, "reach": 1.5}
+  ]
+}

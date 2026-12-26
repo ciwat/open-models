@@ -1,0 +1,13 @@
+{
+  "about": "Someone is still breathing down there.",
+  "room": {"kind": "hall", "level": 0.6},
+  "steps": {"kind": "stone", "gain": 0.2},
+  "emitters": [
+    {"name": "helmet", "sound": "breath-loop", "pos": [0, 1, -4.4], "near": 1.5, "far": 20, "gain": "0.5*(1 - 0.8*smooth(5, 2, dist))", "pitch": -3, "muffle": 0.25, "room": 1, "reach": 2},
+    {"name": "bubbles", "sound": ["bubble-1", "bubble-2"], "pos": [0, 2.4, -4.4], "every": [4, 7.5], "near": 1.5, "far": 24, "gain": 0.4, "pitch": -3, "vary": 3, "room": 1.4, "reach": 2},
+    {"name": "ceiling", "sound": "water-loop", "pos": ["x", 7.6, "z"], "near": 5, "far": 12, "gain": 0.14, "muffle": 0.3, "room": 1, "walls": false},
+    {"name": "knock", "sound": "knock", "pos": [0, 1, -4.4], "when": "dist < 2.4 && still > 5", "again": [50, 120], "near": 2, "far": 20, "gain": 0.5, "pitch": 7, "muffle": 0.2, "room": 1, "reach": 2},
+    {"name": "tubes", "sound": "buzz", "places": [[-10.9, 5.4, 11.0], [-10.9, 5.4, 3.6], [-10.9, 5.4, -3.8], [-10.9, 5.4, -11.2], [10.9, 5.4, 11.0], [10.9, 5.4, 3.6], [10.9, 5.4, -3.8], [10.9, 5.4, -11.2]], "freq": 100, "color": 0.35, "near": 0.8, "far": 9, "gain": 0.05, "room": 0.2},
+    {"name": "air-line", "sound": "creak-2", "pos": [10, 3.8, -9.4], "every": [20, 70], "near": 1, "far": 20, "gain": 0.16, "room": 1.4}
+  ]
+}

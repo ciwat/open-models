@@ -1,0 +1,13 @@
+{
+  "about": "His back is to the sea on purpose.",
+  "room": {"kind": "valley", "level": 0.5},
+  "steps": {"kind": "grass", "gain": 0.2},
+  "emitters": [
+    {"name": "sea", "sound": "sea-loop", "gain": "0.3*smooth(0.2, 0.6, noise(t/21, 6))", "room": 0},
+    {"name": "statue", "sound": "drone-choir-loop", "item": 1, "offset": [0, 8, 0], "near": 4, "far": 34, "gain": 0.3, "pitch": -12, "breathe": [8, 7, 10, [14, 40]], "reach": 8},
+    {"name": "gull", "sound": ["gull-1", "gull-2"], "around": [25, 60], "height": [10, 20], "every": [18, 60], "far": 110, "gain": 0.22, "room": 1.4, "vary": 2, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "180 + 240*noise(t/10)", "color": 0.4, "gain": "0.234*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "departures", "sound": "chime", "pos": [0, 8, -8], "every": [90, 220], "first": [35, 70], "near": 6, "far": 60, "gain": 0.24, "pitch": -4, "muffle": 0.2, "room": 1, "reach": 8},
+    {"name": "straps", "sound": "creak-1", "places": [[-5.8, 3.0, 12.0], [6.3, 3.0, 6.0], [-9.0, 3.0, -6.0], [8.6, 4.0, 24.0]], "every": [20, 70], "near": 1.5, "far": 18, "gain": 0.18, "vary": 2, "reach": 2}
+  ]
+}

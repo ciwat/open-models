@@ -3,7 +3,7 @@
   "room": {"kind": "valley"},
   "steps": {"kind": "snow", "gain": 0.34},
   "emitters": [
-    {"name": "wind", "sound": "wind", "freq": "230 + 260*noise(t/9)", "color": 0.35, "gain": "0.05 + 0.22*noise(t/13, 2)*smooth(8, 45, y)", "room": 0},
+    {"name": "wind", "sound": "wind", "freq": "230 + 260*noise(t/9)", "color": 0.35, "gain": "(0.1 + 0.2*smooth(8, 45, y))*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
     {"name": "church", "sound": "bell-church", "item": 0, "offset": [0, 13, 0], "every": [60, 140], "first": [9, 20], "near": 12, "far": 230, "gain": 0.8, "room": 1.5, "walls": false},
     {"name": "church-again", "sound": "bell-church", "item": 0, "offset": [0, 13, 0], "after": "church", "delay": 2.7, "near": 12, "far": 230, "gain": 0.62, "room": 1.5, "walls": false},
     {"name": "tavern", "sound": "tavern-loop", "item": 2, "offset": [0, 1.6, 0], "near": 3, "far": 30, "gain": 0.42, "muffle": "0.45*smooth(4, 14, dist)", "room": 0.5, "reach": 5},

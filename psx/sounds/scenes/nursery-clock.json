@@ -1,0 +1,11 @@
+{
+  "about": "The clock grows faster than you do.",
+  "room": {"kind": "hall", "level": 0.6},
+  "steps": {"kind": "wood", "gain": 0.2},
+  "emitters": [
+    {"name": "clock", "sound": ["tick", "tock"], "pos": [8.4, 8, -78.6], "order": "turns", "every": 1, "gain": "0.12 + 0.8*smooth(3, -70, z)", "pitch": "-4 - 16*smooth(0, -70, z)", "near": 40, "far": 130, "room": 1.3, "walls": false},
+    {"name": "music", "sound": "music-box", "pos": [2.1, 0.6, 0.3], "notes": [0, null, 4, null, 7, null, 4, null, 5, null, null, null, null, null, null, null], "order": "turns", "every": [0.5, 0.55], "pitch": "-3 - 9*smooth(0, -40, z)", "near": 2, "far": 26, "gain": 0.24, "room": 1.4},
+    {"name": "cradle", "sound": "creak-2", "places": [[-1.9, 0.6, 0.9], [5.2, 0.6, -22.4], [-9.6, 0.6, -73.6]], "every": [1.9, 2.1], "pitch": "-10*smooth(0, -60, z)", "near": 2, "far": 20, "gain": 0.18, "vary": 0.5, "reach": 3, "room": 1},
+    {"name": "dark", "sound": "drone-low-loop", "gain": "0.4*smooth(-20, -80, z)", "room": 0}
+  ]
+}

@@ -104,8 +104,7 @@ web page of the last work). Scenes built before this was added need building onc
 Scenes can have sound: drones that come and go, bells, drips, a clock that stops while you watch it, footsteps. Everything is placed
 round the camera, dulled by walls, bent by movement and given the echo of its room. Long silences are part of it. **M** mutes.
 
-Eight scenes have it so far: `dungeon` and `city` straight away, and `one-bell`, `waiting-room`, `slow-orrery`, `dance-without-music`,
-`winter-village` and `overworld` once you have built them and run
+Every scene has it. The nine demos play straight away; for the rest, once you have built them, run
 
 ```
 python tools/build_sound.py
@@ -114,6 +113,8 @@ python tools/build_sound.py
 A scene's sounds are a short text file in `sounds/scenes/`, where loudness, pitch, position and timing can follow the moving object, the
 time you have spent there, how still you stand or which way you look. Your own patches can start sounds and be started by them.
 [docs/sound.md](docs/sound.md) has all of it.
+
+Texture scramble reaches the sound too: the same share of the scene's sound memory is read from the wrong place, on the same `step` and `tempo`.
 
 ## Walk around
 

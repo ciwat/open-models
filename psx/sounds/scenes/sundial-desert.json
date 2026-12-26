@@ -1,0 +1,12 @@
+{
+  "about": "The small sun is the loudest thing for miles.",
+  "room": {"kind": "valley", "level": 0.4},
+  "steps": {"kind": "sand", "gain": 0.24},
+  "emitters": [
+    {"name": "sun", "sound": "tone", "on": "mover", "freq": 174.6, "color": 0.55, "near": 4, "far": 46, "gain": 0.3, "doppler": 5, "room": 1, "walls": false},
+    {"name": "sun-heat", "sound": "cricket-loop", "on": "mover", "near": 4, "far": 40, "gain": 0.1, "pitch": 5, "room": 0.4, "walls": false},
+    {"name": "hour", "sound": "bell-great", "pos": [0, 2, 0], "when": "abs(mx) < 1.2 && mz < 0", "again": 20, "near": 12, "far": 140, "gain": 0.7, "pitch": 2, "room": 2, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "210 + 260*noise(t/10)", "color": 0.45, "gain": "0.169*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "ring", "sound": "drone-low-loop", "pos": [0, 5, -12], "near": 4, "far": 26, "gain": 0.4, "pitch": 5, "breathe": [8, 6, 9, [12, 34]]}
+  ]
+}

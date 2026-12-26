@@ -1,0 +1,14 @@
+{
+  "about": "The road goes on underneath. So does the church.",
+  "room": {"kind": "valley", "level": 0.45},
+  "steps": {"kind": "road", "gain": 0.22},
+  "emitters": [
+    {"name": "bell", "sound": "bell-church", "item": 68, "offset": [0, 8, 0], "every": [50, 120], "first": [15, 35], "near": 20, "far": 170, "gain": 0.55, "pitch": -7, "muffle": 0.5, "room": 2, "walls": false},
+    {"name": "water", "sound": "water-loop", "gain": "0.28*smooth(8, 0, y)", "room": 0},
+    {"name": "sea", "sound": "sea-loop", "gain": "0.12*smooth(0.2, 0.6, noise(t/21, 6))", "room": 0},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.05*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3},
+    {"name": "lamps", "sound": "buzz", "places": [[-5.4, 9.5, 118.0], [5.4, 9.7, 105.0], [-5.4, 9.7, 92.0], [5.4, 9.9, 79.0], [-5.4, 10.3, 66.0], [5.4, 10.4, 53.0], [-5.4, 8.4, 40.0], [5.4, 5.5, 27.0], [-5.4, 3.3, 14.0], [5.4, 1.7, 1.0], [-5.4, 0.4, -12.0], [5.4, -0.1, -25.0], [-5.4, -0.3, -38.0], [5.4, -0.3, -51.0], [-5.4, -0.3, -64.0], [5.4, -0.3, -77.0], [-5.4, -0.3, -90.0], [5.4, -0.3, -103.0], [-5.4, -0.3, -116.0]], "freq": 100, "color": 0.4, "near": 1, "far": 9, "gain": 0.08},
+    {"name": "wagon", "sound": "creak-1", "item": 0, "offset": [0, 2, 0], "every": [12, 45], "near": 2, "far": 26, "gain": 0.24, "pitch": -4, "reach": 5},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.13*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

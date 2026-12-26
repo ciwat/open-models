@@ -1,0 +1,13 @@
+{
+  "about": "Frogs hold the place now.",
+  "room": {"kind": "valley", "level": 0.4},
+  "steps": {"kind": "water", "gain": 0.2},
+  "emitters": [
+    {"name": "frogs", "sound": "frog", "around": [9, 30], "height": [0, 0.5], "every": [0.8, 7], "far": 50, "gain": 0.2, "vary": 4, "room": 0.9, "walls": false},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.05*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3},
+    {"name": "owl", "sound": "owl", "around": [30, 55], "height": [4, 9], "every": [40, 120], "far": 110, "gain": 0.26, "room": 2, "vary": 0.6, "walls": false},
+    {"name": "water", "sound": "water-loop", "gain": "0.12*smooth(3, 0, y)", "room": 0},
+    {"name": "heart-of-it", "sound": "drone-glass-loop", "item": 20, "offset": [0, 2, 0], "near": 3, "far": 32, "gain": 0.26, "pitch": -5, "breathe": [8, 8, 10, [12, 40]], "reach": 5, "room": 1.2},
+    {"name": "last-pillar", "sound": "pluck", "pos": [0, 2, -34], "notes": [0, null, 3, 7, null, null, 5, null, null, null, null, null], "order": "turns", "every": [1.2, 1.6], "near": 4, "far": 30, "gain": 0.2, "pitch": -2, "room": 1.8, "walls": false}
+  ]
+}

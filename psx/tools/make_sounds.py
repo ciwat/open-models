@@ -163,6 +163,144 @@ def dog_far(r):
     for at in (0, .38, 1.02): t = T(.17); f = 430 + 240*np.sin(np.pi*t/.17); p = 2*np.pi*np.cumsum(f)/RATE; k = int(at*RATE); x[k:k + len(t)] += np.tanh(1.5*(np.sin(p) + .6*np.sin(2*p) + .4*np.sin(3*p)))*np.sin(np.pi*t/.17)
     return low(x, 1100)
 
+# ---- weather, water and places ----
+@sound
+def rain_loop(r):
+    n = 8*RATE; x = .3*shaped(r, n, hump(3200, 1.2)) + .15*shaped(r, n, hump(500, 1))
+    for _ in range(420): k = r.integers(n); t = T(.012); x[(k + np.arange(len(t))) % n] += r.uniform(.03, .3)*np.sin(2*np.pi*r.uniform(900, 3400)*t)*np.exp(-t*420)
+    return x
+@sound
+def sea_loop(r):
+    n = 15*RATE; swell = sum(a*(bump(r, n, p, .07) + .8*bump(r, n, p + .1, .12)) for p, a in ((.12, 1), (.45, .75), (.78, .9)))
+    return .16*shaped(r, n, hump(240, 1.2)) + shaped(r, n, hump(700, 1.3))*swell + .5*shaped(r, n, hump(2600, .8))*swell**2
+@sound
+def cricket_loop(r):
+    n = 6*RATE; t = np.arange(n)/RATE; x = 0
+    for f, rate, at in ((4300, 2, 0), (4650, 3, .3), (3950, 1.5, .6)): x = x + np.sin(2*np.pi*cycles(n, f)*t)*np.clip(np.sin(2*np.pi*31*t), 0, 1)*((t*rate + at) % 1 < .34)
+    return x + .05*shaped(r, n, hump(3000, 1))
+@sound
+def motorway_loop(r):
+    n = 12*RATE; x = .3*shaped(r, n, hump(150, 1))
+    for _ in range(5): x = x + shaped(r, n, hump(r.uniform(260, 620), .8))*bump(r, n, r.random(), r.uniform(.04, .09))*r.uniform(.3, .8)
+    return x
+@sound
+def static_loop(r):
+    n = 7*RATE; t = np.arange(n)/RATE; x = .5*shaped(r, n, hump(2600, 1.1))*(.7 + .3*np.sin(2*np.pi*3*t/7)); w = np.sin(2*np.pi*(cycles(n, 1240)*t + 3*np.sin(2*np.pi*2*t/7)))
+    return x + .12*w*bump(r, n, .3, .08) + .2*np.sin(2*np.pi*cycles(n, 60)*t)
+@sound
+def thunder(r): t = T(6); return fade(low(r.normal(size=len(t)), 130, 1)*(np.exp(-t*.9) + .7*np.exp(-((t - 1.6)/.5)**2) + .4*np.exp(-((t - 3.1)/.7)**2))*np.minimum(1, t/.05), .02, 1)
+@sound
+def splash(r): t = T(1.2); x = shaped(r, len(t), hump(1100, 1.2))*np.exp(-t*7)*np.minimum(1, t/.01); put(x, .12, .5*drip(r, 520)); put(x, .31, .3*drip(r, 760)); return fade(x, .001, .2)
+def bubble(r, f):
+    x = np.zeros(int(1.1*RATE))
+    for _ in range(9): t = T(.09); g = f*r.uniform(.7, 1.5); put(x, r.uniform(0, .95), r.uniform(.3, 1)*np.sin(2*np.pi*(g*t + g*3*t*t))*np.exp(-t*40)*np.minimum(1, t/.005))
+    return x
+S['bubble-1'] = lambda r: bubble(r, 420); S['bubble-2'] = lambda r: bubble(r, 640)
+@sound
+def train_far(r):
+    t = T(9); e = np.sin(np.pi*t/9)**2; x = low(shaped(r, len(t), hump(120, 1)), 500)*e; horn = sum(np.sin(2*np.pi*f*t + f) + .4*np.sin(4*np.pi*f*t) for f in (311, 370, 466))*np.exp(-((t - 3.2)/.75)**4)*.1
+    for k in range(26): put(x, 1 + k*.27 + (k % 2)*.09, .25*e[int((1 + k*.27)*RATE)]*low(r.normal(size=700), 500)*np.exp(-np.arange(700)/160))
+    return fade(low(x + horn, 1500), .3, .8)
+
+# ---- the living ----
+@sound
+def heart(r): x = np.zeros(int(.7*RATE)); t = T(.22); put(x, 0, np.sin(2*np.pi*(62*t - 40*t*t))*np.exp(-t*24)*np.minimum(1, t/.006)); put(x, .27, .7*np.sin(2*np.pi*(78*t - 50*t*t))*np.exp(-t*30)*np.minimum(1, t/.006)); return x
+@sound
+def breath_loop(r):
+    n = 8*RATE; return shaped(r, n, hump(900, .6))*bump(r, n, .22, .085) + 1.1*shaped(r, n, hump(480, .6))*bump(r, n, .58, .11) + .04*shaped(r, n, hump(200, 1))
+def caw(r, f, m):
+    x = np.zeros(int(1.5*RATE))
+    for k in range(m): t = T(.27); g = f*(1 + .12*np.sin(np.pi*t/.27)); p = 2*np.pi*np.cumsum(g)/RATE; y = sum(np.sin(h*p)*np.exp(-((h*f - 1500)/700)**2) for h in range(1, 9))*(1 + .6*np.sign(np.sin(2*np.pi*72*t))); put(x, .42*k, low(y, 3500)*np.sin(np.pi*t/.27)**.6)
+    return x
+S['crow-1'] = lambda r: caw(r, 520, 3); S['crow-2'] = lambda r: caw(r, 470, 2)
+def cry(r, f, m):
+    x = np.zeros(int(1.9*RATE))
+    for k in range(m): t = T(.42); g = f*(1.25 - .5*(t/.42)**.7 + .25*np.exp(-t*30)); p = 2*np.pi*np.cumsum(g)/RATE; put(x, .47*k, (np.sin(p) + .5*np.sin(2*p) + .25*np.sin(3*p))*np.sin(np.pi*(t/.42)**.6)**.8*(1 - .16*k))
+    return x
+S['gull-1'] = lambda r: cry(r, 1250, 3); S['gull-2'] = lambda r: cry(r, 1420, 2)
+@sound
+def owl(r):
+    x = np.zeros(int(2.4*RATE))
+    for at, d in ((0, .35), (.75, .16), (1.0, .16), (1.3, .7)): t = T(d); put(x, at, np.sin(2*np.pi*(392*t - 26*t*t/d) + .3*np.sin(2*np.pi*13*t))*np.sin(np.pi*t/d)**.6)
+    return x
+@sound
+def frog(r):
+    x = np.zeros(int(.9*RATE))
+    for k in range(9): t = T(.045); put(x, .06*k, (np.sin(2*np.pi*610*t) + .6*np.sin(2*np.pi*1240*t))*np.exp(-t*80)*(1 - .05*k))
+    return x
+@sound
+def whale(r):
+    t = T(6.5); f = 170 + 120*np.sin(np.pi*(t/6.5)**.6)**2 + 40*np.sin(2*np.pi*.55*t) + 5*np.sin(2*np.pi*5.5*t); p = 2*np.pi*np.cumsum(f)/RATE; return fade((np.sin(p) + .35*np.sin(2*p) + .12*np.sin(3*p))*np.sin(np.pi*t/6.5)**1.3, .2, .8)
+
+# ---- instruments, machines, objects ----
+@sound
+def felt(r): t = T(4.2); return fade(low(modes(t, 261.6, ((1, 1, 3.6), (2.002, .42, 2.4), (3.008, .22, 1.6), (4.02, .1, 1), (5.05, .05, .6)), .006) + .25*low(r.normal(size=len(t)), 500)*np.exp(-t*55), 2200), .002, .6)
+@sound
+def pluck(r): t = T(3.4); return fade(sum(np.sin(2*np.pi*110*h*t*(1 + .0002*h*h))*np.exp(-t*(1 + .75*h))/h**.9*np.sin(h*.6) for h in range(1, 22)), .001, .4)
+@sound
+def organ_loop(r): return pad(r, 10, ((130.8, .9), (261.6, .6), (392.4, .3), (523.3, .28), (784.9, .1)), .28, .08, .0015)
+@sound
+def beep(r): t = T(.16); return fade(np.sin(2*np.pi*988*t) + .15*np.sin(4*np.pi*988*t), .004, .012)
+@sound
+def quindar(r): x = np.zeros(int(1.5*RATE)); t = T(.25); put(x, 0, fade(np.sin(2*np.pi*2525*t), .003, .01)); n = T(.9); put(x, .27, .16*shaped(r, len(n), hump(1700, .5))*(np.sin(2*np.pi*3.1*n) > -.4)); u = T(.25); put(x, 1.2, fade(np.sin(2*np.pi*2475*u), .003, .01)); return x
+@sound
+def morse(r):                                                                     # C Q D: the old call for help
+    x = np.zeros(int(3.4*RATE)); at = 0; u = .075
+    for c in '-.-. --.- -..':
+        d = {'-': 3*u, '.': u}.get(c, 0)
+        if d: put(x, at, fade(np.sin(2*np.pi*640*T(d)), .004, .006)); at += d + u
+        else: at += 2*u
+    return x + .012*r.normal(size=len(x))
+@sound
+def geiger(r):
+    x = np.zeros(int(1.6*RATE))
+    for at in np.cumsum(r.exponential(.09, 17)): t = T(.006); put(x, min(at, 1.55), r.uniform(.5, 1)*np.sin(2*np.pi*2700*t)*np.exp(-t*900))
+    return x
+@sound
+def sewing_loop(r):
+    n = 3*RATE; x = np.zeros(n)
+    for k in range(27): t = T(.06); q = int((k + .05*(k % 2))*n/27); y = modes(t, 420, ((1, 1, .03), (2.6, .7, .02), (5.7, .4, .012))) + .4*r.normal(size=len(t))*np.exp(-t*260); x[(q + np.arange(len(t))) % n] += y*(1 if k % 2 else .6)
+    return x + .06*shaped(r, n, hump(240, .8))
+def key(r, f): t = T(.16); return modes(t, f, ((1, 1, .035), (1.83, .7, .025), (3.4, .4, .012), (.2, .7, .07))) + .5*r.normal(size=len(t))*np.exp(-t*320)
+for i, f in enumerate((1150, 1290, 1010)): S['type-%d' % (i + 1)] = lambda r, f=f: key(r, f)
+@sound
+def type_bell(r): t = T(1.5); return fade(modes(t, 2350, ((1, 1, 1.4), (2.76, .4, .6), (5.4, .2, .25))), .001, .3)
+@sound
+def wheel_loop(r):
+    n = 4*RATE; x = .3*shaped(r, n, hump(300, .8))*(.7 + .3*bump(r, n, .5, .2))
+    for k in range(4): t = T(.12); q = int(k*n/4); x[(q + np.arange(len(t))) % n] += .5*modes(t, 230, ((1, 1, .08), (2.4, .5, .05)))
+    c = creak(r, .5, 330); q = int(.62*n); x[(q + np.arange(len(c))) % n] += .25*c; return x
+def groan(r, s, f):
+    t = T(s); g = f*(1 + .3*np.sin(np.pi*t/s) + .5*low(r.normal(size=len(t)), 2.5)*20); p = 2*np.pi*np.cumsum(g)/RATE; e = np.sin(np.pi*t/s)**.8*(.6 + .4*np.sin(2*np.pi*low(r.normal(size=len(t)), 3)*40))
+    return fade(np.tanh(sum(a*np.sin(k*p + k) for k, a in ((1, 1), (2.31, .7), (3.87, .5), (6.2, .25))))*e, .1, .4)
+S['groan-1'] = lambda r: groan(r, 4.6, 61); S['groan-2'] = lambda r: groan(r, 3.4, 97)
+@sound
+def grind(r): t = T(3); g = np.repeat(r.random(len(t)//160 + 1)**2, 160)[:len(t)]; return fade(low(shaped(r, len(t), hump(210, 1))*(.5 + g), 1400)*np.sin(np.pi*t/3)**.5, .1, .4)
+def clink(r, f): t = T(.9); return fade(modes(t, f, ((1, 1, .7), (2.32, .6, .4), (4.25, .35, .2), (6.6, .15, .1))) + .1*r.normal(size=len(t))*np.exp(-t*900), .0005, .2)
+S['clink-1'] = lambda r: clink(r, 1870); S['clink-2'] = lambda r: clink(r, 2260)
+@sound
+def coin(r):                                                                      # spins, and settles
+    x = np.zeros(int(2.4*RATE)); at = 0; d = .16
+    while at < 2 and d > .012: put(x, at, (.35 + .65*d/.16)*modes(T(.35), 3300, ((1, 1, .3), (1.52, .6, .22), (2.41, .4, .12)))); at += d; d *= .86
+    return fade(x, .001, .1)
+def flap(r, s): t = T(s); return fade(sum(a*shaped(r, len(t), hump(c, 1))*np.exp(-((t - at)/w)**2) for at, w, a, c in ((.1*s, .035, 1, 700), (.34*s, .05, .7, 480), (.62*s, .06, .5, 600))), .01, .05)
+S['flap-1'] = lambda r: flap(r, .9); S['flap-2'] = lambda r: flap(r, 1.3)
+@sound
+def phone_far(r):
+    t = T(4); on = ((t % 2) < .85)*1.; return fade(low((np.sin(2*np.pi*1420*t) + .7*np.sin(2*np.pi*1810*t))*(np.sin(2*np.pi*20*t) > 0)*low(on, 40), 1700), .01, .2)
+@sound
+def steam(r): t = T(2.6); return fade(shaped(r, len(t), hump(3400, .9))*np.minimum(1, t/.08)*np.exp(-t*1.4), .01, .4)
+@sound
+def ball(r):                                                                      # someone left a ball bouncing, somewhere in the building
+    x = np.zeros(int(3*RATE)); at = 0; d = .62; a = 1
+    while d > .07 and at < 2.6: put(x, at, a*(modes(T(.25), 105, ((1, 1, .14), (2.2, .5, .08), (4.8, .3, .04))))); at += d; d *= .8; a *= .82
+    return x
+@sound
+def fold(r):                                                                      # a small machine deciding
+    x = np.zeros(int(1.3*RATE))
+    for k in range(8): put(x, k*.13 + r.uniform(0, .03), .8*fade(np.sin(2*np.pi*r.choice((523, 587, 698, 784, 880, 1047))*T(.07)), .004, .03))
+    return x
+
 # ---- footsteps: heel, then toe ----
 def step(r, kind):
     t = T(.34); n = r.normal(size=len(t)); x = np.zeros(len(t))
@@ -171,12 +309,15 @@ def step(r, kind):
         x[k:] += {'stone': lambda: low(w, 2600)*np.exp(-u*85) + .5*a*modes(u, r.uniform(150, 185), ((1, 1, .05), (3.1, .4, .02))),
                   'wood': lambda: .4*low(w, 1500)*np.exp(-u*80) + a*modes(u, r.uniform(118, 140), ((1, 1, .13), (2.3, .6, .08), (4.1, .3, .04))),
                   'carpet': lambda: 1.4*low(w, 420)*np.exp(-u*45),
-                  'snow': lambda: 0*u, 'grass': lambda: 0*u, 'road': lambda: 1.1*low(w, 1700)*np.exp(-u*95) + .25*low(w, 5000)*np.exp(-u*200)}[kind]()
+                  'metal': lambda: .35*low(w, 3000)*np.exp(-u*120) + a*modes(u, r.uniform(310, 350), ((1, 1, .2), (1.61, .7, .15), (2.93, .5, .09), (5.1, .25, .05))),
+                  'water': lambda: .8*low(w, 1300)*np.exp(-u*24)*np.minimum(1, u/.02) + .3*a*drip(r, r.uniform(420, 700), .34)[:len(u)],
+                  'snow': lambda: 0*u, 'grass': lambda: 0*u, 'sand': lambda: 0*u, 'road': lambda: 1.1*low(w, 1700)*np.exp(-u*95) + .25*low(w, 5000)*np.exp(-u*200)}[kind]()
+    if kind == 'sand': x = np.sin(np.pi*np.minimum(t/.26, 1))**1.2*(shaped(r, len(t), hump(1900, .9)) + .5*shaped(r, len(t), hump(260, .7)))
     if kind in ('snow', 'grass'):
         e = np.sin(np.pi*np.minimum(t/.3, 1))**1.5; g = np.repeat(r.random(len(t)//90 + 1)**(3 if kind == 'snow' else 1.5), 90)[:len(t)]
         x = e*g*(shaped(r, len(t), hump(1500 if kind == 'snow' else 3000, .8)) + (.6*shaped(r, len(t), hump(300, .8)) if kind == 'snow' else 0))
     return fade(x, .0008, .05)
-STEPS = ('stone', 'wood', 'carpet', 'snow', 'grass', 'road')
+STEPS = ('stone', 'wood', 'carpet', 'snow', 'grass', 'road', 'metal', 'water', 'sand')
 for k in STEPS:
     for i in range(4): S['step-%s-%d' % (k, i + 1)] = lambda r, k=k: step(r, k)
 

@@ -1,0 +1,13 @@
+{
+  "about": "He asked the ground to remember. If you wait, it does.",
+  "room": {"kind": "valley", "level": 0.6},
+  "steps": {"kind": "water", "gain": 0.18},
+  "emitters": [
+    {"name": "earth", "sound": "thunder", "pos": [0, 0, -112], "when": "still > 14", "again": [60, 150], "near": 60, "far": 300, "gain": 0.9, "pitch": -7, "room": 2.4, "walls": false},
+    {"name": "bowl", "sound": "bowl", "item": 30, "offset": [0, 20, 20], "every": [50, 120], "first": [15, 35], "near": 60, "far": 230, "gain": 0.5, "pitch": -5, "room": 2, "walls": false},
+    {"name": "water", "sound": "water-loop", "gain": 0.06, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]},
+    {"name": "frogs", "sound": "frog", "around": [12, 40], "height": 0, "every": [4, 24], "far": 60, "gain": 0.12, "vary": 3, "room": 1, "walls": false},
+    {"name": "stop", "sound": "buzz", "item": 41, "offset": [0, 4.6, 0], "freq": 100, "color": 0.3, "near": 1, "far": 9, "gain": 0.07, "reach": 2},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.091*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

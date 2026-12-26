@@ -1,0 +1,12 @@
+{
+  "about": "One surface, one long echo.",
+  "room": {"kind": "cavern", "level": 0.75},
+  "steps": {"kind": "stone", "gain": 0.18},
+  "emitters": [
+    {"name": "water", "sound": "water-loop", "pos": ["x", -1, "z"], "near": 1, "far": 8, "gain": 0.16, "muffle": 0.25, "room": 0.8, "walls": false},
+    {"name": "drips", "sound": ["drip-1", "drip-2", "drip-3"], "around": [4, 14], "height": [1, 8], "every": [2, 11], "far": 36, "gain": 0.34, "vary": 4, "room": 2.4, "walls": false},
+    {"name": "steam", "sound": "steam", "around": [5, 12], "height": [0, 3], "every": [25, 70], "far": 30, "gain": 0.14, "pitch": -5, "room": 1.6, "walls": false},
+    {"name": "pipes", "sound": "groan-2", "around": [12, 20], "height": [4, 9], "every": [45, 120], "far": 50, "gain": 0.22, "pitch": 3, "muffle": 0.4, "room": 2.4, "walls": false},
+    {"name": "bather", "sound": "splash", "around": [12, 20], "height": 0, "every": [60, 160], "first": [30, 60], "far": 50, "gain": 0.35, "room": 2.4, "walls": false}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "about": "The camp is asleep. The emperor is writing.",
+  "room": {"kind": "valley", "level": 0.35},
+  "steps": {"kind": "snow", "gain": 0.32},
+  "emitters": [
+    {"name": "torches", "sound": "fire-loop", "places": [[-9.0, 3.7, 9.0], [10.0, 3.6, 7.0], [4.0, 4.3, 17.0]], "near": 1, "far": 12, "gain": 0.45, "room": 0.3, "reach": 1.5},
+    {"name": "canvas", "sound": ["flap-1", "flap-2"], "places": [[-14.6, 4.2, -27.2], [-22.9, 3.6, -16.7], [-31.9, 3.1, -5.8], [-25.8, 3.6, 7.2], [-25.5, 3.6, 22.4], [-9.9, 4.0, 23.5], [11.8, 3.6, 21.6], [29.1, 4.4, 20.8], [23.7, 3.1, 4.1], [34.6, 3.2, -9.9], [17.9, 3.0, -16.0], [13.7, 3.8, -33.1]], "every": [3, 13], "near": 3, "far": 34, "gain": 0.26, "pitch": -4, "vary": 2, "room": 0.6, "reach": 4},
+    {"name": "pen", "sound": "tick", "pos": [-2.4, 2, -6], "every": [0.18, 0.6], "when": "noise(t/5, 2) > 0.45 && still > 1", "near": 1, "far": 9, "gain": 0.07, "pitch": 7, "vary": 3},
+    {"name": "cough", "sound": "sigh", "item": 15, "offset": [0, 1.7, 0], "every": [30, 90], "near": 1.5, "far": 16, "gain": 0.26, "pitch": -4, "reach": 3},
+    {"name": "wind", "sound": "wind", "freq": "170 + 230*noise(t/10)", "color": 0.4, "gain": "0.169*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "owl", "sound": "owl", "around": [30, 55], "height": [4, 9], "every": [40, 120], "far": 110, "gain": 0.26, "room": 2, "vary": 0.6, "pitch": -2, "walls": false}
+  ]
+}

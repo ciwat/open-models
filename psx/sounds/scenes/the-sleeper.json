@@ -1,0 +1,13 @@
+{
+  "about": "It is asleep. The house has learned to live with that.",
+  "room": {"kind": "valley", "level": 0.5},
+  "steps": {"kind": "grass", "gain": 0.2},
+  "emitters": [
+    {"name": "sleeper", "sound": "breath-loop", "item": 0, "offset": [0, 16, 6], "near": 16, "far": 130, "gain": 0.8, "pitch": -19, "room": 0.8, "walls": false},
+    {"name": "ground", "sound": "drone-low-loop", "pos": [0, 0, 0], "near": 20, "far": 70, "gain": 0.35, "pitch": -7, "walls": false},
+    {"name": "house", "sound": "felt", "item": 1, "offset": [0, 2, 0], "every": [2.4, 8], "notes": [0, 4, 7, 9, null, 2], "order": "random", "near": 4, "far": 30, "gain": 0.3, "muffle": "0.4*smooth(5, 12, dist)", "reach": 5},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.06*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3},
+    {"name": "lamp", "sound": "buzz", "item": 2, "offset": [0, 4.2, 0], "freq": 100, "color": 0.3, "near": 1, "far": 9, "gain": 0.07, "reach": 2},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.104*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

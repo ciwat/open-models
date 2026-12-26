@@ -8,7 +8,7 @@
 // out: 0 material  1 sky  2 jit.gl.camera  3 world matrix  4 mover matrix  5 mover mesh  6 texture  7 sky mesh  8 psx.walk.js  9 scene menu
 //      10 kept scene: hubgeo, hubtex, hubon, mainon + a message
 //      11 psx.works.js: scene <name>, and the view every frame
-//      12 psx.sound.js: the same, and the time
+//      12 psx.sound.js: the same, the time, and the texture scramble
 autowatch = 1;
 outlets = 13;
 
@@ -240,7 +240,10 @@ function custom(s) {                    // scene file -> an entry like those in 
 var current = "dungeon", clock = 0, last = 0, rate = 1, overrides = {};
 var quad = new JitterMatrix(3, "float32", 6);
 
-function send(o, name, v) { outlet.apply(this, [o, "param", name].concat(v)); }
+function send(o, name, v) {
+    outlet.apply(this, [o, "param", name].concat(v));
+    if (o == 0 && name.indexOf("scramble") == 0) outlet(12, [name].concat(v));       // the sound comes apart with the picture
+}
 function params() {
     var s = SCENES[current], k;
     var plain = { snap: [320, 180], bits: [5], dither: [1], silhouette: [0], scramble: [0], scramble_cells: [16], scramble_shift: [0, 0] };

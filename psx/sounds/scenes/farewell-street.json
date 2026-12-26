@@ -1,0 +1,14 @@
+{
+  "about": "After closing. The traffic light keeps its habit.",
+  "room": {"kind": "valley", "level": 0.5},
+  "steps": {"kind": "road", "gain": 0.24},
+  "silence": [5, 20],
+  "emitters": [
+    {"name": "crossing", "sound": "beep", "item": 196, "offset": [0, 3.4, 0], "every": 1.1, "near": 3, "far": 46, "gain": 0.1, "pitch": -12, "reach": 3, "room": 1.2},
+    {"name": "shutters", "sound": ["creak-1", "creak-2"], "places": [[-7.4, 2.5, 20], [7.4, 2.5, 8], [-7.4, 2.5, -10], [7.4, 2.5, -28]], "every": [18, 60], "near": 2, "far": 34, "gain": 0.24, "vary": 3, "room": 1.4},
+    {"name": "train", "sound": "train-far", "around": [70, 90], "every": [90, 200], "first": [25, 60], "far": 170, "gain": 0.6, "room": 2, "alone": true, "walls": false},
+    {"name": "piano", "sound": "felt", "pos": [-8.5, 3, -34], "every": [4, 13], "notes": [0, 3, null, 7, 2, null, null, -5], "order": "random", "near": 5, "far": 44, "gain": 0.3, "muffle": 0.3, "room": 1.8, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.117*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "tubes", "sound": "buzz", "places": [[-4.4, 4.8, 20.0], [4.4, 4.8, 2.0], [-4.4, 4.8, -16.0], [4.4, 4.8, -34.0], [-4.4, 4.8, -52.0]], "freq": 100, "color": 0.35, "near": 0.8, "far": 8, "gain": 0.06, "room": 0.2}
+  ]
+}

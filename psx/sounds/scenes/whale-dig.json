@@ -1,0 +1,13 @@
+{
+  "about": "They are taking it out with brushes. At night it gives directions.",
+  "room": {"kind": "valley", "level": 0.6},
+  "steps": {"kind": "sand", "gain": 0.26},
+  "emitters": [
+    {"name": "whale", "sound": "whale", "item": 0, "offset": [0, 3, 0], "when": "still > 8 || t > 40", "again": [45, 110], "near": 8, "far": 110, "gain": 0.5, "pitch": -7, "muffle": 0.25, "room": 2.4, "walls": false},
+    {"name": "brush", "sound": "flap-1", "around": [5, 12], "height": 0, "every": [0.7, 1.6], "when": "noise(t/6, 3) > 0.6", "far": 24, "gain": 0.12, "pitch": 10, "vary": 2},
+    {"name": "generator", "sound": "engine-loop", "pos": [17, 1, 3], "near": 1.5, "far": 26, "gain": 0.2, "pitch": -3, "muffle": 0.3},
+    {"name": "wind", "sound": "wind", "freq": "190 + 260*noise(t/10)", "color": 0.4, "gain": "0.195*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "trowel", "sound": "clink-1", "around": [6, 14], "height": 0, "every": [14, 50], "far": 34, "gain": 0.16, "pitch": -3, "vary": 3, "room": 1},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.03*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3}
+  ]
+}

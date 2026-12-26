@@ -2128,6 +2128,57 @@
    },
    {
     "box": {
+     "id": "snd-g0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      2850,
+      390,
+      60,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "glitch 0."
+    }
+   },
+   {
+    "box": {
+     "id": "snd-g1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      2915,
+      390,
+      60,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "glitch 1."
+    }
+   },
+   {
+    "box": {
+     "id": "snd-c8",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      2980,
+      391,
+      210,
+      22
+     ],
+     "text": "texture scramble reaches the sound"
+    }
+   },
+   {
+    "box": {
      "id": "snd-rm",
      "maxclass": "flonum",
      "numinlets": 1,
@@ -3889,6 +3940,30 @@
     "patchline": {
      "source": [
       "snd-m3",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-g0",
+      0
+     ],
+     "destination": [
+      "snd-js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "snd-g1",
       0
      ],
      "destination": [

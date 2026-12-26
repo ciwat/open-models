@@ -1,0 +1,12 @@
+{
+  "about": "Upstairs, above the water, someone is still playing.",
+  "room": {"kind": "cavern", "level": 0.5},
+  "steps": {"kind": "sand", "gain": 0.1},
+  "emitters": [
+    {"name": "piano", "sound": "felt", "pos": [0, 16, 4], "every": [1.6, 5], "notes": [0, 3, 7, null, 10, 5, null, 2], "order": "random", "near": 6, "far": 60, "gain": 0.42, "pitch": -5, "muffle": 0.5, "room": 2, "walls": false},
+    {"name": "building", "sound": "groan-1", "around": [14, 30], "height": [4, 12], "every": [25, 80], "far": 70, "gain": 0.32, "pitch": -5, "muffle": 0.3, "room": 2, "walls": false},
+    {"name": "chest", "sound": "coin", "on": "mover", "every": [20, 60], "near": 2, "far": 22, "gain": 0.16, "pitch": -7, "muffle": 0.3, "room": 1.4},
+    {"name": "bubbles", "sound": "bubble-1", "places": [[-11.2, 1.0, -4.9], [13.0, 1.0, 12.2], [-13.7, 1.0, 21.1], [13.2, 1.0, -14.0], [-13.2, 1.0, 28.6], [-12.9, 1.0, -14.2], [12.2, 1.0, 17.5], [-12.7, 1.0, 11.3], [13.2, 1.0, -25.2], [-11.5, 1.0, -26.9], [11.6, 1.0, -22.1], [13.1, 1.0, 13.6], [13.8, 1.0, 0.6], [-13.3, 1.0, 0.5], [-13.3, 1.0, 15.8], [-13.2, 1.0, -15.7], [-10.9, 1.0, 25.8], [13.6, 1.0, -12.7], [13.1, 1.0, 2.0], [-12.3, 1.0, 29.7]], "every": [5, 18], "near": 2, "far": 26, "gain": 0.28, "pitch": -3, "vary": 4},
+    {"name": "water", "sound": "drone-low-loop", "gain": 0.16, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]}
+  ]
+}

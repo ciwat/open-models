@@ -1,0 +1,13 @@
+{
+  "about": "You hear your own air, and the base through your boots.",
+  "room": {"kind": "none"},
+  "steps": {"kind": "sand", "gain": 0.1},
+  "emitters": [
+    {"name": "air", "sound": "breath-loop", "gain": "0.08 + 0.1*smooth(3, 10, speed)", "pitch": 3, "room": 0},
+    {"name": "modules", "sound": "tone", "places": [[0, 2.0, 0], [20, 2.0, 0], [-20, 2.0, 0], [0, 2.0, -20]], "freq": 58, "color": 0.5, "near": 4, "far": 20, "gain": 0.2, "reach": 6},
+    {"name": "pad", "sound": "beep", "item": 7, "offset": [0, 3, 0], "every": 2.4, "near": 4, "far": 40, "gain": 0.12, "pitch": -5, "reach": 6},
+    {"name": "radio", "sound": "quindar", "every": [30, 100], "first": [12, 30], "gain": 0.07, "muffle": 0.35, "room": 0},
+    {"name": "drill", "sound": "groan-2", "item": 10, "offset": [0, 3, 0], "every": [9, 20], "near": 6, "far": 60, "gain": 0.35, "pitch": -7, "muffle": 0.4, "reach": 6},
+    {"name": "voices", "sound": "static-loop", "gain": 0.045, "muffle": 0.3, "breathe": [1, 5, 1, [30, 90]], "room": 0}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "about": "Black shapes, and one of them is humming.",
+  "room": {"kind": "valley", "level": 0.6},
+  "steps": {"kind": "grass", "gain": 0.22},
+  "emitters": [
+    {"name": "the-one", "sound": "tone", "on": "mover", "freq": "55 + 1.5*sin(t/2)", "color": 0.7, "near": 4, "far": 60, "gain": 0.4, "room": 0.8, "walls": false},
+    {"name": "chord", "sound": "drone-choir-loop", "on": "mover", "near": 5, "far": 55, "gain": "0.3*smooth(30, 8, dist)", "pitch": -12, "room": 1.4, "walls": false},
+    {"name": "ring", "sound": "drone-low-loop", "pos": [0, 20, -55], "near": 15, "far": 90, "gain": 0.4, "breathe": [10, 8, 12, [14, 40]], "walls": false},
+    {"name": "crow", "sound": ["crow-1", "crow-2"], "around": [30, 60], "height": [6, 14], "every": [30, 100], "far": 110, "gain": 0.3, "room": 1.8, "vary": 1.5, "pitch": -4, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "140 + 180*noise(t/10)", "color": 0.35, "gain": "0.182*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

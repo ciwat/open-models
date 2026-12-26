@@ -1,0 +1,13 @@
+{
+  "about": "Close and warm. The gold settles.",
+  "room": {"kind": "room", "level": 0.55},
+  "steps": {"kind": "stone", "gain": 0.24},
+  "silence": [5, 12],
+  "emitters": [
+    {"name": "torches", "sound": "fire-loop", "places": [[-7.0, 2.6, -7.2], [-7.0, 2.6, 0.8], [-7.0, 2.6, 8.8], [7.0, 2.6, -7.2], [7.0, 2.6, 0.8], [7.0, 2.6, 8.8]], "near": 1, "far": 7, "gain": 0.42, "room": 0.4},
+    {"name": "coins", "sound": "coin", "places": [[3.7, 0.4, -9.5], [-2.1, 0.4, -5.4], [2.5, 0.4, -11.1], [0.1, 0.4, -6.2], [-0.9, 0.4, -10.6], [0.6, 0.4, -9.6], [1.5, 0.4, -11.7], [1.5, 0.4, -8.0], [-0.4, 0.4, -8.0], [3.0, 0.4, -11.9], [-4.7, 0.4, -5.5], [2.9, 0.4, -9.7]], "every": [9, 34], "near": 1, "far": 22, "gain": 0.2, "pitch": -2, "vary": 3, "room": 1.6, "alone": true},
+    {"name": "shell", "sound": "sea-loop", "on": "mover", "near": 0.8, "far": 6.5, "gain": 0.4, "muffle": 0.3},
+    {"name": "chest", "sound": "creak-1", "item": 95, "offset": [0, 0.6, 0], "when": "facing < -0.3 && dist < 9", "again": [40, 100], "near": 1, "far": 16, "gain": 0.25, "reach": 2},
+    {"name": "above", "sound": "door-far", "around": [15, 22], "height": [8, 12], "every": [80, 200], "far": 60, "gain": 0.7, "room": 2, "alone": true, "walls": false}
+  ]
+}

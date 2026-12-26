@@ -1,0 +1,16 @@
+{
+  "about": "Each case answers once as you pass. After the whale, nothing answers.",
+  "room": {"kind": "hall", "level": 0.55},
+  "steps": {"kind": "stone", "gain": 0.24},
+  "emitters": [
+    {"name": "count", "sound": "tick", "pos": ["x", 3, "z - 4"], "every": 2, "gain": "0.2*smooth(-50, 25, z)", "near": 5, "far": 20, "pitch": "-12*smooth(25, -45, z)", "room": 1.4},
+    {"name": "trilobite", "sound": "tock", "item": 12, "offset": [0, 1.2, 0], "when": "dist < 6", "once": true, "near": 2, "far": 24, "gain": 0.4, "pitch": -12, "room": 2, "muffle": 0.15, "reach": 4},
+    {"name": "ammonite", "sound": "bubble-1", "item": 32, "offset": [0, 1.2, 0], "when": "dist < 6", "once": true, "near": 2, "far": 24, "gain": 0.4, "pitch": -9, "room": 2, "muffle": 0.15, "reach": 4},
+    {"name": "crinoid", "sound": "sigh", "item": 52, "offset": [0, 1.2, 0], "when": "dist < 6", "once": true, "near": 2, "far": 24, "gain": 0.35, "pitch": -4, "room": 2, "muffle": 0.15, "reach": 4},
+    {"name": "trex-skull", "sound": "mammoth", "item": 72, "offset": [0, 1.2, 0], "when": "dist < 6", "once": true, "near": 2, "far": 24, "gain": 0.4, "pitch": -7, "room": 2, "muffle": 0.15, "reach": 4},
+    {"name": "dodo", "sound": "crow-2", "item": 92, "offset": [0, 1.2, 0], "when": "dist < 6", "once": true, "near": 2, "far": 24, "gain": 0.3, "pitch": -5, "room": 2, "muffle": 0.15, "reach": 4},
+    {"name": "whale-skull", "sound": "whale", "item": 112, "offset": [0, 1.2, 0], "when": "dist < 6", "once": true, "near": 2, "far": 24, "gain": 0.4, "pitch": -5, "room": 2, "muffle": 0.15, "reach": 4},
+    {"name": "the-rest", "sound": "drone-low-loop", "gain": "0.5*smooth(-14, -50, z)", "room": 0.4},
+    {"name": "tubes", "sound": "buzz", "places": [[0, 4.9, 20], [0, 4.9, 5], [0, 4.9, -12], [0, 4.9, -30]], "freq": 100, "color": 0.35, "near": 0.8, "far": 11, "gain": 0.07, "room": 0.2}
+  ]
+}

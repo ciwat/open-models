@@ -1,0 +1,18 @@
+{
+  "about": "Nine gardens, each with its own weather, none allowed to mix.",
+  "room": {"kind": "hall", "level": 0.35},
+  "steps": {"kind": "stone", "gain": 0.22},
+  "emitters": [
+    {"name": "rain", "sound": "rain-loop", "pos": [-17, 1.2, -19], "near": 5, "far": 15, "gain": 0.34, "room": 0.4, "walls": false},
+    {"name": "dry", "sound": "cricket-loop", "pos": [0, 1.2, -19], "near": 5, "far": 15, "gain": 0.12, "room": 0.4, "walls": false},
+    {"name": "frogs", "sound": "frog", "pos": [17, 1.2, -19], "near": 5, "far": 15, "gain": 0.3, "room": 0.4, "every": [0.6, 3], "vary": 4, "walls": false},
+    {"name": "wind-garden", "sound": "wind", "pos": [-17, 1.2, -2], "near": 5, "far": 15, "gain": 0.35, "room": 0.4, "freq": "260 + 200*noise(t/5)", "color": 0.5, "walls": false},
+    {"name": "birds", "sound": "owl", "pos": [0, 1.2, -2], "near": 5, "far": 15, "gain": 0.22, "room": 0.4, "every": [4, 14], "pitch": 12, "vary": 4, "walls": false},
+    {"name": "desert", "sound": "drone-low-loop", "pos": [17, 1.2, -2], "near": 5, "far": 15, "gain": 0.45, "room": 0.4, "pitch": 7, "walls": false},
+    {"name": "storm", "sound": "thunder", "pos": [-17, 1.2, 15], "near": 5, "far": 15, "gain": 0.6, "room": 0.4, "every": [7, 20], "walls": false},
+    {"name": "pond", "sound": "water-loop", "pos": [0, 1.2, 15], "near": 5, "far": 15, "gain": 0.35, "room": 0.4, "walls": false},
+    {"name": "empty", "sound": "tone", "pos": [17, 1.2, 15], "near": 5, "far": 15, "gain": 0.12, "room": 0.4, "freq": 880, "color": 0, "walls": false},
+    {"name": "gas-giant", "sound": "drone-low-loop", "pos": [-58, 14, -112], "near": 60, "far": 230, "gain": 0.2, "pitch": -5, "walls": false},
+    {"name": "lamps", "sound": "buzz", "places": [[-17.0, 5.1, -19.0], [0.0, 5.1, -19.0], [17.0, 5.1, -19.0], [-17.0, 5.1, -2.0], [0.0, 5.1, -2.0], [17.0, 5.1, -2.0], [-17.0, 5.1, 15.0], [0.0, 5.1, 15.0], [-58.0, 14.0, -112.0]], "freq": 100, "color": 0.3, "near": 1, "far": 6, "gain": 0.06, "walls": false}
+  ]
+}

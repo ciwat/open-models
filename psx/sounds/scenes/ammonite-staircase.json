@@ -1,0 +1,11 @@
+{
+  "about": "Hold a shell to your ear. Now stand inside it.",
+  "room": {"kind": "cavern", "level": 0.6},
+  "steps": {"kind": "stone", "gain": 0.24},
+  "emitters": [
+    {"name": "shell", "sound": "sea-loop", "pos": [0, 8, -30], "near": 14, "far": 90, "gain": 0.55, "muffle": "0.5*smooth(20, 60, dist)", "room": 0.8, "walls": false},
+    {"name": "arches", "sound": "pluck", "places": [[0.0, 5.0, 16.0], [7.1, 5.0, 13.0], [11.7, 5.0, 7.5], [13.1, 5.0, 1.1], [11.7, 5.0, -4.7], [8.0, 5.0, -8.9], [3.3, 5.0, -10.9], [-1.4, 5.0, -10.5], [-5.1, 5.0, -8.2], [-7.2, 5.0, -4.8], [-7.5, 5.0, -1.1], [-6.2, 5.0, 2.0], [-3.8, 5.0, 4.1], [-1.0, 5.0, 4.8], [1.6, 5.0, 4.2], [3.5, 5.0, 2.6], [4.3, 5.0, 0.5], [4.2, 5.0, -1.6], [3.2, 5.0, -3.2], [1.7, 5.0, -4.2], [0.1, 5.0, -4.3], [-1.3, 5.0, -3.7], [-2.2, 5.0, -2.7], [-2.5, 5.0, -1.5]], "every": [6, 19], "notes": [0, 3, 7, 10], "order": "random", "near": 5, "far": 50, "gain": 0.3, "pitch": -5, "room": 2, "walls": false},
+    {"name": "stone", "sound": "grind", "around": [15, 30], "height": [0, 10], "every": [50, 130], "far": 60, "gain": 0.26, "pitch": -7, "room": 2.4, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.13*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

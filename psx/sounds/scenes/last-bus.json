@@ -1,0 +1,13 @@
+{
+  "about": "It is always just about to arrive. The others have been breathing here a long time.",
+  "room": {"kind": "valley", "level": 0.35},
+  "steps": {"kind": "road", "gain": 0.22},
+  "emitters": [
+    {"name": "mammoth", "sound": "breath-loop", "item": 36, "offset": [0, 3.5, 0], "near": 2, "far": 17, "gain": 0.42, "pitch": -10, "reach": 5, "room": 0.3},
+    {"name": "horns", "sound": "breath-loop", "item": 37, "offset": [0, 2, 0], "near": 2, "far": 16, "gain": 0.4, "pitch": -13, "reach": 5, "room": 0.3},
+    {"name": "bus", "sound": "engine-loop", "pos": [-70, 1.5, -2], "near": 20, "far": 120, "gain": 0.4, "pitch": -3, "muffle": 0.45, "breathe": [14, 3, 16, [25, 70]], "first": [20, 30], "walls": false},
+    {"name": "timetable", "sound": "tick", "item": 33, "every": 1, "near": 0.8, "far": 10, "gain": 0.18},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.05*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3},
+    {"name": "sign", "sound": "neon", "pos": [-8.3, 2.5, 2.8], "every": [20, 60], "near": 2, "far": 18, "gain": 0.14}
+  ]
+}

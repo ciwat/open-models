@@ -1,0 +1,12 @@
+{
+  "about": "The others went on. You can still hear the bell they are following.",
+  "room": {"kind": "valley", "level": 0.6},
+  "steps": {"kind": "snow", "gain": 0.32},
+  "emitters": [
+    {"name": "bell", "sound": "bell-great", "item": 171, "every": [9, 10], "near": 6, "far": 110, "gain": 0.6, "pitch": 5, "muffle": "0.35*smooth(20, 70, dist)", "vary": 0.04, "room": 2, "walls": false},
+    {"name": "ahead", "sound": ["step-snow-1", "step-snow-3"], "pos": ["1.5*sin(z/9)", "y - 1.5", "z - 13"], "every": [0.7, 0.8], "when": "speed > 0.8", "near": 3, "far": 30, "gain": 0.24, "pitch": -2, "room": 0.8, "walls": false},
+    {"name": "crow", "sound": ["crow-1", "crow-2"], "around": [30, 60], "height": [6, 14], "every": [35, 110], "far": 110, "gain": 0.3, "room": 1.8, "vary": 1.5, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "150 + 190*noise(t/10)", "color": 0.35, "gain": "0.169*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "him", "sound": "sigh", "item": 0, "offset": [0, 2.6, 0], "when": "dist < 4 && still > 5", "again": [30, 80], "near": 1, "far": 12, "gain": 0.3, "pitch": -5, "reach": 3}
+  ]
+}

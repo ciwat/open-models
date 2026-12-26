@@ -1,0 +1,12 @@
+{
+  "about": "The X-1 is still circling. Tools are put down somewhere, by someone.",
+  "room": {"kind": "cavern", "level": 0.55},
+  "steps": {"kind": "stone", "gain": 0.2},
+  "silence": [6, 15],
+  "emitters": [
+    {"name": "jet", "sound": "engine-loop", "on": "mover", "near": 4, "far": 30, "gain": 0.34, "pitch": 7, "muffle": 0.25, "doppler": 2.5, "room": 1.4},
+    {"name": "air", "sound": "air-loop", "gain": 0.12, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]},
+    {"name": "tool", "sound": ["clink-1", "clink-2"], "around": [10, 18], "height": [0, 2], "every": [25, 80], "far": 50, "gain": 0.3, "pitch": -9, "room": 2.4, "vary": 3, "alone": true},
+    {"name": "call", "sound": "chime", "pos": [0, 9, -18], "every": [100, 220], "first": [50, 90], "near": 6, "far": 60, "gain": 0.3, "pitch": -3, "muffle": 0.4, "room": 2.6, "alone": true}
+  ]
+}

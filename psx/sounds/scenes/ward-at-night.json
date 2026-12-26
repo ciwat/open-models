@@ -1,0 +1,14 @@
+{
+  "about": "One organ to a bed. One of them has a visitor.",
+  "room": {"kind": "hall", "level": 0.4},
+  "steps": {"kind": "carpet", "gain": 0.26},
+  "silence": [10, 25],
+  "emitters": [
+    {"name": "monitor", "sound": "beep", "pos": [6.8, 1.8, 10], "every": 1.35, "near": 1.5, "far": 26, "gain": 0.09, "pitch": -3, "room": 0.8},
+    {"name": "heart", "sound": "heart", "on": "mover", "every": 1.35, "near": 2, "far": 20, "gain": 0.7, "room": 0.6},
+    {"name": "lungs", "sound": "breath-loop", "item": 40, "offset": [0, 0.4, 0], "near": 1, "far": 9, "gain": 0.3, "reach": 2},
+    {"name": "trolley", "sound": "wheel-loop", "pos": ["12*sin(t/19)", 0.4, -30], "near": 3, "far": 36, "gain": 0.24, "pitch": 7, "muffle": 0.4, "breathe": [4, 9, 5, [30, 80]], "room": 1.4, "walls": false},
+    {"name": "patient", "sound": "sigh", "places": [[-6.8, 0.8, 20.0], [6.8, 0.8, 20.0], [-6.8, 0.8, 10.0], [6.8, 0.8, 10.0], [-6.8, 0.8, 0.0], [6.8, 0.8, 0.0], [-6.8, 0.8, -10.0], [6.8, 0.8, -10.0]], "every": [30, 100], "near": 1, "far": 14, "gain": 0.16, "vary": 2, "alone": true},
+    {"name": "tubes", "sound": "buzz", "places": [[0, 3.2, 15], [0, 3.2, -5]], "freq": 100, "color": 0.35, "near": 0.8, "far": 10, "gain": 0.05, "room": 0.2}
+  ]
+}

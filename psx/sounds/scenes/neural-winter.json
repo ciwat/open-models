@@ -1,0 +1,12 @@
+{
+  "about": "One thought, still going from tree to tree.",
+  "room": {"kind": "valley", "level": 0.5},
+  "steps": {"kind": "snow", "gain": 0.32},
+  "emitters": [
+    {"name": "thought", "sound": "tone", "on": "mover", "freq": "330 + 120*noise(t/2)", "color": 0.2, "near": 2, "far": 26, "gain": 0.2, "doppler": 4, "room": 1.5},
+    {"name": "passes", "sound": "shimmer", "on": "mover", "when": "mdist < 9", "again": [12, 40], "near": 4, "far": 30, "gain": 0.24, "room": 2},
+    {"name": "branches", "sound": "tick", "around": [6, 20], "height": [3, 9], "every": [4, 22], "far": 34, "gain": 0.14, "pitch": -3, "vary": 6, "room": 1.6, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "160 + 200*noise(t/10)", "color": 0.4, "gain": "0.156*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "cells", "sound": "heart", "places": [[-9, 4.4, -4], [12, 4.4, 6], [-17, 4.4, -22], [7, 4.4, -26]], "every": 2.6, "near": 2, "far": 16, "gain": 0.4, "pitch": -5, "room": 0.8, "walls": false}
+  ]
+}

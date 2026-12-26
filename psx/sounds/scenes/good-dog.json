@@ -1,0 +1,11 @@
+{
+  "about": "A very long corridor. At the far end he has heard you.",
+  "room": {"kind": "church", "level": 0.6},
+  "steps": {"kind": "stone", "gain": 0.26},
+  "emitters": [
+    {"name": "dog", "sound": "dog-far", "item": 136, "offset": [0, 1.2, 0], "when": "still > 5 && dist > 12", "again": [25, 60], "near": 10, "far": 170, "gain": 0.5, "pitch": 2, "muffle": 0.1, "room": 2.6, "walls": false},
+    {"name": "ball", "sound": "ball", "pos": [1.9, 0.6, -112], "when": "dist < 30", "again": [30, 70], "near": 4, "far": 60, "gain": 0.5, "room": 2.2, "walls": false},
+    {"name": "panting", "sound": "breath-loop", "item": 136, "offset": [0, 1.4, 0], "near": 1, "far": 8, "gain": 0.2, "pitch": 16, "room": 0.3, "reach": 2},
+    {"name": "marble", "sound": "drone-glass-loop", "gain": 0.06, "pitch": -12, "breathe": [14, 6, 16, [25, 70]], "room": 1}
+  ]
+}

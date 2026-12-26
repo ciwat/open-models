@@ -1,0 +1,13 @@
+{
+  "about": "The battle was a long time ago. The birds won.",
+  "room": {"kind": "valley", "level": 0.4},
+  "steps": {"kind": "water", "gain": 0.24},
+  "emitters": [
+    {"name": "crow", "sound": ["crow-1", "crow-2"], "around": [30, 60], "height": [6, 14], "every": [9, 34], "far": 110, "gain": 0.3, "room": 1.8, "vary": 1.5, "walls": false},
+    {"name": "frogs", "sound": "frog", "around": [8, 26], "height": 0, "every": [2, 12], "far": 44, "gain": 0.16, "vary": 4, "walls": false},
+    {"name": "harness", "sound": ["clink-1", "clink-2"], "item": 0, "offset": [0, 4, 0], "every": [7, 28], "near": 3, "far": 30, "gain": 0.2, "pitch": -9, "vary": 3, "reach": 6},
+    {"name": "banners", "sound": ["flap-1", "flap-2"], "places": [[17.0, 1.4, 12.0], [18.0, 1.8, -27.0], [-14.0, 1.5, 2.0], [22.0, 1.3, -46.0]], "every": [3, 11], "near": 2, "far": 24, "gain": 0.24, "vary": 2, "reach": 2},
+    {"name": "wind", "sound": "wind", "freq": "170 + 220*noise(t/10)", "color": 0.35, "gain": "0.182*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "drums", "sound": "heart", "around": [60, 90], "every": 1.2, "when": "noise(t/25, 9) > 0.68", "far": 170, "gain": 0.4, "pitch": -7, "muffle": 0.3, "room": 2, "walls": false}
+  ]
+}

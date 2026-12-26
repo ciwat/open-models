@@ -1,0 +1,13 @@
+{
+  "about": "There has been no water for years.",
+  "room": {"kind": "hall", "level": 0.7},
+  "steps": {"kind": "stone", "gain": 0.24},
+  "emitters": [
+    {"name": "splash", "sound": "splash", "pos": [0, -1, -6], "when": "facing < 0 && still > 4", "again": [40, 110], "near": 6, "far": 50, "gain": 0.5, "room": 2.4, "walls": false},
+    {"name": "light-on-ceiling", "sound": "water-loop", "pos": ["x", 9.2, "z"], "near": 5, "far": 12, "gain": 0.13, "muffle": 0.2, "room": 1.2, "walls": false},
+    {"name": "clock", "sound": "tock", "item": 38, "every": 1, "near": 2, "far": 30, "gain": 0.16, "pitch": -5, "room": 1.6},
+    {"name": "tubes", "sound": "buzz", "places": [[-14.9, 6.0, -18.5], [14.9, 6.0, -18.5], [-14.9, 6.0, -11.1], [14.9, 6.0, -11.1], [-14.9, 6.0, -3.7], [14.9, 6.0, -3.7], [-14.9, 6.0, 3.7], [14.9, 6.0, 3.7], [-14.9, 6.0, 11.1], [14.9, 6.0, 11.1], [-14.9, 6.0, 18.5], [14.9, 6.0, 18.5]], "freq": 100, "color": 0.35, "near": 0.8, "far": 9, "gain": 0.05, "room": 0.2},
+    {"name": "ball", "sound": "ball", "around": [10, 16], "height": 0, "every": [80, 200], "far": 50, "gain": 0.4, "room": 2.4, "walls": false},
+    {"name": "drip", "sound": "drip-2", "pos": [2, 0.1, 4], "every": [8, 30], "near": 1, "far": 34, "gain": 0.36, "room": 2.6, "vary": 1}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "about": "A signal crosses, and for a moment everything knows it.",
+  "room": {"kind": "cavern", "level": 0.5},
+  "steps": {"kind": "carpet", "gain": 0.18},
+  "emitters": [
+    {"name": "signal", "sound": "tone", "on": "mover", "freq": "196 + 60*noise(t*1.3)", "color": 0.5, "near": 2, "far": 20, "gain": 0.24, "doppler": 3, "room": 1.3},
+    {"name": "spark", "sound": "fold", "on": "mover", "every": [2, 9], "near": 2, "far": 26, "gain": 0.16, "vary": 5, "room": 1.6},
+    {"name": "cells", "sound": "drone-choir-loop", "gain": 0.14, "pitch": -7, "muffle": 0.4, "breathe": [10, 6, 14, [14, 40]], "room": 0.6},
+    {"name": "fluid", "sound": ["bubble-1", "bubble-2"], "around": [5, 16], "height": [0, 6], "every": [6, 22], "far": 34, "gain": 0.2, "pitch": -6, "vary": 4, "room": 1.4, "walls": false},
+    {"name": "arrives", "sound": "shimmer", "when": "mdist < 7", "again": [15, 40], "on": "mover", "near": 3, "far": 24, "gain": 0.22, "room": 2}
+  ]
+}

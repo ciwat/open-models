@@ -1,0 +1,165 @@
+{
+ "about": "Clicks, bubbles, and something large a long way out.",
+ "room": {
+  "kind": "cavern",
+  "level": 0.35
+ },
+ "steps": {
+  "kind": "sand",
+  "gain": 0.12
+ },
+ "emitters": [
+  {
+   "name": "water",
+   "sound": "water-loop",
+   "gain": 0.13,
+   "pitch": -12,
+   "muffle": 0.45,
+   "room": 0,
+   "breathe": [
+    7,
+    [
+     12,
+     28
+    ],
+    10,
+    [
+     10,
+     34
+    ]
+   ]
+  },
+  {
+   "name": "crab",
+   "sound": "tick",
+   "on": "mover",
+   "every": [
+    0.12,
+    0.3
+   ],
+   "near": 0.8,
+   "far": 11,
+   "gain": 0.16,
+   "pitch": 4,
+   "vary": 4,
+   "when": "noise(t/2, 4) > 0.4",
+   "room": 0.8
+  },
+  {
+   "name": "bubbles",
+   "sound": [
+    "bubble-1",
+    "bubble-2"
+   ],
+   "places": [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     -7.5,
+     0.5,
+     -2
+    ],
+    [
+     7.6,
+     0.5,
+     -1.5
+    ],
+    [
+     1.5,
+     0.5,
+     -7.6
+    ]
+   ],
+   "every": [
+    7,
+    24
+   ],
+   "near": 1.5,
+   "far": 24,
+   "gain": 0.3,
+   "vary": 4,
+   "room": 1
+  },
+  {
+   "name": "whale",
+   "sound": "whale",
+   "around": [
+    40,
+    70
+   ],
+   "height": [
+    8,
+    20
+   ],
+   "every": [
+    45,
+    120
+   ],
+   "first": [
+    20,
+    45
+   ],
+   "far": 130,
+   "gain": 0.45,
+   "muffle": 0.35,
+   "pitch": -4,
+   "room": 2.5,
+   "walls": false
+  }
+ ],
+ "name": "reef",
+ "length": 400279,
+ "samples": {
+  "water-loop": [
+   4,
+   176400,
+   1
+  ],
+  "tick": [
+   176412,
+   1984,
+   0
+  ],
+  "bubble-1": [
+   178404,
+   24255,
+   0
+  ],
+  "bubble-2": [
+   202667,
+   24255,
+   0
+  ],
+  "whale": [
+   226930,
+   143325,
+   0
+  ],
+  "step-sand-1": [
+   370263,
+   7497,
+   0
+  ],
+  "step-sand-2": [
+   377768,
+   7497,
+   0
+  ],
+  "step-sand-3": [
+   385273,
+   7497,
+   0
+  ],
+  "step-sand-4": [
+   392778,
+   7497,
+   0
+  ]
+ },
+ "bank": "psx_reef_sounds.wav",
+ "credits": [],
+ "generated": 5
+}

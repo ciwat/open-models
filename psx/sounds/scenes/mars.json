@@ -1,0 +1,11 @@
+{
+  "about": "Thin wind, a rover that never rests, and a beacon for nobody.",
+  "room": {"kind": "valley", "level": 0.2},
+  "steps": {"kind": "sand", "gain": 0.25},
+  "emitters": [
+    {"name": "wind", "sound": "wind", "freq": "320 + 300*noise(t/10)", "color": 0.45, "gain": "0.208*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "rover", "sound": "engine-loop", "on": "mover", "near": 2, "far": 38, "gain": 0.3, "pitch": "14 + mspeed*0.4", "muffle": 0.2, "doppler": 1.4, "room": 0.5},
+    {"name": "beacon", "sound": "beep", "pos": [11, 5.4, 11], "every": 1.5, "near": 3, "far": 34, "gain": 0.12, "room": 1.2},
+    {"name": "dust", "sound": "sigh", "around": [6, 14], "every": [40, 110], "far": 40, "gain": 0.2, "pitch": -7, "walls": false}
+  ]
+}

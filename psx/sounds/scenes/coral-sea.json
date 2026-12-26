@@ -1,0 +1,12 @@
+{
+  "about": "Something passes overhead and the pattern slips.",
+  "room": {"kind": "cavern", "level": 0.45},
+  "steps": {"kind": "sand", "gain": 0.1},
+  "emitters": [
+    {"name": "whale", "sound": "whale", "on": "mover", "every": [16, 42], "first": [5, 12], "near": 5, "far": 60, "gain": 0.55, "muffle": 0.15, "vary": 2, "room": 1.8, "walls": false},
+    {"name": "water", "sound": "water-loop", "gain": 0.14, "pitch": -10, "muffle": 0.4, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]},
+    {"name": "coral", "sound": "tick", "around": [2, 12], "height": [0, 2], "every": [0.2, 2.2], "far": 22, "gain": 0.08, "pitch": 9, "vary": 7, "room": 0.6},
+    {"name": "bubbles", "sound": ["bubble-1", "bubble-2"], "places": [[14.8, 0.8, 4.8], [-8.4, 0.8, -10.2], [-11.4, 0.8, 11.3], [0.1, 0.8, -15.2], [8.4, 0.8, -6.2], [15.7, 0.8, 5.5], [-8.7, 0.8, 10.1], [-7.9, 0.8, 13.8], [8.9, 0.8, -9.1], [-16.8, 0.8, 4.3], [8.1, 0.8, 16.7], [9.3, 0.8, 15.0], [-0.2, 0.8, -16.9], [4.9, 0.8, 7.4], [-15.5, 0.8, 0.7], [12.1, 0.8, -10.7], [-16.9, 0.8, 0.0], [0.7, 0.8, -8.1]], "every": [4, 15], "near": 2, "far": 26, "gain": 0.3, "vary": 4, "room": 1},
+    {"name": "shells", "sound": "drone-glass-loop", "pos": [0, 1, 13], "near": 2, "far": 18, "gain": 0.14, "pitch": -5, "breathe": [7, 6, 9, [10, 30]]}
+  ]
+}

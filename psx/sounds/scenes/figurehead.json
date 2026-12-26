@@ -1,0 +1,13 @@
+{
+  "about": "She is still sailing. Listen to the rigging of a ship that is not there.",
+  "room": {"kind": "valley", "level": 0.45},
+  "steps": {"kind": "wood", "gain": 0.24},
+  "emitters": [
+    {"name": "rigging", "sound": ["creak-1", "creak-2"], "around": [5, 14], "height": [4, 12], "every": [3, 12], "far": 34, "gain": 0.24, "pitch": -5, "vary": 3, "room": 0.8, "walls": false},
+    {"name": "canvas", "sound": "flap-2", "around": [8, 16], "height": [8, 16], "every": [5, 20], "far": 44, "gain": 0.26, "pitch": -7, "vary": 2, "room": 0.8, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "210 + 300*noise(t/10)", "color": 0.45, "gain": "0.312*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "below", "sound": "sea-loop", "pos": ["x", 0, "z"], "near": 20, "far": 60, "gain": 0.4, "muffle": 0.3, "walls": false},
+    {"name": "gull", "sound": ["gull-1", "gull-2"], "around": [25, 60], "height": [10, 20], "every": [25, 80], "far": 110, "gain": 0.22, "room": 1.4, "vary": 2, "walls": false},
+    {"name": "watch", "sound": "bell-small", "pos": [-17, 28, 48], "every": [60, 140], "first": [20, 40], "near": 5, "far": 80, "gain": 0.3, "pitch": -12, "room": 1.4, "walls": false}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "about": "The gym is shut. The ball has not been told.",
+  "room": {"kind": "hall", "level": 0.55},
+  "steps": {"kind": "wood", "gain": 0.26},
+  "silence": [8, 20],
+  "emitters": [
+    {"name": "ball", "sound": "ball", "around": [6, 10], "height": 0, "every": [35, 100], "first": [12, 30], "far": 36, "gain": 0.55, "room": 1.6, "alone": true, "walls": false},
+    {"name": "tubes", "sound": "buzz", "places": [[-5, 4.4, -6], [5, 4.4, -6], [-5, 4.4, 5], [5, 4.4, 5]], "freq": 100, "color": 0.35, "near": 0.8, "far": 9, "gain": 0.09, "room": 0.2},
+    {"name": "bag", "sound": "creak-1", "item": 53, "every": [4, 9], "near": 1.5, "far": 18, "gain": 0.16, "pitch": -5, "vary": 1, "room": 1, "reach": 1.5},
+    {"name": "clock", "sound": "tock", "item": 51, "every": 1, "near": 1, "far": 16, "gain": 0.12},
+    {"name": "hero", "sound": "sigh", "item": 11, "offset": [0, 2, 0], "when": "still > 8", "again": [40, 100], "near": 2, "far": 20, "gain": 0.3, "pitch": -5, "room": 1, "reach": 3}
+  ]
+}

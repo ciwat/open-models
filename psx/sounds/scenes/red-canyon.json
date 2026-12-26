@@ -1,0 +1,13 @@
+{
+  "about": "Heat, and dry thunder that comes to nothing.",
+  "room": {"kind": "valley", "level": 0.6},
+  "steps": {"kind": "sand", "gain": 0.24},
+  "emitters": [
+    {"name": "wind", "sound": "wind", "freq": "240 + 300*noise(t/10)", "color": 0.45, "gain": "0.221*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "crow", "sound": ["crow-1", "crow-2"], "around": [30, 60], "height": [6, 14], "every": [30, 90], "far": 110, "gain": 0.3, "room": 1.8, "vary": 1.5, "pitch": -3, "walls": false},
+    {"name": "thunder", "sound": "thunder", "around": [80, 120], "height": [30, 50], "every": [70, 190], "first": [30, 80], "far": 260, "gain": 0.55, "room": 2, "walls": false},
+    {"name": "rocks", "sound": "grind", "around": [20, 45], "height": [6, 20], "every": [50, 140], "far": 90, "gain": 0.3, "pitch": 5, "room": 2.4, "walls": false},
+    {"name": "three-horns", "sound": "mammoth", "item": 0, "offset": [0, 6, 0], "when": "dist < 30", "again": [90, 200], "near": 8, "far": 90, "gain": 0.4, "pitch": -5, "room": 2.4, "walls": false},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.05*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3}
+  ]
+}

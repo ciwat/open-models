@@ -1,0 +1,12 @@
+{
+  "about": "Half unpacked. If you are quiet they go on with the hymn.",
+  "room": {"kind": "hall", "level": 0.6},
+  "steps": {"kind": "stone", "gain": 0.2},
+  "silence": [10, 25],
+  "emitters": [
+    {"name": "hymn", "sound": "drone-choir-loop", "pos": [0, 3, -7], "gain": "0.3*smooth(4, 14, still)", "near": 2, "far": 26, "muffle": 0.2, "room": 1.4, "reach": 5},
+    {"name": "candles", "sound": "fire-loop", "places": [[-4.0, 4.5, -3.0], [4.0, 4.5, -3.0], [0.0, 4.5, 6.0]], "near": 1, "far": 7, "gain": 0.12, "pitch": 3},
+    {"name": "crate", "sound": ["creak-1", "knock"], "places": [[7.4, 1.7, -8.0], [-8.0, 1.7, -8.6], [6.8, 0.5, 6.8], [8.0, 0.5, 4.9]], "every": [30, 90], "near": 1.5, "far": 18, "gain": 0.22, "alone": true, "reach": 2},
+    {"name": "straw", "sound": "flap-1", "around": [3, 7], "height": 0, "every": [25, 80], "far": 14, "gain": 0.1, "pitch": 8, "alone": true}
+  ]
+}

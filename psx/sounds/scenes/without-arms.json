@@ -1,0 +1,11 @@
+{
+  "about": "A furnished room, and someone who has stopped minding.",
+  "room": {"kind": "room", "level": 0.4},
+  "steps": {"kind": "wood", "gain": 0.18},
+  "emitters": [
+    {"name": "clock", "sound": "tick", "pos": [-5.8, 2, 2], "every": 1, "near": 1, "far": 10, "gain": "facing > 0.9 ? 0.05 : 0.13"},
+    {"name": "radio", "sound": "tavern-loop", "pos": [7.5, 1.4, -2], "near": 2, "far": 14, "gain": 0.2, "muffle": 0.4, "breathe": [4, 20, 5, [20, 60]], "walls": false},
+    {"name": "her", "sound": "felt", "item": 162, "offset": [0, 1.5, 0], "when": "still > 6", "again": [14, 40], "notes": [0, 7, 3, -2, 5], "order": "turns", "near": 2, "far": 16, "gain": 0.26, "room": 1.4, "reach": 2},
+    {"name": "lamp", "sound": "buzz", "item": 164, "offset": [0, 0.5, 0], "freq": 100, "color": 0.2, "near": 0.4, "far": 4, "gain": 0.05, "reach": 1.5}
+  ]
+}

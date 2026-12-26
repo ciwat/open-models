@@ -1,0 +1,13 @@
+{
+  "about": "Nobody is in the armour. The bus goes round again to check.",
+  "room": {"kind": "valley", "level": 0.4},
+  "steps": {"kind": "road", "gain": 0.22},
+  "emitters": [
+    {"name": "bus", "sound": "engine-loop", "on": "mover", "offset": [0, 1, 0], "near": 8, "far": 62, "gain": 0.45, "pitch": "-3 + mspeed*0.3", "doppler": 1.6, "room": 0.8},
+    {"name": "harness", "sound": ["clink-1", "clink-2"], "item": 18, "offset": [0, 2, 0], "every": [5, 26], "near": 1.5, "far": 20, "gain": 0.16, "pitch": -7, "vary": 3, "reach": 4, "room": 0.8},
+    {"name": "hollow", "sound": "sigh", "item": 18, "offset": [0, 3, 0], "when": "dist < 4 && still > 4", "again": [30, 80], "near": 1, "far": 12, "gain": 0.3, "pitch": -6, "reach": 4},
+    {"name": "tubes", "sound": "buzz", "places": [[-15.0, 4.6, -2.0], [9.0, 4.6, 1.0], [-60.0, 4.6, -47.0], [-30.0, 4.6, -47.0], [30.0, 4.6, -47.0], [60.0, 4.6, -47.0]], "freq": 100, "color": 0.35, "near": 0.8, "far": 9, "gain": 0.07, "room": 0.2},
+    {"name": "motorway", "sound": "motorway-loop", "gain": 0.09, "muffle": 0.45, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]},
+    {"name": "dog", "sound": "dog-far", "around": [45, 70], "every": [40, 130], "far": 130, "gain": 0.3, "muffle": 0.4, "room": 2, "walls": false}
+  ]
+}

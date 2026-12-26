@@ -1,0 +1,13 @@
+{
+  "about": "Two clocks. One of the pieces will move, but not while you watch.",
+  "room": {"kind": "valley", "level": 0.55},
+  "steps": {"kind": "stone", "gain": 0.24},
+  "emitters": [
+    {"name": "white-clock", "sound": "tick", "item": 64, "offset": [-8, 1, 0], "every": 1, "near": 3, "far": 36, "gain": 0.15, "pitch": -5, "when": "pulse(t/34, 0.5)", "reach": 4},
+    {"name": "black-clock", "sound": "tock", "pos": [15, 1.5, -4], "every": 1, "near": 3, "far": 36, "gain": 0.15, "pitch": -5, "when": "!pulse(t/34, 0.5)"},
+    {"name": "move", "sound": "grind", "around": [10, 18], "height": 0, "when": "still > 5", "again": [35, 90], "far": 50, "gain": 0.45, "pitch": -9, "room": 1.8, "walls": false},
+    {"name": "set-down", "sound": "door-far", "after": "move", "delay": 2.6, "around": [10, 18], "height": 0, "far": 60, "gain": 0.7, "pitch": 5, "room": 1.8, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.13*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "traffic", "sound": "motorway-loop", "gain": 0.05, "muffle": 0.5, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]}
+  ]
+}

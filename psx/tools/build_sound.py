@@ -95,7 +95,7 @@ def build(name, out):
         note = os.path.join(SOUNDS, k + '.txt'); text = ' '.join(open(note, encoding='utf-8', errors='replace').read(300).split()) if os.path.isfile(note) else ''
         credits.append(text or k + ', maker not recorded')
     ai = len({re.sub(r'-\d+$', '', k) for k in where if k in made}) + len({k for e in L for k in ([e['sound']] if isinstance(e['sound'], str) else e['sound']) if k in MADE})
-    s.update(name=name, emitters=L, samples=where, bank='psx_%s_sounds.wav' % name if parts else '', credits=credits, generated=ai); base = os.path.join(out, 'psx_' + name)
+    s.update(name=name, length=at, emitters=L, samples=where, bank='psx_%s_sounds.wav' % name if parts else '', credits=credits, generated=ai); base = os.path.join(out, 'psx_' + name)
     if parts: wavfile.write(base + '_sounds.wav', RATE, np.concatenate(parts).astype('<i2'))
     with open(base + '_sound.json', 'w', encoding='utf-8') as f: json.dump(s, f, indent=1)
     return dict(name=name, sounds=len(L), samples=len(where), megabytes=round(at*2/1e6, 1), cues=sorted(cues), uncredited=[c for c in credits if c.endswith('not recorded')])

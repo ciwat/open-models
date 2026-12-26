@@ -1,0 +1,12 @@
+{
+  "about": "They do not move. But not while you are looking is a different claim.",
+  "room": {"kind": "room", "level": 0.5},
+  "steps": {"kind": "stone", "gain": 0.24},
+  "silence": [8, 20],
+  "emitters": [
+    {"name": "one-of-them", "sound": "grind", "places": [[-7.1, 0.3, 8.4], [-6.5, 0.3, -8.1], [6.7, 0.3, -4.8], [-1.6, 0.3, -9.4], [0.0, 0.8, -5.4], [-7.1, 0.3, -1.5], [6.4, 0.3, 1.8], [-4.6, 0.3, -9.4], [-6.5, 0.3, -4.8], [7.1, 0.3, -1.5], [4.4, 0.3, -9.4]], "when": "still > 6", "again": [25, 70], "near": 1.5, "far": 22, "gain": 0.4, "pitch": -2, "room": 1.4, "reach": 2.5},
+    {"name": "tubes", "sound": "buzz", "places": [[0, 2.9, 6], [0, 2.9, 0], [0, 2.9, -6]], "freq": 100, "color": 0.35, "near": 0.8, "far": 8, "gain": 0.09, "room": 0.2},
+    {"name": "stairs", "sound": "door-far", "around": [14, 20], "every": [70, 180], "far": 50, "gain": 0.6, "room": 1.6, "alone": true, "walls": false},
+    {"name": "plaster", "sound": "tick", "around": [3, 8], "height": [0, 2], "every": [20, 70], "far": 20, "gain": 0.12, "pitch": 6, "vary": 4, "room": 1}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "about": "The same room, sixteen times. In each the wall lets something else through.",
+  "room": {"kind": "room", "level": 0.4},
+  "steps": {"kind": "carpet", "gain": 0.28},
+  "emitters": [
+    {"name": "neighbours", "sound": "tavern-loop", "pos": [24, 1.5, -6], "near": 3, "far": 24, "gain": 0.4, "muffle": 0.4, "walls": false},
+    {"name": "fridge", "sound": "tone", "places": [[-14, 1, -14], [14, 1, 14], [-14, 1, 14], [4, 1, -14]], "freq": 55, "color": 0.6, "near": 1, "far": 8, "gain": 0.14, "breathe": [0.4, 16, 1, [14, 40]], "walls": false},
+    {"name": "music", "sound": "music-box", "pos": [-18, 1.2, 0], "notes": [0, null, 7, null, 3, null, null, null], "order": "turns", "every": 0.7, "pitch": -9, "near": 2, "far": 11, "gain": 0.24, "room": 0.9},
+    {"name": "ceiling-room", "sound": "felt", "pos": [0, 2.7, 9], "every": [3, 9], "notes": [0, 2, 7, null], "order": "random", "pitch": -12, "near": 2, "far": 11, "gain": 0.3},
+    {"name": "sea-room", "sound": "sea-loop", "pos": [-18, 1, 0.9], "near": 1, "far": 7, "gain": 0.2, "muffle": 0.2},
+    {"name": "phone", "sound": "phone-far", "pos": [18, 1, 18], "every": [50, 140], "first": [25, 60], "near": 3, "far": 36, "gain": 0.3, "muffle": 0.3, "walls": false},
+    {"name": "upstairs", "sound": ["step-wood-1", "step-wood-3"], "pos": ["x + 2*sin(t/3)", 4.5, "z + 3*cos(t/5)"], "every": [0.6, 0.7], "when": "noise(t/10, 7) > 0.66", "far": 14, "near": 2, "gain": 0.3, "muffle": 0.45, "pitch": -6, "walls": false}
+  ]
+}

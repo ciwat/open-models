@@ -1,0 +1,12 @@
+{
+  "about": "Daylight through the gaps of something that is not alive.",
+  "room": {"kind": "church", "level": 0.7},
+  "steps": {"kind": "stone", "gain": 0.2},
+  "emitters": [
+    {"name": "shell", "sound": "organ-loop", "gain": 0.14, "pitch": -5, "muffle": 0.2, "breathe": [12, 8, 14, [14, 45]], "room": 1.4},
+    {"name": "seed", "sound": "tone", "on": "mover", "freq": 261.63, "color": 0.1, "near": 1.5, "far": 14, "gain": 0.18, "room": 1.5},
+    {"name": "fifth", "sound": "tone", "on": "mover", "freq": 392, "color": 0.05, "near": 1.5, "far": 14, "gain": "0.12*noise(t/6, 4)", "room": 1.5},
+    {"name": "wind-outside", "sound": "wind", "freq": "300 + 200*noise(t/8)", "color": 0.6, "gain": "0.02 + 0.07*noise(t/11)", "room": 0.8},
+    {"name": "bench", "sound": "creak-2", "places": [[2.2, 0.5, 6.1], [5.6, 0.5, 3.2], [6.4, 0.5, -1.1], [4.2, 0.5, -5.0], [-4.2, 0.5, -5.0], [-6.4, 0.5, -1.1], [-5.6, 0.5, 3.2], [-2.2, 0.5, 6.1], [2.2, 0.5, 8.3], [6.1, 0.5, 6.1], [8.3, 0.5, 2.2], [8.3, 0.5, -2.2], [6.1, 0.5, -6.1], [2.2, 0.5, -8.3], [-2.2, 0.5, -8.3], [-6.1, 0.5, -6.1]], "when": "still > 10", "again": [35, 90], "near": 2, "far": 26, "gain": 0.2, "room": 1.8}
+  ]
+}

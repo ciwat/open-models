@@ -1,0 +1,14 @@
+{
+  "about": "Everything was delivered but this.",
+  "room": {"kind": "room", "level": 0.5},
+  "steps": {"kind": "wood", "gain": 0.24},
+  "silence": [6, 16],
+  "emitters": [
+    {"name": "stamp", "sound": "knock", "around": [6, 9], "height": 1, "every": [20, 70], "far": 24, "gain": 0.24, "pitch": 5, "muffle": 0.2, "alone": true, "walls": false},
+    {"name": "slot", "sound": "flap-1", "places": [[-7.2, 2, -4], [-7.2, 3, 3], [7.2, 2, 0]], "every": [14, 50], "near": 1, "far": 18, "gain": 0.2, "pitch": 4, "vary": 3, "alone": true},
+    {"name": "clock", "sound": "tock", "item": 61, "every": 1, "near": 1, "far": 14, "gain": 0.16},
+    {"name": "tubes", "sound": "buzz", "places": [[0.0, 3.1, -4.4], [0.0, 3.1, 1.0], [0.0, 3.1, 6.0]], "freq": 100, "color": 0.35, "near": 0.8, "far": 8, "gain": 0.08, "room": 0.2},
+    {"name": "mercury", "sound": "flap-2", "item": 10, "offset": [0, 2, 0], "when": "facing < -0.2", "again": [25, 60], "near": 1.5, "far": 16, "gain": 0.24, "pitch": 7, "reach": 2.5},
+    {"name": "radio", "sound": "tavern-loop", "pos": [10, 1.5, -4], "near": 2, "far": 14, "gain": 0.18, "muffle": 0.45, "walls": false}
+  ]
+}

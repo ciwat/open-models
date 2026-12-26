@@ -1,0 +1,17 @@
+{
+  "about": "Nine arches and nine sounds, none of them where they were left. The pattern is half lost, and so is this.",
+  "room": {"kind": "hall", "level": 0.6},
+  "steps": {"kind": "stone", "gain": 0.2},
+  "emitters": [
+    {"name": "sun", "sound": "tone", "on": "mover", "freq": 130.8, "color": 0.2, "near": 2, "far": 15, "gain": 0.22, "doppler": 4, "room": 1.4},
+    {"name": "usnm", "sound": "sea-loop", "item": 2, "offset": [0, 1, 0], "near": 1.5, "far": 9, "gain": 0.35, "reach": 3, "muffle": 0.2},
+    {"name": "bennu", "sound": "groan-2", "item": 5, "offset": [0, 1, 0], "near": 1.5, "far": 9, "gain": 0.3, "reach": 3, "every": [6, 18]},
+    {"name": "chest", "sound": "coin", "item": 8, "offset": [0, 1, 0], "near": 1.5, "far": 9, "gain": 0.25, "reach": 3, "every": [5, 16]},
+    {"name": "armchair", "sound": "tavern-loop", "item": 11, "offset": [0, 1, 0], "near": 1.5, "far": 9, "gain": 0.3, "reach": 3, "muffle": 0.3},
+    {"name": "morse", "sound": "morse", "item": 14, "offset": [0, 1, 0], "near": 1.5, "far": 9, "gain": 0.2, "reach": 3, "every": [5, 12]},
+    {"name": "tower", "sound": "bell-church", "item": 17, "offset": [0, 1, 0], "near": 1.5, "far": 9, "gain": 0.4, "reach": 3, "every": [9, 22], "pitch": 3},
+    {"name": "astronaut", "sound": "quindar", "item": 20, "offset": [0, 1, 0], "near": 1.5, "far": 9, "gain": 0.14, "reach": 3, "every": [6, 18]},
+    {"name": "corallium", "sound": "bubble-1", "item": 23, "offset": [0, 1, 0], "near": 1.5, "far": 9, "gain": 0.35, "reach": 3, "every": [3, 10], "vary": 3},
+    {"name": "cluster", "sound": "drone-glass-loop", "item": 26, "offset": [0, 1, 0], "near": 1.5, "far": 9, "gain": 0.25, "reach": 3}
+  ]
+}

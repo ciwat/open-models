@@ -1,0 +1,11 @@
+{
+  "about": "The door is open and there is no air to carry the hymn. Go inside.",
+  "room": {"kind": "church", "level": 0.6},
+  "steps": {"kind": "stone", "gain": 0.14},
+  "emitters": [
+    {"name": "organ", "sound": "organ-loop", "pos": [0, 6, -22], "gain": "0.42*smooth(-4, -13, z)*smooth(9, 4, abs(x))", "near": 12, "far": 40, "pitch": "pulse(t/40, 0.35) ? -5 : 0", "breathe": [5, 14, 8, [6, 20]], "room": 1.6, "walls": false},
+    {"name": "air", "sound": "breath-loop", "gain": "0.12*smooth(-14, -6, z)", "pitch": 3, "room": 0},
+    {"name": "earth", "sound": "morse", "item": 16, "every": [50, 130], "first": [20, 40], "near": 200, "far": 600, "gain": 0.05, "muffle": 0.45, "room": 0.6, "walls": false},
+    {"name": "candle", "sound": "fire-loop", "item": 16, "near": 0.8, "far": 6, "gain": 0.16, "pitch": 4, "reach": 1.5}
+  ]
+}

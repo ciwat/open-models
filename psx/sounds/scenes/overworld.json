@@ -15,7 +15,7 @@
     {"name": "gate-ruins", "sound": "tone", "pos": [-330.0, 4.3, 192.0], "freq": 293.66, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 34, "gain": 0.22, "room": 1.4, "walls": false},
     {"name": "gate-isle", "sound": "tone", "pos": [0.0, 11.02, 122.0], "freq": 123.47, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 34, "gain": 0.22, "room": 1.4, "walls": false},
     {"name": "gate-canyon", "sound": "tone", "pos": [380.45, 6.7, 257.0], "freq": 174.61, "color": "0.1 + 0.5*smooth(9, 2, dist)", "near": 2.5, "far": 34, "gain": 0.22, "room": 1.4, "walls": false},
-    {"name": "wind", "sound": "wind", "freq": "190 + 300*noise(t/11) + 4*y", "color": "0.25 + 0.4*smooth(20, 70, y)", "gain": "0.03 + (0.05 + 0.25*smooth(12, 60, y))*noise(t/14, 2)", "room": 0},
+    {"name": "wind", "sound": "wind", "freq": "190 + 300*noise(t/11) + 4*y", "color": "0.25 + 0.4*smooth(20, 70, y)", "gain": "(0.07 + 0.28*smooth(12, 60, y))*smooth(0.36, 0.85, noise(t/14, 2))", "room": 0},
     {"name": "sea", "sound": "water-loop", "gain": "0.3*smooth(7, 1, y)*smooth(60, 100, z)*smooth(170, 120, abs(x))", "room": 0},
     {"name": "far-away", "sound": "drone-glass-loop", "gain": 0.07, "pitch": -12, "breathe": [18, 8, 24, [50, 130]], "first": [40, 80], "room": 1}
   ]

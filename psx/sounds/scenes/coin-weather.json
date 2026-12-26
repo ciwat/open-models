@@ -1,0 +1,13 @@
+{
+  "about": "Out here the ground is struck, like metal.",
+  "room": {"kind": "valley", "level": 0.7},
+  "steps": {"kind": "sand", "gain": 0.24},
+  "emitters": [
+    {"name": "wind", "sound": "wind", "freq": "170 + 260*noise(t/10)", "color": 0.4, "gain": "0.26*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "mint", "sound": "bell-great", "item": 0, "offset": [0, 40, 0], "every": [60, 150], "first": [15, 35], "near": 80, "far": 400, "gain": 0.75, "pitch": -5, "room": 2.4, "walls": false},
+    {"name": "coin", "sound": "coin", "around": [25, 60], "height": [0, 5], "every": [40, 120], "far": 120, "gain": 0.4, "pitch": -22, "room": 2.4, "walls": false},
+    {"name": "thunder", "sound": "thunder", "around": [90, 130], "height": [40, 60], "every": [90, 220], "far": 300, "gain": 0.45, "room": 2, "walls": false},
+    {"name": "car", "sound": "tick", "item": 5, "offset": [0, 0.8, 0], "every": [2, 7], "near": 1.5, "far": 14, "gain": 0.18, "pitch": 5, "reach": 3},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.03*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "about": "She plays a little, stops, and lets the water have it.",
+  "room": {"kind": "valley", "level": 0.55},
+  "steps": {"kind": "wood", "gain": 0.2},
+  "emitters": [
+    {"name": "koto", "sound": "pluck", "pos": [0, 2.6, -8], "notes": [0, null, null, 1, null, 5, null, null, null, 7, null, 8, null, null, 5, null, null, null, null, null, null, null, null, null, null, null], "order": "turns", "every": [0.7, 0.9], "pitch": 5, "near": 3, "far": 44, "gain": 0.34, "room": 1.8, "vary": 0.05, "walls": false},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.045*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3},
+    {"name": "frogs", "sound": "frog", "around": [12, 30], "height": -0.3, "every": [4, 20], "far": 50, "gain": 0.12, "vary": 3, "room": 1, "walls": false},
+    {"name": "heron", "sound": "splash", "around": [14, 30], "height": -0.3, "every": [35, 100], "far": 60, "gain": 0.3, "pitch": 3, "room": 1.4, "walls": false},
+    {"name": "owl", "sound": "owl", "around": [30, 55], "height": [4, 9], "every": [60, 150], "far": 110, "gain": 0.26, "room": 2, "vary": 0.6, "walls": false},
+    {"name": "water", "sound": "water-loop", "gain": 0.05, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]}
+  ]
+}

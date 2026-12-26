@@ -1,0 +1,12 @@
+{
+  "about": "The furniture is asleep. She is not.",
+  "room": {"kind": "room", "level": 0.5},
+  "steps": {"kind": "wood", "gain": 0.17},
+  "silence": [10, 30],
+  "emitters": [
+    {"name": "asleep", "sound": "breath-loop", "places": [[2.6, 0.0, 5.0], [-4.1, 1, -6]], "near": 0.8, "far": 7, "gain": 0.12, "pitch": -2, "room": 0.2},
+    {"name": "piano", "sound": "felt", "pos": [5.5, 1.2, 3], "every": [3.5, 9], "notes": [0, null, 3, 7, null, 10, null, 2], "order": "random", "when": "facing < 0.2", "pitch": -3, "near": 1.5, "far": 16, "gain": 0.3, "muffle": 0.2, "room": 1.6},
+    {"name": "frame", "sound": "creak-2", "item": 48, "every": [45, 130], "near": 1, "far": 12, "gain": 0.12, "alone": true},
+    {"name": "clock", "sound": "tock", "around": [4, 5], "every": 2, "gain": 0.05, "far": 12, "pitch": -7, "room": 1}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "about": "Every house is an urn. In one of them the phone is ringing.",
+  "room": {"kind": "valley", "level": 0.35},
+  "steps": {"kind": "road", "gain": 0.2},
+  "emitters": [
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.06*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3},
+    {"name": "phone", "sound": "phone-far", "pos": [-35.6, 1.5, 0.1], "every": [4.2, 4.2], "near": 3, "far": 44, "gain": 0.3, "muffle": "0.5*smooth(6, 18, dist)", "when": "noise(t/40, 1) > 0.42", "room": 0.8, "walls": false},
+    {"name": "television", "sound": "tavern-loop", "pos": [19, 1.5, -28], "near": 2, "far": 22, "gain": 0.3, "muffle": 0.35, "walls": false},
+    {"name": "dog", "sound": "dog-far", "around": [40, 70], "every": [30, 100], "far": 130, "gain": 0.35, "muffle": 0.35, "room": 2, "walls": false},
+    {"name": "tubes", "sound": "buzz", "places": [[13.6, 4.6, 51.0], [20.4, 4.6, 23.0], [13.6, 4.6, -5.0], [20.4, 4.6, -33.0], [-20.4, 4.6, 37.0], [-13.6, 4.6, 9.0]], "freq": 100, "color": 0.35, "near": 0.8, "far": 9, "gain": 0.08, "room": 0.2},
+    {"name": "great-urns", "sound": "drone-choir-loop", "pos": [0, 12, -88], "near": 10, "far": 90, "gain": 0.35, "pitch": -12, "breathe": [12, 8, 16, [25, 60]], "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.104*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

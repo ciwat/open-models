@@ -1,0 +1,13 @@
+{
+  "about": "They take the ships apart here. The ships object.",
+  "room": {"kind": "valley", "level": 0.6},
+  "steps": {"kind": "sand", "gain": 0.26},
+  "emitters": [
+    {"name": "hull", "sound": ["groan-1", "groan-2"], "places": [[-72.0, 0.4, 24.0], [-72.0, -0.2, 15.5], [-72.0, -0.9, 7.0], [-72.0, -2.2, -10.0], [-72.0, -2.9, -18.5], [-72.0, -2.2, -27.0], [-72.0, -0.9, -44.0], [-72.0, -0.2, -52.5], [-72.0, 0.4, -61.0], [11.0, 10.3, 78.0], [10.6, 10.3, 71.0], [10.2, 10.3, 64.0], [9.8, 10.3, 57.0], [9.4, 10.3, 50.0], [9.0, 10.3, 43.0], [8.6, 10.3, 36.0], [8.2, 10.3, 29.0], [7.8, 10.0, 22.0]], "every": [8, 30], "near": 12, "far": 130, "gain": 0.6, "pitch": -5, "vary": 3, "room": 1.8, "walls": false},
+    {"name": "hammer", "sound": ["anvil-1", "anvil-2"], "around": [50, 80], "height": [4, 12], "when": "noise(t/9, 4) > 0.58", "every": [0.8, 1.1], "far": 130, "gain": 0.28, "pitch": -9, "vary": 0.5, "room": 2.2, "walls": false},
+    {"name": "chain", "sound": "clink-1", "item": 3, "offset": [0, 3, 0], "every": [4, 18], "near": 3, "far": 32, "gain": 0.22, "pitch": -14, "vary": 3, "reach": 6},
+    {"name": "sea", "sound": "sea-loop", "gain": 0.16, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]},
+    {"name": "gull", "sound": ["gull-1", "gull-2"], "around": [25, 60], "height": [10, 20], "every": [14, 50], "far": 110, "gain": 0.22, "room": 1.4, "vary": 2, "walls": false},
+    {"name": "engine", "sound": "engine-loop", "item": 1, "offset": [0, 4, 0], "near": 4, "far": 34, "gain": 0.3, "pitch": -14, "breathe": [3, 6, 5, [18, 50]], "reach": 10}
+  ]
+}

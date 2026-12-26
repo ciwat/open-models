@@ -1,0 +1,11 @@
+{
+  "about": "Glass skeletons, sinking for a thousand years, chiming when they touch.",
+  "room": {"kind": "cavern", "level": 0.7},
+  "steps": {"kind": "sand", "gain": 0.08},
+  "emitters": [
+    {"name": "lattice", "sound": "drone-glass-loop", "on": "mover", "near": 3, "far": 32, "gain": 0.26, "pitch": -3, "doppler": 3, "room": 1.4},
+    {"name": "touch", "sound": ["clink-1", "clink-2", "shimmer"], "places": [[0.0, -4.0, -6.0], [17.4, 0.7, 29.1], [2.6, 7.0, -21.1], [-19.5, 10.1, -31.4], [12.4, 1.8, 43.3], [6.5, 17.7, -37.3], [-9.1, 10.4, 20.7], [-30.2, 1.0, 17.1], [-13.4, 12.1, 14.5], [39.1, 15.1, -10.8], [33.7, 0.8, 15.7], [-17.2, 16.2, 13.0], [-17.8, 6.5, 4.8], [26.0, 1.4, 25.3], [30.9, 5.9, 7.1], [-30.9, 15.0, -16.6], [5.1, 0.8, -45.4], [35.6, 11.8, 10.2], [0.0, 12.0, -6.0]], "every": [4, 16], "near": 4, "far": 44, "gain": 0.16, "pitch": -10, "vary": 5, "room": 2.4, "walls": false},
+    {"name": "great-one", "sound": "tone", "pos": [0, 4, -6], "freq": 43.65, "color": 0.5, "near": 5, "far": 30, "gain": 0.34, "breathe": [8, 9, 11, [8, 24]], "walls": false},
+    {"name": "whale", "sound": "whale", "around": [50, 80], "height": [15, 30], "every": [60, 150], "far": 150, "gain": 0.3, "pitch": -7, "muffle": 0.4, "room": 2.4, "walls": false}
+  ]
+}

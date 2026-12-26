@@ -1,0 +1,14 @@
+{
+  "about": "The wound is what he talks to.",
+  "room": {"kind": "valley", "level": 0.4},
+  "steps": {"kind": "sand", "gain": 0.26},
+  "emitters": [
+    {"name": "sea", "sound": "sea-loop", "gain": "0.34*smooth(0.2, 0.6, noise(t/21, 6))", "room": 0},
+    {"name": "gull", "sound": ["gull-1", "gull-2"], "around": [25, 60], "height": [10, 20], "every": [15, 50], "far": 110, "gain": 0.22, "room": 1.4, "vary": 2, "walls": false},
+    {"name": "him", "sound": "sigh", "item": 0, "offset": [0, 3, 0], "every": [14, 45], "near": 2, "far": 26, "gain": 0.36, "pitch": -5, "vary": 2, "room": 0.6, "reach": 5},
+    {"name": "fire", "sound": "fire-loop", "pos": [2.6, 5.2, 3.4], "near": 1, "far": 13, "gain": 0.45, "reach": 1.5},
+    {"name": "cave", "sound": "drone-low-loop", "pos": [-5.6, 6, -4.6], "near": 3, "far": 14, "gain": 0.35, "room": 0.6, "reach": 7},
+    {"name": "ship", "sound": "morse", "around": [100, 130], "height": [2, 4], "every": [120, 260], "far": 260, "gain": 0.12, "muffle": 0.4, "room": 1.6, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.169*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

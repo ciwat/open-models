@@ -1,0 +1,13 @@
+{
+  "about": "The horn asks. The sea never says anything different.",
+  "room": {"kind": "valley"},
+  "steps": {"kind": "grass", "gain": 0.18},
+  "emitters": [
+    {"name": "sea", "sound": "sea-loop", "gain": "0.42*smooth(24, 1, y) + 0.05", "room": 0},
+    {"name": "horn", "sound": "groan-1", "item": 0, "offset": [0, 11, 0], "every": [28, 34], "first": [8, 14], "near": 14, "far": 230, "gain": 0.7, "pitch": 2, "muffle": 0.3, "vary": 0.05, "room": 2.2, "walls": false},
+    {"name": "gull", "sound": ["gull-1", "gull-2"], "around": [25, 60], "height": [10, 20], "every": [20, 70], "far": 110, "gain": 0.22, "room": 1.4, "vary": 2, "walls": false},
+    {"name": "tavern", "sound": "tavern-loop", "item": 3, "offset": [0, 2, 0], "near": 3, "far": 26, "gain": 0.35, "muffle": "0.4*smooth(4, 14, dist)", "reach": 5},
+    {"name": "crystal", "sound": "drone-glass-loop", "item": 5, "offset": [0, 2, 0], "near": 2, "far": 22, "gain": 0.2, "reach": 4, "breathe": [6, 6, 8, [8, 25]], "room": 1},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.182*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

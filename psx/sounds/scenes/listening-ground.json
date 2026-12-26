@@ -1,0 +1,13 @@
+{
+  "about": "Every dish is turned to the same chair. Sit there and be still.",
+  "room": {"kind": "valley", "level": 0.4},
+  "steps": {"kind": "sand", "gain": 0.22},
+  "emitters": [
+    {"name": "sky", "sound": "static-loop", "pos": [0, 2, 0], "gain": "0.05 + 0.25*smooth(2, 12, still)*smooth(8, 2, dist)", "near": 2, "far": 40, "muffle": 0.2, "walls": false},
+    {"name": "signal", "sound": "whale", "pos": [0, 4, 0], "when": "still > 14 && dist < 6", "again": [25, 60], "near": 5, "far": 60, "gain": 0.35, "pitch": 12, "muffle": 0.2, "room": 2.4, "walls": false},
+    {"name": "dishes", "sound": "groan-1", "places": [[22.6, 16.0, 46.8], [50.7, 16.0, 11.5], [40.6, 16.0, -32.5], [-0.1, 16.0, -52.0], [-40.7, 16.0, -32.4], [-50.7, 16.0, 11.6], [-22.5, 16.0, 46.9]], "every": [30, 80], "first": [10, 30], "near": 10, "far": 100, "gain": 0.4, "pitch": -3, "room": 1.6, "reach": 14},
+    {"name": "lamp", "sound": "buzz", "item": 9, "offset": [0, 0.6, 0], "freq": 100, "color": 0.2, "near": 0.5, "far": 5, "gain": 0.06, "reach": 1.5},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.156*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.03*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3}
+  ]
+}

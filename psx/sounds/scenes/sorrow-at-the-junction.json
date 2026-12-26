@@ -1,0 +1,14 @@
+{
+  "about": "All four ways are green and nobody is coming.",
+  "room": {"kind": "valley", "level": 0.4},
+  "steps": {"kind": "road", "gain": 0.22},
+  "emitters": [
+    {"name": "candles", "sound": "fire-loop", "pos": [-7.8, 0.6, -6.6], "near": 0.7, "far": 6, "gain": 0.16, "pitch": 5, "room": 0.2},
+    {"name": "relay", "sound": "tock", "pos": [4.4, 4, -4.8], "every": 9, "near": 2, "far": 30, "gain": 0.22, "pitch": -8, "room": 0.8},
+    {"name": "relay-back", "sound": "tick", "after": "relay", "delay": 6, "pos": [4.4, 4, 4.8], "near": 2, "far": 30, "gain": 0.2, "pitch": -8, "room": 0.8},
+    {"name": "choir", "sound": "drone-choir-loop", "pos": [-7.6, 3, -8], "near": 2, "far": 16, "gain": 0.16, "muffle": 0.3, "breathe": [9, 5, 12, [18, 50]], "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.156*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.04*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3},
+    {"name": "lorry", "sound": "motorway-loop", "pos": [60, 2, 0], "near": 20, "far": 140, "gain": 0.4, "muffle": 0.45, "breathe": [9, 3, 12, [30, 90]], "walls": false}
+  ]
+}

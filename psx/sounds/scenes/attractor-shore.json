@@ -1,0 +1,12 @@
+{
+  "about": "It never repeats and never leaves. Listen for the turn.",
+  "room": {"kind": "valley", "level": 0.4},
+  "steps": {"kind": "sand", "gain": 0.24},
+  "emitters": [
+    {"name": "curve", "sound": "tone", "pos": ["14*sin(now*0.9)*noise(now/3, 1) - 2", 6, "-6 + 8*cos(now*0.7)"], "freq": "196 + 190*noise(t*0.8)", "color": 0.25, "near": 5, "far": 48, "gain": 0.2, "doppler": 2, "room": 1.4, "walls": false},
+    {"name": "other-lobe", "sound": "tone", "pos": ["12*cos(now*0.6) + 6", 9, "-10 + 9*sin(now*1.1)"], "freq": "147 + 150*noise(t*0.6, 5)", "color": 0.2, "near": 5, "far": 48, "gain": 0.2, "doppler": 2, "room": 1.4, "walls": false},
+    {"name": "sea", "sound": "sea-loop", "gain": "0.3*smooth(0.2, 0.6, noise(t/21, 6))", "room": 0},
+    {"name": "gull", "sound": ["gull-1", "gull-2"], "around": [25, 60], "height": [10, 20], "every": [40, 120], "far": 110, "gain": 0.22, "room": 1.4, "vary": 2, "walls": false},
+    {"name": "lamp", "sound": "buzz", "item": 2, "offset": [0, 4.4, 0], "freq": 100, "color": 0.3, "near": 1, "far": 9, "gain": 0.07, "reach": 2}
+  ]
+}

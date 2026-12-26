@@ -1,0 +1,12 @@
+{
+  "about": "A lullaby that has lost most of its notes.",
+  "room": {"kind": "cavern", "level": 0.5},
+  "steps": {"kind": "carpet", "gain": 0.2},
+  "emitters": [
+    {"name": "lullaby", "sound": "music-box", "item": 2, "offset": [0, 1, 0], "notes": [7, null, 4, null, 0, null, null, null, 5, null, null, null, 2, null, null, null, null, null, null, null], "order": "turns", "every": [0.62, 0.7], "pitch": -7, "near": 2, "far": 24, "gain": 0.24, "room": 1.6, "reach": 2},
+    {"name": "molecules", "sound": ["clink-1", "clink-2"], "places": [[-3.6, 6.2, -2.6], [3.7, 7.6, -0.6], [-6.6, 8.6, 3.4], [6.4, 5.6, 4.8], [-1.5, 10.0, -7.5], [9.2, 10.2, -6.4], [-10.5, 7.0, -5.5], [0.0, 4.7, 0.2]], "every": [8, 30], "near": 2, "far": 26, "gain": 0.12, "pitch": -5, "vary": 5, "room": 2},
+    {"name": "above-the-bed", "sound": "tone", "on": "mover", "freq": 196, "color": 0.1, "near": 1, "far": 9, "gain": 0.14, "breathe": [6, 5, 8, [8, 24]], "room": 1.2},
+    {"name": "asleep", "sound": "breath-loop", "pos": [0, 0.8, -0.5], "near": 0.6, "far": 6, "gain": 0.16, "pitch": 4, "room": 0.1},
+    {"name": "dark", "sound": "drone-low-loop", "gain": "0.22*smooth(9, 24, max(abs(x), abs(z)))", "breathe": [10, 8, 14, [14, 40]], "room": 0}
+  ]
+}

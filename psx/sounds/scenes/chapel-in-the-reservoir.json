@@ -1,0 +1,13 @@
+{
+  "about": "The village kept its bell. It rings when the water moves.",
+  "room": {"kind": "cavern", "level": 0.5},
+  "steps": {"kind": "sand", "gain": 0.1},
+  "emitters": [
+    {"name": "bell", "sound": "bell-church", "pos": [0, 18, -15], "every": [40, 100], "first": [10, 22], "near": 12, "far": 130, "gain": 0.65, "pitch": -7, "muffle": 0.45, "room": 2, "walls": false},
+    {"name": "water", "sound": "drone-low-loop", "gain": 0.2, "pitch": -3, "muffle": 0.2, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]},
+    {"name": "bubbles", "sound": ["bubble-1", "bubble-2"], "around": [3, 14], "height": [0, 4], "every": [7, 26], "far": 30, "gain": 0.24, "pitch": -5, "vary": 4, "room": 1, "walls": false},
+    {"name": "surface", "sound": "water-loop", "pos": ["x", 30, "z"], "near": 10, "far": 60, "gain": 0.35, "muffle": 0.5, "walls": false},
+    {"name": "hymn", "sound": "organ-loop", "pos": [0, 6, -16], "near": 3, "far": 22, "gain": 0.22, "muffle": 0.5, "breathe": [10, 8, 12, [20, 60]], "walls": false},
+    {"name": "fish", "sound": "flap-1", "around": [4, 12], "height": [2, 6], "every": [25, 80], "far": 26, "gain": 0.12, "pitch": -10, "walls": false}
+  ]
+}

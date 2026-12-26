@@ -1,0 +1,13 @@
+{
+  "about": "Two of them are still working.",
+  "room": {"kind": "hall", "level": 0.5},
+  "steps": {"kind": "stone", "gain": 0.22},
+  "silence": [8, 20],
+  "emitters": [
+    {"name": "heart", "sound": "heart", "item": 8, "offset": [0, 1, 0], "every": 0.92, "near": 1, "far": 10, "gain": 0.55, "room": 0.5, "reach": 2},
+    {"name": "lungs", "sound": "breath-loop", "item": 40, "offset": [0, 1, 0], "near": 1, "far": 9, "gain": 0.3, "room": 0.3, "reach": 2},
+    {"name": "tubes", "sound": "buzz", "places": [[0, 3.4, 18], [0, 3.4, 6], [0, 3.4, -6], [0, 3.4, -18]], "freq": 100, "color": 0.35, "near": 0.8, "far": 10, "gain": 0.07, "room": 0.2},
+    {"name": "glass", "sound": ["clink-1", "clink-2"], "around": [5, 12], "height": [1, 2], "every": [25, 80], "far": 30, "gain": 0.12, "pitch": -4, "room": 2, "alone": true},
+    {"name": "catalogue", "sound": "type-2", "around": [12, 20], "height": 1, "every": [0.15, 0.7], "when": "noise(t/4, 3) > 0.7", "far": 40, "gain": 0.12, "room": 1.4, "walls": false}
+  ]
+}

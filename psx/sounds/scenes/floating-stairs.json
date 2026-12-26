@@ -1,0 +1,12 @@
+{
+  "about": "Nothing holds these up except that they are in tune.",
+  "room": {"kind": "valley", "level": 0.8},
+  "steps": {"kind": "stone", "gain": 0.16},
+  "emitters": [
+    {"name": "arch", "sound": "drone-glass-loop", "on": "mover", "near": 4, "far": 70, "gain": 0.3, "pitch": -5, "room": 1.4, "walls": false},
+    {"name": "crystals", "sound": ["clink-1", "clink-2"], "places": [[22.7, 13.4, -32.6], [11.7, 18.3, 14.2], [19.0, -3.7, -21.6], [8.3, 4.1, 17.0], [12.0, 26.0, -12.0], [-14.4, 21.6, 11.8], [38.9, 12.1, -17.9], [6.3, 14.9, 17.3], [-35.3, 8.6, -14.2], [-17.7, 1.5, 20.3]], "every": [4, 16], "near": 2, "far": 26, "gain": 0.2, "pitch": -12, "vary": 0.3, "room": 2, "walls": false},
+    {"name": "spheres", "sound": "tone", "places": [[-23.0, 17.2, 11.6], [15.0, 22.7, 35.6], [24.7, -3.1, -7.7], [23.1, -1.4, 37.7], [12.0, 20.5, -12.5], [-4.6, 20.6, 35.1], [-16.6, 12.5, -18.1], [36.2, 16.9, -23.9], [-29.0, 22.9, 28.2], [4.5, 12.5, 30.5]], "freq": 146.83, "color": 0.15, "near": 2, "far": 16, "gain": 0.2, "room": 1.4, "walls": false},
+    {"name": "wind", "sound": "wind", "freq": "240 + 300*noise(t/10)", "color": 0.5, "gain": "0.156*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "landing", "sound": "felt", "when": "air < 0.5 && steps > 0 && speed > 0.5", "again": 6, "notes": [0, 2, 4, 7, 9, 12, 14, 16], "order": "turns", "gain": 0.14, "room": 2}
+  ]
+}

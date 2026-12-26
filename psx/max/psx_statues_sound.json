@@ -1,0 +1,159 @@
+{
+ "about": "Evening in the garden. Someone is practising, and gives up, and starts again.",
+ "room": {
+  "kind": "valley",
+  "level": 0.4
+ },
+ "steps": {
+  "kind": "stone",
+  "gain": 0.2
+ },
+ "emitters": [
+  {
+   "name": "skates",
+   "sound": "grind",
+   "on": "mover",
+   "every": [
+    0.75,
+    0.95
+   ],
+   "near": 1.5,
+   "far": 17,
+   "gain": 0.22,
+   "pitch": 15,
+   "vary": 2,
+   "room": 0.7
+  },
+  {
+   "name": "practice",
+   "sound": "pluck",
+   "pos": [
+    13,
+    1.5,
+    -13
+   ],
+   "notes": [
+    0,
+    null,
+    null,
+    4,
+    null,
+    7,
+    9,
+    null,
+    7,
+    null,
+    4,
+    null,
+    2,
+    null,
+    null,
+    5,
+    null,
+    9,
+    7,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "order": "turns",
+   "every": 0.42,
+   "near": 4,
+   "far": 40,
+   "gain": 0.26,
+   "pitch": 5,
+   "muffle": 0.25,
+   "room": 1.6,
+   "walls": false
+  },
+  {
+   "name": "crickets",
+   "sound": "cricket-loop",
+   "gain": "0.035*smooth(0.35, 0.6, noise(t/9, 5))",
+   "room": 0.3
+  },
+  {
+   "name": "birds",
+   "sound": "owl",
+   "around": [
+    25,
+    45
+   ],
+   "height": [
+    5,
+    9
+   ],
+   "every": [
+    30,
+    90
+   ],
+   "far": 90,
+   "gain": 0.14,
+   "pitch": 9,
+   "room": 1.5,
+   "vary": 2,
+   "walls": false
+  }
+ ],
+ "name": "statues",
+ "length": 356392,
+ "samples": {
+  "grind": [
+   4,
+   66150,
+   0
+  ],
+  "pluck": [
+   66162,
+   74970,
+   0
+  ],
+  "cricket-loop": [
+   141140,
+   132300,
+   1
+  ],
+  "owl": [
+   273448,
+   52920,
+   0
+  ],
+  "step-stone-1": [
+   326376,
+   7497,
+   0
+  ],
+  "step-stone-2": [
+   333881,
+   7497,
+   0
+  ],
+  "step-stone-3": [
+   341386,
+   7497,
+   0
+  ],
+  "step-stone-4": [
+   348891,
+   7497,
+   0
+  ]
+ },
+ "bank": "psx_statues_sounds.wav",
+ "credits": [],
+ "generated": 5
+}

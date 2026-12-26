@@ -1,0 +1,12 @@
+{
+  "about": "Number 476 was called a long time ago.",
+  "room": {"kind": "room", "level": 0.45},
+  "steps": {"kind": "carpet", "gain": 0.3},
+  "silence": [10, 25],
+  "emitters": [
+    {"name": "tubes", "sound": "buzz", "places": [[-5, 3.6, -3], [5, 3.6, -3], [-5, 3.6, 4], [5, 3.6, 4]], "freq": 100, "color": 0.35, "near": 0.8, "far": 8, "gain": 0.07, "room": 0.2},
+    {"name": "number", "sound": "chime", "pos": [0, 2.6, -7.6], "every": [70, 150], "first": [18, 30], "near": 2, "far": 26, "gain": 0.32, "room": 1.2, "alone": true},
+    {"name": "phone", "sound": "phone-far", "pos": [14, 1, 2], "every": [90, 220], "first": [50, 90], "near": 3, "far": 40, "gain": 0.3, "muffle": 0.45, "room": 0.8, "alone": true, "walls": false},
+    {"name": "emperor", "sound": "sigh", "places": [[0.0, 1.2, 0.8], [-3.8, 1.7, -1.8], [3.8, 1.7, -1.8]], "every": [25, 80], "near": 1, "far": 12, "gain": 0.18, "pitch": -3, "vary": 2, "room": 0.6, "alone": true, "reach": 2}
+  ]
+}

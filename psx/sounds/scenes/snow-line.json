@@ -1,0 +1,12 @@
+{
+  "about": "A face the size of the weather.",
+  "room": {"kind": "valley", "level": 0.6},
+  "steps": {"kind": "snow", "gain": 0.34},
+  "emitters": [
+    {"name": "wind", "sound": "wind", "freq": "180 + 360*noise(t/10)", "color": 0.45, "gain": "0.416*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "mountain", "sound": "breath-loop", "item": 0, "offset": [0, 60, 20], "near": 60, "far": 260, "gain": 0.45, "pitch": -17, "muffle": 0.2, "breathe": [10, 24, 12, [10, 40]], "room": 1, "walls": false},
+    {"name": "slide", "sound": "thunder", "around": [80, 120], "height": [20, 50], "every": [70, 180], "first": [30, 70], "far": 260, "gain": 0.5, "pitch": -3, "room": 2, "walls": false},
+    {"name": "crow", "sound": ["crow-1", "crow-2"], "around": [30, 60], "height": [6, 14], "every": [40, 120], "far": 110, "gain": 0.3, "room": 1.8, "vary": 1.5, "pitch": -2, "walls": false},
+    {"name": "hoarding", "sound": ["creak-1", "flap-2"], "pos": [34, 14, 104], "every": [8, 30], "near": 5, "far": 40, "gain": 0.24, "pitch": -4, "reach": 6}
+  ]
+}

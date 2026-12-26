@@ -1,0 +1,11 @@
+{
+  "about": "You are standing in a breath.",
+  "room": {"kind": "pipe", "level": 0.4},
+  "steps": {"kind": "carpet", "gain": 0.2},
+  "emitters": [
+    {"name": "breath", "sound": "breath-loop", "gain": "0.22 + 0.3*smooth(45, -15, z)", "pitch": -6, "room": 0.4},
+    {"name": "heart", "sound": "heart", "pos": [4, 3, -24], "every": 0.98, "near": 6, "far": 62, "gain": 0.8, "muffle": 0.3, "pitch": -3, "room": 1, "walls": false},
+    {"name": "wet", "sound": ["drip-1", "bubble-1"], "around": [5, 14], "height": [0, 5], "every": [7, 26], "far": 30, "gain": 0.24, "pitch": -8, "vary": 3, "room": 1.4, "walls": false},
+    {"name": "deep", "sound": "drone-low-loop", "gain": "0.3*smooth(0, -40, z)", "pitch": -5, "room": 0}
+  ]
+}

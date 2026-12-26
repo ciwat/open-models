@@ -1,0 +1,11 @@
+{
+  "about": "Endless surface, no inside. The organ is mostly holes.",
+  "room": {"kind": "church", "level": 0.65},
+  "steps": {"kind": "stone", "gain": 0.2},
+  "emitters": [
+    {"name": "organ", "sound": "organ-loop", "pos": [0, 8, -14], "near": 6, "far": 60, "gain": 0.35, "pitch": "-12*pulse(t/71, 0.4)", "breathe": [7, 8, 10, [12, 40]], "room": 1.6, "walls": false},
+    {"name": "one-side", "sound": "tone", "on": "mover", "freq": 207.65, "color": 0.15, "near": 2, "far": 16, "gain": 0.2, "breathe": [5, 6, 5, [4, 12]], "room": 1.5},
+    {"name": "same-side", "sound": "tone", "on": "mover", "freq": 311.1, "color": 0.05, "near": 2, "far": 16, "gain": 0.12, "breathe": [6, 4, 7, [8, 20]], "room": 1.6},
+    {"name": "drip", "sound": "drip-1", "around": [6, 18], "height": [4, 14], "every": [14, 50], "far": 44, "gain": 0.26, "room": 3, "vary": 3, "walls": false}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "about": "Something enormous, trying shapes.",
+  "room": {"kind": "hall", "level": 0.65},
+  "steps": {"kind": "stone", "gain": 0.18},
+  "emitters": [
+    {"name": "trying", "sound": "fold", "on": "mover", "every": [5, 17], "near": 6, "far": 50, "gain": 0.2, "pitch": -12, "vary": 5, "room": 2},
+    {"name": "settles", "sound": "drone-choir-loop", "on": "mover", "near": 5, "far": 44, "gain": 0.24, "pitch": "-5 - 7*pulse(t/47, 0.3)", "breathe": [8, 6, 10, [10, 30]], "room": 1.2},
+    {"name": "low", "sound": "tone", "on": "mover", "freq": "49 + 2*noise(t/4)", "color": 0.5, "near": 5, "far": 30, "gain": 0.28, "room": 0.6},
+    {"name": "chair", "sound": "creak-2", "item": 1, "offset": [0, 0.5, 0], "when": "facing < -0.2", "again": [30, 80], "near": 1, "far": 22, "gain": 0.24, "room": 1.6, "reach": 1.5}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "about": "Flags, wind, and a bag. Now and then a whistle that might be the wind.",
+  "room": {"kind": "valley", "level": 0.6},
+  "steps": {"kind": "snow", "gain": 0.34},
+  "emitters": [
+    {"name": "wind", "sound": "wind", "freq": "230 + 420*noise(t/10)", "color": 0.5, "gain": "0.442*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "flags", "sound": ["flap-1", "flap-2"], "around": [3, 9], "height": [2, 5], "every": [1.2, 6], "far": 26, "gain": 0.28, "vary": 3, "room": 0.5, "walls": false},
+    {"name": "whistle", "sound": "owl", "around": [50, 80], "height": [-10, 5], "every": [50, 140], "first": [25, 50], "far": 150, "gain": 0.26, "pitch": 14, "muffle": 0.3, "room": 2.4, "walls": false},
+    {"name": "prayer", "sound": "bell-small", "pos": [-1.6, 68.5, -0.8], "every": [4, 17], "near": 2, "far": 20, "gain": 0.12, "pitch": -2, "vary": 1, "room": 1},
+    {"name": "ice", "sound": "groan-2", "around": [30, 60], "height": [-20, 0], "every": [60, 170], "far": 120, "gain": 0.4, "pitch": -5, "room": 2.4, "walls": false}
+  ]
+}

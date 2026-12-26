@@ -1,0 +1,13 @@
+{
+  "about": "He let go of it once. It is still up there.",
+  "room": {"kind": "valley", "level": 0.45},
+  "steps": {"kind": "grass", "gain": 0.22},
+  "emitters": [
+    {"name": "crickets", "sound": "cricket-loop", "gain": "0.07*smooth(0.35, 0.6, noise(t/9, 5))", "room": 0.3},
+    {"name": "owl", "sound": "owl", "around": [30, 55], "height": [4, 9], "every": [35, 100], "far": 110, "gain": 0.26, "room": 2, "vary": 0.6, "walls": false},
+    {"name": "moon", "sound": "drone-glass-loop", "pos": [-44, 23, -118], "near": 60, "far": 230, "gain": 0.16, "pitch": -7, "breathe": [12, 8, 14, [16, 45]], "room": 1, "walls": false},
+    {"name": "turn", "sound": "flap-2", "item": 172, "offset": [0, 4, 0], "when": "facing < 0 && dist < 25", "again": [14, 40], "near": 5, "far": 40, "gain": 0.35, "pitch": -7, "reach": 5, "room": 1},
+    {"name": "reeds", "sound": "flap-1", "places": [[-17.5, 0.6, 6.6], [0.2, 0.6, 16.1], [-5.4, 0.6, -2.6], [-11.9, 0.6, 15.9], [-9.7, 0.6, 3.7], [-0.7, 0.6, -13.6], [12.2, 0.6, -17.0], [-5.3, 0.6, -4.3], [11.6, 0.6, -12.6], [-9.6, 0.6, 6.9], [-15.5, 0.6, -14.0], [8.8, 0.6, 17.5], [-7.2, 0.6, 6.5], [1.4, 0.6, -12.7], [-0.3, 0.6, -16.7], [14.9, 0.6, 3.1], [11.9, 0.6, -12.2], [12.2, 0.6, -5.5], [0.8, 0.6, -15.2], [-7.3, 0.6, -3.8]], "every": [5, 18], "near": 2, "far": 26, "gain": 0.12, "pitch": 5, "vary": 3},
+    {"name": "wind", "sound": "wind", "freq": "180 + 260*noise(t/10)", "color": 0.35, "gain": "0.117*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

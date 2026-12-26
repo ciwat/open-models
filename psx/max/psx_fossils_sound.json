@@ -1,0 +1,173 @@
+{
+ "about": "A museum after hours. Sometimes one of them remembers what it sounded like.",
+ "room": {
+  "kind": "hall",
+  "level": 0.6
+ },
+ "steps": {
+  "kind": "stone",
+  "gain": 0.24
+ },
+ "silence": [
+  12,
+  30
+ ],
+ "emitters": [
+  {
+   "name": "tubes",
+   "sound": "buzz",
+   "places": [
+    [
+     -6.5,
+     5.6,
+     2.6
+    ],
+    [
+     -2.6,
+     5.6,
+     2.6
+    ],
+    [
+     3,
+     5.6,
+     2.6
+    ],
+    [
+     6.6,
+     5.6,
+     2.6
+    ]
+   ],
+   "freq": 100,
+   "color": 0.35,
+   "near": 0.8,
+   "far": 9,
+   "gain": 0.05,
+   "room": 0.2
+  },
+  {
+   "name": "shell",
+   "sound": "sea-loop",
+   "on": "mover",
+   "near": 0.8,
+   "far": 7,
+   "gain": 0.3,
+   "muffle": 0.35,
+   "room": 0.6
+  },
+  {
+   "name": "mammoth",
+   "sound": "mammoth",
+   "pos": [
+    4.6,
+    3,
+    -0.6
+   ],
+   "every": [
+    80,
+    200
+   ],
+   "first": [
+    45,
+    80
+   ],
+   "near": 3,
+   "far": 40,
+   "gain": 0.22,
+   "muffle": 0.35,
+   "pitch": -2,
+   "room": 3,
+   "alone": true,
+   "reach": 4
+  },
+  {
+   "name": "horns",
+   "sound": "groan-1",
+   "pos": [
+    -4.6,
+    2.5,
+    -0.6
+   ],
+   "every": [
+    90,
+    240
+   ],
+   "first": [
+    90,
+    150
+   ],
+   "near": 3,
+   "far": 40,
+   "gain": 0.16,
+   "muffle": 0.4,
+   "room": 3,
+   "alone": true,
+   "reach": 4
+  },
+  {
+   "name": "hall",
+   "sound": "knock",
+   "around": [
+    18,
+    26
+   ],
+   "every": [
+    60,
+    160
+   ],
+   "far": 60,
+   "gain": 0.35,
+   "muffle": 0.4,
+   "room": 2.4,
+   "alone": true,
+   "walls": false
+  }
+ ],
+ "name": "fossils",
+ "length": 574686,
+ "samples": {
+  "sea-loop": [
+   4,
+   330750,
+   1
+  ],
+  "mammoth": [
+   330762,
+   79380,
+   0
+  ],
+  "groan-1": [
+   410150,
+   101429,
+   0
+  ],
+  "knock": [
+   511587,
+   33075,
+   0
+  ],
+  "step-stone-1": [
+   544670,
+   7497,
+   0
+  ],
+  "step-stone-2": [
+   552175,
+   7497,
+   0
+  ],
+  "step-stone-3": [
+   559680,
+   7497,
+   0
+  ],
+  "step-stone-4": [
+   567185,
+   7497,
+   0
+  ]
+ },
+ "bank": "psx_fossils_sounds.wav",
+ "credits": [],
+ "generated": 6
+}

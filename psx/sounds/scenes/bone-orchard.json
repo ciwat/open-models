@@ -1,0 +1,12 @@
+{
+  "about": "When the wind gets up they knock together.",
+  "room": {"kind": "valley", "level": 0.45},
+  "steps": {"kind": "sand", "gain": 0.24},
+  "emitters": [
+    {"name": "wind", "sound": "wind", "freq": "170 + 260*noise(t/10)", "color": 0.4, "gain": "0.26*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0},
+    {"name": "bones", "sound": ["tock", "tick"], "places": [[-18.5, 1.7, 18.0], [-18.6, 1.7, -7.2], [-18.5, 1.9, -31.7], [-12.4, 1.9, 11.3], [-12.4, 1.8, -13.2], [-6.6, 1.7, -7.0], [-5.8, 1.7, -31.9], [-0.1, 1.9, -1.1], [-0.0, 1.7, -25.4], [6.0, 1.7, 5.3], [6.2, 1.8, -19.6], [12.3, 1.7, 23.9], [12.5, 1.9, -0.9], [18.9, 1.9, 17.8], [18.8, 1.9, -6.8], [18.9, 1.7, -32.0]], "every": [0.3, 2.4], "when": "noise(t/13, 2) > 0.45", "near": 3, "far": 30, "gain": 0.2, "pitch": -14, "vary": 5, "room": 1.2, "reach": 3},
+    {"name": "owl", "sound": "owl", "around": [30, 55], "height": [4, 9], "every": [40, 110], "far": 110, "gain": 0.26, "room": 2, "vary": 0.6, "pitch": -3, "walls": false},
+    {"name": "moon", "sound": "drone-glass-loop", "pos": [30, 24, -120], "near": 60, "far": 220, "gain": 0.14, "pitch": -12, "breathe": [12, 10, 14, [18, 50]], "walls": false},
+    {"name": "barrel", "sound": "drip-1", "item": 72, "offset": [0, 1, 0], "every": [3, 9], "near": 1, "far": 16, "gain": 0.3, "reach": 1.5}
+  ]
+}

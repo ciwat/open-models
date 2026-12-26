@@ -1,0 +1,12 @@
+{
+  "about": "It is deciding what to be, all the time, in every tree.",
+  "room": {"kind": "valley", "level": 0.5},
+  "steps": {"kind": "water", "gain": 0.2},
+  "emitters": [
+    {"name": "folding", "sound": "fold", "around": [8, 26], "height": [2, 12], "every": [2, 9], "far": 46, "gain": 0.16, "pitch": -5, "vary": 7, "room": 1.8, "walls": false},
+    {"name": "canopy", "sound": "drone-choir-loop", "gain": 0.12, "pitch": -7, "muffle": 0.3, "breathe": [10, 8, 12, [12, 36]], "room": 1},
+    {"name": "frogs", "sound": "frog", "around": [8, 24], "height": 0, "every": [3, 15], "far": 40, "gain": 0.12, "pitch": -7, "vary": 5, "walls": false},
+    {"name": "stool", "sound": "felt", "item": 0, "offset": [0, 1, 0], "when": "dist < 5 && still > 5", "again": [12, 30], "notes": [0, 5, 7, 12, -5], "order": "random", "near": 2, "far": 24, "gain": 0.3, "room": 2, "reach": 2},
+    {"name": "wind", "sound": "wind", "freq": "150 + 150*noise(t/10)", "color": 0.35, "gain": "0.091*smooth(0.36, 0.85, noise(t/13, 2))", "room": 0}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "about": "Every sound here is made twice, once the right way up.",
+  "room": {"kind": "valley", "level": 0.7},
+  "steps": {"kind": "water", "gain": 0.16},
+  "emitters": [
+    {"name": "bell", "sound": "bell-church", "pos": [0, 11, -78], "every": [45, 110], "first": [12, 25], "near": 20, "far": 170, "gain": 0.5, "room": 1.5, "walls": false},
+    {"name": "bell-below", "sound": "bell-church", "after": "bell", "delay": 1.6, "pos": [0, -11, -78], "near": 20, "far": 170, "gain": 0.36, "pitch": -12, "muffle": 0.4, "room": 2, "walls": false},
+    {"name": "notes", "sound": "felt", "around": [14, 26], "height": [2, 6], "every": [7, 20], "notes": [0, 2, 7, 9, 14], "order": "random", "far": 60, "gain": 0.22, "room": 2, "walls": false},
+    {"name": "notes-below", "sound": "felt", "after": "notes", "delay": 0.8, "around": [14, 26], "height": [-6, -2], "notes": [-12, -10, -5, -3], "order": "random", "far": 60, "gain": 0.18, "muffle": 0.35, "room": 2.4, "walls": false},
+    {"name": "water", "sound": "water-loop", "gain": 0.05, "room": 0, "breathe": [7, [12, 28], 10, [10, 34]]}
+  ]
+}

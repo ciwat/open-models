@@ -9,7 +9,7 @@ python tools/build_sound.py one-bell     just that one, in about a second
 
 Then click **reload** in the patch. The scene's geometry is not touched. `build_scene.py` and `build_overworld.py` do this too.
 
-Eight scenes have sound so far: `dungeon`, `city`, `one-bell`, `waiting-room`, `slow-orrery`, `dance-without-music`, `winter-village` and `overworld`.
+Every scene has a sound file: the nine demos, all the templates and the overworld. A scene you make yourself is silent until you write one.
 
 ## In the patch
 
@@ -31,7 +31,7 @@ Sound comes on with the patch. **M** mutes. `report` prints what every sound is 
 | Key | Meaning |
 |---|---|
 | `room` | `kind`: `none`, `closet`, `room`, `hall`, `church`, `cavern`, `pipe`, `valley`. Or your own `size` (0 to 1), `wall` (0 to 0.92, how much each echo keeps), `damp` (hertz), `level` |
-| `steps` | your footsteps: `stone`, `wood`, `carpet`, `snow`, `grass`, `road`, with `gain` and `room` |
+| `steps` | your footsteps: `stone`, `wood`, `carpet`, `snow`, `grass`, `road`, `metal`, `water`, `sand`, with `gain` and `room` |
 | `silence` | seconds that nothing marked `alone` may start after another such sound has ended |
 | `level` | loudness of the whole scene |
 
@@ -99,9 +99,23 @@ A few from the test scenes:
 | `"when": "still > 0.8 && still < 2 && moved > 30"` | one more footstep than you took |
 | `"gain": "facing > 0.94 ? 0 : 0.34"` | a clock that stops while you watch it |
 
+## When the texture scrambles
+
+`scramble` cuts the texture page into cells and reads a share of them from the wrong place. The sound does the same with its own memory. The scene's samples sit end to end in one bank, which is cut into blocks, and the same share of them is read from elsewhere, so a bell can have a piece of footstep in it. Both follow the same controls:
+
+| Picture | Sound |
+|---|---|
+| `scramble` 0 to 1 | the share of blocks that are wrong |
+| `scramble_cells` 4, 16, 64 | blocks of half a second, an eighth, or crumbs |
+| `scramble_seed`, `step`, `tempo` | a new arrangement: with `tempo` the sound breaks on the beat |
+| `scramble_shift`, `drift` | slides where the wrong blocks are read from |
+
+`tone`, `wind` and `buzz` have no memory to mix up. They jump by fifths instead, in a pattern of sixteen that repeats until the next `step`.
+`memory-palace` and `coral-sea` have a little of it all the time. `glitch 0` keeps the sound whole while the picture scrambles, and values between 0 and 1 give less of it.
+
 ## From other Max patches
 
-`[s psxsound]` takes `play bell`, `stop bell`, `set bell gain 0.5`, `set bell when "still > 3"`, `unset bell`, `cue storm 0.8`, `mute 1`, `level 0.5`, `reverb 0.5`, `solo bell`, `reload`.
+`[s psxsound]` takes `play bell`, `stop bell`, `set bell gain 0.5`, `set bell when "still > 3"`, `unset bell`, `cue storm 0.8`, `mute 1`, `glitch 0`, `level 0.5`, `reverb 0.5`, `solo bell`, `reload`.
 
 `[r psxsoundout]` gives `scene one-bell`, `start bell`, `stop bell`, so a sound can set off your own synths, lights or MIDI.
 
