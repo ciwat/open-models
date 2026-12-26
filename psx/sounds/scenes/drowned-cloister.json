@@ -1,0 +1,11 @@
+{
+  "about": "The water comes in as far as the second column, and thinks about it.",
+  "room": {"kind": "church", "level": 0.7},
+  "steps": {"kind": "water", "gain": 0.2},
+  "emitters": [
+    {"name": "water", "sound": "water-loop", "pos": [0, -0.3, 0], "near": 4, "far": 20, "gain": "0.2 + 0.1*sin(t*0.838)", "muffle": 0.2, "room": 0.8},
+    {"name": "against-stone", "sound": "splash", "places": [[-4.5, -0.3, -6], [-4.5, -0.3, -2], [-4.5, -0.3, 2], [-4.5, -0.3, 6], [0, -0.3, -6], [0, -0.3, -2], [0, -0.3, 2], [0, -0.3, 6], [4.5, -0.3, -6], [4.5, -0.3, -2], [4.5, -0.3, 2], [4.5, -0.3, 6]], "every": [5, 16], "near": 1, "far": 16, "gain": 0.16, "muffle": 0.4, "pitch": -4, "vary": 3, "room": 1.6},
+    {"name": "organ", "sound": "organ-loop", "pos": [0, 5, -20], "near": 3, "far": 42, "gain": 0.1, "muffle": 0.6, "room": 2.2, "breathe": [8, 10, 10, [15, 45]]},
+    {"name": "drip", "sound": ["drip-1", "drip-2"], "around": [3, 9], "height": -0.2, "every": [3, 12], "near": 1, "far": 20, "gain": 0.24, "room": 2, "vary": 2}
+  ]
+}

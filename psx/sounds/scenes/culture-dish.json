@@ -1,0 +1,11 @@
+{
+  "about": "Like keeps to like.",
+  "room": {"kind": "room", "level": 0.4},
+  "steps": {"kind": "water", "gain": 0.12},
+  "emitters": [
+    {"name": "pulse", "sound": "heart", "every": [2.1, 2.4], "gain": 0.14, "pitch": -7, "muffle": 0.4, "room": 0.5},
+    {"name": "growing", "sound": ["bubble-1", "bubble-2"], "around": [3, 9], "height": -0.2, "every": [1, 4], "near": 1.5, "far": 16, "gain": 0.24, "pitch": 3, "vary": 7, "room": 0.6},
+    {"name": "glass", "sound": "drone-glass-loop", "pos": [0, 4, 0], "near": 3, "far": 22, "gain": "0.09 + 0.05*noise(t/10)", "room": 1},
+    {"name": "helix", "sound": "tone", "pos": [-16, 6, -14], "freq": "110 + 6*sin(t/5)", "color": 0.35, "near": 3, "far": 26, "gain": 0.14, "room": 1}
+  ]
+}

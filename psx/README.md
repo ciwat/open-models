@@ -103,6 +103,12 @@ web page of the last work). Scenes built before this was added need building onc
 
 Press **B** while walking and a pot appears in front of you, in any scene. Hold **1** to **9** or **0** to pour, look into it to stir, **V** to tip it out. What is in it changes the scene: milk brings fog, violet goo lowers gravity, nougat stops time, and a brew that is still in streaks scrambles the textures until it comes together. Ingredients are in `max/cauldron.json`. See [docs/cauldron.md](docs/cauldron.md).
 
+## Fluid
+
+![Fluid scenes](docs/fluid.png)
+
+Eight scenes have a hollow in the ground with moving fluid in it, worked out on the GPU by the external `fluid.compute` (Windows) and drawn as one surface. Any scene with a landform can have one. See [docs/fluid.md](docs/fluid.md).
+
 ## Sound
 
 Scenes can have sound: drones that come and go, bells, drips, a clock that stops while you watch it, footsteps. Everything is placed

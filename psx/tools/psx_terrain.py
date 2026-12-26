@@ -75,6 +75,7 @@ def height_function(g):
         x = np.asarray(x, float); z = np.asarray(z, float); y = raw(x, z)
         for px, pz, r, py in pads:
             k = smooth((r*1.8 - np.hypot(x - px, z - pz))/(r*.8)); y = y + (py - y)*k
+        for o in g.get('hollows') or []: y = pressed(o, x, z, y)
         return y
     paths = []
     for p in g.get('paths') or []:
@@ -93,6 +94,13 @@ def height_function(g):
     for f, a, b, up, r in sewn:                                # things keep off the regions' own roads and yards too
         h.paths += [([[p + a, q + b] for p, q in pts], y + up, w) for pts, y, w in f.paths]; h.pads += [(p + a, q + b, s, y + up) for p, q, s, y in f.pads]
     return h
+
+def pressed(o, x, z, y):
+    """A hollow pushed into the ground: round about `at`, or a bed that follows `points`. Ragged edge, soft floor, and a lip that keeps fluid in."""
+    r = float(o['radius']); seed = int(o.get('seed', 5)); d = (along(x, z, o['points'])[0] if o.get('points') else np.hypot(x - o['at'][0], z - o['at'][1]))/r
+    d = d*(1 + float(o.get('ragged', .2))*noise(x/r*1.8 + 3.1, z/r*1.8, seed)); k = smooth(1 - d)
+    if o.get('level') is not None: b = smooth((1.9 - d)/.6); y = y*(1 - b) + float(o['level'])*b            # flatten what is under it first
+    return y - float(o['depth'])*k + float(o.get('lip', 0))*np.exp(-((d - 1.12)*4.5)**2)
 
 def pattern(kind, color, color2, seed):
     if kind == 'checks': return checks(color, color2)

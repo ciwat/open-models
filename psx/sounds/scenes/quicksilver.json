@@ -1,0 +1,11 @@
+{
+  "about": "The metal leans after its small sun.",
+  "room": {"kind": "none"},
+  "steps": {"kind": "sand", "gain": 0.1},
+  "emitters": [
+    {"name": "sun", "sound": "tone", "on": "mover", "freq": "146.8 + 5*sin(t/4)", "color": 0.3, "near": 1.5, "far": 14, "gain": 0.22},
+    {"name": "metal", "sound": "drone-glass-loop", "pos": [0, -0.6, 0], "near": 2, "far": 14, "gain": 0.18, "pitch": -12, "muffle": 0.3},
+    {"name": "suit", "sound": "breath-loop", "gain": 0.1, "muffle": 0.5},
+    {"name": "quindar", "sound": "quindar", "pos": [11, 1.4, 6.5], "every": [25, 70], "near": 2, "far": 26, "gain": 0.18}
+  ]
+}

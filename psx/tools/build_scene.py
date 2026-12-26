@@ -12,7 +12,7 @@ import trimesh
 from PIL import Image
 from psx_bake import Bake, rot_y
 from psx_shapes import SQ, checks, column, maths_quads, picture_quads, solid_quads, surface, tile
-import build_sound, psx_works
+import build_sound, psx_basin, psx_works
 from psx_terrain import SHAPES as LANDFORMS, add_terrain, height_function, place_scatter
 
 DEMOS = 'dungeon city mars hangar fossils reef statues anatomy colossus'.split()
@@ -239,6 +239,12 @@ def tidy(s):
     fx = (s.get('look') or {}).get('effects') or {}
     if not isinstance(fx, dict) or not all(num(v) for v in fx.values()): raise SceneError('The effects are not right.')
     g = s.get('ground')
+    for o in (g or {}).get('hollows') or []:
+        if not (isinstance(o, dict) and num(o.get('radius')) and o['radius'] > .5 and num(o.get('depth')) and all(num(o.get(k, 0)) for k in ('ragged', 'lip', 'seed')) and (o.get('level') is None or num(o['level']))
+                and (vec(o.get('at'), 2) or isinstance(o.get('points'), list) and len(o['points']) > 1 and all(vec(p, 2) for p in o['points']))): raise SceneError('A hollow needs "at" or "points", a radius and a depth.')
+    if s.get('fluid'):
+        if psx_basin.wrong(s['fluid']): raise SceneError(psx_basin.wrong(s['fluid']))
+        if not g or not g.get('shape') or g.get('kind') == 'none': raise SceneError('Fluid needs ground with a landform ("flat" will do) and a hollow in it.')
     if g and g.get('shape') and (g['shape'] not in LANDFORMS or not all(num(g.get(k, 1)) for k in ('height', 'feature', 'seed', 'high', 'steep', 'tile'))
             or not all(vec(p, 3) or vec(p, 4) for p in g.get('pads') or []) or not all(len(p.get('points', [])) > 1 and all(vec(q, 2) for q in p['points']) and num(p.get('width', 4)) for p in g.get('paths') or [])
             or not all(vec(c, 3) for c in (g.get('colors') or {}).values() if c) or not (g.get('water') is None or num(g['water']))): raise SceneError('The landform settings are not right.')
@@ -281,12 +287,18 @@ def build(scene, lib, out):
         if g.get('shape') and h is not None:                                    # mountains: solid things can be high up
             X, Z = np.meshgrid(b.ground[0], b.ground[1]); extra = dict(ceiling=float(h(X, Z).max()) + 14, step=float(max(1., max(wide, deep)/660)))
             if g.get('water') is not None: extra['wade'] = float(g['water']) - .7
+            if s.get('fluid'):
+                try: basin, more = psx_basin.plan(s, b.ground[0], b.ground[1], h)
+                except ValueError as e: raise SceneError(str(e))
+                psx_basin.write(base, basin); warn += more
+                if basin['depth'] > 1.15 and float(h(X, Z).min()) >= basin['middle'][1] - basin['depth'] - .05: extra['wade'] = basin['middle'][1] - 1.15       # to the chest, and across the deep part
         else:                                                                   # towers and stairs: solid all the way up
             solid = [q[..., 1].max() for i, q in enumerate(b.parts) if i not in b.groundparts and i not in b.softparts]; extra = dict(ceiling=max(7., min(max(solid, default=0) + 1, 90.)))
         if big: extra.update(cell=.4, spacing=.16, quick=True)
         spans = b.walkdata(base, [float(v) for v in bounds], w.get('spawn', [0, 0, 0]), w.get('params') or {}, **extra)
         number = psx_works.write(base, s, b, m, lib.rows)
         tris = b.finish(base, number=number); tm = m.finish(base + '_mover', number=number); b.save_page(base)
+    if not s.get('fluid') and os.path.isfile(base + '_fluid.json'): os.remove(base + '_fluid.json')
     far = (s.get('look') or {}).get('fog_range', [0, 0])[1]*1.15
     if far > 150:
         with open(base + '_walk.json') as f: walk = json.load(f)

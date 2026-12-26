@@ -1,0 +1,11 @@
+{
+  "about": "Something underneath is drinking.",
+  "room": {"kind": "cavern", "level": 0.6},
+  "steps": {"kind": "stone", "gain": 0.18},
+  "emitters": [
+    {"name": "turning", "sound": "water-loop", "pos": [0, -1, 0], "near": 3, "far": 18, "gain": "0.14 + 0.2*max(sin(t*0.2094 + 0.6), 0)", "pitch": "-8 + 5*max(sin(t*0.2094 + 0.6), 0)", "room": 1},
+    {"name": "below", "sound": "drone-low-loop", "pos": [0, -3.4, 0], "near": 3, "far": 20, "gain": "0.1 + 0.2*max(sin(t*0.2094 + 0.6), 0)", "room": 0.8},
+    {"name": "above", "sound": "shimmer", "on": "mover", "every": [7, 20], "near": 2, "far": 22, "gain": 0.2, "pitch": -5, "vary": 3, "room": 1.4},
+    {"name": "whale", "sound": "whale", "pos": [0, -4, 0], "every": [60, 140], "far": 40, "gain": 0.2, "pitch": -5, "room": 2.4, "walls": false}
+  ]
+}

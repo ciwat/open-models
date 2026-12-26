@@ -89,3 +89,7 @@ The same object numbers are in the geometry, as the length of the normals (1 + n
 
 Files in `models/` are named `mine/<file name>` in a scene, in small letters with `-` for anything else: `My Lung (scan).stl` is `mine/my-lung-scan`.
 They take the same settings as scans: `detail`, `tint`, `shell` and `glow`. A scene that uses one only builds where that file is present.
+
+## Hollows and fluid
+
+The ground's `hollows` are pressed into any landform, and the scene's `fluid` fills one of them with moving fluid: see [fluid.md](fluid.md).
