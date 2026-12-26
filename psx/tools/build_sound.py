@@ -11,6 +11,7 @@ from scipy.signal import resample_poly
 from psx_adpcm import RATE, squeeze
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SOUNDS = os.path.join(ROOT, 'sounds'); SCENES = os.path.join(SOUNDS, 'scenes')
+POOL = 'lap ripple wade splash swirl pour bubble'.split(); POOLFIELDS = 'level near far room muffle doppler walls'.split()       # the sounds psx.sound.js makes for moving fluid
 MADE = ('tone', 'wind', 'buzz'); GUARD = 4; TYPES = ('.wav', '.aif', '.aiff', '.flac', '.mp3', '.ogg')
 FIELDS = set('name sound pos on item places offset repeat around height near far walls reach wide gain pitch freq color muffle room doppler every first lasts chance notes order vary when again once ease breathe after delay alone about'.split())
 WORDS = set('t now x y z mx my mz mdist mspeed speed still moved air steps quiet visits walking hour dist facing r plays since fluidx fluidy fluidz fluidwet fluidwade fluidsway fluidswirl fluidpour fluidthick fluidheat fluidsplash'.split())
@@ -71,6 +72,12 @@ def build(name, out):
         except ValueError as e: raise SoundError('%s is damaged: %s' % (path, e))
     made = generated(); L = s.get('emitters', []); names = [e.get('name') for e in L]; cues = set(); need = []
     if len(set(names)) < len(names): raise SoundError(name + ': two sounds share a name.')
+    f = s.get('fluid', 1); num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
+    if not num(f):
+        if not isinstance(f, dict) or set(f) - set(POOL) - {'level'} or not num(f.get('level', 1)): raise SoundError('%s: "fluid" is a loudness, or settings for level, %s.' % (name, ', '.join(POOL)))
+        for k in set(f) - {'level'}:
+            o = f[k]
+            if not isinstance(o, dict) or set(o) - set(POOLFIELDS) or not all(num(o[q]) for q in ('level', 'near', 'far') if q in o) or ('near' in o and 'far' in o and o['near'] >= o['far']): raise SoundError('%s: the fluid sound "%s" takes %s, with near below far.' % (name, k, ', '.join(POOLFIELDS)))
     for n, e in enumerate(L):
         check(e, n + 1, names, cues); need += [k for k in ([e['sound']] if isinstance(e['sound'], str) else e['sound']) if k not in MADE]
         if 'item' in e:                                             # stand on something in the scene, wherever it is now

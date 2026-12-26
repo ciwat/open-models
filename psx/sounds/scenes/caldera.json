@@ -6,7 +6,7 @@
     {"name": "heat", "sound": "drone-low-loop", "gain": "0.16 + 0.08*noise(t/9)", "room": 0.6},
     {"name": "fall", "sound": "fire-loop", "pos": [0, 1, -6.6], "near": 1.5, "far": 18, "gain": 0.36, "pitch": -10, "room": 0.6},
     {"name": "bubbles", "sound": ["bubble-1", "bubble-2"], "around": [4, 9], "height": -0.2, "every": [1.2, 5], "near": 2, "far": 18, "gain": 0.32, "pitch": -14, "vary": 5, "room": 0.8},
-    {"name": "steam", "sound": "steam", "around": [7, 12], "height": 0, "every": [18, 50], "far": 30, "gain": 0.16, "muffle": 0.3, "room": 1},
-    {"name": "groan", "sound": ["groan-1", "groan-2"], "around": [16, 24], "height": -3, "every": [45, 120], "far": 60, "gain": 0.22, "pitch": -7, "room": 2, "walls": false}
+    {"name": "steam", "sound": "steam", "around": [7, 12], "height": 0, "every": [18, 50], "near": 2, "far": 30, "gain": 0.16, "muffle": 0.3, "room": 1},
+    {"name": "groan", "sound": ["groan-1", "groan-2"], "around": [16, 24], "height": -3, "every": [45, 120], "near": 2, "far": 60, "gain": 0.22, "pitch": -7, "room": 2, "walls": false}
   ]
 }

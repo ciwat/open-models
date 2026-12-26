@@ -5,7 +5,7 @@
   "emitters": [
     {"name": "wind", "sound": "wind", "freq": "340 + 120*noise(t/6)", "color": 0.3, "gain": "0.08 + 0.08*noise(t/8)"},
     {"name": "tide", "sound": "sea-loop", "pos": ["16*sin(t*0.1428)", -0.4, "9*sin(t*0.1428)"], "near": 4, "far": 26, "gain": 0.26, "muffle": 0.25},
-    {"name": "gull", "sound": ["gull-1", "gull-2"], "around": [18, 30], "height": 9, "every": [20, 60], "far": 60, "gain": 0.22, "room": 0.8},
+    {"name": "gull", "sound": ["gull-1", "gull-2"], "around": [18, 30], "height": 9, "every": [20, 60], "near": 2, "far": 60, "gain": 0.22, "room": 0.8},
     {"name": "box", "sound": "phone-far", "pos": [-4.4, 1.4, 5.5], "every": [70, 160], "near": 2, "far": 40, "gain": 0.3, "room": 0.6}
   ]
 }

@@ -7,6 +7,6 @@
     {"name": "stirring", "sound": "water-loop", "pos": [0, -0.2, 0], "near": 2, "far": 14, "gain": 0.24, "pitch": -8, "muffle": 0.4, "room": 0.8},
     {"name": "torches", "sound": "fire-loop", "places": [[2.4, 2.6, 7.6], [7.8, 2.6, 1.8], [5.4, 2.6, -5.9], [-2.4, 2.6, -7.6], [-7.8, 2.6, -1.8], [-5.4, 2.6, 5.9]], "near": 0.8, "far": 8, "gain": 0.16, "room": 0.4},
     {"name": "bubble", "sound": ["bubble-1", "bubble-2"], "around": [3, 8], "height": -0.2, "every": [4, 14], "near": 1, "far": 16, "gain": 0.24, "pitch": -9, "vary": 4, "room": 1},
-    {"name": "bell", "sound": "bell-small", "pos": [0, 6.4, 0], "every": [50, 110], "far": 40, "gain": 0.2, "pitch": -5, "room": 2}
+    {"name": "bell", "sound": "bell-small", "pos": [0, 6.4, 0], "every": [50, 110], "near": 2, "far": 40, "gain": 0.2, "pitch": -5, "room": 2}
   ]
 }

@@ -79,7 +79,24 @@ What is in the cauldron changes the pool as well as the scene: thick brews thick
 
 Every pool makes its own sound: lapping at the shore nearest to you, a splash as you step in, water round your legs as you wade, a stream where one falls, a low turning in a whirlpool, and bubbles when it is thick or hot. Thick fluid sounds lower. Your footsteps fade under it.
 
-`"fluid": 0.5` at the top of a scene's sound file makes all of that half as loud, 0 turns it off. The same measures can be used in formulas:
+Each of these fades with your distance from where it is made: full up to `near`, silent from `far`, in metres.
+
+| Sound | Made at | `near` | `far` |
+|---|---|---|---|
+| `lap` | the nearest shore | 1.5 | 20 |
+| `ripple` | the nearest shore, the higher part | 1 | 14 |
+| `wade`, `splash` | the surface where you stand | 3 | 12, 16 |
+| `swirl` | the middle of the whirlpool | 3 | 24 |
+| `pour` | the stream | 1.5 | 20 |
+| `bubble` | the nearest shore | 2 | 18 |
+
+`"fluid": 0.5` at the top of a scene's sound file makes all of them half as loud, 0 turns them off. Or set any of them:
+
+```json
+"fluid": {"level": 0.8, "lap": {"near": 1, "far": 35, "level": 1.5}, "pour": {"far": 40}}
+```
+
+`room`, `muffle`, `doppler` and `walls` work here too. In the patch, `set fluid-lap far 35` changes one while you listen, `unset fluid-lap` puts all of them back, and `report` lists every sound with how far away it is. The same measures can be used in formulas:
 
 | Word | Meaning |
 |---|---|

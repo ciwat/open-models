@@ -6,7 +6,7 @@
     {"name": "air", "sound": "air-loop", "gain": "0.07 + 0.05*noise(t/11)", "muffle": 0.4},
     {"name": "lapping", "sound": "water-loop", "pos": [0, -0.3, 0], "near": 3, "far": 15, "gain": 0.16, "muffle": 0.35, "breathe": [8, 4, 8, [6, 18]]},
     {"name": "lamp", "sound": "fire-loop", "pos": [0, 0.7, 4.6], "near": 0.6, "far": 6, "gain": 0.1},
-    {"name": "drip", "sound": ["drip-1", "drip-3"], "around": [4, 9], "height": -0.3, "every": [14, 40], "far": 26, "gain": 0.26, "room": 1.2, "vary": 2},
-    {"name": "owl", "sound": "owl", "around": [24, 34], "height": 6, "every": [60, 140], "far": 70, "gain": 0.22, "room": 1.6, "walls": false}
+    {"name": "drip", "sound": ["drip-1", "drip-3"], "around": [4, 9], "height": -0.3, "every": [14, 40], "near": 2, "far": 26, "gain": 0.26, "room": 1.2, "vary": 2},
+    {"name": "owl", "sound": "owl", "around": [24, 34], "height": 6, "every": [60, 140], "near": 2, "far": 70, "gain": 0.22, "room": 1.6, "walls": false}
   ]
 }

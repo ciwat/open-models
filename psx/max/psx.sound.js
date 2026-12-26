@@ -397,7 +397,7 @@ function set(name, field, ...rest) {
     else if (field == "every") e.d.every = rest.length > 1 ? rest.map(Number) : +rest[0];
     else post("psx.sound: can set " + FORMULAS.concat("when", "pos", "near", "far", "doppler", "chance", "wide", "every").join(" ") + "\n");
 }
-function unset(name) { const i = emitters.findIndex((q) => q.name == name); if (i >= 0 && !emitters[i].pot) { end(emitters[i]); const f = readjson("psx_" + scenename + "_sound.json"); if (f) emitters[i] = emitter(f.emitters[i], i); } }
+function unset(name) { if (emitters.some((q) => q.pool && q.name == name)) { emitters.filter((q) => q.pool).forEach(end); poolsounds(); return; } const i = emitters.findIndex((q) => q.name == name); if (i >= 0 && !emitters[i].pot) { end(emitters[i]); const f = readjson("psx_" + scenename + "_sound.json"); if (f) emitters[i] = emitter(f.emitters[i], i); } }
 // ---- the cauldron: made here rather than read from the bank, so it sounds the same in every scene ----
 let potat = null;
 const POTSOUNDS = [
@@ -411,22 +411,23 @@ function pot(x, y, z) {
     potat = [x, y, z];
     if (data) { emitters.filter((e) => e.pot && !e.pool).forEach(end); potsounds(); }
 }
-// ---- moving fluid: made here too. Each scene can turn it down with "fluid": 0.5 in its sound file, or use the same cues in its own formulas ----
+// ---- moving fluid: made here too. Each scene can turn it down with "fluid": 0.5 in its sound file, or set each
+// sound: "fluid": {"level": 0.8, "lap": {"near": 1, "far": 30, "level": 1.5}}. By hand: set fluid-lap far 30. The same cues work in a scene's own formulas ----
 let pooled = 0;
 const LOW = "*(1 - 0.6*fluidthick)";        // thick fluid sounds lower
 const POOLSOUNDS = [
     { name: "fluid-lap", sound: "wind", pos: ["fluidx", "fluidy", "fluidz"], freq: "(260 + 380*fluidsway + 160*noise(t*1.7))" + LOW, color: 0.55, gain: "fluidsway*(0.05 + 0.2*noise(t*0.9)*noise(t*2.3, 3))", near: 1.5, far: 20, doppler: 0 },
-    { name: "fluid-lap-2", sound: "wind", pos: ["fluidx", "fluidy", "fluidz"], freq: "(900 + 700*noise(t*3.1, 5))" + LOW, color: 0.7, gain: "fluidsway*0.16*pow(noise(t*1.3, 7), 3)*(1 - 0.8*fluidthick)", near: 1, far: 14, doppler: 0 },
-    { name: "fluid-wade", sound: "wind", freq: "(380 + 520*fluidwade + 260*noise(t*5))" + LOW, color: 0.6, gain: "fluidwade*(0.07 + 0.16*noise(t*3.7, 2))" },
-    { name: "fluid-splash", sound: "wind", freq: "(500 + 1500*fluidsplash + 300*noise(t*11, 4))" + LOW, color: 0.45, gain: "0.5*fluidsplash", room: 1.6 },
+    { name: "fluid-ripple", sound: "wind", pos: ["fluidx", "fluidy", "fluidz"], freq: "(900 + 700*noise(t*3.1, 5))" + LOW, color: 0.7, gain: "fluidsway*0.16*pow(noise(t*1.3, 7), 3)*(1 - 0.8*fluidthick)", near: 1, far: 14, doppler: 0 },
+    { name: "fluid-wade", sound: "wind", pos: ["x", "fluidy", "z"], freq: "(380 + 520*fluidwade + 260*noise(t*5))" + LOW, color: 0.6, gain: "fluidwade*(0.07 + 0.16*noise(t*3.7, 2))", near: 3, far: 12, doppler: 0 },
+    { name: "fluid-splash", sound: "wind", pos: ["x", "fluidy", "z"], freq: "(500 + 1500*fluidsplash + 300*noise(t*11, 4))" + LOW, color: 0.45, gain: "0.5*fluidsplash", near: 3, far: 16, room: 1.6, doppler: 0 },
     { name: "fluid-swirl", sound: "wind", pos: ["poolx", "pooly", "poolz"], freq: "(120 + 260*fluidswirl + 60*sin(t*2.1))" + LOW, color: 0.75, gain: "0.26*fluidswirl*(0.7 + 0.3*sin(t*2.1))", near: 3, far: 24, doppler: 0 },
     { name: "fluid-pour", sound: "wind", pos: ["pourx", "poury", "pourz"], freq: "(700 + 300*noise(t*9))" + LOW, color: 0.55, gain: "0.2*fluidpour", near: 1.5, far: 20, doppler: 0 },
     { name: "fluid-bubble", sound: "tone", pos: ["fluidx", "fluidy", "fluidz"], every: [0.15, 1.1], when: "fluidheat + fluidthick*fluidsway > 0.15", freq: 190, vary: 10, lasts: 0.1, gain: "0.06 + 0.16*min(fluidheat + 0.4*fluidthick, 1)", near: 2, far: 18, doppler: 0 }
 ];
 function poolsounds() {
-    const much = data.fluid === undefined ? 1 : +data.fluid;
+    const own = data.fluid === undefined ? {} : typeof data.fluid == "object" ? data.fluid : { level: +data.fluid }, much = own.level === undefined ? 1 : +own.level;
     emitters = emitters.filter((e) => !e.pool);
-    if (much > 0) emitters = emitters.concat(POOLSOUNDS.map((d) => { const e = emitter(Object.assign({ walls: false }, d, { gain: much + "*(" + d.gain + ")" }), 0); e.pool = e.pot = 1; return e; }));
+    if (much > 0) emitters = emitters.concat(POOLSOUNDS.map((d) => { const o = Object.assign({}, own[d.name.slice(6)]), k = much * (o.level === undefined ? 1 : o.level); delete o.level; const e = emitter(Object.assign({ walls: false }, d, o, { gain: k + "*(" + d.gain + ")" }), 0); e.pool = e.pot = 1; return e; }));
     emitters.forEach((e, i) => { e.i = i; });
 }
 function fluid(v) {
