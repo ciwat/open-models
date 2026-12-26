@@ -8,6 +8,8 @@
 //   aiming 0|1               the mouse is busy with psx.works.js: don't look around with it
 //   sight x y z  x y z reach  is anything in the way from one point to within reach of another? (outlet 2: seen 0|1)
 //   hear n  x y z  x y z reach  the same for psx.sound.js (outlet 2: heard n 0|1)
+//   potspot                  find level ground for psx.cauldron.js in front of you (outlet 2: pot x y z size, or pot none)
+//   brew <gravity> <pace>    what its contents do to falling and walking, 1 1 = nothing
 //   keep <name>              keep that scene's walking data in memory
 //   Extra signals: air (0|1), lap (times round a repeating street)
 //   Extra reports from outlet 2: step walk|run, jump, land <speed>   (use them for sounds)
@@ -217,7 +219,7 @@ function applykeys(dt) {
     boost = want > boost ? Math.min(want, boost + change) : Math.max(want, boost - change);
 
     // distance from the average speed over the frame, so braking is the same at any frame rate
-    const s = params.movespeed * dt * (before + boost) / 2;
+    const s = hurry * params.movespeed * dt * (before + boost) / 2;
     if (len > 0) {
         heading = { dir: [r / len, u / len, f / len], yaw: goal.yaw, pitch: goal.pitch };
         walk(heading.dir[0] * s, heading.dir[1] * s, heading.dir[2] * s);
@@ -249,7 +251,7 @@ function gravity(dt) {
     const n = Math.max(1, Math.ceil(dt / 0.01)), h = dt / n;
     for (let i = 0; i < n; i++) {
         // letting go of space cuts the jump short
-        const g = params.gravity * (fall > 0 && !held.has(" ") && !autojump ? 2.2 : 1);
+        const g = heavy * params.gravity * (fall > 0 && !held.has(" ") && !autojump ? 2.2 : 1);
         const before = feet;
         feet += fall * h - g * h * h / 2;
         fall = Math.max(fall - g * h, -30);
@@ -371,6 +373,21 @@ function gatespot(reach) {
     const bx = back ? x0 + back.i * size : x0, bz = back ? z0 + back.j * size : z0;
     outlet(1, "gate", best.x, best.y, best.z, Math.atan2(bx - best.x, bz - best.z) * 180 / Math.PI);
 }
+// Room for a pot a little way ahead, or failing that to the side or behind. It is as big as the scene makes you.
+function potspot() {
+    const e = eyeof(goal), size = params.eyeheight / 1.65, body = params.bodyradius, y0 = grounded ? feet : floorat(e[0], e[2], feet + params.stepheight);
+    if (cammode === "walk") for (const turn of [0, 20, -20, 45, -45, 75, -75, 110, -110, 150, -150, 180]) for (const d of [1.35, 1.7, 2.2, 3]) {
+        const f = forward({ yaw: goal.yaw + turn, pitch: 0 }), x = e[0] + f[0] * d * size, z = e[2] + f[2] * d * size, y = floorat(x, z, y0 + params.stepheight);
+        params.bodyradius = 0.6 * size;
+        let bad = Math.abs(y - y0) > 0.5 * size || !free(x, z) || touching(x, z, (lo, hi) => hi > y + 0.12 * size && lo < y + 1.5 * size);
+        params.bodyradius = body;
+        for (const [a, b] of [[0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]]) bad = bad || Math.abs(floorat(x + a * size, z + b * size, y + params.stepheight) - y) > 0.2 * size;
+        if (!bad && clearline(e[0], e[1], e[2], x, y + 0.9 * size, z, 0.3)) { outlet(1, "pot", x, y, z, size); return; }
+    }
+    outlet(1, "pot", "none");
+}
+let heavy = 1, hurry = 1;
+function brew(g, p) { heavy = g > 0 ? g : 1; hurry = p > 0 ? p : 1; }
 function readfile(name) {
     const f = new File(name, "read");
     if (!f.isopen) return "";

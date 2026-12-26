@@ -2,6 +2,7 @@
 // Reads psx_<scene>_sound.json and plays from psx_<scene>_sounds.wav, both written by tools/build_sound.py from sounds/scenes.
 // in:  scene <name>, view <...>, time <seconds> every frame (psx.scenes.js, last outlet)
 //      step walk|run, jump, land <speed>, heard <n> 0|1 (psx.walk.js, middle outlet) | loaded (the bank has been read)
+//      pot x y z | pot off   the cauldron of psx.cauldron.js
 //      play <name> | stop <name> | set <name> <field> <value or formula> | unset <name> | cue <word> <number>
 //      mute 0|1 (or the M key) | level 0..1 | reverb 1. | solo <name>, solo = all again | report | reload
 //      scramble, scramble_seed, scramble_cells, scramble_shift (psx.scenes.js): the texture scramble, done to the sound bank
@@ -102,6 +103,7 @@ function scene(name) {
         emitters = (data.emitters || []).map(emitter);
         room();
         bank = data.bank || ""; if (!bank) ready = 1;         // read a moment later, when the outgoing sounds have faded
+        if (potat) potsounds();
     } else { outlet(1, "r_level", 0); outlet(4, "set", "No sound in this scene yet"); }
     outlet(5, "scene", name); sent = "";
 }
@@ -393,7 +395,20 @@ function set(name, field, ...rest) {
     else if (field == "every") e.d.every = rest.length > 1 ? rest.map(Number) : +rest[0];
     else post("psx.sound: can set " + FORMULAS.concat("when", "pos", "near", "far", "doppler", "chance", "wide", "every").join(" ") + "\n");
 }
-function unset(name) { const i = emitters.findIndex((q) => q.name == name); if (i >= 0) { end(emitters[i]); const f = readjson("psx_" + scenename + "_sound.json"); if (f) emitters[i] = emitter(f.emitters[i], i); } }
+function unset(name) { const i = emitters.findIndex((q) => q.name == name); if (i >= 0 && !emitters[i].pot) { end(emitters[i]); const f = readjson("psx_" + scenename + "_sound.json"); if (f) emitters[i] = emitter(f.emitters[i], i); } }
+// ---- the cauldron: made here rather than read from the bank, so it sounds the same in every scene ----
+let potat = null;
+const POTSOUNDS = [
+    { name: "pot-stir", sound: "wind", freq: "150 + 520*potstir*(1.1 - potthick)", color: 0.75, gain: "0.28*potstir*potstir + 0.04*potstir", near: 1, far: 13, room: 0.6, reach: 0.9 },
+    { name: "pot-pour", sound: "wind", freq: "620 + 260*noise(t*9)", color: 0.6, gain: "0.16*potpour", near: 1, far: 12, room: 0.8, reach: 0.9 },
+    { name: "pot-bubble", sound: "tone", every: [0.12, 0.9], when: "potheat > 0.05", freq: 210, vary: 9, lasts: 0.09, gain: "0.1 + 0.2*potheat", near: 1, far: 12, room: 1, reach: 0.9 }
+];
+function potsounds() { emitters = emitters.filter((e) => !e.pot).concat(POTSOUNDS.map((d, k) => { const e = emitter(Object.assign({ pos: potat }, d), 0); e.pot = 1; return e; })); emitters.forEach((e, i) => { e.i = i; }); }
+function pot(x, y, z) {
+    if (x === "off") { potat = null; emitters.filter((e) => e.pot).forEach(end); emitters = emitters.filter((e) => !e.pot); return; }
+    potat = [x, y, z];
+    if (data) { emitters.filter((e) => e.pot).forEach(end); potsounds(); }
+}
 function cue(word, v) { cues[word] = v === undefined ? 1 : v; }
 function mute(v) { muted = v ? 1 : 0; master(); sent = ""; }
 function keydown(code) { if (code == 109 || code == 77) mute(!muted); }

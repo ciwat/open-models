@@ -99,6 +99,10 @@ A picture of your own in `textures/` needs a text file of the same name: `Title 
 `max/psx.works.js` runs this. It takes `drift 0.` to `drift 1.` (the pull of the reticule), `linger 6` (seconds a credit stays) and `page` (open the
 web page of the last work). Scenes built before this was added need building once more.
 
+## Cauldron
+
+Press **B** while walking and a pot appears in front of you, in any scene. Hold **1** to **9** or **0** to pour, look into it to stir, **V** to tip it out. What is in it changes the scene: milk brings fog, violet goo lowers gravity, nougat stops time, and a brew that is still in streaks scrambles the textures until it comes together. Ingredients are in `max/cauldron.json`. See [docs/cauldron.md](docs/cauldron.md).
+
 ## Sound
 
 Scenes can have sound: drones that come and go, bells, drips, a clock that stops while you watch it, footsteps. Everything is placed

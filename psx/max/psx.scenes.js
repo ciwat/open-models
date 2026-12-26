@@ -6,10 +6,11 @@
 //      strength 0.6 = how far X goes
 //      walk 1|0 = walk around with [v8 psx.walk.js], or follow the guided camera
 //      keep <name> = keep that scene loaded beside the others, so going back to it is quick (needs outlet 10)
+//      brew <16 numbers> | brew off = what psx.cauldron.js makes of the scene, on top of everything else
 //      set <param> <values> = override any psx.material param until "clear"
 // out: 0 material  1 sky  2 jit.gl.camera  3 world matrix  4 mover matrix  5 mover mesh  6 texture  7 sky mesh  8 psx.walk.js  9 scene menu
 //      10 kept scene: hubgeo, hubtex, hubon, mainon + a message
-//      11 psx.works.js: scene <name>, and the view every frame
+//      11 psx.works.js and psx.cauldron.js: scene <name>, and the view every frame
 //      12 psx.sound.js: the same, the time, and the texture scramble
 autowatch = 1;
 outlets = 13;
@@ -243,13 +244,48 @@ function custom(s) {                    // scene file -> an entry like those in 
 var current = "dungeon", clock = 0, last = 0, rate = 1, overrides = {};
 var quad = new JitterMatrix(3, "float32", 6);
 
+// ---- what is in the cauldron, laid over whatever the scene, its areas and the buttons ask for ----
+var brewed = null, BREW = ["r", "g", "b", "tint", "fog", "light", "lamps", "snap", "flicker", "stars", "silhouette", "scramble", "sway", "coarse", "smooth", "time"];
+function brew() {
+    var a = arrayfromargs(arguments), i;
+    if (a[0] == "off") { brewed = null; return; }
+    brewed = {};
+    for (i = 0; i < BREW.length; i++) brewed[BREW[i]] = a[i];
+}
+function luma(c) { return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; }
+function tinted(c, least, most) {       // towards the colour of the brew, about as bright as it was
+    var b = brewed, own = [b.r, b.g, b.b], k = Math.min(Math.max(luma(c), least) / Math.max(luma(own), 0.05), most), t = Math.min(b.tint, 1), r = [];
+    for (var i = 0; i < 3; i++) r.push(Math.min((c[i] + (Math.min(own[i] * k, 1) - c[i]) * t) * b.light, 1.5));
+    return r;
+}
+function stirred(name, v) {
+    var b = brewed;
+    switch (name) {
+        case "fog_color": return tinted(v, 0.1, 1);
+        case "zenith": return tinted(v, 0.03, 0.6);
+        case "ambient": case "sun_color": return tinted(v, 0, 1.6);
+        case "fog_range": return [v[0] * b.fog, v[1] * b.fog];
+        case "baked": return [v[0] * b.lamps];
+        case "snap": return [v[0] * b.snap, v[1] * b.snap];
+        case "flicker": return [Math.min(v[0] + b.flicker, 0.9)];
+        case "stars": return [v[0] + b.stars];
+        case "silhouette": return [Math.min(v[0] + b.silhouette, 1)];
+        case "scramble": return [v[0] + (1 - v[0]) * Math.min(b.scramble, 1)];
+        case "scramble_shift": return b.sway ? [(v[0] + b.sway * Math.sin(swaying) + 1) % 1, (v[1] + b.sway * Math.sin(swaying * 0.73) + 1) % 1] : v;
+        case "bits": return [Math.max(v[0] - b.coarse, 2)];
+        case "dither": return [v[0] * (1 - Math.min(b.smooth, 1))];
+    }
+    return v;
+}
+var swaying = 0;
 function send(o, name, v) {
+    if (brewed) v = stirred(name, v);
     outlet.apply(this, [o, "param", name].concat(v));
     if (o == 0 && name.indexOf("scramble") == 0) outlet(12, [name].concat(v));       // the sound comes apart with the picture
 }
 function params() {
     var s = SCENES[current], k;
-    var plain = { snap: [320, 180], bits: [5], dither: [1], silhouette: [0], scramble: [0], scramble_cells: [16], scramble_shift: [0, 0] };
+    var plain = { snap: [320, 180], bits: [5], dither: [1], silhouette: [0], scramble: [0], scramble_cells: [16], scramble_shift: [0, 0], baked: [1] };
     for (k in plain) if (!s.material[k]) apply(k, plain[k]);     // or the last scene's effects would stay on
     for (k in s.material) apply(k, s.material[k]);
     for (k in s.sky) send(1, k, s.sky[k]);
@@ -336,7 +372,8 @@ function mul(v, s) { return [v[0] * s, v[1] * s, v[2] * s]; }
 
 function bang() {
     var now = Date.now();
-    clock += Math.min(now - last, 250) / 1000 * rate;
+    clock += Math.min(now - last, 250) / 1000 * rate * (brewed ? brewed.time : 1);
+    swaying += Math.min(now - last, 250) / 1000;
     if (bpm > 0) { beat += (now - last) / 60000 * bpm; if (beat >= 1) { beat %= 1; step(); } }
     heal(Math.min(now - last, 250) / 1000);
     last = now;
