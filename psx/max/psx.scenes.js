@@ -2,6 +2,8 @@
 // in:  bang = next frame | scene dungeon|city|mars|hangar|fossils|reef|statues|anatomy|colossus | reload | reset | speed 1.
 //      scene <name> also plays scenes made in the scene editor (psx_<name>_scene.json) | scenes = fill the menu
 //      step = new texture scramble | tempo <bpm> = step by itself on every beat, 0 = off
+//      keydown / keyup <code>: tap X for a burst of scramble that heals, hold it to keep it going | burst 0.6 = the same as a tap, this strong
+//      strength 0.6 = how far X goes
 //      walk 1|0 = walk around with [v8 psx.walk.js], or follow the guided camera
 //      keep <name> = keep that scene loaded beside the others, so going back to it is quick (needs outlet 10)
 //      set <param> <values> = override any psx.material param until "clear"
@@ -14,6 +16,7 @@ outlets = 13;
 
 var walking = 0, view = { pos: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], fwd: [0, 0, -1], tanfov: [0.829, 0.466], lap: 0 };
 var seed = 0, bpm = 0, beat = 0;
+var pulse = 0, most = 0.6, strong = 0.6, held = 0, since = 0, nextstep = 0;     // the X key
 var FOV = 50, ASPECT = 16 / 9;         // vertical lens angle, node width / height
 
 function loop(points, u) {              // closed Catmull-Rom path, u in 0..1
@@ -254,6 +257,7 @@ function params() {
     send(0, "affine", [s.flat ? 0 : walking ? 0.7 : 1]);      // full warp swims underfoot
     send(0, "fog_radial", [walking]);
     for (k in overrides) apply(k, overrides[k]);
+    if (pulse > 0) { var there = (overrides.scramble || s.material.scramble || [0])[0]; apply("scramble", [there + (1 - there) * pulse]); }     // on top of what is there already
 }
 function apply(k, v) {
     send(0, k, v);
@@ -304,9 +308,23 @@ function reset() { clock = 0; last = Date.now(); }
 function speed(v) { rate = v; }
 function step() { seed = (seed + 1) % 65536; send(0, "scramble_seed", [seed]); }
 function tempo(v) { bpm = Math.max(v, 0); beat = 0; }
+// ---- X: a tap tears the picture and the sound for a moment, a hold keeps them torn ----
+var TAP = 0.25, HEAL = 1.1, STEPS = 0.35;       // seconds: until a tap is a hold, to heal, between new arrangements (slower than three a second, so it does not strobe)
+function tear(amount) { most = Math.min(Math.max(amount, 0), 1); pulse = most; since = 0; nextstep = STEPS; step(); }
+function burst(amount) { tear(amount === undefined ? strong : amount); }
+function strength(v) { strong = Math.min(Math.max(v, 0), 1); }
+function keydown(code) { if ((code == 120 || code == 88) && !held) { held = 1; tear(strong); } }      // a held key repeats: only the first counts
+function keyup(code) { if (code == 120 || code == 88) held = 0; }
+function heal(dt) {
+    if (pulse <= 0) return;
+    since += dt; nextstep -= dt;
+    if (held && since > TAP) pulse = most;
+    else pulse = Math.max(0, pulse - most * dt / HEAL);
+    if (nextstep <= 0 && pulse > 0 && !(bpm > 0)) { step(); nextstep = STEPS; }     // with a tempo, the beat does it
+}
 function set() { var a = arrayfromargs(arguments), k = a.shift(); overrides[k] = a; apply(k, a); }
 function clear() {
-    overrides = {}; seed = 0; bpm = 0;
+    overrides = {}; seed = 0; bpm = 0; pulse = 0;
     var d = { snap: [320, 180], affine: [1], bits: [5], dither: [1], fog_amount: [1], baked: [1], silhouette: [0], flipv: [0],
               scramble: [0], scramble_seed: [0], scramble_cells: [16], scramble_shift: [0, 0] };
     for (var k in d) apply(k, d[k]);
@@ -320,6 +338,7 @@ function bang() {
     var now = Date.now();
     clock += Math.min(now - last, 250) / 1000 * rate;
     if (bpm > 0) { beat += (now - last) / 60000 * bpm; if (beat >= 1) { beat %= 1; step(); } }
+    heal(Math.min(now - last, 250) / 1000);
     last = now;
     params();                           // resent every frame so a late shader compile can't miss them
     frame(clock);

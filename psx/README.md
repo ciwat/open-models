@@ -154,7 +154,7 @@ While walking, the texture warp is lowered to 0.7 so floors don't swim underfoot
 | Silhouette: black shapes against the fog | `silhouette` |
 | Texture scramble: swaps parts of the texture page around | `scramble`, `scramble_seed`, `scramble_cells`, `scramble_shift` |
 
-In the demo patch, send `set <parameter> <values>` to `js psx.scenes.js` to override any of these, `step` for a new scramble, `tempo 120` to scramble on every beat, and `clear` to reset.
+In the demo patch, send `set <parameter> <values>` to `js psx.scenes.js` to override any of these, `step` for a new scramble, `tempo 120` to scramble on every beat, and `clear` to reset. Both patches have a Scramble section for this, and the **X** key while you walk: tap it for a burst that heals in about a second, hold it to keep the picture and the sound torn. `burst 0.8` does the same as a tap from another patch, and `strength 0.3` makes X gentler.
 
 ![Scenes with and without texture scramble](docs/scramble.png)
 

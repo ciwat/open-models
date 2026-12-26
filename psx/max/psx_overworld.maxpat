@@ -889,7 +889,7 @@
       1150.0,
       22.0
      ],
-     "text": "1. Click the toggle.   2. Click in the render window.   WASD or arrows walk, drag looks, space jumps, shift runs, F = back to the start of the scene, N = next scene, O = back to the overworld."
+     "text": "1. Click the toggle.   2. Click in the render window.   WASD or arrows walk, drag looks, space jumps, shift runs, F = back to the start of the scene, N = next scene, O = back to the overworld, X = scramble."
     }
    },
    {
@@ -2492,6 +2492,402 @@
       ""
      ],
      "text": "1."
+    }
+   },
+   {
+    "box": {
+     "id": "sx-k0",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      380,
+      275,
+      65,
+      22
+     ],
+     "text": "Scramble"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-scr",
+     "maxclass": "flonum",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      445,
+      275,
+      55,
+      22
+     ],
+     "minimum": 0.0,
+     "maximum": 1.0,
+     "format": 6,
+     "parameter_enable": 0
+    }
+   },
+   {
+    "box": {
+     "id": "sx-pscr",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      505,
+      275,
+      125,
+      22
+     ],
+     "text": "prepend set scramble"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-st",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      635,
+      275,
+      40,
+      22
+     ],
+     "text": "step"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-k2",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      685,
+      275,
+      35,
+      22
+     ],
+     "text": "BPM"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-bpm",
+     "maxclass": "flonum",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      720,
+      275,
+      55,
+      22
+     ],
+     "minimum": 0.0,
+     "maximum": 600.0,
+     "format": 6,
+     "parameter_enable": 0
+    }
+   },
+   {
+    "box": {
+     "id": "sx-pb",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      780,
+      275,
+      95,
+      22
+     ],
+     "text": "prepend tempo"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-e8",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      885,
+      275,
+      45,
+      22
+     ],
+     "text": "clear"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-k3",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      380,
+      303,
+      60,
+      22
+     ],
+     "text": "Cell size"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-ce0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      445,
+      303,
+      112,
+      22
+     ],
+     "text": "set scramble_cells 4."
+    }
+   },
+   {
+    "box": {
+     "id": "sx-ce1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      560,
+      303,
+      112,
+      22
+     ],
+     "text": "set scramble_cells 8."
+    }
+   },
+   {
+    "box": {
+     "id": "sx-ce2",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      675,
+      303,
+      118,
+      22
+     ],
+     "text": "set scramble_cells 16."
+    }
+   },
+   {
+    "box": {
+     "id": "sx-ce3",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      796,
+      303,
+      118,
+      22
+     ],
+     "text": "set scramble_cells 32."
+    }
+   },
+   {
+    "box": {
+     "id": "sx-ce4",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      917,
+      303,
+      118,
+      22
+     ],
+     "text": "set scramble_cells 64."
+    }
+   },
+   {
+    "box": {
+     "id": "sx-k4",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      1045,
+      275,
+      40,
+      22
+     ],
+     "text": "Slide"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-sh",
+     "maxclass": "flonum",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "patching_rect": [
+      1085,
+      275,
+      55,
+      22
+     ],
+     "format": 6,
+     "parameter_enable": 0
+    }
+   },
+   {
+    "box": {
+     "id": "sx-pk",
+     "maxclass": "newobj",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1145,
+      275,
+      70,
+      22
+     ],
+     "text": "pack 0. 0."
+    }
+   },
+   {
+    "box": {
+     "id": "sx-psh",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1220,
+      275,
+      165,
+      22
+     ],
+     "text": "prepend set scramble_shift"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-z1",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1400,
+      275,
+      30,
+      22
+     ],
+     "text": "t b"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-z2",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1440,
+      275,
+      45,
+      22
+     ],
+     "text": "set 0."
+    }
+   },
+   {
+    "box": {
+     "id": "sx-burst",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      935,
+      275,
+      45,
+      22
+     ],
+     "text": "burst"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-c",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      1045,
+      303,
+      480,
+      22
+     ],
+     "text": "X key: tap = a burst that heals, hold = keep it going. Reaches picture and sound."
     }
    }
   ],
@@ -4220,6 +4616,270 @@
      ],
      "destination": [
       "snd-rm",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-e8",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-scr",
+      0
+     ],
+     "destination": [
+      "sx-pscr",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-pscr",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-st",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-bpm",
+      0
+     ],
+     "destination": [
+      "sx-pb",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-pb",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-ce0",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-ce1",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-ce2",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-ce3",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-ce4",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-sh",
+      0
+     ],
+     "destination": [
+      "sx-pk",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-pk",
+      0
+     ],
+     "destination": [
+      "sx-psh",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-psh",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-e8",
+      0
+     ],
+     "destination": [
+      "sx-z1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-z1",
+      0
+     ],
+     "destination": [
+      "sx-z2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-z2",
+      0
+     ],
+     "destination": [
+      "sx-scr",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-z2",
+      0
+     ],
+     "destination": [
+      "sx-bpm",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-z2",
+      0
+     ],
+     "destination": [
+      "sx-sh",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-burst",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pd",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pu",
+      0
+     ],
+     "destination": [
+      "js",
       0
      ]
     }

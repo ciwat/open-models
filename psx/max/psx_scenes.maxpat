@@ -2873,6 +2873,40 @@
      ],
      "text": "1."
     }
+   },
+   {
+    "box": {
+     "id": "sx-burst",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1105,
+      265,
+      45,
+      22
+     ],
+     "text": "burst"
+    }
+   },
+   {
+    "box": {
+     "id": "sx-c",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "outlettype": [],
+     "patching_rect": [
+      1155,
+      265,
+      230,
+      22
+     ],
+     "text": "X key: tap = burst, hold = keep going"
+    }
    }
   ],
   "lines": [
@@ -4744,6 +4778,42 @@
      ],
      "destination": [
       "snd-rm",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "sx-burst",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pd",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "wlk-pu",
+      0
+     ],
+     "destination": [
+      "js",
       0
      ]
     }

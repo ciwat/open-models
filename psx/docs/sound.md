@@ -111,6 +111,7 @@ A few from the test scenes:
 | `scramble_shift`, `drift` | slides where the wrong blocks are read from |
 
 `tone`, `wind` and `buzz` have no memory to mix up. They jump by fifths instead, in a pattern of sixteen that repeats until the next `step`.
+The **X** key does it for a moment, or for as long as you hold it.
 `memory-palace` and `coral-sea` have a little of it all the time. `glitch 0` keeps the sound whole while the picture scrambles, and values between 0 and 1 give less of it.
 
 ## From other Max patches
