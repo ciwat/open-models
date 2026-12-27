@@ -1438,6 +1438,75 @@
      ],
      "text": "Height in metres"
     }
+   },
+   {
+    "box": {
+     "id": "cv",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      1140,
+      170,
+      200,
+      22
+     ],
+     "text": "Which side you draw from"
+    }
+   },
+   {
+    "box": {
+     "id": "v0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1140,
+      195,
+      70,
+      22
+     ],
+     "text": "from side",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "v1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1215,
+      195,
+      70,
+      22
+     ],
+     "text": "from front",
+     "outlettype": [
+      ""
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "v2",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      1293,
+      195,
+      70,
+      22
+     ],
+     "text": "from top",
+     "outlettype": [
+      ""
+     ]
+    }
    }
   ],
   "lines": [
@@ -2033,6 +2102,42 @@
     "patchline": {
      "source": [
       "hq",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "v0",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "v1",
+      0
+     ],
+     "destination": [
+      "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "v2",
       0
      ],
      "destination": [

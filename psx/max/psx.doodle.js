@@ -6,6 +6,7 @@
 // in:  bang = every frame | mouse x y button ... from jit.world | mousewheel | viewsize 1280 720
 //      draw 1|0                 1 = the mouse draws, 0 = it lives, and dragging looks round it
 //      kind creature.leg        what the next line will be | form auto|round|tube|fin|blade|shell|bowl|slab|block | ink 0..13 | pair auto|0|1
+//      from side|front|top      which side you draw from: what you see is what the line hangs on
 //      grow auto|none|sprout|whorl|spiral|tuft|pascal|carpet|sponge|cantor|collatz|gcd [order 1..5] | order 0..5, 0 = its own | modulo 2..7 (for pascal)
 //      metres 5                 how tall it is, in metres: 0.1 to 60
 //      undo | redo | clear | go 0|1 = walk or stand | touch = pluck strings, press keys, open doors
@@ -16,7 +17,7 @@
 //      call [name] | dismiss [all] | stay | bigger | smaller | easel 1|0 = draw in the air in front of you
 //      ride = get on the nearest, or off | reins forward right up run saddle   from psx.walk.js while you ride
 //      keydown <code>: R ride, G call the next one, H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw, and P again to bring it to life
-//                      while drawing: Z undo, comma and full stop change the part
+//                      while drawing: Z undo, V side, front, top, comma and full stop change the part
 // out: 0 mesh  1 its texture  2 jit.gl.camera  3 its own copy of psx.material  4 text for the patch  5 trait <name> <value>, type <name>, speed <v>, touch <kind>
 //      6 psx.walk.js  7 the material of the scene (a lit doodle is a lamp)
 autowatch = 1;
@@ -428,29 +429,33 @@ function assemble() {                    // from the lines to everything else. A
         if (!kind || !r.shape) continue;
         const fm = formof(r), rule = RULES[r.grow || kind.grow] ? r.grow || kind.grow : "";
         coarse = !!rule;
-        const made = solid(r.shape, fm, rule ? 2 : sidesn, forkn), part = { rule, recipe: r, kind, made, form: fm, copies: [], index: parts.length, turn: 0 };
+        const made = solid(r.shape, fm, rule ? 2 : sidesn, forkn), part = { rule, recipe: r, kind, made, form: fm, copies: [], shadows: {}, index: parts.length, turn: 0 };
         // what does it hang on? The part it lies over the most, or else the nearest; and by the place that reaches furthest in
         let host = null, root = 0, best = -1e9;
-        for (const o of parts) {
+        const from = VIEWS[r.view] ? r.view : "side", seen = from !== "side" ? sighted(made, from) : null;
+        if (seen) { host = seen.host; root = seen.root; }
+        for (const o of seen ? [] : parts) {
             if (o.kind.leaf) continue;
             let deep = 1e9, at = 0, over = 0;
-            made.st.forEach((s, i) => { const d = hold(o.made, s.at[0], s.at[1]) + (s.w ? 0 : 0.02); if (d < deep) { deep = d; at = i; } if (d < 0) over -= d * (s.w + 0.02); });
+            made.st.forEach((s, i) => { const d = (o.seen ? outline3(o, "side", s.at) : hold(o.made, s.at[0], s.at[1])) + (s.w ? 0 : 0.02); if (d < deep) { deep = d; at = i; } if (d < 0) over -= d * (s.w + 0.02); });
             const score = over > 0 ? over : -deep;
             if (score > best) { best = score; host = o; root = at; }
         }
         if (kind.at === "centre" || !host) {
             const c = [0, 1].map((k) => made.st.reduce((s, q) => s + q.at[k] * (q.w + 0.01), 0) / made.st.reduce((s, q) => s + q.w + 0.01, 0));
             const middle = made.st.reduce((m, q, i) => gap(q.at, c) < gap(made.st[m].at, c) ? i : m, 0);
-            if (kind.at === "centre") root = middle; else root = made.st.reduce((m, q, i) => q.at[1] < made.st[m].at[1] ? i : m, 0);      // the first thing stands on its lowest end
+            if (kind.at === "centre" || from === "top") root = middle; else root = made.st.reduce((m, q, i) => q.at[1] < made.st[m].at[1] ? i : m, 0);      // the first thing stands on its lowest end
         }
         const pivot = kind.at === "centre" && kind.bones < 2 && made.shape ? centre(made.shape) : made.st[root].at, both = r.pair === undefined || r.pair === "auto" ? !!kind.pair : !!r.pair;
         const lift = host && (both || kind.front) ? surface(host.made, pivot[0], pivot[1]) * (kind.seat === undefined ? 0.7 : kind.seat) : host || !both ? 0 : 0.3;
-        const far = made.st.reduce((m, q) => gap(q.at, pivot) > gap(m.at, pivot) ? q : m, made.st[root]), lean = both && kind.splay ? kind.splay * PI / 180 * (far.at[1] < pivot[1] ? -1 : 1) : 0;
+        const far = made.st.reduce((m, q) => gap(q.at, pivot) > gap(m.at, pivot) ? q : m, made.st[root]), lean = both && kind.splay && from === "side" ? kind.splay * PI / 180 * (far.at[1] < pivot[1] ? -1 : 1) : 0;
         if (rule) { const v = made.v.map((q) => q[0]), w = made.v.map((q) => q[1]), z = made.v.map((q) => q[2]); part.lo = [min(...v), min(...w), min(...z)]; part.hi = [larger(...v), larger(...w), larger(...z)]; }
-        part.root = root; part.pivot = pivot; part.host = host; part.lean = lean; part.lift = lift; part.reach = gap(far.at, pivot);
+        part.root = root; part.pivot = pivot; part.host = host; part.lean = lean; part.lift = lift; part.reach = gap(far.at, pivot); part.view = from;
+        const twins = seen || host && host.seen ? lodge(part, seen, both) : both;
         if (kind.motor === "walk") part.turn = (legs++ % 2) * 0.5;
         part.clones = grown(part);
-        for (const h of host ? host.copies : [null]) for (const s of both && !(host && host.copies.length > 1) ? [1, -1] : [1]) hang(part, h, s);
+        if (part.seen) { hang(part, part.on, 1); const other = host && host.copies.find((h) => h !== part.on); if (other || twins) hang(part, other || part.on, -1); }
+        else for (const h of host ? host.copies : [null]) for (const s of both && !(host && host.copies.length > 1) ? [1, -1] : [1]) hang(part, h, s);
         parts.push(part);
     }
     let hi = -1e9, wl = 1e9, wh = -1e9;
@@ -461,15 +466,77 @@ function assemble() {                    // from the lines to everything else. A
     measure(); motion();
 }
 function centre(p) { let x = 0, y = 0, a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const c = p[j][0] * p[i][1] - p[i][0] * p[j][1]; a += c; x += (p[i][0] + p[j][0]) * c; y += (p[i][1] + p[j][1]) * c; } return [x / (3 * a), y / (3 * a)]; }
+// ---------- 4a. drawn from the front or from above ----------
+// A part remembers which side you drew it from. Its drawing is then turned to face that way, and hangs on what you saw under the
+// line, as deep in the picture as that is. The rows of a view say where right, up and towards you on the sheet lie on the body.
+const VIEWS = { side: [1, 0, 0, 0, 1, 0, 0, 0, 1], front: [0, 0, 1, 0, 1, 0, -1, 0, 0], top: [1, 0, 0, 0, 0, 1, 0, -1, 0] };
+const across = (m) => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]], onsheet = (v, p) => apply3(across(VIEWS[v]), p);
+function shadow(o, copy, v) {            // a finished part as it is seen from there: its triangles, and the edges round it
+    const key = v + o.copies.indexOf(copy);
+    if (o.shadows[key]) return o.shadows[key];
+    const p = [], tris = [], once = new Map(), edge = [];
+    for (let i = copy.v0; i < copy.v1; i++) p.push(onsheet(v, skin.v[i]));
+    for (let i = copy.f0; i < copy.f1; i++) {
+        const t = skin.f[i].map((k) => k - copy.v0), [a, b, c] = t.map((k) => p[k]), turn = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        if (abs(turn) > 1e-9) tris.push([a, b, c, turn]);
+        for (let k = 0; k < 3; k++) { const m = t[k], n = t[(k + 1) % 3], id = m < n ? m * 65536 + n : n * 65536 + m, was = once.get(id); if (was === undefined) once.set(id, turn > 0); else if (was !== turn > 0) edge.push([p[m], p[n]]); }
+    }
+    return o.shadows[key] = { p, tris, edge };
+}
+function sound(sh, x, y) {               // how far it is from the edge, negative inside, and how near and how far off its skin is there
+    let near = -1e9, far = 1e9, d = 1e9;
+    for (const [a, b, c, turn] of sh.tris) {
+        const u = ((b[0] - x) * (c[1] - y) - (b[1] - y) * (c[0] - x)) / turn, w = ((c[0] - x) * (a[1] - y) - (c[1] - y) * (a[0] - x)) / turn;
+        if (u < 0 || w < 0 || u + w > 1) continue;
+        const z = u * a[2] + w * b[2] + (1 - u - w) * c[2]; near = larger(near, z); far = min(far, z);
+    }
+    for (const [a, b] of sh.edge) { const ex = b[0] - a[0], ey = b[1] - a[1], t = clampto(((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1), 0, 1); d = min(d, hypot(x - a[0] - ex * t, y - a[1] - ey * t)); }
+    if (near > -1e8) return { d: -d, near, far };
+    const q = sh.p.reduce((m, e) => hypot(e[0] - x, e[1] - y) < hypot(m[0] - x, m[1] - y) ? e : m, sh.p[0]);
+    return { d, near: q[2], far: q[2] };
+}
+function outline3(o, v, at) { return o.copies.reduce((d, c) => min(d, sound(shadow(o, c, v), at[0], at[1]).d), 1e9); }
+function sighted(made, v) {              // the part you see under most of the line, and where the line reaches furthest into it
+    const all = [];
+    for (const o of parts) if (!o.kind.leaf) for (const c of o.copies) all.push({ o, c, sh: shadow(o, c, v), over: 0, deep: 1e9, root: 0 });
+    let within = 0, whole = 0;
+    made.st.forEach((s, i) => {
+        let front = null, z = -1e9;
+        for (const q of all) { const e = sound(q.sh, s.at[0], s.at[1]); if (e.d < 0 && e.near > z) { z = e.near; front = q; } if (e.d < q.deep) { q.deep = e.d; q.root = i; } }
+        whole += s.w; if (front) { front.over += s.w + 0.02; within += s.w; }
+    });
+    const best = all.reduce((m, q) => !m || q.over > m.over || q.over === m.over && q.deep < m.deep ? q : m, null);
+    return { host: best && best.o, on: best && best.c, root: best ? best.root : 0, within: within > 0.6 * whole };
+}
+function lodge(part, seen, both) {       // how deep it lies, and whether it has a twin on the other side
+    const { host, kind, pivot, view, made } = part;
+    let on = seen && seen.on, near = -1e9;
+    part.seen = true; part.lift = 0;
+    if (host) {
+        if (!on) for (const c of host.copies) { const e = sound(shadow(host, c, view), pivot[0], pivot[1]); if (e.near > near) { near = e.near; on = c; } }
+        const e = sound(shadow(host, on, view), pivot[0], pivot[1]), out = kind.front || (seen ? seen.within : both), m = (e.near + e.far) / 2;
+        part.lift = m + (out ? (e.near - m) * (kind.seat === undefined ? 0.7 : kind.seat) : 0);        // on the skin if it lies over it, through the middle if it sticks out
+    }
+    part.on = on || null;
+    let lo = 1e9, hi = -1e9, a = 1e9, b = -1e9;
+    for (const v of made.v) { const z = apply3(VIEWS[view], [v[0], v[1], v[2] + part.lift])[2]; lo = min(lo, z); hi = larger(hi, z); }
+    part.hand = lo + hi < 0 ? -1 : 1;
+    if (on) for (let i = on.v0; i < on.v1; i++) { a = min(a, skin.v[i][2]); b = larger(b, skin.v[i][2]); }
+    if (host && part.rule === "whorl") part.spots = host.made.st.map((s) => { const q = onsheet(view, on.place([s.at[0], s.at[1], 0])); return [q[0], q[1], q[2] - part.lift]; });
+    if (kind.motor === "spin" && view !== "side") part.axis = view === "front" ? "x" : "y";       // it turns about the way you looked at it
+    if (kind.motor === "touch" && view === "front") part.axis = "z";
+    return both && (view === "side" || abs(lo + hi) > 0.3 * (hi - lo)) && (!on || a < 0 && b > 0);     // drawn across the middle it already has both sides
+}
 function hang(part, h, s) {
     const { made, kind, pivot, lean, lift } = part, c = cos(lean), n = sin(lean);
-    const own = (v) => { const y = v[1] - pivot[1], z = v[2], q = [v[0], pivot[1] + y * c - z * n, (y * n + z * c + lift) * s]; return h ? h.place(q) : q; };
-    const copy = { place: own, side: s * (h ? h.side : 1), bone: made.st.map(() => 0), root: bones.length };
+    const own = (v) => { const y = v[1] - pivot[1], z = v[2], q = [v[0], pivot[1] + y * c - z * n, (y * n + z * c + lift) * (part.seen ? 1 : s)]; if (!part.seen) return h ? h.place(q) : q; const p = apply3(VIEWS[part.view], q); p[2] *= s; return p; };
+    const side = s * (part.seen ? part.hand : h ? h.side : 1), copy = { place: own, side, flip: part.seen ? s : side, bone: made.st.map(() => 0), root: bones.length, v0: skin.v.length, f0: skin.f.length };
     part.copies.push(copy);
     // the bone it hangs on is that of the nearest station of the other part
     let up = 0;
     const o = h && part.host.made;
-    if (h) up = h.bone[o.st.reduce((m, q, i) => gap(q.at, pivot) < gap(o.st[m].at, pivot) ? i : m, 0)];
+    if (h && part.seen) { const p = own([pivot[0], pivot[1], 0]), off = o.st.map((q) => { const e = h.place([q.at[0], q.at[1], 0]); return hypot(e[0] - p[0], e[1] - p[1], e[2] - p[2]); }); up = h.bone[off.indexOf(min(...off))]; }
+    else if (h) up = h.bone[o.st.reduce((m, q, i) => gap(q.at, pivot) < gap(o.st[m].at, pivot) ? i : m, 0)];
     const d = distances(made, part.root), long = larger(...d) || 1, seg = long / larger(kind.bones || 1, 1), whole = part.rule && !RULES[part.rule].chain;
     if (whole) { bones.push({ parent: up, at: own([pivot[0], pivot[1], 0]), motor: "hold", part: part.index, k: 0, n: 1, i: 0, side: copy.side, len: 0.1, to: [0, 1, 0] }); up = bones.length - 1; copy.bone.fill(up); }
     const lo = [1e9, 1e9], hi = [-1e9, -1e9];
@@ -497,9 +564,10 @@ function hang(part, h, s) {
         const cell = eye ? 14 : (part.recipe.ink + (q.ink || 0)) % 14, tex = uvs[cell] || (uvs[cell] = uv(cell));
         made.v.forEach((v, j) => { skin.v.push(put(v)); skin.bone.push(mine[made.owner[j]]); skin.uv.push(tex[j]); });
         const how = (part.form.flat ? 1 : 0) + (kind.glow ? 2 : 0) + (kind.page === "hub" ? 4 : 0);
-        for (const [a, b, e] of made.f) { skin.f.push(copy.side > 0 ? [a + first, b + first, e + first] : [a + first, e + first, b + first]); skin.flat.push(how); }
+        for (const [a, b, e] of made.f) { skin.f.push(copy.flip > 0 ? [a + first, b + first, e + first] : [a + first, e + first, b + first]); skin.flat.push(how); }
         if (!i) { copy.first = first; if (!whole) copy.bone = mine; }
     });
+    copy.v1 = skin.v.length; copy.f1 = skin.f.length;
 }
 // ---------- 4b. growth: a part repeated by a rule. You draw one piece, arithmetic does the rest ----------
 // A clone is a moved, turned and shrunk copy of the drawing: c goes to at. "up" is the clone it sits on, by the station "tip".
@@ -523,11 +591,11 @@ const RULES = {
         if (!q.host) return RULES.spiral.make(q, order, most);
         const o = q.host.made, d = distances(o, q.host.root), far = d.indexOf(larger(...d)), way = [far], n = min(FIB[order], most), out = [];
         while (d[way[0]] > 0) { const e = o.st[way[0]].near.find((k) => d[k] < d[way[0]]); if (e === undefined) break; way.unshift(e); }
-        const a = o.st[way[0]].at, b = o.st[far].at, u = unit([b[0] - a[0], b[1] - a[1]]);
+        const spots = q.spots || o.st.map((e) => [e.at[0], e.at[1], 0]), a = spots[way[0]], b = spots[far], u = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
         for (let i = 0; i < n; i++) {
             const f = 0.22 + 0.74 * (i + 0.5) / n, l = f * d[far]; let k = 1; while (k < way.length - 1 && d[way[k]] < l) k++;
-            const A = o.st[way[k - 1]], B = o.st[way[k]] || A, g = clampto((l - d[way[k - 1]]) / (d[way[k]] - d[way[k - 1]] || 1), 0, 1);
-            out.push({ c: q.pivot, s: each(1.15 - 0.7 * f), m: round3([u[0], u[1], 0], i * GOLDEN), at: [mix(A.at[0], B.at[0], g), mix(A.at[1], B.at[1], g), 0], up: -1, station: way[k] });
+            const A = spots[way[k - 1]], B = spots[way[k]] || A, g = clampto((l - d[way[k - 1]]) / (d[way[k]] - d[way[k - 1]] || 1), 0, 1);
+            out.push({ c: q.pivot, s: each(1.15 - 0.7 * f), m: round3(u, i * GOLDEN), at: [mix(A[0], B[0], g), mix(A[1], B[1], g), mix(A[2], B[2], g)], up: -1, station: way[k] });
         }
         return out;
     } },
@@ -668,9 +736,9 @@ const MOTORS = {                         // b = the bone: k = how far down the c
 function pose(still) {
     const V = skin.v, out = new Float32Array(V.length * 3);
     for (const b of bones) {
-        const q = b.part < 0 ? null : parts[b.part], set = q && { amp: q.kind.amp || 0.1, axis: q.kind.axis || "z", rate: q.kind.rate || 1, reach: q.reach, turn: q.turn };
+        const q = b.part < 0 ? null : parts[b.part], set = q && { amp: q.kind.amp || 0.1, axis: q.axis || q.kind.axis || "z", rate: q.kind.rate || 1, reach: q.reach, turn: q.turn };
         const m = still || !q ? null : (MOTORS[b.motor] || MOTORS.hold)(b, set, clock), up = b.parent < 0 ? null : bones[b.parent];
-        const base = up ? up.m : ID, off = up ? [b.at[0] - up.at[0], b.at[1] - up.at[1], b.at[2] - up.at[2]] : b.at, slide = m && m.slide;
+        const base = up ? up.m : ID, off = up ? [b.at[0] - up.at[0], b.at[1] - up.at[1], b.at[2] - up.at[2]] : b.at, slide = m && m.slide && q.view !== "side" && /wave|pluck/.test(b.motor) ? apply3(VIEWS[q.view], m.slide) : m && m.slide;
         const p = apply3(base, slide ? [off[0] + slide[0], off[1] + slide[1], off[2] + slide[2]] : off);
         b.pos = up ? [up.pos[0] + p[0], up.pos[1] + p[1], up.pos[2] + p[2]] : p;
         b.m = m && m.turn ? times(base, turned(m.turn[0], m.turn[1])) : base;
@@ -720,12 +788,31 @@ function brush(at, m, k) {               // the line being drawn, just in front 
         for (const j of [0, 1, 2, 0, 2, 3]) corner(at[0] + q[j][0], at[1] + q[j][1], at[2] + q[j][2], uv, m[2], m[5], m[8], 0.4);
     }
 }
+const DASHES = 14;
+function guide(at, m, k) {               // from the front and from above: the middle, where left meets right
+    if (facing === "side") return;
+    const uv = swatch(8, 0.5, 0.5), w = 0.018, z = 0.88, c = m === ID ? (FAR - z) / FAR : 1 - z * k / HANG, long = facing === "top" ? SHEET * 16 / 9 : SHEET;
+    for (let i = 0; i < DASHES; i++) {
+        const a = ((i + 0.25) / DASHES - 0.5) * long * c, b = a + long * c / DASHES / 2, q = (facing === "top" ? [[a, w], [a, -w], [b, -w], [b, w]] : [[-w, a], [w, a], [w, b], [-w, b]]).map((e) => apply3(m, [e[0] * k, e[1] * k, z * k]));
+        for (const j of [0, 1, 2, 0, 2, 3]) corner(at[0] + q[j][0], at[1] + q[j][1], at[2] + q[j][2], uv, m[2], m[5], m[8], 0.4);
+    }
+}
+function flattened() {                   // turned to be drawn on, and pressed flat: the lens would make what is near you too big for your line
+    if (facing === "side") return { m: ID, z: 0 };
+    const t = across(VIEWS[facing]);
+    let lo = 1e9, hi = -1e9;
+    for (const v of skin.v) { const z = apply3(t, v)[2]; lo = min(lo, z); hi = larger(hi, z); }
+    if (hi < lo) return { m: t, z: 0 };
+    const f = min(1, 1.2 / (hi - lo || 1));
+    return { m: [...t.slice(0, 6), t[6] * f, t[7] * f, t[8] * f], z: -(lo + hi) / 2 * f };
+}
 function build() {                       // by itself, in its own patch: on a floor of tiles
     still = drawing; posed = pose(still);
     const up = drawing ? 0 : hover() - posed.low, floors = flooring && !drawing;
-    begin(min(skin.f.length, CAP) + (floors ? 2 * 14 * 10 + 24 : 0) + 2 * min(stroke.length, INKLINE));
+    begin(min(skin.f.length, CAP) + (floors ? 2 * 14 * 10 + 24 : 0) + 2 * min(stroke.length, INKLINE) + 2 * DASHES);
     lifted = up;
-    emit([0, up, 0], ID, 1, 0);
+    const flat = drawing ? flattened() : { m: ID, z: 0 };
+    emit([0, up, flat.z], flat.m, 1, 0);
     if (floors) {                        // a tile is 1 metre, or 10, or 0.1; the post beside it is as tall as you
         const metre = tall / size, wide = larger(...skin.v.map((v) => abs(v[0])), 0.5) * 2;
         let tile = metre; tileis = 1;
@@ -742,6 +829,7 @@ function build() {                       // by itself, in its own patch: on a fl
             for (const v of [q(a, y0), q(b, y0), q(b, y1), q(a, y0), q(b, y1), q(a, y1)]) corner(...v, uv, ...n, 0.1);
         }
     }
+    if (drawing) guide([0, 0, 0], ID, 1);
     brush([0, 0, 0], ID, 1);
     show();
 }
@@ -760,7 +848,7 @@ function paint() {                       // sixteen swatches of crayon. ARGB, ma
 }
 
 // ---------- 8. drawing ----------
-let recipe = [], stroke = [], drawing = 1, chosen = "creature.body", formed = "auto", paired = "auto", growing = "auto", orders = 0, moduli = 0, inkno = 5, name = "";
+let recipe = [], stroke = [], drawing = 1, chosen = "creature.body", facing = "side", formed = "auto", paired = "auto", growing = "auto", orders = 0, moduli = 0, inkno = 5, name = "";
 let W = 1280, H = 720, yaw = 0.5, pitch = 0.22, zoom = 1, held = null, flooring = 1, lighting = 1, frames = 0;
 function open() {
     if (book) return true;
@@ -804,6 +892,7 @@ function ended() {                       // the hand is lifted
     if (!line) return;
     const entry = { kind: chosen, ink: inkno, line };
     if (growing !== "auto") entry.grow = growing;
+    if (facing !== "side") entry.view = facing;
     if (orders) entry.order = orders;
     if (moduli) entry.modulo = moduli;
     if (formed !== "auto") entry.form = formed;
@@ -814,10 +903,12 @@ function ended() {                       // the hand is lifted
     gone = [];
     if (skin.f.length > CAP) say("More than " + CAP + " triangles: some are left out"); else say(told());
 }
+const SAYS = { side: "", front: ", from the front", top: ", from above" };
+function from(v) { if (Object.keys(VIEWS).includes(v)) { if (stroke.length) ended(); facing = v; if (drawing) say("Draw: " + chosen.replace(".", " ") + (SAYS[v] || ", from the side")); } }
 function told() {
     const q = parts[parts.length - 1];
     if (!q) return "Draw a body";
-    return q.recipe.kind.replace(".", " ") + (q.copies.length > 1 ? " x " + q.copies.length : "") + (q.host ? " on " + q.host.recipe.kind.split(".")[1] : "") + ". " + skin.f.length + " triangles, " + (bones.length - 1) + " bones, ink " + used.toFixed(1) + " of " + book.budget;
+    return q.recipe.kind.replace(".", " ") + (q.copies.length > 1 ? " x " + q.copies.length : "") + (q.host ? " on " + q.host.recipe.kind.split(".")[1] : "") + SAYS[q.view] + ". " + skin.f.length + " triangles, " + (bones.length - 1) + " bones, ink " + used.toFixed(1) + " of " + book.budget;
 }
 const onpaper = (x, y) => { const k = SHEET / H; return [(x - W / 2) * k, (H / 2 - y) * k]; };
 function mouse(x, y, down) {
@@ -844,7 +935,7 @@ function ground(v) { flooring = v ? 1 : 0; }
 function pair(v) { paired = v === "auto" ? "auto" : v ? 1 : 0; }
 function undo() { if (recipe.length) { gone.push(recipe.pop()); if (!recipe.length) nature = null; assemble(); say(told()); } }
 function redo() { if (gone.length) { recipe.push(gone.pop()); assemble(); say(told()); } }
-function clear() { recipe = []; gone = []; nature = null; name = ""; size = 1.7; stroke = []; if (open()) assemble(); travel = 0; say("Draw a body"); }
+function clear() { recipe = []; gone = []; nature = null; name = ""; size = 1.7; stroke = []; facing = "side"; if (open()) assemble(); travel = 0; say("Draw a body"); }
 function go(v) { going = v ? 1 : 0; }
 function touch() { touched = clock; for (const q of parts) if (/pluck|touch|hinge/.test(q.kind.motor)) outlet(5, "touch", q.recipe.kind, q.made.length); }
 function ofsize(v) { size = clampto(+v || 1.7, 0.1, 60); }
@@ -856,12 +947,13 @@ function light(v) { lighting = v ? 1 : 0; }
 function report() { if (open()) post("psx.doodle: " + told() + "; " + Object.keys(scores).map((k) => k + " " + scores[k]).join(", ") + "; " + stride.way + " " + stride.speed.toFixed(2) + "\n"); }
 function metres(v) { ofsize(v); if (book) measure(); }
 function anything() {}
-function pack() { return { doodle: 1, name, size, nature, parts: recipe.map((r) => { const q = { kind: r.kind, ink: r.ink, line: r.line }; for (const k of ["form", "grow", "order", "modulo"]) if (r[k]) q[k] = r[k]; if (r.pair !== undefined) q.pair = r.pair; return q; }) }; }
+function pack() { return { doodle: 1, name, size, nature, parts: recipe.map((r) => { const q = { kind: r.kind, ink: r.ink, line: r.line }; for (const k of ["view", "form", "grow", "order", "modulo"]) if (r[k]) q[k] = r[k]; if (r.pair !== undefined) q.pair = r.pair; return q; }) }; }
 function unpack(d) {
     if (!d || !Array.isArray(d.parts) || !open()) return false;
-    recipe = []; gone = []; travel = 0; name = String(d.name || ""); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
+    recipe = []; gone = []; travel = 0; facing = "side"; name = String(d.name || ""); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
     for (const q of d.parts.slice(0, 64)) if (KINDS[q.kind] && Array.isArray(q.line) && q.line.length <= 400 && q.line.every(Number.isFinite)) {
         const e = { kind: q.kind, ink: clampto(floor(+q.ink || 0), 0, 13), line: q.line.map((v) => clampto(v, -900, 900)) };
+        if (q.view === "front" || q.view === "top") e.view = q.view;
         if (book.forms[q.form]) e.form = q.form;
         if (q.grow === "none" || RULES[q.grow]) e.grow = q.grow;
         if (q.order > 0) e.order = clampto(floor(q.order), 1, 5);
@@ -925,7 +1017,7 @@ const HANG = 3, MOSTOF = 6;              // how far in front of you the easel ha
 let herd = [], sheet = {}, you = null, place = "", inscene = false, easeled = false, nextcall = 0, answer = null, saved = [], was = 0, serial = 1, showing = false;
 function keep(s) { Object.assign(s, { parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed }); return s; }
 function inhand(s) { ({ parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed } = s); }
-function fresh() { recipe = []; gone = []; nature = null; name = ""; size = 1.7; clock = gait = travel = pace = 0; touched = -9; assemble(); }
+function fresh() { facing = "side"; recipe = []; gone = []; nature = null; name = ""; size = 1.7; clock = gait = travel = pace = 0; touched = -9; assemble(); }
 function withdoodle(b, f) { keep(sheet); inhand(b.s); try { return f(); } finally { keep(b.s); inhand(sheet); } }
 const present = () => herd.filter((b) => b.scene === place);
 function nearest() { if (ridden) return ridden; return present().reduce((m, b) => !m || away(b) < away(m) ? b : m, null) || herd[0]; }
@@ -988,7 +1080,7 @@ function easel(v) {                      // draw in the air, wherever you are
     if (!open() || !inscene || !!v === easeled) return;
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
     easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0);
-    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, Z undoes, P brings it to life"); return; }
+    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, V the side you draw from, Z undoes, P brings it to life"); return; }
     if (stroke.length) ended();
     if (!recipe.length) { say(""); return; }
     const s = keep({}); s.name = s.name || "yours"; s.clock = s.gait = s.travel = s.pace = 0;
@@ -1000,7 +1092,7 @@ function keydown(code) {
     pressed = code;
     const c = String.fromCharCode(code).toLowerCase();
     if (c === "p") { easel(easeled ? 0 : 1); return; }
-    if (easeled) { if (c === "z") undo(); else if (c === "," || c === ".") { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + (c === "." ? 1 : l.length - 1)) % l.length]); } return; }
+    if (easeled) { if (c === "z") undo(); else if (c === "v") { const l = Object.keys(VIEWS); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "," || c === ".") { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + (c === "." ? 1 : l.length - 1)) % l.length]); } return; }
     if (c === "r") ride(); else if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") { const b = nearest(); if (b) withdoodle(b, touch); }
 }
 function keyup(code) { if (code === pressed) pressed = 0; }
@@ -1028,7 +1120,7 @@ function roam(dt) {
     const here = present();
     if (refence) { here.forEach(fence); refence = false; }
     for (const b of here) if (!b.pos) settle(b);
-    begin(here.reduce((n, b) => n + min(b.s.skin.f.length, CAP), 0) + (easeled ? min(skin.f.length, CAP) + 2 * min(stroke.length, INKLINE) : 0) + (ridden ? 72 : 0));
+    begin(here.reduce((n, b) => n + min(b.s.skin.f.length, CAP), 0) + (easeled ? min(skin.f.length, CAP) + 2 * min(stroke.length, INKLINE) + 2 * DASHES : 0) + (ridden ? 72 : 0));
     let lamp = null;
     keep(sheet);
     here.forEach((b, i) => {
@@ -1050,7 +1142,7 @@ function roam(dt) {
         const tx = hypot(...you.right), ty = hypot(...you.up), R = you.right.map((v) => v / tx), U = you.up.map((v) => v / ty), F = unit(you.fwd), k = 2 * HANG * ty / SHEET;
         posed = pose(true);
         const at = you.eye.map((v, i) => v + F[i] * HANG), m = [R[0], U[0], -F[0], R[1], U[1], -F[1], R[2], U[2], -F[2]];
-        emit(at, m, k, 0.1); brush(at, m, k);
+        const flat = flattened(); emit(at.map((v, i) => v + m[i * 3 + 2] * flat.z * k), times(m, flat.m), k, 0.1); guide(at, m, k); brush(at, m, k);
     }
     if (lamp) for (const o of [3, 7]) { outlet(o, "param", "l3_pos", lamp.b.pos[0], lamp.y, lamp.b.pos[2], lamp.r); outlet(o, "param", "l3_color", 1.1 * lamp.v, 0.85 * lamp.v, 0.45 * lamp.v); }
     const on = here.length > 0 || easeled;

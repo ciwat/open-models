@@ -32,8 +32,8 @@ main{display:grid;gap:14px}
 <div>
 <div id="stage"><canvas id="gl" width="320" height="180"></canvas><canvas id="over" aria-label="Drawing stage: drag to draw a part, or to turn the finished thing"></canvas><div id="say" role="status"></div></div>
 <div class="row" style="margin-top:12px">
-<button id="draw">Draw</button><button id="alive">Bring to life</button><button id="go">Walk</button><button id="touch">Touch it</button><button id="bones">Show skeleton</button><label class="row">Height <input id="metres" type="range" min="0" max="100" style="width:130px;accent-color:var(--on)"><b id="tall" style="min-width:62px"></b></label></div>
-<p style="margin-top:12px;max-width:66ch">Pick a part below, then drag its outline on the stage, overlapping what it should hang on. A closed line becomes a solid, a line left open becomes a rod. Yellow marks a hub, where the outline forks; white lines are ribs. The blue post is as tall as you are.</p>
+<button id="draw">Draw</button><div class="row" id="views" role="group" aria-label="Draw from"></div><button id="alive">Bring to life</button><button id="go">Walk</button><button id="touch">Touch it</button><button id="bones">Show skeleton</button><label class="row">Height <input id="metres" type="range" min="0" max="100" style="width:130px;accent-color:var(--on)"><b id="tall" style="min-width:62px"></b></label></div>
+<p style="margin-top:12px;max-width:66ch">Pick a part below, then drag its outline on the stage, overlapping what it should hang on. A closed line becomes a solid, a line left open becomes a rod. Draw from the side, the front or the top: a line hangs on what you see under it, and the dashed line is the middle, where left meets right. Yellow marks a hub, where the outline forks; white lines are ribs. The blue post is as tall as you are.</p>
 </div>
 <style>
 #side{display:grid;gap:8px;align-content:start}#type{font-size:20px;font-weight:700;color:var(--red)}
@@ -63,7 +63,7 @@ main{display:grid;gap:14px}
 // ---- psx.doodle.js, exactly as Max runs it ----
 window.makeDoodle=function(outlet,File,JitterMatrix,post){var autowatch,inlets,outlets;
 /*DOODLE*/
-return {open,load,unpack,pack,kind,form,ink,pair,undo,redo,clear,grow,modulo,metres,draw,go,touch,mouse,mousewheel,viewsize,tick,ground,get s(){return{book,parts,bones,skin,scores,nature,kindof,used,stride,drawing,geo,put,eye,aim,lifted,going,size,tileis,RULES,inkno,stroke,travel}}};
+return {open,load,unpack,pack,from,onsheet,flattened,kind,form,ink,pair,undo,redo,clear,grow,modulo,metres,draw,go,touch,mouse,mousewheel,viewsize,tick,ground,get s(){return{book,parts,bones,skin,scores,nature,kindof,used,stride,drawing,geo,put,eye,aim,lifted,going,size,tileis,RULES,inkno,stroke,travel,facing}}};
 };
 </script>
 <script id="files" type="application/json">/*FILES*/</script>
@@ -119,12 +119,12 @@ function skeleton(){
  const W=over.width,H=over.height,s=D.s,v=sight();ctx.clearRect(0,0,W,H);if(!show||!W)return;
  const px=H/720;ctx.lineJoin='round';
  const path=(a,shut)=>{ctx.beginPath();a.forEach((q,i)=>{const p=seen(v,[q[0],q[1],q[2]||0],W,H);i?ctx.lineTo(...p):ctx.moveTo(...p)});if(shut)ctx.closePath()};
- if(s.drawing)for(const q of s.parts){const m=q.made;
+ if(s.drawing)for(const q of s.parts){if(q.view!==s.facing)continue;const m=q.made;
   if(m.sk)m.sk.tris.forEach((t,i)=>{if(m.sk.hub[i]){path(t.map(j=>m.shape[j]),true);ctx.fillStyle='rgba(255,230,60,.6)';ctx.fill()}});
   if(!m.thick)for(const r of m.ribs){path(r);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2*px;ctx.stroke()}
   if(m.shape){path(m.shape,true);ctx.strokeStyle='#241d2e';ctx.lineWidth=2.5*px;ctx.stroke()}}
- const up=s.lifted||0;
- s.bones.forEach(b=>{if(b.part<0||!b.pos)return;const d=b.to,l=b.len,e=[0,1,2].map(i=>b.pos[i]+(b.m[i*3]*d[0]+b.m[i*3+1]*d[1]+b.m[i*3+2]*d[2])*l),A=seen(v,[b.pos[0],b.pos[1]+up,b.pos[2]],W,H),B=seen(v,[e[0],e[1]+up,e[2]],W,H),g=Math.hypot(B[0]-A[0],B[1]-A[1])||1,x=-(B[1]-A[1])/g*5*px,y=(B[0]-A[0])/g*5*px,m=[A[0]+(B[0]-A[0])*.2,A[1]+(B[1]-A[1])*.2];
+ const up=s.lifted||0,flat=s.drawing&&s.facing!=='side',on=p=>{if(!flat)return seen(v,[p[0],p[1]+up,p[2]],W,H);const q=D.onsheet(s.facing,p);return seen(v,[q[0],q[1],0],W,H)};
+ s.bones.forEach(b=>{if(b.part<0||!b.pos)return;const d=b.to,l=b.len,e=[0,1,2].map(i=>b.pos[i]+(b.m[i*3]*d[0]+b.m[i*3+1]*d[1]+b.m[i*3+2]*d[2])*l),A=on(b.pos),B=on(e),g=Math.hypot(B[0]-A[0],B[1]-A[1])||1,x=-(B[1]-A[1])/g*5*px,y=(B[0]-A[0])/g*5*px,m=[A[0]+(B[0]-A[0])*.2,A[1]+(B[1]-A[1])*.2];
   ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(m[0]+x,m[1]+y);ctx.lineTo(...B);ctx.lineTo(m[0]-x,m[1]-y);ctx.closePath();ctx.fillStyle='rgba(36,29,46,.55)';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5*px;ctx.stroke();ctx.beginPath();ctx.arc(...A,4*px,0,7);ctx.fillStyle='#ff5a4a';ctx.fill()});
 }
 // ---- controls ----
@@ -143,6 +143,7 @@ function controls(){
  $('rule').textContent=TELL[rule];$('modbox').style.display=rule==='pascal'?'':'none';
  chips('pairs',[['auto','Auto ('+(book.anatomies[anatomy][kindnow].pair?'pair':'single')+')'],['1','Pair'],['0','Single']],()=>pairnow,k=>{pairnow=k;D.pair(k==='auto'?k:+k)});
  chips('inks',book.inks.map((q,i)=>[String(i),q.name+', leans to '+q.leans,`rgb(${q.rgb})`]),()=>s.inkno,k=>D.ink(+k));
+ chips('views',[['side','Side'],['front','Front'],['top','Top']],()=>s.drawing?s.facing:'',k=>{live(1);D.from(k)});
  $('draw').setAttribute('aria-pressed',!!s.drawing);$('alive').setAttribute('aria-pressed',!s.drawing);$('go').setAttribute('aria-pressed',!!s.going);$('bones').setAttribute('aria-pressed',show);over.style.cursor=s.drawing?'crosshair':'grab';
  if(f&&$(f)&&document.activeElement.id!==f)$(f).focus();
 }

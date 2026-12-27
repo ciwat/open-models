@@ -199,3 +199,44 @@ test('every premade doodle answers a call in the overworld', () => {
   }
   assert.deepEqual(w.m.log.filter((l) => /doodle|walk/.test(l)), []);
 });
+const pen = (b, pts) => { for (const [x, y] of pts) b.run(`mouse(${640 + x * 720 / 4.66}, ${360 - y * 720 / 4.66}, 1)`); b.run('mouse(0, 0, 0)'); };
+const oval = (x, y, rx, ry = rx) => [...ring(40, (t) => [x + rx * Math.cos(t), y + ry * Math.sin(t)]), [x + rx, y]];
+test('from the front and from above a line lands where it was drawn, on what is seen there', () => {
+  const b = boot(), part = (e) => JSON.parse(b.run(`JSON.stringify((() => { const q = parts[parts.length - 1], c = q.copies.map((k) => { const v = skin.v.slice(k.v0, k.v1), r = (i) => [Math.min(...v.map((p) => p[i])), Math.max(...v.map((p) => p[i]))]; return [r(0), r(1), r(2)]; }); return { on: q.host && q.host.recipe.kind, c }; })())`));
+  const near = (a, x, by = 0.06) => assert.ok(Math.abs(a - x) < by, `${a} is not ${x}`);
+  b.run('clear(); draw(1); kind("creature.body")'); pen(b, oval(0, 0, 1.1, 0.5)); b.run('kind("creature.head")'); pen(b, oval(1.3, 0.6, 0.5, 0.45));
+  b.run('from("front"); kind("creature.eye")'); pen(b, oval(-0.2, 0.7, 0.1));
+  let q = part(); assert.equal(q.on, 'creature.head'); assert.equal(q.c.length, 2);
+  near(q.c[0][2][0], 0.1); near(q.c[0][2][1], 0.3); near(q.c[1][2][0], -0.3); near(q.c[0][1][0], 0.6); assert.ok(q.c[0][0][1] > 1.6, `on the face, not inside the head: ${q.c[0][0]}`);
+  pen(b, oval(0, 0.8, 0.08)); assert.equal(part().c.length, 1, 'one in the middle has no twin');
+  b.run('from("top"); kind("creature.wing")'); pen(b, [[0.3, 0.2], [0, 0.2], [-0.4, 0.2], [-0.7, 1], [-0.9, 1.6], [-0.3, 1.9], [0.2, 1.5], [0.25, 0.8], [0.3, 0.2]]);
+  q = part(); assert.equal(q.on, 'creature.body'); assert.equal(q.c.length, 2); near(q.c[0][2][0], -1.9, 0.12); near(q.c[1][2][1], 1.9, 0.12); assert.ok(q.c[0][1][1] - q.c[0][1][0] < 0.3, 'it lies flat');
+  // and from the side again, on something drawn from above
+  b.run('from("side"); kind("creature.horn")'); pen(b, [[1.2, 0.9], [1.4, 0.9], [1.35, 1.4], [1.3, 1.7], [1.25, 1.4], [1.2, 0.9]]); assert.equal(part().on, 'creature.head');
+  const was = b.run('JSON.stringify(skin.v)'), text = b.run('JSON.stringify(pack())'); assert.equal(JSON.parse(text).parts.filter((p) => p.view).length, 3);
+  b.c.t = text; b.run('clear(); unpack(JSON.parse(t))');
+  const back = JSON.parse(b.run('JSON.stringify(skin.v)')), old = JSON.parse(was); assert.equal(back.length, old.length); assert.ok(back.every((v, i) => Math.hypot(...v.map((e, k) => e - old[i][k])) < 0.03));
+  b.run('from("behind"); from("constructor")'); assert.equal(b.run('facing'), 'side');
+});
+test('scribbles from any side never break it', () => {
+  const b = boot(); let s = 99; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, kinds = b.run('Object.keys(KINDS)');
+  b.run('book.budget = 1e9');
+  for (let i = 0; i < 240; i++) {
+    if (i % 6 === 0) b.run('clear(); draw(1)');
+    b.run(`from("${['side', 'front', 'top'][Math.floor(rnd() * 3)]}"); kind("${kinds[Math.floor(rnd() * kinds.length)]}"); grow("${rnd() < 0.1 ? 'whorl' : 'auto'}")`);
+    const x = (rnd() - 0.5) * 2, y = (rnd() - 0.5) * 2, r = 0.2 + rnd() * 0.8, w = rnd() * 0.4, f = rnd() * 6;
+    pen(b, ring(50, (t) => { const q = r * (1 + w * Math.sin(3 * t + f)); return [x + q * Math.cos(t), y + q * Math.sin(t) * (0.3 + w)]; }).concat(rnd() < 0.85 ? [[x + r * (1 + w * Math.sin(f)), y]] : []));
+    b.run('draw(0); touch(); for (let i = 0; i < 3; i++) tick(0.13)');
+    const q = JSON.parse(b.run(`JSON.stringify({ nan: geo.some((v) => !Number.isFinite(v)), order: bones.every((q, i) => q.parent < i), owned: skin.bone.every((q) => q >= 0 && q < bones.length), far: Math.max(...skin.v.flat().map(Math.abs)), vol: parts.every((p) => p.copies.every((c) => { let v = 0; for (const f of skin.f.slice(c.f0, c.f1)) { const [A, B, C] = f.map((k) => skin.v[k]); v += A[0] * (B[1] * C[2] - B[2] * C[1]) - A[1] * (B[0] * C[2] - B[2] * C[0]) + A[2] * (B[0] * C[1] - B[1] * C[0]); } return v > -1e-6; })) })`));
+    assert.deepEqual([q.nan, q.order, q.owned, q.vol], [false, true, true, true], `scribble ${i}: ${JSON.stringify(q)} ${b.run('JSON.stringify(parts.map((p) => [p.recipe.kind, p.view]))')}`); assert.ok(q.far < 40);
+    b.run('draw(1); tick(0.02)');
+  }
+  assert.ok(!b.out.some((o) => o[0] === 'post'), String(b.out.find((o) => o[0] === 'post')));
+});
+test('V turns the easel, in the overworld too', () => {
+  const w = overworld(); w.go('mars'); w.tap('p'); assert.equal(w.in('facing'), 'side');
+  w.tap('v'); assert.equal(w.in('facing'), 'front'); w.step(3); w.tap('v'); assert.equal(w.in('facing'), 'top'); w.step(3); w.tap('v'); assert.equal(w.in('facing'), 'side');
+  w.tap('v'); for (let i = 0; i <= 40; i++) w.m.mouse(640 + 120 * Math.cos(i / 40 * 6.283), 360 + 90 * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0);
+  w.step(2); assert.match(w.said(), /from the front/); w.tap('p'); assert.match(w.said(), /yours is here/); assert.equal(w.in('facing'), 'side');
+  assert.deepEqual(w.m.log.filter((l) => /doodle|walk/.test(l)), []);
+});
