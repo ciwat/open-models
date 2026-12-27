@@ -16,7 +16,7 @@
    900.0
   ],
   "boxes": [
-   {"box": {"id": "dd-c", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1720, 1150, 22], "text": "DOODLES: G calls one to you, H sends the nearest home, K = stay here or come along, [ and ] = smaller and bigger, T = touch. P draws a new one in the air, P again brings it to life. More in psx_doodle.maxpat."}},
+   {"box": {"id": "dd-c", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1720, 1150, 22], "text": "DOODLES: G calls one to you, R rides it (Tab = in the saddle), H sends the nearest home, K = stay here or come along, [ and ] = smaller and bigger, T = touch. P draws a new one in the air, P again brings it to life. More in psx_doodle.maxpat."}},
    {"box": {"id": "dd-g", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1760, 1750, 44, 22], "text": "call", "outlettype": [""]}},
    {"box": {"id": "dd-h", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1812, 1750, 65, 22], "text": "dismiss", "outlettype": [""]}},
    {"box": {"id": "dd-ha", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1885, 1750, 93, 22], "text": "dismiss all", "outlettype": [""]}},
@@ -46,7 +46,9 @@
    {"box": {"id": "dd-mat", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 1970, 400, 22], "text": "jit.gl.shader psxnode @name psxdoodlemat @file psx.material.jxs", "outlettype": ["", ""]}},
    {"box": {"id": "dd-r", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2180, 1970, 80, 22], "text": "route mouse", "outlettype": ["", ""]}},
    {"box": {"id": "dd-rp", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2270, 1970, 95, 22], "text": "prepend mouse", "outlettype": [""]}},
-   {"box": {"id": "dd-t1", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2380, 1970, 75, 22], "text": "route tread", "outlettype": ["", ""]}},
+   {"box": {"id": "dd-t1", "maxclass": "newobj", "numinlets": 1, "numoutlets": 3, "patching_rect": [2380, 1970, 105, 22], "text": "route tread reins", "outlettype": ["", "", ""]}},
+   {"box": {"id": "dd-t3", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2465, 2000, 90, 22], "text": "prepend reins", "outlettype": [""]}},
+   {"box": {"id": "dd-r1", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2560, 1750, 44, 22], "text": "ride", "outlettype": [""]}},
    {"box": {"id": "dd-t2", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2465, 1970, 90, 22], "text": "prepend tread", "outlettype": [""]}},
    {"box": {"id": "dd-snd", "maxclass": "newobj", "numinlets": 1, "numoutlets": 0, "patching_rect": [2570, 1970, 90, 22], "text": "s psxdoodle"}},
    {"box": {"id": "va-c", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [730.0, 180.0, 240.0, 22.0], "text": "More or fewer, chosen by your memory"}},
@@ -1503,7 +1505,7 @@
       380.0,
       50.0
      ],
-     "text": "viewsize 1280 720, hook scn pos v_pos, hook scn right v_right, hook scn up v_up, hook scn fwd v_fwd, hook scn tanfov v_tanfov, hook scn lap v_lap, hook wld pos w_pos",
+     "text": "viewsize 1280 720, hook scn pos v_pos, hook scn right v_right, hook scn up v_up, hook scn fwd v_fwd, hook scn tanfov v_tanfov, hook scn lap v_lap, hook wld body w_pos",
      "outlettype": [
       ""
      ]
@@ -3001,6 +3003,9 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["dd-t1", 1], "destination": ["dd-t3", 0]}},
+   {"patchline": {"source": ["dd-t3", 0], "destination": ["dd-js", 0]}},
+   {"patchline": {"source": ["dd-r1", 0], "destination": ["dd-js", 0]}},
    {"patchline": {"source": ["dd-g", 0], "destination": ["dd-js", 0]}},
    {"patchline": {"source": ["dd-h", 0], "destination": ["dd-js", 0]}},
    {"patchline": {"source": ["dd-ha", 0], "destination": ["dd-js", 0]}},

@@ -133,3 +133,43 @@ test('one drawn in the air comes to life, and goes along through a gate', () => 
   w.tap('p'); assert.match(w.said(), /yours is here.*comes along/); assert.equal(w.in('recipe.length'), 0);
   w.go('reef'); assert.deepEqual(w.in('herd.map((b) => [b.scene, !!b.pos])'), [['reef', true]]);
 });
+
+test('R rides: the reins steer, the camera draws back without a jerk, and you get down on your feet', () => {
+  const w = overworld(), eye = () => w.m.get('wlk-wk', 'viewpoint()').slice(), dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+  w.go('mars'); w.tap('r'); assert.match(w.said(), /G calls something/);
+  w.m.send('wlk-wk', 'teleport', -12, 1.65, -10, 0, 0); w.step(5);
+  w.tap('g'); w.step(30);
+  let last = eye(), jump = 0, before = null, jerk = 0;
+  const watched = (n) => { for (let i = 0; i < n; i++) { w.step(1); const e = eye(), d = e.map((v, k) => v - last[k]); jump = Math.max(jump, Math.hypot(...d)); if (before) jerk = Math.max(jerk, dist(d, before)); before = d; last = e; } };
+  w.tap('r'); last = eye(); watched(150);
+  assert.match(w.said(), /^Riding strider/);
+  const saddle = w.m.get('wlk-wk', 'rider.seat'), size = 5;
+  assert.ok(dist(eye(), saddle) > 1.2 * size && dist(eye(), saddle) < 3 * size, `behind it by ${dist(eye(), saddle)}`);
+  const from = w.in('herd[0].pos');
+  w.m.key('w'); w.m.key('a'); watched(60); w.m.keyup('a'); watched(60);
+  assert.ok(dist(w.in('herd[0].pos'), from) > 3, 'it goes'); assert.ok(jump < 0.7 && jerk < 0.3, `camera moves ${jump} a frame, jerks ${jerk}`);
+  // the gates of the overworld go by where the mount stands, not by the camera
+  const gate = w.m.get('ow', 'pos'), at = w.in('herd[0].pos'); assert.ok(Math.hypot(gate[0] - at[0], gate[2] - at[2]) < 2.5);
+  w.tap('\t'); watched(90); assert.ok(dist(eye(), w.m.get('wlk-wk', 'rider.seat')) < 1.6, 'in the saddle'); w.m.keyup('w');
+  w.tap('r'); w.step(150);
+  assert.equal(w.m.get('wlk-wk', 'rider'), null); assert.ok(Math.abs(w.m.get('wlk-wk', 'optics.lens') - 50) < 0.1, 'the lens is back');
+  const y = eye()[1], floor = w.m.get('wlk-wk', 'feet'); assert.ok(Math.abs(y - floor - 1.65) < 0.1); assert.ok(w.m.get('wlk-wk', 'grounded'));
+  assert.deepEqual(w.m.log.filter((l) => /doodle|walk/.test(l)), []);
+});
+test('riding goes through a gate, wings fly, trees are lookouts and small things refuse', () => {
+  const w = overworld();
+  w.go('mars'); w.m.send('wlk-wk', 'teleport', -12, 1.65, -10, 0, 0); w.step(5);
+  w.m.send('dd-js', 'call', 'beast'); w.step(10); w.tap('r');
+  w.m.key(' '); w.step(150); assert.ok(w.in('ridden.alt') > 4 && w.in('ridden.aloft'), 'up'); w.m.keyup(' '); w.step(900); assert.equal(w.in('ridden.aloft'), false, 'and down');
+  w.go('reef'); assert.ok(w.in('!!ridden') ? w.m.get('wlk-wk', '!!rider') : /too big/.test(w.said()), 'still riding, or told why not');
+  w.tap('h'); assert.equal(w.in('herd.length'), 0); assert.equal(w.m.get('wlk-wk', 'rider'), null);
+  w.go('mars'); w.m.send('wlk-wk', 'teleport', -12, 1.65, -10, 0, 0); w.step(5);
+  w.m.send('dd-js', 'call', 'tree'); w.step(5); w.tap('r'); assert.match(w.said(), /the view is good/);
+  const at = w.in('ridden.pos'); w.m.key('w'); w.step(60); w.m.keyup('w'); assert.deepEqual(w.in('ridden.pos').map((v) => v.toFixed(3)), at.map((v) => v.toFixed(3)));
+  w.m.send('wlk-wk', 'mode', 'fly'); w.step(2); assert.equal(w.in('ridden'), null, 'flying off by yourself lets go');
+  w.m.send('wlk-wk', 'mode', 'walk'); w.m.send('dd-js', 'dismiss', 'all'); w.m.send('dd-js', 'call', 'fern'); w.step(5); w.tap('r'); assert.match(w.said(), /too small to ride/);
+});
+test('every doodle that is big enough has somewhere to sit', () => {
+  const b = boot();
+  for (const n of b.run('book.called')) { b.run(`load("${n}")`); const s = JSON.parse(b.run('JSON.stringify(saddle())')); assert.ok(s.rest.every(Number.isFinite), n); assert.ok(b.run(`${s.rest[1]} > low0 + tall * 0.3`), `${n} sits at ${s.rest[1]}`); }
+});

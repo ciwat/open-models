@@ -10,6 +10,9 @@
 //   hear n  x y z  x y z reach  the same for psx.sound.js (outlet 2: heard n 0|1)
 //   potspot                  find level ground for psx.cauldron.js in front of you (outlet 2: pot x y z size, or pot none)
 //   tread n  x y z  r tall step   the floor there for psx.doodle.js, coming from height y, and is there room for something so wide and tall? (outlet 2: tread n y 0|1)
+//   ride x y z bob yaw size speed beat cut floor   sit on something psx.doodle.js moves: where the saddle is, every frame. The camera draws back to suit its size.
+//                            Meanwhile outlet 2 says reins forward right up run saddle, and Tab changes between behind and in the saddle
+//   dismount x y z r         get down beside it
 //   brew <gravity> <pace>    what its contents do to falling and walking, 1 1 = nothing
 //   keep <name>              keep that scene's walking data in memory
 //   Extra signals: air (0|1), lap (times round a repeating street)
@@ -154,6 +157,8 @@ function bang() {
     if (params.fixeddt > 0) dt = params.fixeddt;
     lasttime = now;
     if (!enabled) return;
+    if (rider) { riding(dt); sendhooks(dt); send(); return; }
+    if (leaving) settling(dt);
 
     travelled = 0;
     applykeys(dt);
@@ -293,17 +298,88 @@ function strideby(distance, dt) {
 }
 // down on every step, swaying to the side on every other one
 function viewpoint() {
-    const p = eyeof(cur);
+    const p = leaving ? add(eyeof(cur), leaving, 1) : eyeof(cur);
     if (cammode !== "walk" || !bobbing || !params.bob) return p;
     const run = SIGNALS.sprint()[0], size = params.bob * bobbing * (params.bobwalk + (params.bobrun - params.bobwalk) * run) * params.eyeheight / 1.65;
     const a = stridephase * Math.PI, r = right(cur), side = Math.sin(a) * size * 0.6;
     return [p[0] + r[0] * side, p[1] + (Math.abs(Math.sin(a)) - 0.6) * size, p[2] + r[2] * side];
 }
 
+// ---------- riding ----------
+let rider = null, leaving = null, lensafoot = 50;      // leaving = how far the view still is from your own eyes after getting down
+const shortest = (d) => (((d % 360) + 540) % 360) - 180;
+function ride(x, y, z, bob, yaw, size, speed, beat, hard, floor) {
+    if (!enabled || cammode !== "walk") return;
+    const seat = [x, y, z];
+    if (!rider) {
+        const from = viewpoint();
+        if (!leaving) lensafoot = optics.lens;
+        rider = { rel: from.map((v, i) => v - seat[i]), swing: 0, tilt: -13, zoom: 1, near: false, idle: 9, age: 0, room: 1, beat };
+        leaving = null; boost = 1; heading = null; bobbing = 0; knees = { y: 0, v: 0 };
+        if (hard) { rider.age = 9; rider.hard = true; cur.yaw = yaw; cur.pitch = rider.tilt; }
+    }
+    Object.assign(rider, { seat, bob, yaw, size, speed, beatnow: beat, body: [x, floor, z] });
+}
+function riding(dt) {
+    const q = rider;
+    let right_ = 0, on = 0;
+    for (const name of held) { const m = MOVE_KEYS[name]; if (m) { right_ += m[0]; on += m[2]; } }
+    outlet(1, "reins", clamp(on, -1, 1), clamp(right_, -1, 1), held.has(" ") ? 1 : 0, sprinting, q.near ? 1 : 0);
+    if (!rider) return;                                           // it may have thrown you off
+    q.age += dt; q.idle += dt;
+    if (on && q.idle > 1.2) q.swing = approach(q.swing, 0, ease(0.5, dt));        // look round as you like; under way the view comes back behind
+    const slow = clamp(1 - q.age / 1.4, 0, 1), kr = ease(0.08 + 0.3 * slow, dt);
+    cur.yaw += shortest(q.yaw + q.swing - cur.yaw) * kr;
+    cur.pitch = approach(cur.pitch, clamp(q.tilt + (q.near ? 10 : 0), -80, 60), kr);
+    const f = forward(cur), high = 0.7 + q.size * 0.1, far = q.zoom * (3 + q.size * 1.3);
+    let want = [0, params.eyeheight * 0.55, 0];
+    if (!q.near) {                                                // as far back as it can go without something in between
+        const p = [q.seat[0], q.seat[1] + high, q.seat[2]];
+        let room = 1;
+        while (room > 0.2) { const e = add(p, f, -far * room); if (e[1] > terrain(e[0], e[2]) + 0.4 && clearline(p[0], p[1], p[2], e[0], e[1], e[2], 0)) break; room -= 0.1; }
+        q.room = approach(q.room, room, ease(room < q.room ? 0.08 : 0.6, dt));
+        want = add([0, high, 0], f, -far * q.room);
+    }
+    q.rel = q.hard ? want : approach3(q.rel, want, ease(0.05 + 0.28 * slow, dt));
+    if (Math.floor(q.beatnow * 2) !== Math.floor(q.beat * 2)) {     // a footfall: heard, and with something heavy felt
+        outlet(1, "step", q.speed > 7 ? "run" : "walk"); knees.v -= Math.min(q.size, 30) * (q.near ? 0.012 : 0.02);
+    }
+    q.beat = q.beatnow;
+    bend(dt);
+    const eye = add(q.seat, q.rel, 1);
+    eye[1] = Math.max(eye[1] + knees.y + q.bob * (q.near ? 1 : 0.25), terrain(eye[0], eye[2]) + 0.3);
+    cur.dist = goal.dist; seteye(cur, eye); goal = clone(cur); feet = eye[1] - params.eyeheight;
+    if (q.hard) { q.hard = false; cutpending = true; }
+    lens(approach(optics.lens, (q.near ? 62 : 56) + 12 * Math.min(Math.abs(q.speed) / 18, 1), ease(0.35, dt)));      // wider, the faster it goes
+}
+function dismount(x, y, z, r) {
+    if (!rider) return;
+    const from = viewpoint(), side = Math.atan2(from[0] - x, from[2] - z);
+    rider = null;
+    let at = null;
+    for (const far of [r * 1.25 + 0.8, r + 3, r + 6]) for (const g of [0.9, -0.9, 0.3, -0.3, 1.7, -1.7, 2.6, -2.6]) {
+        if (at) break;
+        const px = x + Math.sin(side + g) * far, pz = z + Math.cos(side + g) * far, f = floorat(px, pz, y + params.stepheight);
+        if (free(px, pz) && terrain(px, pz) <= y + 1.5 && !touching(px, pz, (lo, hi) => hi > Math.max(f, y) + params.stepheight && lo < Math.max(f, y) + params.eyeheight + params.headroom)) at = [px, Math.max(f, y), pz];
+    }
+    if (!at) at = [x, y, z];
+    const eye = [at[0], at[1] + params.eyeheight, at[2]];
+    cur.pitch = clamp(cur.pitch, -20, 20); seteye(cur, eye); goal = clone(cur); standat(eye); boost = 1;
+    leaving = from.map((v, i) => v - eye[i]);
+}
+function settling(dt) {
+    const k = 1 - ease(0.28, dt);
+    leaving = leaving.map((v) => v * k);
+    lens(lensafoot + (optics.lens - lensafoot) * k);
+    if (Math.hypot(...leaving) < 0.01) { leaving = null; lens(lensafoot); }
+}
+function unseat() { if (rider) { outlet(1, "reins", "off"); rider = null; leaving = null; lens(lensafoot); } }
+
 // ---------- the ground and everything on it ----------
 // Data comes from tools/psx_bake.py: a height grid for the ground, plus solid spans [bottom, top]
 // in a grid of cells for everything standing on it.
 function walkscene(name, on) {
+    rider = null; leaving = null;             // psx.doodle.js puts you back in the saddle, if there is room
     const text = name === kept && keptdata ? "" : readfile("psx_" + name + "_walk.json");
     scenedata = name === kept ? keptdata : null;
     if (text) scenedata = JSON.parse(text);
@@ -376,6 +452,7 @@ function gatespot(reach) {
 }
 // Room for a pot a little way ahead, or failing that to the side or behind. It is as big as the scene makes you.
 function potspot() {
+    if (rider) { outlet(1, "pot", "none"); return; }
     const e = eyeof(goal), size = params.eyeheight / 1.65, body = params.bodyradius, y0 = grounded ? feet : floorat(e[0], e[2], feet + params.stepheight);
     if (cammode === "walk") for (const turn of [0, 20, -20, 45, -45, 75, -75, 110, -110, 150, -150, 180]) for (const d of [1.35, 1.7, 2.2, 3]) {
         const f = forward({ yaw: goal.yaw + turn, pitch: 0 }), x = e[0] + f[0] * d * size, z = e[2] + f[2] * d * size, y = floorat(x, z, y0 + params.stepheight);
@@ -391,7 +468,7 @@ function potspot() {
 function tread(n, x, y, z, r, tall, step) {
     const body = params.bodyradius;
     params.bodyradius = r;
-    const f = floorat(x, z, y + Math.min(step, 0.6)), bad = !free(x, z) || terrain(x, z) > y + step || touching(x, z, (lo, hi) => hi > f + step && lo < f + tall);
+    const f = floorat(x, z, y + Math.min(step, 0.6)), low = Math.max(f, y), bad = !free(x, z) || terrain(x, z) > y + step || touching(x, z, (lo, hi) => hi > low + step && lo < low + tall);
     params.bodyradius = body;
     outlet(1, "tread", n, f, bad ? 0 : 1);
 }
@@ -539,6 +616,7 @@ const SIGNALS = {
     clip: c => [optics.near, optics.far],
     jitter: c => [halton(frameindex % 8 + 1, 2) - 0.5, halton(frameindex % 8 + 1, 3) - 0.5],
     // camera basis: for jit.gl.pix, or wherever JXS state bindings can't be used
+    body: c => rider ? add(rider.body, [0, params.eyeheight, 0], 1) : c.now.eye,      // where you are, not where the camera is: gates go by this
     pos: c => c.now.eye,      right: c => c.now.right,
     up: c => c.now.up,        fwd: c => c.now.fwd,
     prevpos: c => c.prev.eye, prevright: c => c.prev.right,
@@ -686,7 +764,8 @@ function drag(x, y, shift, alt) {
     if (lastmouse) {
         const dx = x - lastmouse[0];
         const dy = y - lastmouse[1];
-        if (cammode === "orbit" && shift) {
+        if (rider) { rider.swing = shortest(rider.swing - dx * params.looksens); rider.tilt = clamp(rider.tilt - dy * params.looksens, -75, 40); rider.idle = 0; }
+        else if (cammode === "orbit" && shift) {
             const s = params.pansens * goal.dist;
             pan(-dx * s, dy * s);
         } else if (cammode === "orbit" && alt) {
@@ -702,7 +781,8 @@ function drag(x, y, shift, alt) {
 function mousewheel(...a) {
     if (!enabled || !a.length) return;
     const amount = clamp(a[a.length - 1], -5, 5) * params.wheelsens;
-    if (cammode === "walk") setspeed(params.movespeed * Math.exp(amount));
+    if (rider) { rider.zoom = clamp(rider.zoom * Math.exp(-amount), 0.35, 2.5); rider.near = false; }
+    else if (cammode === "walk") setspeed(params.movespeed * Math.exp(amount));
     else dolly(amount);
 }
 
@@ -712,6 +792,7 @@ function keydown(code) {
     const name = keyname(code);
     if (name === " ") { if (!held.has(name)) sincejump = 0; held.add(name); }     // key repeat must not jump again
     else if (MOVE_KEYS[name]) held.add(name);
+    else if (rider) { if (name === "tab") { rider.near = !rider.near; rider.age = 0.7; } }
     else if (TAP_KEYS[name]) TAP_KEYS[name]();
 }
 
@@ -729,6 +810,7 @@ function keyname(code) {
 function mode(name) {
     if (!MODES.includes(name)) { error("camrig: mode is walk, fly or orbit\n"); return; }
     if (name === cammode) return;
+    unseat();
     goal = clone(cur);   // modes share state, so switching never jumps
     cammode = name;
     if (name === "walk") standat(eyeof(cur));
@@ -738,6 +820,7 @@ function mode(name) {
 
 function enable(v) {
     const on = v ? 1 : 0;
+    if (!on) unseat();
     if (on && !enabled) cutpending = true;   // something else may have moved the camera
     enabled = on;
     stop();
@@ -766,6 +849,7 @@ function recall(name) {
 function cut(name) { if (recall(name)) snap(); }
 
 function teleport(x, y, z, yaw, pitch) {
+    unseat(); leaving = null;
     if (yaw !== undefined) goal.yaw = yaw;
     if (pitch !== undefined) goal.pitch = clamp(pitch, -params.pitchlimit, params.pitchlimit);
     seteye(goal, [x, y, z]);

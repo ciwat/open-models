@@ -14,7 +14,8 @@
 //      feel curiosity 5         change its nature | ground 0|1 | light 0|1 = set the light of the material too | report
 // in a scene (scene <name> and view ... come from psx.scenes.js, tread n y free from psx.walk.js):
 //      call [name] | dismiss [all] | stay | bigger | smaller | easel 1|0 = draw in the air in front of you
-//      keydown <code>: G call the next one, H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw, and P again to bring it to life
+//      ride = get on the nearest, or off | reins forward right up run saddle   from psx.walk.js while you ride
+//      keydown <code>: R ride, G call the next one, H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw, and P again to bring it to life
 //                      while drawing: Z undo, comma and full stop change the part
 // out: 0 mesh  1 its texture  2 jit.gl.camera  3 its own copy of psx.material  4 text for the patch  5 trait <name> <value>, type <name>, speed <v>, touch <kind>
 //      6 psx.walk.js  7 the material of the scene (a lit doodle is a lamp)
@@ -927,7 +928,7 @@ function inhand(s) { ({ parts, bones, skin, gone, nature, scores, kindof, used, 
 function fresh() { recipe = []; gone = []; nature = null; name = ""; size = 1.7; clock = gait = travel = pace = 0; touched = -9; assemble(); }
 function withdoodle(b, f) { keep(sheet); inhand(b.s); try { return f(); } finally { keep(b.s); inhand(sheet); } }
 const present = () => herd.filter((b) => b.scene === place);
-function nearest() { return present().reduce((m, b) => !m || away(b) < away(m) ? b : m, null) || herd[0]; }
+function nearest() { if (ridden) return ridden; return present().reduce((m, b) => !m || away(b) < away(m) ? b : m, null) || herd[0]; }
 function away(b) { return b.pos && you ? hypot(b.pos[0] - you.at[0], b.pos[2] - you.at[2]) - b.s.size * 0.3 : 1e9; }
 // is there room at x, z for something this big, and how high is the floor? psx.walk.js knows, and answers with tread
 function ask(b, x, y, z) {
@@ -953,7 +954,7 @@ function call(what) {
 }
 function arrive(s) {
     const here = present(), tris = here.reduce((n, b) => n + b.s.skin.f.length, 0);
-    if (here.length >= MOSTOF || tris + s.skin.f.length > ALL) { const old = here.reduce((m, b) => b.id < m.id ? b : m, here[0]); if (old) send(old); }
+    if (here.length >= MOSTOF || tris + s.skin.f.length > ALL) { const old = here.filter((b) => b !== ridden).reduce((m, b) => !m || b.id < m.id ? b : m, null); if (old) send(old); }
     const b = { id: serial++, s, scene: place, pos: null, yaw: 0, stay: !s.stride.speed, stuck: 0, lean: 0, y: 0, hurry: 1 };
     herd.push(b); settle(b);
     say((s.name || "It") + " is here: " + s.size + " m tall, " + s.skin.f.length + " triangles" + (b.stay ? ". It stays where it is" : ". It comes along"));
@@ -973,16 +974,16 @@ function settle(b) {                     // a place near you, in front if there 
     fence(b);
 }
 function fence(b) {                      // you can't walk through what stands still
-    const w = b.s.foot * b.s.size / b.s.tall * 0.8, on = b.stay && b.scene === place && b.pos;
+    const w = b.s.foot * b.s.size / b.s.tall * 0.8, on = b.stay && b !== ridden && b.scene === place && b.pos;
     outlet(6, "unwall", "doodle" + b.id);
     if (on && w > 0.1) outlet(6, "wall", "doodle" + b.id, b.pos[0] - w, b.pos[2] - w, b.pos[0] + w, b.pos[2] + w);
 }
-function send(b) { outlet(6, "unwall", "doodle" + b.id); herd = herd.filter((q) => q !== b); }
+function send(b) { if (b === ridden) getoff(); outlet(6, "unwall", "doodle" + b.id); herd = herd.filter((q) => q !== b); }
 function dismiss(what) { if (what === "all") { herd.slice().forEach(send); say("All gone home"); return; } const b = nearest(); if (b) { send(b); say((b.s.name || "It") + " has gone home"); } }
 function stay() { const b = nearest(); if (!b) return; if (!b.s.stride.speed) { say((b.s.name || "It") + " can't walk: give it legs or wheels"); return; } b.stay = !b.stay; fence(b); say((b.s.name || "It") + (b.stay ? " stays here" : " comes along")); }
 function bigger() { rung(1); }
 function smaller() { rung(-1); }
-function rung(by) { if (!inscene) { step(by); return; } const b = nearest(); if (b) { withdoodle(b, () => step(by)); fence(b); } }
+function rung(by) { if (!inscene) { step(by); return; } const b = nearest(); if (b) { withdoodle(b, () => step(by)); fence(b); if (b === ridden && b.s.size < SMALL) { getoff(); say("It is too small to ride now"); } } }
 function easel(v) {                      // draw in the air, wherever you are
     if (!open() || !inscene || !!v === easeled) return;
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
@@ -1000,13 +1001,14 @@ function keydown(code) {
     const c = String.fromCharCode(code).toLowerCase();
     if (c === "p") { easel(easeled ? 0 : 1); return; }
     if (easeled) { if (c === "z") undo(); else if (c === "," || c === ".") { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + (c === "." ? 1 : l.length - 1)) % l.length]); } return; }
-    if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") { const b = nearest(); if (b) withdoodle(b, touch); }
+    if (c === "r") ride(); else if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") { const b = nearest(); if (b) withdoodle(b, touch); }
 }
 function keyup(code) { if (code === pressed) pressed = 0; }
 function scene(n) {                      // those who walk come with you; what is planted stays, and is there when you are back
     if (easeled) easel(0);
-    inscene = true; place = String(n);
-    for (const b of herd) { if (!b.stay) { b.pos = null; b.scene = place; } outlet(6, "unwall", "doodle" + b.id); }
+    inscene = true; place = String(n); again = ridden; if (ridden) ridden.stay = !ridden.s.stride.speed;
+    ridden = null; reined = null;
+    for (const b of herd) { if (!b.stay || b === again) { b.pos = null; b.scene = place; } outlet(6, "unwall", "doodle" + b.id); }
     refence = true;
 }
 let refence = false;
@@ -1016,24 +1018,30 @@ function view(...a) {
     const now = Date.now(), dt = was ? min((now - was) / 1000, 0.1) : 0;
     was = now;
     you = { walking: a[0], at: a.slice(1, 4), right: a.slice(4, 7), up: a.slice(7, 10), fwd: a.slice(10, 13) };
+    you.eye = you.at;
+    if (ridden && !you.walking) { ridden = null; reined = null; }
+    if (ridden) you.at = [ridden.pos[0], ridden.pos[1] + 1.65, ridden.pos[2]];      // where you are, not the camera behind you
+    if (again) remount();
     roam(dt);
 }
 function roam(dt) {
     const here = present();
     if (refence) { here.forEach(fence); refence = false; }
     for (const b of here) if (!b.pos) settle(b);
-    begin(here.reduce((n, b) => n + min(b.s.skin.f.length, CAP), 0) + (easeled ? min(skin.f.length, CAP) + 2 * min(stroke.length, INKLINE) : 0));
+    begin(here.reduce((n, b) => n + min(b.s.skin.f.length, CAP), 0) + (easeled ? min(skin.f.length, CAP) + 2 * min(stroke.length, INKLINE) : 0) + (ridden ? 72 : 0));
     let lamp = null;
     keep(sheet);
     here.forEach((b, i) => {
         inhand(b.s);
         const k = size / tall, t = dt * tempo();
-        follow(b, i, dt, k);
+        if (b === ridden) steer(b, dt, k); else follow(b, i, dt, k);
         const q = t * b.hurry;
         clock += t; gait += q / stride.every * pace; travel += q * stride.speed * pace;
         posed = pose(false);
         const c = cos(b.yaw), n = sin(b.yaw), m = [c, 0, n, 0, 1, 0, -n, 0, c], off = apply3(m, [-mid * k, (hover() - posed.low) * k, 0]);
-        emit([b.pos[0] + off[0], b.y + off[1], b.pos[2] + off[2]], m, k, 0.03);
+        const at = [b.pos[0] + off[0], b.y + off[1], b.pos[2] + off[2]];
+        if (b === ridden) insaddle(b, at, m, k);
+        emit(at, m, k, 0.03);
         if (scores.light > 15 && (!lamp || away(b) < away(lamp.b))) lamp = { b, v: scores.light / 99, r: 4 + size * 1.5, y: b.y + size * 0.6 };
         keep(b.s);
     });
@@ -1041,7 +1049,7 @@ function roam(dt) {
     if (easeled) {
         const tx = hypot(...you.right), ty = hypot(...you.up), R = you.right.map((v) => v / tx), U = you.up.map((v) => v / ty), F = unit(you.fwd), k = 2 * HANG * ty / SHEET;
         posed = pose(true);
-        const at = you.at.map((v, i) => v + F[i] * HANG), m = [R[0], U[0], -F[0], R[1], U[1], -F[1], R[2], U[2], -F[2]];
+        const at = you.eye.map((v, i) => v + F[i] * HANG), m = [R[0], U[0], -F[0], R[1], U[1], -F[1], R[2], U[2], -F[2]];
         emit(at, m, k, 0.1); brush(at, m, k);
     }
     if (lamp) for (const o of [3, 7]) { outlet(o, "param", "l3_pos", lamp.b.pos[0], lamp.y, lamp.b.pos[2], lamp.r); outlet(o, "param", "l3_color", 1.1 * lamp.v, 0.85 * lamp.v, 0.45 * lamp.v); }
@@ -1064,4 +1072,122 @@ function follow(b, i, dt, k) {
     b.moving = want > 0;
     pace += (want - pace) * (1 - exp(-dt / 0.3));
     b.y += (b.pos[1] - b.y) * (1 - exp(-dt / 0.12));
+}
+
+// ---------- 10. riding ----------
+// psx.walk.js has the keys and the camera: it says what the reins do, and is told every frame where the saddle is.
+const SMALL = 1.2, STEADY = /hold|breathe|rattle|wave|pulse/;
+let ridden = null, reined = null, again = null;
+function ride() {
+    if (ridden) { const b = ridden; getoff(); say("Down again. " + (b.stay ? "It waits here" : "It comes along")); return; }
+    const b = present().filter((q) => q.pos).reduce((m, q) => !m || away(q) < away(m) ? q : m, null);
+    if (!you || !you.walking || easeled) return;
+    if (!b) { say("Nothing here to ride: G calls something"); return; }
+    if (away(b) > 5 + b.s.size * 1.5) { say((b.s.name || "It") + " is too far away: walk up to it"); return; }
+    if (b.s.size < SMALL) { say((b.s.name || "It") + " is too small to ride: ] makes it bigger"); return; }
+    geton(b, 0);
+    const go = b.s.stride.speed, wings = winged(b);
+    say("Riding " + (b.s.name || "it") + ". " + (go ? "W and S go, A and D turn, shift hurries, space " + (wings ? "flies" : "hops") : "It can't walk, but the view is good") + ". Drag looks round, Tab = in the saddle, R = down");
+}
+const winged = (b) => b.s.parts.some((q) => q.kind.motor === "flap" || q.kind.motor === "spin" && q.kind.axis === "y");
+function geton(b, hard) {
+    ridden = b; reined = { on: 0, right: 0, up: 0, run: 0, near: 0 };
+    Object.assign(b, { v: 0, vy: 0, alt: b.pos[1], aloft: false, hard, seat: withdoodle(b, saddle) });
+    outlet(6, "unwall", "doodle" + b.id);
+}
+function getoff() {
+    const b = ridden, s = b.s.size;
+    ridden = null; reined = null; b.hurry = 1; b.aloft = false;
+    outlet(6, "dismount", b.pos[0], b.alt, b.pos[2], clampto(b.s.foot * s / b.s.tall, 0.3, 12));
+    b.pos[1] = ask(b, b.pos[0], b.alt, b.pos[2]).y; fence(b);
+}
+function remount() {                     // through a gate: you arrive on its back, if it fits
+    const b = again;
+    again = null;
+    if (!herd.includes(b)) return;
+    const a = ask(b, you.at[0], you.at[1] - 1.2, you.at[2]);
+    if (!a.free) { say((b.s.name || "It") + " is too big to ride in here: [ makes it smaller"); return; }
+    b.pos = [you.at[0], a.y, you.at[2]]; b.y = a.y; b.yaw = atan2(-you.fwd[2], you.fwd[0]);
+    geton(b, 1);
+}
+function reins(on, right, up, run, near) {
+    if (on === "off") { ridden = null; reined = null; return; }
+    if (reined) reined = { on, right, up, run, near };
+}
+// Where to sit: straight above the middle of the first part, on whatever is on top there and holds still, with room for a person
+function saddle() {
+    const wide = 0.45 * tall / size, first = parts[0].made.v.map((v) => v[0]), a = min(...first), b = larger(...first), V = skin.v, part = (i) => parts[bones[skin.bone[i]].part];
+    const top = (x, any) => {
+        let y = -1e9, bone = 0;
+        for (const f of skin.f) {
+            const A = V[f[0]], B = V[f[1]], C = V[f[2]];
+            if (min(A[0], B[0], C[0]) > x || larger(A[0], B[0], C[0]) < x || min(A[2], B[2], C[2]) > 0.02 || larger(A[2], B[2], C[2]) < 0.02) continue;
+            const d = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2]);
+            if (abs(d) < 1e-9) continue;
+            const u = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (0.02 - C[2])) / d, w = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (0.02 - C[2])) / d;
+            if (u < 0 || w < 0 || u + w > 1 || !any && !STEADY.test(part(f[0]).kind.motor)) continue;
+            const h = u * A[1] + w * B[1] + (1 - u - w) * C[1];
+            if (h > y) { y = h; bone = skin.bone[f[0]]; }
+        }
+        return { x, y, bone };
+    };
+    let best = null, good = -1e9;
+    for (let i = 0; i <= 12; i++) {
+        const q = top(mix(a, b, 0.2 + 0.05 * i));
+        if (q.y < -1e8) continue;
+        const crowd = V.some((v, j) => abs(v[0] - q.x) < wide && abs(v[2]) < wide && v[1] > q.y + wide * 0.8 && !/flap/.test(part(j).kind.motor)), score = -abs(i - 6) * 0.1 - (crowd ? 5 : 0) + q.y / tall * 0.05;
+        if (score > good) { good = score; best = q; }
+    }
+    if (!best) { const q = V.reduce((m, v) => v[1] > m[1] ? v : m, V[0]); best = { x: q[0], y: q[1], bone: skin.bone[V.indexOf(q)] }; }
+    const e = bones[best.bone];
+    return { bone: best.bone, rest: [best.x, best.y, 0], off: [best.x - e.at[0], best.y - e.at[1], -e.at[2]] };
+}
+function insaddle(b, at, m, k) {
+    const e = bones[b.seat.bone], p = apply3(e.m, b.seat.off).map((v, i) => (v + e.pos[i]) * k), now = apply3(m, p).map((v, i) => v + at[i]);
+    const c = apply3(m, [(b.seat.rest[0] - mid) * k, 0, 0]), height = (b.seat.rest[1] - low0 + (stride.way === "fly" || stride.way === "swim" ? 0.5 : 0)) * k;
+    const x = b.pos[0] + c[0], y = b.y + height, z = b.pos[2] + c[2];
+    outlet(6, "ride", x, y, z, clampto(now[1] - y, -2, 2), b.yaw * 180 / PI - 90, size, b.v, stride.legs && !b.aloft ? gait : 0, b.hard, b.alt);
+    b.hard = 0;
+    if (reined && !reined.near) person([now[0], now[1], now[2]], b);
+}
+function person(p, b) {                  // you, seen from behind: six blocks, astride, leaning into it
+    const c = cos(b.yaw), n = sin(b.yaw), tip = clampto(b.v / 30, -0.15, 0.4), sway = 0.05 * sin(gait * 4 * PI);
+    const put3 = (v) => { const x = v[0] + v[1] * (tip + sway * 0.4), y = v[1], z = v[2]; return [p[0] + c * x + n * z, p[1] + y, p[2] - n * x + c * z]; };
+    for (const [x, y, z, w, h, d, cell] of [[0, 0.3, 0, 0.12, 0.3, 0.19, 0], [0, 0.78, 0, 0.12, 0.13, 0.12, 12], [0.1, -0.12, 0.24, 0.09, 0.24, 0.08, 6], [0.1, -0.12, -0.24, 0.09, 0.24, 0.08, 6], [0.2, 0.36, 0.23, 0.22, 0.06, 0.06, 0], [0.2, 0.36, -0.23, 0.22, 0.06, 0.06, 0]]) {
+        const uv = swatch(cell, 0.5, 0.5), half = [w, h, d];
+        for (let f = 0; f < 3; f++) for (const s of [1, -1]) {
+            const g = (f + 1) % 3, e = (f + 2) % 3, at = (i, j) => { const v = [x, y, z]; v[f] += s * half[f]; v[g] += i * half[g]; v[e] += j * half[e]; return put3(v); };
+            const nr = [0, 0, 0]; nr[f] = s; const N = [c * nr[0] + n * nr[2], nr[1], -n * nr[0] + c * nr[2]];
+            for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) corner(...at(i, j), uv, ...N, 0.03);
+        }
+    }
+}
+function steer(b, dt, k) {
+    const q = reined || { on: 0, right: 0, up: 0, run: 0 }, s = size, own = larger(stride.speed * k * tempo(), 1e-3), able = stride.speed > 0, fly = winged(b);
+    const top = able ? (3 + 0.35 * s) * (q.run ? 2.1 : 1) * (q.on < 0 ? -0.45 : q.on ? 1 : 0) : 0;
+    b.v += (top - b.v) * (1 - exp(-dt / (0.22 + 0.015 * s)));
+    if (able) { const want = -q.right * clampto(1.5 * tempo() + 0.4, 0.7, 2.2); b.spin = (b.spin || 0) + (want - (b.spin || 0)) * (1 - exp(-dt / 0.15)); b.yaw += b.spin * dt; }
+    // over the ground, along what is in the way, and up what can be climbed
+    const climb = larger(0.5, s * 0.25), inside = !ask(b, b.pos[0], b.alt, b.pos[2]).free, dx = cos(b.yaw) * b.v * dt, dz = -sin(b.yaw) * b.v * dt, hops = clampto(Math.ceil(hypot(dx, dz) / 0.4), 1, 12);
+    let ground = ask(b, b.pos[0], b.alt, b.pos[2]).y, hit = false;
+    const go = (x, z) => { const a = ask(b, x, b.alt, z); if (!(a.free || inside) || a.y - b.alt > climb) return false; b.pos[0] = x; b.pos[2] = z; ground = a.y; return true; };
+    for (let i = 0; i < hops; i++) if (!go(b.pos[0] + dx / hops, b.pos[2] + dz / hops)) { const slid = go(b.pos[0] + dx / hops, b.pos[2]), over = go(b.pos[0], b.pos[2] + dz / hops); if (!slid && !over) hit = true; }
+    if (hit) b.v *= exp(-dt * 8);
+    // up in the air
+    const light = clampto(scores.glide / 99, 0, 1);
+    if (!b.aloft) {
+        if (b.alt - ground > climb) { b.aloft = true; b.vy = 0; } else b.alt = ground;
+        if (q.up && able) { b.aloft = true; b.vy = fly ? 2 : sqrt(30 * clampto(0.3 * s, 0.7, 4)); }
+    }
+    if (b.aloft) {
+        if (fly && q.up) b.vy += (3 + 0.4 * s - b.vy) * (1 - exp(-dt / 0.4)); else b.vy = larger(b.vy - (fly ? 5 : 15) * (1 - 0.7 * light) * dt, fly ? -3.5 : -25);
+        b.alt = min(b.alt + b.vy * dt, ground + 45 + 3 * s);
+        if (b.alt <= ground) { b.alt = ground; b.aloft = false; b.vy = 0; }
+    }
+    b.pos[1] = b.alt;
+    b.y = b.aloft ? b.alt : b.y + (b.alt - b.y) * (1 - exp(-dt / 0.1));
+    // the legs keep up with the ground: longer strides first, then quicker ones
+    const fast = abs(b.v) / own, moving = b.aloft ? 0.35 : clampto(fast, 0, 1.45), turning = !b.aloft && abs(b.spin || 0) > 0.2 ? 0.45 : 0;
+    pace += (larger(moving, turning) - pace) * (1 - exp(-dt / 0.15));
+    b.hurry = b.aloft ? 0.6 : larger(fast / larger(pace, 0.3), turning ? 0.9 : 0) * (b.v < -0.05 ? -1 : 1);
 }

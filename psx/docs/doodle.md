@@ -11,6 +11,7 @@ Draw at leisure in `max/psx_doodle.maxpat`, or run `python tools/build_doodle.py
 | Key | While walking |
 |---|---|
 | G | call the next one to you |
+| R | ride the nearest, and get down again |
 | H | send the nearest home |
 | K | the nearest stays here, or comes along |
 | [ and ] | the nearest gets smaller, bigger |
@@ -18,6 +19,24 @@ Draw at leisure in `max/psx_doodle.maxpat`, or run `python tools/build_doodle.py
 | P | draw in the air: drag to draw, comma and full stop change the part, Z undoes, P brings it to life |
 
 The DOODLES section of the patch, far right near the bottom, has the same as buttons, and menus for part, form, growth and ink. What walks follows you, also through gates. What can't walk is planted where it was called, and is still there when you return in the same session. A doodle with a light in it lights the scene (it borrows the last of the scene's four lamps). Six may be out in a scene. Which ones G calls, and in what order, is `called` in `anatomy.json`; ones you save join them until the patch is closed. `save <name>` saves the nearest.
+
+## Riding
+
+![Getting on a homestead, riding it, the view from its roof, flying over the woods on the beast, and a town on the move](doodle-riding.png)
+
+Stand near one and press **R**. The view glides from your own eyes to behind and above it, as far back as its size asks for, and widens as you speed up. Press **R** again to get down.
+
+| Key | While riding |
+|---|---|
+| W, S | go, back up |
+| A, D | turn it |
+| Shift | hurry |
+| Space | hop. With wings or a rotor: hold to climb, let go to glide down |
+| Drag | look round. Once under way the view swings back behind |
+| Wheel | nearer, further |
+| Tab | from behind, or in the saddle |
+
+You sit on the first part drawn, or on whatever lies still on top of it. Big ones are faster but slower to turn, and you feel their steps. Gates take you through together, if it fits the next scene. What can't walk can be climbed for the view; what is under 1.2 m is too small.
 
 ## Size
 

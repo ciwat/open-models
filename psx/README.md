@@ -106,7 +106,7 @@ Press **B** while walking and a pot appears in front of you, in any scene. Hold 
 
 ## Doodles
 
-Draw an outline and it becomes a solid, jointed, moving part of a creature, plant, machine, building, instrument or arithmetic fractal, from ten centimetres to sixty metres tall. In the overworld press **G** while walking to call one, such as a house with legs, and **P** to draw your own in the air. Or draw in `max/psx_doodle.maxpat`, or in a browser with `python tools/build_doodle.py`. See [docs/doodle.md](docs/doodle.md).
+Draw an outline and it becomes a solid, jointed, moving part of a creature, plant, machine, building, instrument or arithmetic fractal, from ten centimetres to sixty metres tall. In the overworld press **G** while walking to call one, such as a house with legs, **R** to ride it, and **P** to draw your own in the air. Or draw in `max/psx_doodle.maxpat`, or in a browser with `python tools/build_doodle.py`. See [docs/doodle.md](docs/doodle.md).
 
 ## Fluid
 
