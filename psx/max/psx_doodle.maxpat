@@ -16,6 +16,7 @@
    760.0
   ],
   "boxes": [
+   {"box": {"id": "sb", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1010, 195, 58, 22], "outlettype": [""], "text": "burst 1"}},
    {
     "box": {
      "id": "c0",
@@ -1727,6 +1728,7 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["sb", 0], "destination": ["js", 0]}},
    {
     "patchline": {
      "source": [

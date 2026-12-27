@@ -7,6 +7,7 @@
   <param name="dither" type="float" default="1."><description>Ordered dither amount</description></param>
   <param name="silhouette" type="float" default="0."><description>0 = normal, 1 = surfaces go black and only fog and sky give shape</description></param>
   <param name="scramble" type="float" default="0."><description>Share of the texture page that is swapped around, 0 to 1</description></param>
+  <param name="own" type="float" default="0."><description>1 = each vertex brings its own share: whole numbers added to u, in 64ths, replace scramble (doodles)</description></param>
   <param name="scramble_seed" type="float" default="0."><description>Whole numbers; each one is a different arrangement</description></param>
   <param name="scramble_cells" type="float" default="16."><description>Page is cut into this many cells per side: 4 = big patches, 64 = fine mosaic</description></param>
   <param name="scramble_shift" type="vec2" default="0. 0."><description>Slides every surface across the page, 0 to 1 = once round</description></param>
@@ -92,6 +93,7 @@
     <bind param="affine" program="fp" />
     <bind param="silhouette" program="fp" />
     <bind param="scramble" program="fp" />
+    <bind param="own" program="fp" />
     <bind param="scramble_seed" program="fp" />
     <bind param="scramble_cells" program="fp" />
     <bind param="scramble_shift" program="fp" />
@@ -227,6 +229,7 @@ uniform sampler2D tex1;         // the memory page: 8 x 8 things you looked at i
 uniform float affine;
 uniform float silhouette;
 uniform float scramble;
+uniform float own;
 uniform float scramble_seed;
 uniform float scramble_cells;
 uniform vec2 scramble_shift;
@@ -256,6 +259,7 @@ vec3 quantize(vec3 c) {
 bool magenta(vec3 c) { return c.r > 0.8 && c.g < 0.2 && c.b > 0.8; }
 bool green(vec3 c)   { return c.r < 0.2 && c.g > 0.8 && c.b < 0.2; }
 
+float share;                                    // of the page that is swapped around, here
 uint hash(uvec3 v) {                            // integer hash: same pattern on every GPU
     uint h = v.x*374761393u + v.y*668265263u + v.z*2246822519u;
     h = (h ^ (h >> 13))*1274126177u;
@@ -264,9 +268,9 @@ uint hash(uvec3 v) {                            // integer hash: same pattern on
 }
 float chance(uint h) { return float(h & 0xffffu)/65536.0; }
 vec3 remembered(vec2 uv, float n, uvec3 key) {  // place on the memory page, and 1; or 0 where this cell remembers nothing
-    if (recall <= 0.0 && (memory <= 0.0 || scramble <= 0.0) || textureSize(tex1, 0).x < 8) return vec3(0.0);
+    if (recall <= 0.0 && (memory <= 0.0 || share <= 0.0) || textureSize(tex1, 0).x < 8) return vec3(0.0);
     if (chance(hash(key + uvec3(101u, 7u, 397u))) >= recall
-        && (chance(hash(key)) >= scramble || chance(hash(key + uvec3(211u, 31u, 71u))) >= memory)) return vec3(0.0);
+        && (chance(hash(key)) >= share || chance(hash(key + uvec3(211u, 31u, 71u))) >= memory)) return vec3(0.0);
     uint h = hash(key + uvec3(43u, 877u, 5u)), g = hash(key + uvec3(5u, 13u, 1999u));
     vec2 slot = vec2(float(h & 7u), float((h >> 8) & 7u)), corner = vec2(float(g & 0xffffu), float(g >> 16))/65536.0;
     float part = min(16.0/n, 1.0);              // small cells show a piece of a memory, not a tiny copy of it
@@ -275,18 +279,21 @@ vec3 remembered(vec2 uv, float n, uvec3 key) {  // place on the memory page, and
 }
 vec2 scrambled(vec2 uv) {
     if (scramble_shift != vec2(0.0)) uv = fract(uv + scramble_shift);
-    if (scramble <= 0.0) return uv;
+    if (share <= 0.0) return uv;
     float n = max(floor(scramble_cells + 0.5), 1.0);
     vec2 cell = clamp(floor(uv*n), 0.0, n - 1.0);
     uvec3 key = uvec3(uvec2(cell), uint(max(scramble_seed, 0.0) + 0.5));
-    if (float(hash(key) & 0xffffu)/65536.0 >= scramble) return uv;
+    if (float(hash(key) & 0xffffu)/65536.0 >= share) return uv;
     uint h = hash(key + uvec3(17u, 59u, 1013u));
     vec2 other = vec2(float(h & 0xffffu), float(h >> 16))/65536.0;
     return (floor(other*n) + uv*n - cell)/n;
 }
 
 void main() {
-    vec2 uv = mix(jit_in.uv, jit_in.uvk.xy/jit_in.uvk.z, affine), slid = scramble_shift != vec2(0.0) ? fract(uv + scramble_shift) : uv;
+    vec2 uv = mix(jit_in.uv, jit_in.uvk.xy/jit_in.uvk.z, affine);
+    share = scramble;
+    if (own > 0.5) { share = floor(uv.x)/64.0; uv.x = fract(uv.x); }
+    vec2 slid = scramble_shift != vec2(0.0) ? fract(uv + scramble_shift) : uv;
     float n = max(floor(scramble_cells + 0.5), 1.0);
     vec3 mem = remembered(slid, n, uvec3(uvec2(clamp(floor(slid*n), 0.0, n - 1.0)), uint(max(scramble_seed, 0.0) + 0.5)));
     uv = scrambled(uv);

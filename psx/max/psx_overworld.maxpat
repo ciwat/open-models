@@ -16,8 +16,12 @@
    900.0
   ],
   "boxes": [
+   {"box": {"id": "dd-sr", "maxclass": "newobj", "numinlets": 1, "numoutlets": 4, "patching_rect": [1760, 2030, 290, 22], "outlettype": ["", "", "", ""], "text": "route scramble scramble_seed scramble_cells"}},
+   {"box": {"id": "dd-s1", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [1760, 2060, 110, 22], "outlettype": [""], "text": "prepend scramble"}},
+   {"box": {"id": "dd-s2", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [1880, 2060, 145, 22], "outlettype": [""], "text": "prepend scramble_seed"}},
+   {"box": {"id": "dd-s3", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2035, 2060, 150, 22], "outlettype": [""], "text": "prepend scramble_cells"}},
    {"box": {"id": "dd-buf", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2670, 1970, 150, 22], "outlettype": ["float", "bang"], "text": "buffer~ psxcries 12000"}},
-   {"box": {"id": "dd-c", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1720, 1150, 22], "text": "DOODLES: G calls one to you, R rides it (Tab = in the saddle), H sends the nearest home, K = stay here or come along, [ and ] = smaller and bigger, T = touch. P draws a new one in the air, P again brings it to life. More in psx_doodle.maxpat."}},
+   {"box": {"id": "dd-c", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1720, 1150, 22], "text": "DOODLES: G calls one to you, R rides it (Tab = in the saddle), H sends the nearest home, K = stay here or come along, [ and ] = smaller and bigger, T = touch. P draws a new one in the air (, . = part, I = ink, V = side), P again brings it to life. More in psx_doodle.maxpat."}},
    {"box": {"id": "dd-g", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1760, 1750, 44, 22], "text": "call", "outlettype": [""]}},
    {"box": {"id": "dd-h", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1812, 1750, 65, 22], "text": "dismiss", "outlettype": [""]}},
    {"box": {"id": "dd-ha", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1885, 1750, 93, 22], "text": "dismiss all", "outlettype": [""]}},
@@ -3008,6 +3012,13 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["js", 12], "destination": ["dd-sr", 0]}},
+   {"patchline": {"source": ["dd-sr", 0], "destination": ["dd-s1", 0]}},
+   {"patchline": {"source": ["dd-sr", 1], "destination": ["dd-s2", 0]}},
+   {"patchline": {"source": ["dd-sr", 2], "destination": ["dd-s3", 0]}},
+   {"patchline": {"source": ["dd-s1", 0], "destination": ["dd-js", 0]}},
+   {"patchline": {"source": ["dd-s2", 0], "destination": ["dd-js", 0]}},
+   {"patchline": {"source": ["dd-s3", 0], "destination": ["dd-js", 0]}},
    {"patchline": {"source": ["dd-t1", 1], "destination": ["dd-t3", 0]}},
    {"patchline": {"source": ["dd-t3", 0], "destination": ["dd-js", 0]}},
    {"patchline": {"source": ["dd-r1", 0], "destination": ["dd-js", 0]}},

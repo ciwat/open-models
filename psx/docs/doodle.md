@@ -17,7 +17,7 @@ Draw at leisure in `max/psx_doodle.maxpat`, or run `python tools/build_doodle.py
 | [ and ] | the nearest gets smaller, bigger |
 | T | touch it and hear it: strings, keys and doors move too |
 | C, or right-click | the credits: what it is, who drew it, what it is made of |
-| P | draw in the air: drag to draw, comma and full stop change the part, V turns it to be drawn from the side, front or top, Z undoes, P brings it to life |
+| P | draw in the air: drag to draw, comma and full stop change the part (with shift: the family), I the ink (with shift: back), V turns it to be drawn from the side, front or top, Z undoes, P brings it to life. A card in the corner shows the part and the ink |
 
 The DOODLES section of the patch, far right near the bottom, has the same as buttons, and menus for part, form, growth and ink. What walks follows you, also through gates. What can't walk is planted where it was called, and is still there when you return in the same session. A doodle with a light in it lights the scene (it borrows the last of the scene's four lamps). Six may be out in a scene. There are 57 ready-made ones; pick one by name in the `call one` menu, or press G to go through them. The list and its order is `called` in `anatomy.json`, and `tools/make_doodles.py` holds the lines most of them are drawn from; ones you save join them until the patch is closed. `save <name>` saves the nearest.
 
@@ -55,6 +55,21 @@ Each part keeps its side in the file as `"view"`; without it, it was drawn from 
 ## Size
 
 `metres 11` is how tall it is, from 0.1 to 60. Size counts: big things step slowly, over what small ones walk round; they carry, reach and shelter more, glide and dodge less.
+
+## Scramble
+
+![An octopus, a cottage, a sunflower and a crab: before, just hit, and while they heal](doodle-scramble.png)
+
+**X** scrambles the textures of a scene, and doodles with it, each as its attributes let it:
+
+| Attribute | Does | Comes from |
+|---|---|---|
+| `scramble_resistance` | how little gets through: 0 lets in all of it, 50 about half, 99 almost nothing | carapaces, walls, hulls, domes, trunks, eyes and antennas; ink of the guard kind; size |
+| `scramble_heal` | how soon it is whole again: from 40 seconds for a full scramble down to under one | leaves, flowers, fruit, tentacles, bells and fractals; ink of the magic kind; being small |
+
+Every new arrangement (X, `step`, a beat of `tempo`) hits again, and between them they heal, even where the scene stays scrambled. Touch one while it is scrambled and its sound comes apart in the same share: blocks of its samples are read from elsewhere, as `psx.sound.js` does to the scene. The rider is scrambled with the mount. The browser page has **Scramble it** (X); `psx_doodle.maxpat` has `burst 1`.
+
+The share travels with each doodle in its texture coordinates: `psx.material.jxs` with `own` at 1 reads whole numbers added to u as 64ths.
 
 ## Sound
 

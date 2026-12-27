@@ -4,6 +4,7 @@
 // Reads psx_<scene>_works.json and the object numbers in the geometry, both written by tools/build_scene.py.
 // in:  scene <name>, view <...> every frame (psx.scenes.js, last outlet) | mouse, mouseidle, size (jit.world, right outlet)
 //      doodles <count>, doodle <n> x y z rx ry rz <title> <lines ...>   what psx.doodle.js has out: centre and half size
+//      easel <family> <part> <ink> <number> <side> <form> <14 x r g b>   what you are drawing in the air; easel by itself = done
 //      keydown / keyup <code> | seen 0|1 (psx.walk.js) | page = open the web page of the work that was shown last
 //      drift 0..1 = how strongly the reticule is pulled, 0 = it just follows the mouse | linger 6 = seconds a credit stays
 // out: 0 psx.material  1 label mesh  2 psx.label shader  3 psx.walk.js  4 text for the patch  5 jit.world  6 the doodles' own material
@@ -19,6 +20,7 @@ var name = "", data = null, sounds = null, moving = {}, win = [1280, 720], mouse
 var down = 0, since = 0, held = 0, last = 0, tick = 0, wires = 0, pick = 0, show = 0, open = 0, until = 0, sent = 0;
 var aim = [0, 0], speed = [0, 0], focus = 0, target = 0, near = [], drawn = "", seenflag = 1;
 var DOODLE = 100000, doodled = {}, drawn_n = 0;       // doodles are numbered from here, the scene's things from 1
+var paper = null, papery = 0;           // what psx.doodle.js is drawing with
 var cam = null, matrix = new JitterMatrix(12, "float32", 6);
 
 function readjson(file) {
@@ -73,6 +75,7 @@ function doodle() {                     // they walk about, so this comes every 
     if (!was || was.title != t) was = doodled[a[0]] = { kind: 4 };
     was.title = t; was.credit = a.slice(8).map(String); was.box = a.slice(1, 7);
 }
+function easel() { var a = arrayfromargs(arguments); paper = a.length > 6 ? a : null; }
 function doodles(n) {
     for (var k = n + 1; k <= drawn_n; k++) delete doodled[k];
     drawn_n = n;
@@ -148,7 +151,9 @@ function view() {
     var a = arrayfromargs(arguments), now = Date.now(), dt = last ? Math.min((now - last) / 1000, 0.1) : 0, i;
     last = now;
     cam = { walking: a[0], eye: a.slice(1, 4), right: a.slice(4, 7), up: a.slice(7, 10), fwd: a.slice(10, 13), home: a.slice(13, 16) };
-    if (!down && show <= 0 && !sent && now > until) return;
+    papery = paper && !down && now > until ? 1 : 0;
+    if (papery) focus = 0;
+    if (!down && show <= 0 && !sent && now > until && !papery) return;
     if (down) {
         if (!held && now - since > HOLD * 1000) held = 1;
         if (data) {
@@ -166,7 +171,7 @@ function view() {
             if (ex || ey) outlet(3, "look", -ex * 75 * dt, ey * 45 * dt);
         }
     }
-    var on = down || now < until;
+    var on = down || now < until || papery;
     wires = ease(wires, held ? 1 : 0, dt, 0.09); show = ease(show, on ? 1 : 0, dt, on ? 0.05 : 0.2);
     pick = ease(pick, focus && on ? (held ? 0.85 + 0.15 * Math.sin(now / 160) : now > until - stay * 1000 + 900 ? 0.18 : 0.8) : 0, dt, 0.07);
     open = ease(open, held ? (target && focus == target ? 1 : 1.7) : 3, dt, 0.08);
@@ -224,6 +229,7 @@ function summary() {                    // nothing there: what the whole scene i
     return { list: out.slice(0, 7), more: Math.max(0, out.length - 7), ai: ai };
 }
 function draw() {
+    if (papery) { card(); return; }
     var w = work(focus), key = (data ? 1 : 0) + "/" + focus + (focus > DOODLE && w ? w.title + w.credit.join() : "") + "/" + drawn_n + "/" + held + "/" + (down ? 1 : 0), i, c, x = 18, y, lines = [];
     if (!w && !down && drawn) return;
     if (held && !w) key = "legend";
@@ -272,7 +278,25 @@ function draw() {
         square(0, 0, 2, 2, 1, [1, 1, 1], 1, [-1, -1]);
     }
     if (!cells.length) square(0, 0, 0, 0, 1, c, 0);
-    var old = matrix;
+    put();
+}
+function card() {                       // the part and the ink you draw with, and all the inks in a row
+    var key = "easel/" + paper.slice(0, 6).join(), i, x = 18, y = H - 72, n = Number(paper[3]), wide = 330, c = paper.slice(6 + n * 3, 9 + n * 3);
+    if (key == drawn) return;
+    drawn = key; cells = [];
+    square(x - 8, y - 5, wide, 66, 1, [0.02, 0.02, 0.04], 0.72);
+    square(x - 8, y - 5, 3, 66, 1, c, 1);
+    text(paper[1] + ", " + paper[2], x + 2, y, [1, 1, 1]);
+    text(paper[0] + ", " + paper[5] + ", from the " + paper[4], x + 2, y + 16, [0.72, 0.72, 0.78]);
+    for (i = 0; i < 14; i++) {
+        if (i == n) square(x + i * 15, y + 34, 15, 15, 1, [1, 1, 1], 1);
+        square(x + 2 + i * 15, y + 36, 11, 11, 1, paper.slice(6 + i * 3, 9 + i * 3), 1);
+    }
+    text(", . part   I ink", x + 182, y, [0.72, 0.72, 0.78]);
+    put();
+}
+function put() {
+    var i, old = matrix;
     matrix = new JitterMatrix(12, "float32", cells.length);
     for (i = 0; i < cells.length; i++) matrix.setcell1d.apply(matrix, [i].concat(cells[i]));
     outlet(1, "jit_matrix", matrix.name);

@@ -16,7 +16,8 @@
 // in a scene (scene <name> and view ... come from psx.scenes.js, tread n y free from psx.walk.js):
 //      call [name] | dismiss [all] | stay | bigger | smaller | easel 1|0 = draw in the air in front of you
 //      ride = get on the nearest, or off | reins forward right up run saddle   from psx.walk.js while you ride
-//      keydown <code>: R ride, G call the next one, H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw, and P again to bring it to life
+//      keydown <code>: R ride, G call the next one, H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw (then: comma and full stop = part, < and > = family, I and shift I = ink, V = side, Z = undo), and P again to bring it to life
+//      scramble 0..1, scramble_seed, scramble_cells (psx.scenes.js): each doodle takes it as its attributes let it | burst 1 = the same, once, in its own patch
 //                      while drawing: Z undo, V side, front, top, comma and full stop change the part
 // out: 0 mesh  1 its texture  2 jit.gl.camera  3 its own copy of psx.material  4 text for the patch  5 trait <name> <value>, type <name>, speed <v>, touch <kind>
 //      6 psx.walk.js  7 the material of the scene (a lit doodle is a lamp)  8 sound: cry ... for psx.sound.js, or in its own patch level <v> and play <from> <to> <ms> of buffer~ psxcries
@@ -674,6 +675,7 @@ function measure() {
     if (parts.length) {
         const ink = lean.attack + lean.magic + lean.guard;
         for (const k in lean) sum[k] += lean[k] / ink * sqrt(used) * 0.6;
+        sum.scramble_resistance += lean.guard / ink * sqrt(used) * 0.25; sum.scramble_heal += lean.magic / ink * sqrt(used) * 0.25;
         sum.hp += weight; sum.charm += 0.08 * Object.keys(colors).length + 0.05 * Object.keys(sorts).length;
         for (const k in book.traits) { if (book.traits[k].per === "weight") sum[k] /= 0.35 + weight; sum[k] *= pow(size / 1.7, book.traits[k].size || 0); }
     }
@@ -756,11 +758,11 @@ function pose(still) {
 }
 
 // ---------- 7. triangles for jit.gl.mesh, in the layout of the scene meshes: position 3, texture 2, normal 3, baked light 4 ----------
-let tagged = 1, mesh = null, swatches = null, room = 0, geo = null, put = 0, posed = null, lifted = 0, still = false, tileis = 1;
+let tagged = 1, rip = 0, mesh = null, swatches = null, room = 0, geo = null, put = 0, posed = null, lifted = 0, still = false, tileis = 1;
 function swatch(cell, u, v) { const pad = 0.1; return [(cell % 4 + pad + u * (1 - 2 * pad)) / 4, 1 - (floor(cell / 4) + pad + (1 - v) * (1 - 2 * pad)) / 4]; }
 function corner(x, y, z, uv, nx, ny, nz, light) {
     const o = put++ * 12, l = hypot(nx, ny, nz) || 1;
-    geo[o] = x; geo[o + 1] = y; geo[o + 2] = z; geo[o + 3] = uv[0]; geo[o + 4] = uv[1]; geo[o + 5] = nx / l * tagged; geo[o + 6] = ny / l * tagged; geo[o + 7] = nz / l * tagged;     // 1 + its number, for the outlines of the credits
+    geo[o] = x; geo[o + 1] = y; geo[o + 2] = z; geo[o + 3] = uv[0] + rip; geo[o + 4] = uv[1]; geo[o + 5] = nx / l * tagged; geo[o + 6] = ny / l * tagged; geo[o + 7] = nz / l * tagged;     // 1 + its number, for the outlines of the credits
     geo[o + 8] = geo[o + 9] = geo[o + 10] = light; geo[o + 11] = 0;
 }
 function begin(tris) {
@@ -813,7 +815,7 @@ function build() {                       // by itself, in its own patch: on a fl
     begin(min(skin.f.length, CAP) + (floors ? 2 * 14 * 10 + 24 : 0) + 2 * min(stroke.length, INKLINE) + 2 * DASHES);
     lifted = up;
     const flat = drawing ? flattened() : { m: ID, z: 0 };
-    emit([0, up, flat.z], flat.m, 1, 0);
+    rip = drawing ? 0 : Math.round(torn * 64); emit([0, up, flat.z], flat.m, 1, 0); rip = 0;
     if (floors) {                        // a tile is 1 metre, or 10, or 0.1; the post beside it is as tall as you
         const metre = tall / size, wide = larger(...skin.v.map((v) => abs(v[0])), 0.5) * 2;
         let tile = metre; tileis = 1;
@@ -845,7 +847,7 @@ function paint() {                       // sixteen swatches of crayon. ARGB, ma
     }
     put4(0, 0, 255, 0, 255); put4(0, PAGE - 1, 0, 255, 0);
     if (!swatches) swatches = new JitterMatrix(4, "char", PAGE, PAGE);
-    swatches.copyarraytomatrix(b); outlet(1, "jit_matrix", swatches.name);
+    swatches.copyarraytomatrix(b); outlet(1, "jit_matrix", swatches.name); outlet(3, "param", "own", 1);
 }
 
 // ---------- 8. drawing ----------
@@ -934,9 +936,12 @@ function modulo(v) { moduli = v > 1 ? clampto(floor(v), 2, 7) : 0; }
 function ink(v) { inkno = clampto(floor(v), 0, 13); }
 function ground(v) { flooring = v ? 1 : 0; }
 function pair(v) { paired = v === "auto" ? "auto" : v ? 1 : 0; }
+function anotherink(by) { if (!open()) return; ink((inkno + by + 14) % 14); say("Ink: " + book.inks[inkno].name); }
+function anotherpart(by) { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + by + l.length) % l.length]); }
+function family(by) { const l = Object.keys(book.anatomies), a = l[(l.indexOf(chosen.split(".")[0]) + by + l.length) % l.length]; kind(a + "." + Object.keys(book.anatomies[a])[0]); }
 function undo() { if (recipe.length) { gone.push(recipe.pop()); if (!recipe.length) nature = null; assemble(); say(told()); } }
 function redo() { if (gone.length) { recipe.push(gone.pop()); assemble(); say(told()); } }
-function clear() { recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; stroke = []; facing = "side"; if (open()) assemble(); travel = 0; say("Draw a body"); }
+function clear() { recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; stroke = []; facing = "side"; if (open()) assemble(); travel = torn = 0; say("Draw a body"); }
 function go(v) { going = v ? 1 : 0; }
 function touch(b) {                      // it answers with a sound of its own, and what can move on it does
     if (inscene && !b) { const q = nearest(); if (q && q.pos) withdoodle(q, () => touch(q)); return; }
@@ -955,7 +960,7 @@ function anything() {}
 function pack() { return { doodle: 1, name, ...(maker ? { by: maker } : {}), size, nature, parts: recipe.map((r) => { const q = { kind: r.kind, ink: r.ink, line: r.line }; for (const k of ["view", "form", "grow", "order", "modulo"]) if (r[k]) q[k] = r[k]; if (r.pair !== undefined) q.pair = r.pair; return q; }) }; }
 function unpack(d) {
     if (!d || !Array.isArray(d.parts) || !open()) return false;
-    recipe = []; gone = []; travel = 0; facing = "side"; name = String(d.name || ""); maker = String(d.by || "").slice(0, 60); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
+    recipe = []; gone = []; travel = torn = 0; facing = "side"; name = String(d.name || ""); maker = String(d.by || "").slice(0, 60); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
     for (const q of d.parts.slice(0, 64)) if (KINDS[q.kind] && Array.isArray(q.line) && q.line.length <= 400 && q.line.every(Number.isFinite)) {
         const e = { kind: q.kind, ink: clampto(floor(+q.ink || 0), 0, 13), line: q.line.map((v) => clampto(v, -900, 900)) };
         if (q.view === "front" || q.view === "top") e.view = q.view;
@@ -997,7 +1002,7 @@ function tick(dt) {
         pace += ((going && stride.speed ? 1 : 0) - pace) * (1 - exp(-dt / 0.3));
         const t = dt * tempo(); clock += t; gait += t / stride.every * pace; travel += t * stride.speed * pace;
     }
-    build(); lens();
+    calm(dt); build(); lens();
     if (frames++ % 60 === 0) { if (lighting) lamps(); outlet(1, "jit_matrix", swatches.name); }
 }
 let eye = [0, 0, 5], aim = [0, 0, 0];
@@ -1020,9 +1025,9 @@ function lamps() {
 // Everything above works on the doodle in hand. In a scene there are several: each is put in hand for its turn.
 const HANG = 3, MOSTOF = 6;              // how far in front of you the easel hangs, how many may be out at once
 let herd = [], sheet = {}, you = null, place = "", inscene = false, easeled = false, nextcall = 0, answer = null, saved = [], was = 0, serial = 1, showing = false;
-function keep(s) { Object.assign(s, { parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed }); return s; }
-function inhand(s) { ({ parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed } = s); }
-function fresh() { facing = "side"; recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; clock = gait = travel = pace = 0; touched = -9; assemble(); }
+function keep(s) { Object.assign(s, { parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed, torn }); return s; }
+function inhand(s) { ({ parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed, torn } = s); }
+function fresh() { facing = "side"; recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; clock = gait = travel = pace = torn = 0; touched = -9; assemble(); }
 function withdoodle(b, f) { keep(sheet); inhand(b.s); try { return f(); } finally { keep(b.s); inhand(sheet); } }
 const present = () => herd.filter((b) => b.scene === place);
 function nearest() { if (ridden) return ridden; return present().reduce((m, b) => !m || away(b) < away(m) ? b : m, null) || herd[0]; }
@@ -1085,7 +1090,7 @@ function easel(v) {                      // draw in the air, wherever you are
     if (!open() || !inscene || !!v === easeled) return;
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
     easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0);
-    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, V the side you draw from, Z undoes, P brings it to life"); return; }
+    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, V the side you draw from, Z undoes, P brings it to life"); return; }
     if (stroke.length) ended();
     if (!recipe.length) { say(""); return; }
     const s = keep({}); s.name = s.name || "yours"; s.clock = s.gait = s.travel = s.pace = 0;
@@ -1097,10 +1102,11 @@ function keydown(code) {
     pressed = code;
     const c = String.fromCharCode(code).toLowerCase();
     if (c === "p") { easel(easeled ? 0 : 1); return; }
-    if (easeled) { if (c === "z") undo(); else if (c === "v") { const l = Object.keys(VIEWS); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "," || c === ".") { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + (c === "." ? 1 : l.length - 1)) % l.length]); } return; }
+    if (easeled) { if (c === "z") undo(); else if (c === "v") { const l = Object.keys(VIEWS); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "i") anotherink(code === 73 ? -1 : 1); else if (c === "," || c === ".") anotherpart(c === "." ? 1 : -1); else if (c === "<" || c === ">") family(c === ">" ? 1 : -1); return; }
     if (c === "r") ride(); else if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") touch();
 }
-function keyup(code) { if (code === pressed) pressed = 0; }
+const bare = (c) => c === 60 ? 44 : c === 62 ? 46 : c > 64 && c < 91 ? c + 32 : c;      // shift may be let go first
+function keyup(code) { if (bare(code) === bare(pressed)) pressed = 0; }
 function scene(n) {                      // those who walk come with you; what is planted stays, and is there when you are back
     if (easeled) easel(0);
     inscene = true; place = String(n); again = ridden; if (ridden) ridden.stay = !ridden.s.stride.speed;
@@ -1128,6 +1134,9 @@ function roam(dt) {
     begin(here.reduce((n, b) => n + min(b.s.skin.f.length, CAP), 0) + (easeled ? min(skin.f.length, CAP) + 2 * min(stroke.length, INKLINE) + 2 * DASHES : 0) + (ridden ? 72 : 0));
     let lamp = null;
     keep(sheet);
+    if (struck || storm > before + 1e-3) here.forEach((b) => { b.s.torn = larger(b.s.torn, storm * through(b.s.scores)); });
+    struck = false; before = storm;
+    for (const b of herd) b.s.torn = larger(0, b.s.torn - dt / mending(b.s.scores));
     here.forEach((b, i) => {
         inhand(b.s);
         const k = size / tall, t = dt * tempo();
@@ -1137,8 +1146,9 @@ function roam(dt) {
         posed = pose(false);
         const c = cos(b.yaw), n = sin(b.yaw), m = [c, 0, n, 0, 1, 0, -n, 0, c], off = apply3(m, [-mid * k, (hover() - posed.low) * k, 0]);
         const at = [b.pos[0] + off[0], b.y + off[1], b.pos[2] + off[2]];
+        rip = Math.round(torn * 64);
         if (b === ridden) insaddle(b, at, m, k);
-        const first = put; tagged = 2 + i; emit(at, m, k, 0.03); tagged = 1;
+        const first = put; tagged = 2 + i; emit(at, m, k, 0.03); tagged = 1; rip = 0;
         whose(b, i, first);
         if (scores.light > 15 && (!lamp || away(b) < away(lamp.b))) lamp = { b, v: scores.light / 99, r: 4 + size * 1.5, y: b.y + size * 0.6 };
         keep(b.s);
@@ -1152,12 +1162,14 @@ function roam(dt) {
         const at = you.eye.map((v, i) => v + F[i] * HANG), m = [R[0], U[0], -F[0], R[1], U[1], -F[1], R[2], U[2], -F[2]];
         const flat = flattened(); emit(at.map((v, i) => v + m[i * 3 + 2] * flat.z * k), times(m, flat.m), k, 0.1); guide(at, m, k); brush(at, m, k);
     }
+    const card = easeled ? [chosen, inkno, facing, formed === "auto" ? KINDS[chosen].form : formed].join() : "";
+    if (card !== shown) { shown = card; if (easeled) outlet(9, "easel", ...chosen.split("."), book.inks[inkno].name, inkno, ...card.split(",").slice(2), ...book.inks.flatMap((q) => q.rgb.map((v) => v / 255))); else outlet(9, "easel"); }
     if (lamp) for (const o of [3, 7]) { outlet(o, "param", "l3_pos", lamp.b.pos[0], lamp.y, lamp.b.pos[2], lamp.r); outlet(o, "param", "l3_color", 1.1 * lamp.v, 0.85 * lamp.v, 0.45 * lamp.v); }
     const on = here.length > 0 || easeled;
     if (on || showing) show();
-    if (on !== showing) { showing = on; outlet(0, "enable", on ? 1 : 0); outlet(1, "jit_matrix", swatches.name); }
+    if (on !== showing) { showing = on; outlet(0, "enable", on ? 1 : 0); outlet(1, "jit_matrix", swatches.name); outlet(3, "param", "own", 1); }
 }
-let told9 = 0;
+let told9 = 0, shown = "";
 function whose(b, i, first) {            // for the credits: the box round it as it stands now
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     for (let o = first * 12; o < put * 12; o += 12) for (let k = 0; k < 3; k++) { const v = geo[o + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
@@ -1181,6 +1193,22 @@ function follow(b, i, dt, k) {
     pace += (want - pace) * (1 - exp(-dt / 0.3));
     b.y += (b.pos[1] - b.y) * (1 - exp(-dt / 0.12));
 }
+
+// ---------- scramble ----------
+// The texture scramble swaps parts of a page around. Doodles take it one by one: scramble resistance is how little of it
+// gets through, scramble heal how soon the parts are back in place. Each new scramble hits again; between them they heal,
+// even where the scene itself stays scrambled. Its samples come apart in the same share when it is touched.
+let torn = 0, storm = 0, shuffle = 0, before = 0, pieces = 16, struck = false;
+const through = (T) => 1 - 0.97 * T.scramble_resistance / 99, mending = (T) => 40 * pow(0.02, T.scramble_heal / 99);     // the share; seconds for the whole page
+function scramble(v) { storm = clampto(v, 0, 1); }       // may come as 0 and then the real one, in the same frame: roam compares
+function scramble_seed(v) { if (v !== shuffle) struck = true; shuffle = v; }
+function scramble_cells(v) { pieces = clampto(v, 1, 256); }
+function burst(v) {                      // in its own patch, where no scene does it
+    if (inscene || !open() || !parts.length) return;
+    torn = larger(torn, clampto(v === undefined ? 1 : v, 0, 1) * through(scores)); shuffle = (shuffle + 1) % 65536; outlet(3, "param", "scramble_seed", shuffle);
+    say((name || "It") + ": " + Math.round(torn * 100) + "% scrambled, whole again in " + (torn * mending(scores)).toFixed(1) + " seconds");
+}
+function calm(dt) { torn = larger(0, torn - dt / mending(scores)); }
 
 // ---------- 10. riding ----------
 // psx.walk.js has the keys and the camera: it says what the reins do, and is told every frame where the saddle is.
@@ -1436,16 +1464,29 @@ function tape(who) {                     // its sound in the buffer, made again 
     if (!parts.length || typeof Buffer === "undefined") return null;
     const key = likeness() + "/" + size + "/" + Object.values(scores).join() + (nature ? nature.curiosity : ""), old = who.tape;
     if (old && old.key === key && tapes[old.slot] === old) return old;
-    const s = sing(), t = { key, slot: tapeat, len: s.samples.length, root: s.root, says: s.says };
+    const s = sing(), t = { key, slot: tapeat, len: s.samples.length, samples: s.samples, root: s.root, says: s.says };
     tapes[tapeat] = t; tapeat = (tapeat + 1) % SLOTS;
     if (!reel) reel = new Buffer("psxcries");
     reel.poke(1, t.slot * SLOT, Array.from(s.samples));
     return t;
 }
+function shuffled(t) {                   // the samples in blocks, some of them read from elsewhere, as psx.sound.js does to a scene. It has a place of its own, after the others
+    const n = t.len, block = clampto(Math.round(2 * RATE / pieces), 64, n), many = Math.ceil(n / block), rnd = dice(shuffle * 7919 + 13), from = [], o = new Float32Array(n), soft = min(48, block >> 2);
+    for (let i = 0; i < many; i++) { const hit = rnd() < torn, other = floor(rnd() * many); from.push(hit ? other : i); }
+    for (let i = 0; i < n; i++) {
+        const k = floor(i / block), u = i - k * block, seam = (j) => (from[j] === undefined ? j : from[j]) - j;
+        let g = 1;
+        if (k && seam(k) !== seam(k - 1)) g = min(g, u / soft);
+        if (k < many - 1 && seam(k) !== seam(k + 1)) g = min(g, (block - 1 - u) / soft);
+        o[i] = (t.samples[from[k] * block + u] || 0) * g * min(1, (n - 1 - i) / 200);
+    }
+    reel.poke(1, SLOTS * SLOT, Array.from(o));
+    return SLOTS * SLOT;
+}
 function cry(b) {                        // b: which of those in the scene, or none in its own patch
     const who = b ? b.s : sheet, t = who.tape = tape(who);
     if (!t) return;
-    const level = clampto(0.3 * pow(size / 1.7, 0.2) * (0.55 + scores.hp / 250 + scores.voice / 170), 0.1, 0.8), from = t.slot * SLOT;
+    const level = clampto(0.3 * pow(size / 1.7, 0.2) * (0.55 + scores.hp / 250 + scores.voice / 170), 0.1, 0.8), from = torn > 0.02 ? shuffled(t) : t.slot * SLOT;
     if (b) outlet(8, "cry", b.id, from, t.len, b.pos[0], b.y + size * 0.6, b.pos[2], level, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.s.name || "yours");
     else { outlet(8, "level", level); outlet(8, "play", from, from + t.len - 1, t.len / RATE * 1000); }
     say((name || "It") + ": " + t.says.join(", ") + ", " + Math.round(t.root) + " Hz");
@@ -1458,5 +1499,5 @@ function credit() {                      // title and lines, for the doodle in h
     const sorts = {}; for (const q of parts) { const a = q.recipe.kind.split(".")[0]; sorts[a] = (sorts[a] || 0) + q.made.area; }
     const best = Object.keys(scores).sort((a, b) => scores[b] - scores[a]).slice(0, 3), way = { walk: "walks", roll: "rolls", fly: "flies", swim: "swims" }[stride.way] || "stays put";
     return [title, maker === "AI" ? "Ready-made, AI-generated" : "Drawn by " + (maker || "you"), Object.keys(sorts).reduce((a, b) => sorts[b] > sorts[a] ? b : a) + ", " + size + " m tall, " + way,
-        Object.keys(n).map((k) => n[k] > 1 ? n[k] + " " + (k === "leaf" ? "leaves" : /s$|foliage/.test(k) ? k : k + (/ch$|x$/.test(k) ? "es" : "s")) : k).join(", "), kindof + " type: " + best.map((k) => k + " " + scores[k]).join(", ")];
+        Object.keys(n).map((k) => n[k] > 1 ? n[k] + " " + (k === "leaf" ? "leaves" : /s$|foliage/.test(k) ? k : k + (/ch$|x$/.test(k) ? "es" : "s")) : k).join(", "), kindof + " type: " + best.map((k) => k.replace("_", " ") + " " + scores[k]).join(", ")];
 }

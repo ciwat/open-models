@@ -293,3 +293,38 @@ test('the credits know doodles as a kind of their own', () => {
   assert.deepEqual(wk('[doodled[1].title, doodled[1].credit[0]]'), ['Your doodle', 'Drawn by you']);
   w.go('reef'); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
 });
+
+test('a scramble gets through and heals as the attributes say', () => {
+  const w = overworld(); w.go('mars');
+  w.m.send('dd-js', 'call', 'gcdtown'); w.m.send('dd-js', 'call', 'fern'); w.step(5);
+  const torn = () => w.in('herd.map((b) => b.s.torn)'), shares = () => w.in('herd.map((b, i) => { const s = new Set(); for (let o = 0; o < put * 12; o += 12) if (Math.floor(Math.hypot(geo[o + 5], geo[o + 6], geo[o + 7]) - 0.5) === i + 1) s.add(Math.floor(geo[o + 3])); return [...s]; })');
+  assert.deepEqual(torn(), [0, 0]); assert.deepEqual(shares(), [[0], [0]]); assert.equal(w.m.boxes.get('dd-mat').state.param.own[0], 1);
+  w.tap('x'); const hit = torn(); assert.ok(hit[0] > 0.02 && hit[0] < 0.2, `a town resists: ${hit}`); assert.ok(hit[1] > 0.45, `a fern does not: ${hit}`);
+  for (const [i, s] of shares().entries()) { assert.equal(s.length, 1); assert.ok(Math.abs(s[0] / 64 - hit[i]) < 0.05, 'each brings its own share to the shader'); }
+  w.step(60 * 6); assert.equal(torn()[1], 0, 'but it heals'); assert.equal(w.in('storm'), 0);
+  w.m.send('js', 'set', 'scramble', 0.8); w.step(3); assert.ok(torn()[1] > 0.5); w.step(60 * 6); assert.equal(torn()[1], 0, 'even while the scene stays scrambled'); w.m.send('js', 'step'); w.step(3); assert.ok(torn()[1] > 0.5, 'until the next arrangement');
+  assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});
+test('touched while scrambled, its samples come from elsewhere, without a click', () => {
+  const w = overworld(); w.go('mars'); w.step(300); w.m.send('dd-js', 'call', 'fern'); w.step(3); w.tap('t');
+  const voice = () => JSON.parse(w.m.get('snd-js', 'JSON.stringify(emitters.filter((e) => e.d.cry).map((e) => e.voice.sent))'))[0], tape = () => w.m.tapes.get('psxcries'), cut = (v) => tape().slice(v.from, v.from + v.len), whole = cut(voice());
+  w.tap('x'); w.tap('t'); const v = voice(), s = cut(v); assert.equal(v.from, w.in('SLOTS * SLOT')); assert.equal(s.length, whole.length); assert.ok(s.every(Number.isFinite)); assert.notDeepEqual(s, whole);
+  const jump = (a) => a.reduce((m, x, i) => i ? Math.max(m, Math.abs(x - a[i - 1])) : m, 0); assert.ok(jump(s) < jump(whole) * 1.3 + 0.03, `${jump(s)} ${jump(whole)}`);
+  assert.ok(w.in('(SLOTS + 1) * SLOT') < 12 * 44100, 'it fits the buffer');
+  w.step(60 * 8); w.tap('t'); assert.notEqual(voice().from, v.from, 'whole again');
+});
+test('every trait is reachable, and burst shows it in its own patch', () => {
+  const b = boot(); assert.ok(b.run('Object.values(KINDS).every((k) => Object.keys(k.gives || {}).every((t) => book.traits[t]))'));
+  b.run('load("willow"); draw(0); burst(1)'); const t = b.run('torn'); assert.ok(t > 0.4 && t < 0.7); b.run('for (let i = 0; i < 20; i++) tick(0.1)'); assert.equal(b.run('torn'), 0); b.run('burst(1); load("ox")'); assert.equal(b.run('torn'), 0);
+});
+test('I changes the ink on the easel, and a card says what you draw with', () => {
+  const w = overworld(); w.go('mars'); w.tap('p'); w.step(20);
+  const card = () => w.m.get('wk-js', 'paper && paper.slice(0, 6).join()'), label = () => w.m.boxes.get('wk-mesh').state.enable?.[0];
+  assert.equal(card(), 'creature,body,teal,5,side,round'); assert.equal(label(), 1);
+  w.tap('i'); assert.equal(card(), 'creature,body,blue,6,side,round'); assert.match(w.said(), /Ink: blue/); w.tap('I'); w.tap('I'); assert.match(card(), /green,4/);
+  w.tap('.'); assert.match(card(), /^creature,head/); w.tap('>'); assert.match(card(), /^vegetation,trunk/); w.tap('<'); w.tap('<'); assert.match(card(), /^instrument,soundbox/); w.tap('v'); assert.match(card(), /front/);
+  for (let i = 0; i <= 40; i++) w.m.mouse(640 + 120 * Math.cos(i / 40 * 6.283), 360 + 90 * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0); w.step(2);
+  assert.equal(w.in('recipe[0].ink'), 4); w.tap('p'); w.step(90); assert.equal(card(), null); assert.equal(label(), 0, 'gone with the easel');
+  w.tap('i'); assert.equal(w.in('herd[0].s.recipe[0].ink'), 4, 'what lives keeps its ink');
+  assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});
