@@ -172,4 +172,6 @@ test('riding goes through a gate, wings fly, trees are lookouts and small things
 test('every doodle that is big enough has somewhere to sit', () => {
   const b = boot();
   for (const n of b.run('book.called')) { b.run(`load("${n}")`); const s = JSON.parse(b.run('JSON.stringify(saddle())')); assert.ok(s.rest.every(Number.isFinite), n); assert.ok(b.run(`${s.rest[1]} > low0 + tall * 0.3`), `${n} sits at ${s.rest[1]}`); }
+  const on = (n) => { b.run(`load("${n}")`); return b.run('parts[bones[saddle().bone].part].recipe.kind'); };
+  assert.equal(on('homestead'), 'building.roof'); assert.equal(on('strider'), 'building.roof'); assert.equal(on('beast'), 'creature.body'); assert.equal(on('gcdtown'), 'fractal.town'); assert.equal(on('sierpinski'), 'fractal.pascal');
 });

@@ -22,7 +22,7 @@ The DOODLES section of the patch, far right near the bottom, has the same as but
 
 ## Riding
 
-![Getting on a homestead, riding it, the view from its roof, flying over the woods on the beast, and a town on the move](doodle-riding.png)
+![Getting on a homestead, riding it, the view from its roof, flying over the woods on the beast, and a town before and after setting off](doodle-riding.png)
 
 Stand near one and press **R**. The view glides from your own eyes to behind and above it, as far back as its size asks for, and widens as you speed up. Press **R** again to get down.
 

@@ -1114,37 +1114,38 @@ function reins(on, right, up, run, near) {
     if (on === "off") { ridden = null; reined = null; return; }
     if (reined) reined = { on, right, up, run, near };
 }
-// Where to sit: straight above the middle of the first part, on whatever is on top there and holds still, with room for a person
+// Where to sit: straight above the middle of the first part, on what is on top there and holds still, with room for a person.
+// A roof on a wall will do; a chimney on the roof, or a tree beside it, only if there is nothing better
 function saddle() {
     const wide = 0.45 * tall / size, first = parts[0].made.v.map((v) => v[0]), a = min(...first), b = larger(...first), V = skin.v, part = (i) => parts[bones[skin.bone[i]].part];
-    const top = (x, any) => {
-        let y = -1e9, bone = 0;
-        for (const f of skin.f) {
+    const depth = (q) => q.host ? 1 + depth(q.host) : 0, top = (x) => {
+        let y = -1e9, bone = 0, z = 0;
+        for (const at of [0.013, wide * 0.5, -wide * 0.5, 0.05 * tall]) for (const f of skin.f) {
             const A = V[f[0]], B = V[f[1]], C = V[f[2]];
-            if (min(A[0], B[0], C[0]) > x || larger(A[0], B[0], C[0]) < x || min(A[2], B[2], C[2]) > 0.02 || larger(A[2], B[2], C[2]) < 0.02) continue;
+            if (min(A[0], B[0], C[0]) > x || larger(A[0], B[0], C[0]) < x || min(A[2], B[2], C[2]) > at || larger(A[2], B[2], C[2]) < at) continue;
             const d = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2]);
             if (abs(d) < 1e-9) continue;
-            const u = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (0.02 - C[2])) / d, w = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (0.02 - C[2])) / d;
-            if (u < 0 || w < 0 || u + w > 1 || !any && !STEADY.test(part(f[0]).kind.motor)) continue;
+            const u = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (at - C[2])) / d, w = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (at - C[2])) / d;
+            if (u < 0 || w < 0 || u + w > 1 || part(f[0]).kind.leaf || !STEADY.test(part(f[0]).kind.motor)) continue;
             const h = u * A[1] + w * B[1] + (1 - u - w) * C[1];
-            if (h > y) { y = h; bone = skin.bone[f[0]]; }
+            if (h > y + 1e-4) { y = h; bone = skin.bone[f[0]]; z = at; }
         }
-        return { x, y, bone };
+        return { x, y, z, bone };
     };
     let best = null, good = -1e9;
     for (let i = 0; i <= 12; i++) {
         const q = top(mix(a, b, 0.2 + 0.05 * i));
         if (q.y < -1e8) continue;
-        const crowd = V.some((v, j) => abs(v[0] - q.x) < wide && abs(v[2]) < wide && v[1] > q.y + wide * 0.8 && !/flap/.test(part(j).kind.motor)), score = -abs(i - 6) * 0.1 - (crowd ? 5 : 0) + q.y / tall * 0.05;
+        const crowd = V.some((v, j) => abs(v[0] - q.x) < wide && abs(v[2]) < wide && v[1] > q.y + wide * 0.8 && !/flap|ripple|sway/.test(part(j).kind.motor)), score = -abs(i - 6) * 0.1 - (crowd ? 5 : 0) - larger(0, depth(parts[bones[q.bone].part]) - 1) * 3;
         if (score > good) { good = score; best = q; }
     }
-    if (!best) { const q = V.reduce((m, v) => v[1] > m[1] ? v : m, V[0]); best = { x: q[0], y: q[1], bone: skin.bone[V.indexOf(q)] }; }
+    if (!best) { const q = V.reduce((m, v) => v[1] > m[1] ? v : m, V[0]); best = { x: q[0], y: q[1], z: q[2], bone: skin.bone[V.indexOf(q)] }; }
     const e = bones[best.bone];
-    return { bone: best.bone, rest: [best.x, best.y, 0], off: [best.x - e.at[0], best.y - e.at[1], -e.at[2]] };
+    return { bone: best.bone, rest: [best.x, best.y, best.z], off: [best.x - e.at[0], best.y - e.at[1], best.z - e.at[2]] };
 }
 function insaddle(b, at, m, k) {
     const e = bones[b.seat.bone], p = apply3(e.m, b.seat.off).map((v, i) => (v + e.pos[i]) * k), now = apply3(m, p).map((v, i) => v + at[i]);
-    const c = apply3(m, [(b.seat.rest[0] - mid) * k, 0, 0]), height = (b.seat.rest[1] - low0 + (stride.way === "fly" || stride.way === "swim" ? 0.5 : 0)) * k;
+    const c = apply3(m, [(b.seat.rest[0] - mid) * k, 0, b.seat.rest[2] * k]), height = (b.seat.rest[1] - low0 + (stride.way === "fly" || stride.way === "swim" ? 0.5 : 0)) * k;
     const x = b.pos[0] + c[0], y = b.y + height, z = b.pos[2] + c[2];
     outlet(6, "ride", x, y, z, clampto(now[1] - y, -2, 2), b.yaw * 180 / PI - 90, size, b.v, stride.legs && !b.aloft ? gait : 0, b.hard, b.alt);
     b.hard = 0;
