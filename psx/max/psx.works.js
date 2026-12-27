@@ -3,20 +3,22 @@
 // museums and open-models, with everything outlined in the colour of its source. The C key does the same as the button.
 // Reads psx_<scene>_works.json and the object numbers in the geometry, both written by tools/build_scene.py.
 // in:  scene <name>, view <...> every frame (psx.scenes.js, last outlet) | mouse, mouseidle, size (jit.world, right outlet)
+//      doodles <count>, doodle <n> x y z rx ry rz <title> <lines ...>   what psx.doodle.js has out: centre and half size
 //      keydown / keyup <code> | seen 0|1 (psx.walk.js) | page = open the web page of the work that was shown last
 //      drift 0..1 = how strongly the reticule is pulled, 0 = it just follows the mouse | linger 6 = seconds a credit stays
-// out: 0 psx.material  1 label mesh  2 psx.label shader  3 psx.walk.js  4 text for the patch  5 jit.world
+// out: 0 psx.material  1 label mesh  2 psx.label shader  3 psx.walk.js  4 text for the patch  5 jit.world  6 the doodles' own material
 autowatch = 1;
-outlets = 6;
+outlets = 7;
 
-var KIND = ["MUSEUM", "OPEN-MODELS", "YOUR OWN FILES", "AI-GENERATED"];
-var COLOR = [[1, 0.72, 0.2], [0.25, 0.85, 1], [0.45, 1, 0.45], [1, 0.35, 0.85]];     // as in psx.material.jxs
+var KIND = ["MUSEUM", "OPEN-MODELS", "YOUR OWN FILES", "AI-GENERATED", "DOODLE"];
+var COLOR = [[1, 0.72, 0.2], [0.25, 0.85, 1], [0.45, 1, 0.45], [1, 0.35, 0.85], [1, 1, 0.92]];     // as in psx.material.jxs; doodles are chalk
 var W = 640, H = 360, HOLD = 0.22, REACH = 0.6;    // label screen; seconds until a click is a hold; how far the pull goes, in half screen heights
 var pull = 0.9, stay = 6;
 
 var name = "", data = null, sounds = null, moving = {}, win = [1280, 720], mouseat = [0, 0];   // -1..1, right and up
 var down = 0, since = 0, held = 0, last = 0, tick = 0, wires = 0, pick = 0, show = 0, open = 0, until = 0, sent = 0;
 var aim = [0, 0], speed = [0, 0], focus = 0, target = 0, near = [], drawn = "", seenflag = 1;
+var DOODLE = 100000, doodled = {}, drawn_n = 0;       // doodles are numbered from here, the scene's things from 1
 var cam = null, matrix = new JitterMatrix(12, "float32", 6);
 
 function readjson(file) {
@@ -34,6 +36,8 @@ function scene(s) {
         outlet(0, ["param", "works_split"].concat(data.split));
     } else outlet(0, "param", "works_split", 0, 0, 0, 0);
     for (var k = 0; k < 4; k++) outlet(0, ["param", ["works_museum", "works_library", "works_own", "works_ai"][k]].concat(COLOR[k]));
+    doodled = {}; drawn_n = 0;
+    outlet(6, "param", "works_split", 0, 0, 9999, 9999); outlet(6, ["param", "works_own"].concat(COLOR[4])); outlet(6, "param", "works", 0); outlet(6, "param", "works_pick", 0);
     outlet(0, "param", "works", 0); outlet(0, "param", "works_pick", 0); outlet(1, "enable", 0); sent = 0;
 }
 
@@ -64,12 +68,24 @@ function drift(v) { pull = clamp(v, 0, 1); }
 function linger(v) { stay = Math.max(v, 0.5); }
 function page() { var w = work(focus); if (w && w.url) messnamed("max", "launchbrowser", w.url); }
 function anything() {}
+function doodle() {                     // they walk about, so this comes every frame
+    var a = arrayfromargs(arguments), t = String(a[7]), was = doodled[a[0]];
+    if (!was || was.title != t) was = doodled[a[0]] = { kind: 4 };
+    was.title = t; was.credit = a.slice(8).map(String); was.box = a.slice(1, 7);
+}
+function doodles(n) {
+    for (var k = n + 1; k <= drawn_n; k++) delete doodled[k];
+    drawn_n = n;
+    if (focus > DOODLE && !work(focus)) focus = 0;
+    if (target > DOODLE && !work(target)) target = 0;
+}
 
 // ---- where things are ----
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
-function work(id) { return data && id > 0 ? data.works[data.things[id - 1][0]] : null; }
+function work(id) { if (id > DOODLE) return doodled[id - DOODLE] || null; return data && id > 0 ? data.works[data.things[id - 1][0]] : null; }
 function place(id) {                    // centre and half size, in the world
+    if (id > DOODLE) return doodled[id - DOODLE].box;
     var t = data.things[id - 1];
     if (!moving[id]) return [t[1], t[2], t[3], t[4], t[5], t[6]];
     var r = Math.max(t[4], t[6]) * 1.1;
@@ -91,10 +107,13 @@ function score(s) { var x = (s[0] - mouseat[0]) * W / H, y = s[1] - mouseat[1]; 
 // the works the reticule could drift to: near the mouse, near enough, and not behind a wall
 function look() {
     var i, s, list = [], reach = 140;
-    for (i = 1; i <= data.split[2]; i++) {
+    for (i = 1; i <= data.split[2] + drawn_n; i++) {
+        if (i > data.split[2]) { if (!doodled[i - data.split[2]]) continue; consider(DOODLE + i - data.split[2]); } else consider(i);
+    }
+    function consider(i) {
         s = onscreen(i);
-        if (!s || s[3] > reach || Math.abs(s[0]) > 1.05 + s[2] * 0.6 || Math.abs(s[1]) > 1.05 + s[2] * 0.8) continue;
-        s = score(s) - (i == target ? 0.12 : 0) + (i > data.split[0] ? 0.08 : 0);
+        if (!s || s[3] > reach || Math.abs(s[0]) > 1.05 + s[2] * 0.6 || Math.abs(s[1]) > 1.05 + s[2] * 0.8) return;
+        s = score(s) - (i == target ? 0.12 : 0) + (i > data.split[0] && i < DOODLE ? 0.08 : 0);
         if (s < REACH) list.push([s, i]);
     }
     list.sort(function (a, b) { return a[0] - b[0]; });
@@ -104,7 +123,9 @@ function look() {
 // what is behind a point of the screen
 function hit(x, y) {
     var d = [0, 1, 2].map(function (k) { return cam.fwd[k] + cam.right[k] * x + cam.up[k] * y; }), best = [], i, k, inside = 0, room = 1e9, sight;
-    for (i = 1; i <= data.split[3]; i++) {
+    for (var j = 1; j <= data.split[3] + drawn_n; j++) {
+        i = j <= data.split[3] ? j : DOODLE + j - data.split[3];
+        if (i > DOODLE && !work(i)) continue;
         var p = place(i), t0 = -1e9, t1 = 1e9;
         for (k = 0; k < 3 && t0 <= t1; k++) {
             var o = p[k] - cam.eye[k], v = Math.abs(d[k]) < 1e-6 ? 1e-6 : d[k], a = (o - p[k + 3]) / v, b = (o + p[k + 3]) / v;
@@ -116,7 +137,7 @@ function hit(x, y) {
     }
     best.sort(function (a, b) { return a[0] - b[0]; });
     // boxes are roomier than what is in them, so a work a little behind a plain shape wins if you can see it
-    for (i = 0, k = 0; i < best.length && k < 4; i++) if (best[i][1] <= data.split[2]) { k++; if (clear(best[i][1])) return best[i][1]; }
+    for (i = 0, k = 0; i < best.length && k < 4; i++) if (best[i][1] <= data.split[2] || best[i][1] > DOODLE) { k++; if (clear(best[i][1])) return best[i][1]; }
     for (i = 0; i < best.length && i < 6; i++) if (clear(best[i][1])) return best[i][1];
     if (d[1] < -0.03 * Math.sqrt(dot(d, d)) && data.split[3] < data.things.length) return data.things.length;     // the ground
     return inside;
@@ -150,7 +171,8 @@ function view() {
     pick = ease(pick, focus && on ? (held ? 0.85 + 0.15 * Math.sin(now / 160) : now > until - stay * 1000 + 900 ? 0.18 : 0.8) : 0, dt, 0.07);
     open = ease(open, held ? (target && focus == target ? 1 : 1.7) : 3, dt, 0.08);
     draw();
-    outlet(0, "param", "works", wires); outlet(0, "param", "works_pick", pick); outlet(0, "param", "works_focus", focus);
+    outlet(0, "param", "works", wires); outlet(0, "param", "works_pick", pick); outlet(0, "param", "works_focus", focus > DOODLE ? 0 : focus);
+    outlet(6, "param", "works", wires); outlet(6, "param", "works_pick", focus > DOODLE ? pick : 0); outlet(6, "param", "works_focus", focus > DOODLE ? focus - DOODLE : 0);
     outlet(2, "param", "aim", (aim[0] + 1) * W / 2, (1 - aim[1]) * H / 2, open);
     outlet(2, "param", "show", show, wires);
     if (show > 0 && !sent) { outlet(1, "enable", 1); sent = 1; }
@@ -202,7 +224,7 @@ function summary() {                    // nothing there: what the whole scene i
     return { list: out.slice(0, 7), more: Math.max(0, out.length - 7), ai: ai };
 }
 function draw() {
-    var w = work(focus), key = (data ? 1 : 0) + "/" + focus + "/" + held + "/" + (down ? 1 : 0), i, c, x = 18, y, lines = [];
+    var w = work(focus), key = (data ? 1 : 0) + "/" + focus + (focus > DOODLE && w ? w.title + w.credit.join() : "") + "/" + drawn_n + "/" + held + "/" + (down ? 1 : 0), i, c, x = 18, y, lines = [];
     if (!w && !down && drawn) return;
     if (held && !w) key = "legend";
     if (key == drawn) return;
@@ -218,7 +240,10 @@ function draw() {
         var s = summary();
         lines.push(["IN THIS SCENE", c]);
         s.list.forEach(function (l) { wrap(l[0] + ", " + l[1], 74).slice(0, 1).forEach(function (m) { lines.push([m, l[2]]); }); });
+        var out = [], k; for (k in doodled) out.push(doodled[k]);
         if (s.more) lines.push(["and " + s.more + " more", [0.72, 0.72, 0.78]]);
+        out.slice(0, 2).forEach(function (q) { lines.push([("Doodle: " + q.title + ", " + q.credit[0].charAt(0).toLowerCase() + q.credit[0].slice(1)).substr(0, 74), COLOR[4]]); });
+        if (out.length > 2) lines.push(["and " + (out.length - 2) + " more doodle" + (out.length > 3 ? "s" : ""), [0.72, 0.72, 0.78]]);
         if (s.ai) lines.push([s.ai + " AI-generated shapes and surfaces", COLOR[3]]);
         if (sounds) {
             sounds.credits.slice(0, 4).forEach(function (l) { lines.push([("Sound: " + l).substr(0, 74), COLOR[2]]); });
@@ -237,8 +262,8 @@ function draw() {
     if (held) {
         var yours = data && data.split[2] > data.split[1];
         x = 18;
-        square(10, 8, yours ? 382 : 316, 20, 1, [0.02, 0.02, 0.04], 0.6);
-        for (i = 0; i < 4; i++) { if (i == 2 && !yours) continue; square(x, 13, 9, 9, 1, COLOR[i], 1); text(["Museum", "open-models", "Yours", "AI-generated"][i], x + 13, 10, [0.9, 0.9, 0.94]); x += [74, 114, 66, 0][i]; }
+        square(10, 8, (yours ? 382 : 316) + (drawn_n ? 72 : 0), 20, 1, [0.02, 0.02, 0.04], 0.6);
+        for (i = 0; i < 5; i++) { if (i == 2 && !yours || i == 4 && !drawn_n) continue; square(x, 13, 9, 9, 1, COLOR[i], 1); text(["Museum", "open-models", "Yours", "AI-generated", "Doodle"][i], x + 13, 10, [0.9, 0.9, 0.94]); x += [74, 114, 66, 122, 0][i]; }
         // four corners that close in, and a dot
         [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) {
             square(q[0] * 11, q[1] * 11, 7, 2, 1, c, 1, [q[0] > 0 ? -7 : 0, q[1] > 0 ? -2 : 0]);

@@ -121,6 +121,10 @@ The **X** key does it for a moment, or for as long as you hold it.
 
 `[r psxsoundout]` gives `scene one-bell`, `start bell`, `stop bell`, so a sound can set off your own synths, lights or MIDI.
 
+## Doodles
+
+Touched doodles are heard through the same 24 voices: see [doodle.md](doodle.md#sound). `solo` and `report` know them by name.
+
 ## Your own recordings
 
 Put a WAV in `sounds/` and use its name. (AIFF, FLAC, MP3 and OGG work if ffmpeg is installed.) A name ending in `-loop` repeats, and the seam is hidden for you. They are made mono, 22,050 Hz, and given the PlayStation's 4-bit grain. Say who made it in `sounds/<name>.txt`: that line appears in the scene's credits. Everything in `sounds/generated.txt` was computed by `tools/make_sounds.py` and is credited as AI-generated.

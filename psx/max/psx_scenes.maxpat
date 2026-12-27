@@ -16,6 +16,7 @@
    1025.0
   ],
   "boxes": [
+   {"box": {"id": "snd-cry", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2110, 595, 125, 22], "outlettype": ["float", "bang"], "text": "buffer~ psxcries 10"}},
    {"box": {"id": "mem-c0", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1440, 900, 22], "text": "MEMORY: what you have looked at comes back in later scenes, when the textures scramble (X) or in a memory pull (M). Starts empty every time."}},
    {"box": {"id": "mem-pu", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1760, 1470, 80, 22], "text": "pull 0.6 4.", "outlettype": [""]}},
    {"box": {"id": "mem-m0", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1848, 1470, 75, 22], "text": "memory 0.", "outlettype": [""]}},
@@ -2130,7 +2131,7 @@
      "id": "wk-js",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 6,
+     "numoutlets": 7,
      "patching_rect": [
       1760.0,
       150.0,
@@ -2139,6 +2140,7 @@
      ],
      "text": "js psx.works.js",
      "outlettype": [
+      "",
       "",
       "",
       "",

@@ -3,6 +3,7 @@
 // in:  scene <name>, view <...>, time <seconds> every frame (psx.scenes.js, last outlet)
 //      step walk|run, jump, land <speed>, heard <n> 0|1 (psx.walk.js, middle outlet) | loaded (the bank has been read)
 //      pot x y z | pot off   the cauldron of psx.cauldron.js
+//      cry <id> <from> <samples> x y z <gain> <near> <far> <name>, crying <id> x y z   a doodle of psx.doodle.js was touched, and where it is while it sounds. It is in buffer~ psxcries
 //      fluid 1|0             the pool of psx.fluid.js, which also sends cues: fluidx y z (its shore nearest to you), fluidsway, fluidwade, fluidwet, fluidswirl, fluidpour, fluidthick, fluidheat, fluidsplash
 //      play <name> | stop <name> | set <name> <field> <value or formula> | unset <name> | cue <word> <number>
 //      mute 0|1 (or the M key) | level 0..1 | reverb 1. | solo <name>, solo = all again | report | reload
@@ -14,7 +15,7 @@ autowatch = 1;
 outlets = 6;
 
 const VOICES = 24, SPEED = 343, RATE = 22050;
-const KINDS = { tone: 1, wind: 2, buzz: 3 };
+const KINDS = { tone: 1, wind: 2, buzz: 3, cry: 4 };
 // size, wall, damp, level
 const ROOMS = { none: [0.1, 0, 4000, 0], closet: [0.04, 0.35, 2500, 0.5], room: [0.12, 0.45, 3200, 0.5], hall: [0.42, 0.66, 3600, 0.6],
                 church: [0.82, 0.8, 3000, 0.7], cavern: [1, 0.84, 1700, 0.75], pipe: [0.22, 0.86, 1500, 0.65], valley: [0.95, 0.42, 1200, 0.32] };
@@ -182,8 +183,9 @@ function begin(e, over) {               // start a sound
     } else { e.voice.go++; }
     const s = data.samples[e.sounds[pick]] || [0, 0, 0], v = e.voice;
     put(v, "kind", e.kind); put(v, "fade", e.steady ? 0.25 : 0.001);
+    if (d.cry) { put(v, "from", d.cry[0]); put(v, "len", d.cry[1]); put(v, "loop", 0); }
     if (!e.kind) { put(v, "from", s[0]); put(v, "len", s[1]); put(v, "loop", s[2]); }
-    e.ends = e.steady ? 1e12 : clock + (e.kind ? between(d.lasts || 2) : s[1] / RATE / speedof(e, vars(e)) + 0.05);
+    e.ends = e.steady ? 1e12 : clock + (d.cry ? d.cry[1] / RATE / speedof(e, vars(e)) + 0.05 : e.kind ? between(d.lasts || 2) : s[1] / RATE / speedof(e, vars(e)) + 0.05);
     update(e, 0);
     if (v.fresh) { put(v, "new", v.go); v.fresh = 0; }
     put(v, "go", v.go);
@@ -309,6 +311,7 @@ function view() {
     }
     mlast = home;
     for (const e of emitters) run(e, dt);
+    if (emitters.some((e) => e.d.cry && !e.voice)) hushed((e) => e.d.cry && !e.voice);
     // one line of sight a frame, taken in turns
     const placed = emitters.filter((e) => e.voice && e.at && e.d.walls !== 0 && e.d.walls !== false);
     if (placed.length) { const e = placed[ray++ % placed.length]; outlet(3, "hear", e.i, eye[0], eye[1], eye[2], e.at[0], e.at[1], e.at[2], e.d.reach || 0.7); }
@@ -435,6 +438,16 @@ function fluid(v) {
     emitters.filter((e) => e.pool).forEach(end);
     if (pooled && data) poolsounds(); else { emitters = emitters.filter((e) => !e.pool); emitters.forEach((e, i) => { e.i = i; }); }
 }
+// ---- the voices of doodles: made by psx.doodle.js, placed here like everything else ----
+function hushed(f) { emitters.filter(f).forEach(end); emitters = emitters.filter((e) => !f(e)); emitters.forEach((e, i) => { e.i = i; }); }
+function cry(id, from, len, x, y, z, gain, near, far, name) {
+    if (!data || !ready) return;
+    hushed((e) => e.d.cry && e.id === id);                                   // touched again: it starts over
+    const e = emitter({ name: name || "doodle", sound: "cry", cry: [from, len], gain: gain, near: near, far: far, room: 1, vary: 0.3, pos: [x, y, z] }, emitters.length);
+    e.id = id; e.steady = false;
+    emitters.push(e); begin(e);
+}
+function crying(id, x, y, z) { const e = emitters.find((q) => q.d.cry && q.id === id); if (e) e.pos = [() => x, () => y, () => z]; }
 function cue(word, v) { cues[word] = v === undefined ? 1 : v; }
 function mute(v) { muted = v ? 1 : 0; master(); sent = ""; }
 function keydown(code) { if (code == 109 || code == 77) mute(!muted); }

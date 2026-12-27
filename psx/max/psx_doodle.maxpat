@@ -875,7 +875,7 @@
      "id": "js",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 8,
+     "numoutlets": 10,
      "patching_rect": [
       20,
       370,
@@ -884,6 +884,8 @@
      ],
      "text": "v8 psx.doodle.js",
      "outlettype": [
+      "",
+      "",
       "",
       "",
       "",
@@ -1506,6 +1508,221 @@
      "outlettype": [
       ""
      ]
+    }
+   },
+   {
+    "box": {
+     "id": "ac",
+     "maxclass": "comment",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      740,
+      500,
+      420,
+      22
+     ],
+     "outlettype": [],
+     "text": "ITS SOUND: touch it. On with the patch; the toggle is the audio"
+    }
+   },
+   {
+    "box": {
+     "id": "ar",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 3,
+     "patching_rect": [
+      740,
+      530,
+      110,
+      22
+     ],
+     "outlettype": [
+      "",
+      "",
+      ""
+     ],
+     "text": "route level play"
+    }
+   },
+   {
+    "box": {
+     "id": "am",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      810,
+      560,
+      80,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "$1, $2 $3"
+    }
+   },
+   {
+    "box": {
+     "id": "al",
+     "maxclass": "newobj",
+     "numinlets": 2,
+     "numoutlets": 2,
+     "patching_rect": [
+      810,
+      590,
+      45,
+      22
+     ],
+     "outlettype": [
+      "signal",
+      "bang"
+     ],
+     "text": "line~"
+    }
+   },
+   {
+    "box": {
+     "id": "ai",
+     "maxclass": "newobj",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      810,
+      620,
+      110,
+      22
+     ],
+     "outlettype": [
+      "signal"
+     ],
+     "text": "index~ psxcries"
+    }
+   },
+   {
+    "box": {
+     "id": "ao",
+     "maxclass": "newobj",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      810,
+      650,
+      90,
+      22
+     ],
+     "outlettype": [
+      "signal"
+     ],
+     "text": "onepole~ 8000"
+    }
+   },
+   {
+    "box": {
+     "id": "ag",
+     "maxclass": "newobj",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      740,
+      680,
+      45,
+      22
+     ],
+     "outlettype": [
+      "signal"
+     ],
+     "text": "*~ 0.3"
+    }
+   },
+   {
+    "box": {
+     "id": "ad",
+     "maxclass": "newobj",
+     "numinlets": 2,
+     "numoutlets": 0,
+     "patching_rect": [
+      740,
+      710,
+      60,
+      22
+     ],
+     "outlettype": [],
+     "text": "dac~ 1 2"
+    }
+   },
+   {
+    "box": {
+     "id": "at",
+     "maxclass": "toggle",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      870,
+      680,
+      24,
+      22
+     ],
+     "outlettype": [
+      "int"
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "ab",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "patching_rect": [
+      940,
+      650,
+      60,
+      22
+     ],
+     "outlettype": [
+      "bang"
+     ],
+     "text": "loadbang"
+    }
+   },
+   {
+    "box": {
+     "id": "a1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      940,
+      680,
+      30,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "1"
+    }
+   },
+   {
+    "box": {
+     "id": "au",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "patching_rect": [
+      940,
+      530,
+      140,
+      22
+     ],
+     "outlettype": [
+      "float",
+      "bang"
+     ],
+     "text": "buffer~ psxcries 12000"
     }
    }
   ],
@@ -2142,6 +2359,150 @@
      ],
      "destination": [
       "js",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "js",
+      8
+     ],
+     "destination": [
+      "ar",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ar",
+      0
+     ],
+     "destination": [
+      "ag",
+      1
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ar",
+      1
+     ],
+     "destination": [
+      "am",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "am",
+      0
+     ],
+     "destination": [
+      "al",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "al",
+      0
+     ],
+     "destination": [
+      "ai",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ai",
+      0
+     ],
+     "destination": [
+      "ao",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ao",
+      0
+     ],
+     "destination": [
+      "ag",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ag",
+      0
+     ],
+     "destination": [
+      "ad",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ag",
+      0
+     ],
+     "destination": [
+      "ad",
+      1
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "ab",
+      0
+     ],
+     "destination": [
+      "a1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "a1",
+      0
+     ],
+     "destination": [
+      "at",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "at",
+      0
+     ],
+     "destination": [
+      "ad",
       0
      ]
     }

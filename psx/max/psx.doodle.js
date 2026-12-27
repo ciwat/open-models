@@ -9,7 +9,7 @@
 //      from side|front|top      which side you draw from: what you see is what the line hangs on
 //      grow auto|none|sprout|whorl|spiral|tuft|pascal|carpet|sponge|cantor|collatz|gcd [order 1..5] | order 0..5, 0 = its own | modulo 2..7 (for pascal)
 //      metres 5                 how tall it is, in metres: 0.1 to 60
-//      undo | redo | clear | go 0|1 = walk or stand | touch = pluck strings, press keys, open doors
+//      undo | redo | clear | go 0|1 = walk or stand | touch = pluck strings, press keys, open doors, and hear it
 //      detail 2..5              half the sides of a rib | fork 1.7 = how long a side shoot must be, against its width, to become a limb of its own
 //      save <name> | load <name>   doodle_<name>.json beside the patch: the lines you drew, not the mesh
 //      feel curiosity 5         change its nature | ground 0|1 | light 0|1 = set the light of the material too | report
@@ -19,10 +19,11 @@
 //      keydown <code>: R ride, G call the next one, H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw, and P again to bring it to life
 //                      while drawing: Z undo, V side, front, top, comma and full stop change the part
 // out: 0 mesh  1 its texture  2 jit.gl.camera  3 its own copy of psx.material  4 text for the patch  5 trait <name> <value>, type <name>, speed <v>, touch <kind>
-//      6 psx.walk.js  7 the material of the scene (a lit doodle is a lamp)
+//      6 psx.walk.js  7 the material of the scene (a lit doodle is a lamp)  8 sound: cry ... for psx.sound.js, or in its own patch level <v> and play <from> <to> <ms> of buffer~ psxcries
+//      9 psx.works.js: what is where, and who drew it
 autowatch = 1;
 inlets = 1;
-outlets = 8;
+outlets = 10;
 
 const PAGE = 128, CAP = 6000, ALL = 16000, FOV = 50, SHEET = 4.66, FAR = 18, INKLINE = 220;      // texture page, most triangles in one doodle and in all of them, lens, height of the drawing sheet and how far off it is, most pieces of a line being drawn
 const { min, max: larger, abs, sqrt, sin, cos, atan2, hypot, floor, pow, PI, exp, tan } = Math;
@@ -755,11 +756,11 @@ function pose(still) {
 }
 
 // ---------- 7. triangles for jit.gl.mesh, in the layout of the scene meshes: position 3, texture 2, normal 3, baked light 4 ----------
-let mesh = null, swatches = null, room = 0, geo = null, put = 0, posed = null, lifted = 0, still = false, tileis = 1;
+let tagged = 1, mesh = null, swatches = null, room = 0, geo = null, put = 0, posed = null, lifted = 0, still = false, tileis = 1;
 function swatch(cell, u, v) { const pad = 0.1; return [(cell % 4 + pad + u * (1 - 2 * pad)) / 4, 1 - (floor(cell / 4) + pad + (1 - v) * (1 - 2 * pad)) / 4]; }
 function corner(x, y, z, uv, nx, ny, nz, light) {
     const o = put++ * 12, l = hypot(nx, ny, nz) || 1;
-    geo[o] = x; geo[o + 1] = y; geo[o + 2] = z; geo[o + 3] = uv[0]; geo[o + 4] = uv[1]; geo[o + 5] = nx / l; geo[o + 6] = ny / l; geo[o + 7] = nz / l;
+    geo[o] = x; geo[o + 1] = y; geo[o + 2] = z; geo[o + 3] = uv[0]; geo[o + 4] = uv[1]; geo[o + 5] = nx / l * tagged; geo[o + 6] = ny / l * tagged; geo[o + 7] = nz / l * tagged;     // 1 + its number, for the outlines of the credits
     geo[o + 8] = geo[o + 9] = geo[o + 10] = light; geo[o + 11] = 0;
 }
 function begin(tris) {
@@ -848,7 +849,7 @@ function paint() {                       // sixteen swatches of crayon. ARGB, ma
 }
 
 // ---------- 8. drawing ----------
-let recipe = [], stroke = [], drawing = 1, chosen = "creature.body", facing = "side", formed = "auto", paired = "auto", growing = "auto", orders = 0, moduli = 0, inkno = 5, name = "";
+let recipe = [], stroke = [], drawing = 1, chosen = "creature.body", facing = "side", formed = "auto", paired = "auto", growing = "auto", orders = 0, moduli = 0, inkno = 5, name = "", maker = "";
 let W = 1280, H = 720, yaw = 0.5, pitch = 0.22, zoom = 1, held = null, flooring = 1, lighting = 1, frames = 0;
 function open() {
     if (book) return true;
@@ -900,7 +901,7 @@ function ended() {                       // the hand is lifted
     if (!add(entry)) { say("That line is too small or too tangled: try again"); return; }
     try { assemble(); } catch (e) { recipe.pop(); assemble(); post("psx.doodle: could not build that part: " + e + "\n"); say("Could not make a solid of that line: try again"); return; }
     if (used > book.budget) { recipe.pop(); assemble(); say("Not enough ink left for that"); return; }
-    gone = [];
+    gone = []; if (maker === "AI") maker = "";
     if (skin.f.length > CAP) say("More than " + CAP + " triangles: some are left out"); else say(told());
 }
 const SAYS = { side: "", front: ", from the front", top: ", from above" };
@@ -935,9 +936,13 @@ function ground(v) { flooring = v ? 1 : 0; }
 function pair(v) { paired = v === "auto" ? "auto" : v ? 1 : 0; }
 function undo() { if (recipe.length) { gone.push(recipe.pop()); if (!recipe.length) nature = null; assemble(); say(told()); } }
 function redo() { if (gone.length) { recipe.push(gone.pop()); assemble(); say(told()); } }
-function clear() { recipe = []; gone = []; nature = null; name = ""; size = 1.7; stroke = []; facing = "side"; if (open()) assemble(); travel = 0; say("Draw a body"); }
+function clear() { recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; stroke = []; facing = "side"; if (open()) assemble(); travel = 0; say("Draw a body"); }
 function go(v) { going = v ? 1 : 0; }
-function touch() { touched = clock; for (const q of parts) if (/pluck|touch|hinge/.test(q.kind.motor)) outlet(5, "touch", q.recipe.kind, q.made.length); }
+function touch(b) {                      // it answers with a sound of its own, and what can move on it does
+    if (inscene && !b) { const q = nearest(); if (q && q.pos) withdoodle(q, () => touch(q)); return; }
+    touched = clock; for (const q of parts) if (/pluck|touch|hinge/.test(q.kind.motor)) outlet(5, "touch", q.recipe.kind, q.made.length);
+    cry(b);
+}
 function ofsize(v) { size = clampto(+v || 1.7, 0.1, 60); }
 const LADDER = [0.15, 0.4, 0.9, 1.7, 3, 5, 9, 16, 28, 45];
 function step(by) { const at = LADDER.reduce((m, v, i) => abs(v - size) < abs(LADDER[m] - size) ? i : m, 0); ofsize(LADDER[clampto(at + by, 0, LADDER.length - 1)]); measure(); say(size + " m tall"); }
@@ -947,10 +952,10 @@ function light(v) { lighting = v ? 1 : 0; }
 function report() { if (open()) post("psx.doodle: " + told() + "; " + Object.keys(scores).map((k) => k + " " + scores[k]).join(", ") + "; " + stride.way + " " + stride.speed.toFixed(2) + "\n"); }
 function metres(v) { ofsize(v); if (book) measure(); }
 function anything() {}
-function pack() { return { doodle: 1, name, size, nature, parts: recipe.map((r) => { const q = { kind: r.kind, ink: r.ink, line: r.line }; for (const k of ["view", "form", "grow", "order", "modulo"]) if (r[k]) q[k] = r[k]; if (r.pair !== undefined) q.pair = r.pair; return q; }) }; }
+function pack() { return { doodle: 1, name, ...(maker ? { by: maker } : {}), size, nature, parts: recipe.map((r) => { const q = { kind: r.kind, ink: r.ink, line: r.line }; for (const k of ["view", "form", "grow", "order", "modulo"]) if (r[k]) q[k] = r[k]; if (r.pair !== undefined) q.pair = r.pair; return q; }) }; }
 function unpack(d) {
     if (!d || !Array.isArray(d.parts) || !open()) return false;
-    recipe = []; gone = []; travel = 0; facing = "side"; name = String(d.name || ""); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
+    recipe = []; gone = []; travel = 0; facing = "side"; name = String(d.name || ""); maker = String(d.by || "").slice(0, 60); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
     for (const q of d.parts.slice(0, 64)) if (KINDS[q.kind] && Array.isArray(q.line) && q.line.length <= 400 && q.line.every(Number.isFinite)) {
         const e = { kind: q.kind, ink: clampto(floor(+q.ink || 0), 0, 13), line: q.line.map((v) => clampto(v, -900, 900)) };
         if (q.view === "front" || q.view === "top") e.view = q.view;
@@ -1015,9 +1020,9 @@ function lamps() {
 // Everything above works on the doodle in hand. In a scene there are several: each is put in hand for its turn.
 const HANG = 3, MOSTOF = 6;              // how far in front of you the easel hangs, how many may be out at once
 let herd = [], sheet = {}, you = null, place = "", inscene = false, easeled = false, nextcall = 0, answer = null, saved = [], was = 0, serial = 1, showing = false;
-function keep(s) { Object.assign(s, { parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed }); return s; }
-function inhand(s) { ({ parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed } = s); }
-function fresh() { facing = "side"; recipe = []; gone = []; nature = null; name = ""; size = 1.7; clock = gait = travel = pace = 0; touched = -9; assemble(); }
+function keep(s) { Object.assign(s, { parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed }); return s; }
+function inhand(s) { ({ parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed } = s); }
+function fresh() { facing = "side"; recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; clock = gait = travel = pace = 0; touched = -9; assemble(); }
 function withdoodle(b, f) { keep(sheet); inhand(b.s); try { return f(); } finally { keep(b.s); inhand(sheet); } }
 const present = () => herd.filter((b) => b.scene === place);
 function nearest() { if (ridden) return ridden; return present().reduce((m, b) => !m || away(b) < away(m) ? b : m, null) || herd[0]; }
@@ -1048,7 +1053,7 @@ function arrive(s) {
     const here = present(), tris = here.reduce((n, b) => n + b.s.skin.f.length, 0);
     if (here.length >= MOSTOF || tris + s.skin.f.length > ALL) { const old = here.filter((b) => b !== ridden).reduce((m, b) => !m || b.id < m.id ? b : m, null); if (old) send(old); }
     const b = { id: serial++, s, scene: place, pos: null, yaw: 0, stay: !s.stride.speed, stuck: 0, lean: 0, y: 0, hurry: 1 };
-    herd.push(b); settle(b);
+    herd.push(b); settle(b); withdoodle(b, () => { b.s.tape = tape(b.s); });      // worked out now, so the key answers at once
     say((s.name || "It") + " is here: " + s.size + " m tall, " + s.skin.f.length + " triangles" + (b.stay ? ". It stays where it is" : ". It comes along"));
 }
 function settle(b) {                     // a place near you, in front if there is room
@@ -1093,7 +1098,7 @@ function keydown(code) {
     const c = String.fromCharCode(code).toLowerCase();
     if (c === "p") { easel(easeled ? 0 : 1); return; }
     if (easeled) { if (c === "z") undo(); else if (c === "v") { const l = Object.keys(VIEWS); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "," || c === ".") { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + (c === "." ? 1 : l.length - 1)) % l.length]); } return; }
-    if (c === "r") ride(); else if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") { const b = nearest(); if (b) withdoodle(b, touch); }
+    if (c === "r") ride(); else if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") touch();
 }
 function keyup(code) { if (code === pressed) pressed = 0; }
 function scene(n) {                      // those who walk come with you; what is planted stays, and is there when you are back
@@ -1133,10 +1138,13 @@ function roam(dt) {
         const c = cos(b.yaw), n = sin(b.yaw), m = [c, 0, n, 0, 1, 0, -n, 0, c], off = apply3(m, [-mid * k, (hover() - posed.low) * k, 0]);
         const at = [b.pos[0] + off[0], b.y + off[1], b.pos[2] + off[2]];
         if (b === ridden) insaddle(b, at, m, k);
-        emit(at, m, k, 0.03);
+        const first = put; tagged = 2 + i; emit(at, m, k, 0.03); tagged = 1;
+        whose(b, i, first);
         if (scores.light > 15 && (!lamp || away(b) < away(lamp.b))) lamp = { b, v: scores.light / 99, r: 4 + size * 1.5, y: b.y + size * 0.6 };
         keep(b.s);
     });
+    if (here.length !== told9) { if (!here.length) outlet(9, "doodles", 0); told9 = here.length; }
+    if (told9) outlet(9, "doodles", told9);
     inhand(sheet);
     if (easeled) {
         const tx = hypot(...you.right), ty = hypot(...you.up), R = you.right.map((v) => v / tx), U = you.up.map((v) => v / ty), F = unit(you.fwd), k = 2 * HANG * ty / SHEET;
@@ -1148,6 +1156,14 @@ function roam(dt) {
     const on = here.length > 0 || easeled;
     if (on || showing) show();
     if (on !== showing) { showing = on; outlet(0, "enable", on ? 1 : 0); outlet(1, "jit_matrix", swatches.name); }
+}
+let told9 = 0;
+function whose(b, i, first) {            // for the credits: the box round it as it stands now
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (let o = first * 12; o < put * 12; o += 12) for (let k = 0; k < 3; k++) { const v = geo[o + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
+    if (!b.card || b.card.size !== size) b.card = Object.assign(credit(), { size });
+    outlet(9, "doodle", i + 1, ...lo.map((v, k) => (v + hi[k]) / 2), ...lo.map((v, k) => (hi[k] - v) / 2), ...b.card);
+    if (b.s.tape && clock - touched < 4) outlet(8, "crying", b.id, b.pos[0], b.y + size * 0.6, b.pos[2]);
 }
 function follow(b, i, dt, k) {
     const s = size, reach = 1.6 + s * 0.9 + i * 0.5, dx = you.at[0] - b.pos[0], dz = you.at[2] - b.pos[2], d = hypot(dx, dz);
@@ -1283,4 +1299,164 @@ function steer(b, dt, k) {
     const fast = abs(b.v) / own, moving = b.aloft ? 0.35 : clampto(fast, 0, 1.45), turning = !b.aloft && abs(b.spin || 0) > 0.2 ? 0.45 : 0;
     pace += (larger(moving, turning) - pace) * (1 - exp(-dt / 0.15));
     b.hurry = b.aloft ? 0.6 : larger(fast / larger(pace, 0.3), turning ? 0.9 : 0) * (b.v < -0.05 ? -1 : 1);
+}
+
+// ---------- 11. what it sounds like ----------
+// T touches it, and it answers with a sound of its own, worked out from what it is. The kind of a part says what it sounds like
+// ("sound" in anatomy.json), its length how high, its area how loud, and how many there are how often. Size sets the pitch and the
+// pace of the whole; the traits colour it: attack roughens, magic and charm shimmer, guard darkens, agility hurries, hp lasts, glide breathes, voice carries.
+const RATE = 22050, LONG = 2.6, SLOT = floor(RATE * LONG), SLOTS = 8;
+const MODES = {                          // things that are struck: overtones, how long they ring, how much of the blow you hear, how far the pitch slides
+    wood: { p: [1, 2.57, 4.95, 8.1], ring: 0.16, knock: 0.4 }, clack: { p: [1, 2.2, 3.9, 6.3], ring: 0.06, knock: 0.8, up: 12 }, stone: { p: [1, 1.72, 2.93, 4.1], ring: 0.1, knock: 0.9, up: -5 },
+    metal: { p: [1, 1.48, 2.09, 2.73, 3.41, 4.35], ring: 0.5, knock: 0.35 }, glass: { p: [1, 2.32, 4.25, 6.63], ring: 0.45, knock: 0.1, up: 24 }, chime: { p: [1, 2.76, 5.4], ring: 0.7, knock: 0.05, up: 19 },
+    bell: { p: [0.5, 1, 1.19, 1.5, 2, 2.74, 3.76], ring: 1.1, knock: 0.15, up: 5 }, key: { p: [1, 3.93, 9.2], ring: 0.32, knock: 0.2, up: 0 }, drum: { p: [1, 1.59, 2.14, 2.65], ring: 0.24, knock: 0.35, up: -7, slide: 0.35 },
+    thud: { p: [1, 1.7], ring: 0.12, knock: 0.6, up: -12, slide: 0.8 }, pop: { p: [1, 2.01], ring: 0.07, knock: 0.05, up: 7, slide: -0.7 }, blip: { p: [1, 3, 5, 7], ring: 0.09, knock: 0, up: 24 }, count: { p: [1, 2, 3, 5], ring: 0.16, knock: 0.05, up: 12 }
+};
+const AIRS = {                           // things that move air: how high, how narrow, how long, grains in a second (0 = one breath)
+    swish: { f: 900, q: 0.5, long: 0.28, bend: 1.8 }, flap: { f: 420, q: 0.9, long: 0.13, bend: 0.5 }, splash: { f: 1300, q: 1.1, long: 0.4, bend: 0.4 }, rustle: { f: 4200, q: 0.6, long: 0.5, grains: 60 },
+    rattle: { f: 2900, q: 0.25, long: 0.45, grains: 28 }, hiss: { f: 5200, q: 0.8, long: 0.3, bend: 0.7 }, puff: { f: 500, q: 0.9, long: 0.3, bend: 0.4 }, roar: { f: 330, q: 1.2, long: 0.9, bend: 1.6 }, grind: { f: 1700, q: 0.25, long: 0.7, grains: 90 }
+};
+const SCALES = { attack: [0, 1, 3, 6, 7, 10], magic: [0, 2, 4, 6, 9, 11], guard: [0, 2, 5, 7, 9] };
+const VOWELS = [[310, 870, 2250], [400, 2000, 2550], [530, 1840, 2480], [660, 1720, 2410], [730, 1090, 2440], [570, 840, 2410], [300, 2290, 3010], [440, 1020, 2240]];
+let tapes = [], tapeat = 0, reel = null;
+function dice(seed) { let h = seed | 0; return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function likeness() { let h = 2166136261; for (const c of JSON.stringify(recipe.map((r) => [r.kind, r.ink, r.line, r.form, r.grow, r.order, r.modulo, r.view, r.pair]))) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h; }
+const semis = (n) => pow(2, n / 12);
+function inscale(n, scale) { const o = floor(n / 12), r = n - o * 12; return o * 12 + scale.reduce((m, v) => abs(v - r) < abs(m - r) ? v : m, 0); }
+// the numbers behind each growth rule, as steps of a scale: null is a rest
+const TUNES = {
+    pascal: (i, m) => { let r = floor((sqrt(8 * i + 9) - 1) / 2), k = i + 1 - r * (r + 1) / 2, v = 1; for (let j = 0; j < k; j++) v = v * (r - j) / (j + 1); return v % m ? v % m + r - 1 : null; },
+    carpet: (i) => i % 3 === 1 && floor(i / 3) % 3 === 1 ? null : i % 3 * 2 + floor(i / 3) % 3, sponge: (i) => (i % 3 === 1) + (floor(i / 3) % 3 === 1) + (floor(i / 9) % 3 === 1) > 1 ? null : i % 3 + floor(i / 3) % 3 * 2 + floor(i / 9) * 3,
+    cantor: (i) => i % 3 === 1 || floor(i / 3) % 3 === 1 ? null : i % 3 + floor(i / 3), collatz: (i, m, s) => { let n = 2 * s + 7; while (i-- > 0) n = n % 2 ? 3 * n + 1 : n / 2; return Math.round(2.2 * Math.log2(n)) - 6; },
+    gcd: (i, m, s) => gcd(i + 1, 12 - s % 5) - 1, spiral: (i) => floor(i * 0.618034 % 1 * 9), sprout: (i) => [0, 2, 4, 2, 4, 6, 4, 6, 8][i % 9], whorl: (i) => i, tuft: (i) => i * 3 % 7
+};
+function compose() {                     // the doodle in hand, as a list of sounds: when, what, how high, how loud
+    const roll = dice(likeness()), T = scores, extent = larger(tall, ...parts.map((q) => q.made.length * 0.5), 0.1), groups = new Map(), out = [];
+    const root = clampto(320 * pow(1.7 / size, 0.6), 34, 1900) * semis((roll() - 0.5) * 7), slow = clampto(pow(size / 1.7, 0.28) * (1.3 - T.agility / 160), 0.55, 1.9), scale = SCALES[kindof] || SCALES.guard;
+    for (const q of parts) {
+        const n = q.copies.length * q.clones.length, as = q.kind.sound || "wood", k = as === "voice" ? "voice" : q.recipe.kind + (q.rule || ""), g = groups.get(k) || { as, n: 0, own: 0, area: 0, long: 0, rule: q.rule, mod: q.recipe.modulo || q.kind.modulo || MODULO, kinds: {}, all: [], seed: floor(roll() * 9), at: 1e9 };
+        g.all.push([q.pivot[0], q.made.length]); g.n += n; g.own += q.copies.length; g.area += q.made.area * q.copies.length; g.long = larger(g.long, q.made.length); g.at = min(g.at, -q.pivot[0]); g.kinds[q.recipe.kind.split(".")[1]] = (g.kinds[q.recipe.kind.split(".")[1]] || 0) + q.copies.length; groups.set(k, g);
+    }
+    const list = [...groups.values()].sort((a, b) => b.area - a.area), most = larger(...list.map((g) => g.area), 1e-3), led = list.some((g) => /string|pipe|drum|key|bell|reed/.test(g.as));
+    list.slice(0, 10).forEach((g, order) => {
+        const pitch = (long) => inscale(clampto(-9 * Math.log2(larger(long, 0.05) / extent / 0.6), -7, 26), scale), step = 0.115 * slow * (0.75 + 0.6 * roll()), start = g.as === "voice" ? 0.02 : (0.06 * order + 0.12 * roll()) * slow, lead = /string|pipe|drum|key|bell|reed|chime|count/.test(g.as), weight = clampto(pow(g.area / most, 0.35), lead ? 0.9 : 0.3, 1) * (led && !lead ? 0.45 : 1);
+        const high = pitch(g.long), deg = (d) => { const l = scale.length; return scale[(d % l + l) % l] + 12 * floor(d / l); };
+        if (g.as === "voice") {          // a call: one long note or a few short ones, the quick and small say more
+            const quick = clampto((T.agility + T.glide) / 120 + (size < 1.5 ? 0.4 : 0) - (size > 5 ? 0.5 : 0), 0, 1.4), syllables = 1 + floor(roll() * (1.6 + 2.6 * quick)), long = slow * (0.3 + 0.45 * T.hp / 99 + (g.kinds.neck ? 0.2 : 0)) * pow(syllables, -0.55), trill = roll() < 0.15 + 0.35 * quick ? 9 + 22 * roll() : 0, curious = ((nature ? nature.curiosity : 50) - 50) / 60;
+            let t = 0.02, d = floor(roll() * 3);
+            for (let i = 0; i < syllables; i++) {
+                const each1 = long * (i === syllables - 1 ? 1.35 : 0.65 + 0.6 * roll());
+                out.push({ t, as: "voice", f: root * semis(clampto(high, -7, 5) + deg(d)), a: 1.1 * (i ? 0.8 + 0.2 * roll() : 1), n: clampto(g.kinds.head || 1, 1, 3), jaw: g.kinds.jaw ? 1 : 0, neck: g.kinds.neck ? 1 : 0, long: each1, trill, v: floor(roll() * 8), w: floor(roll() * 8), up: roll() * 2.4 - 1.2 + curious });
+                t += each1 * (0.9 + 0.5 * roll()); d += floor(roll() * 5) - 2;
+            }
+            return;
+        }
+        const tune = TUNES[g.rule], each1 = !tune && lead && g.all.length > 1 ? g.all.sort((a, b) => a[0] - b[0]).slice(0, 9) : null;       // strings, pipes and keys are played one by one, each as high as it is short
+        const hits = each1 ? each1.length : tune ? clampto(4 + 2 * floor(Math.log2(g.n)), 5, AIRS[g.as] ? 6 : 14) : clampto(Math.round(pow(g.own, 0.8) * (MODES[g.as] ? 1.3 : 1)), 1, 7), swing = roll() * 0.4;
+        for (let i = 0; i < hits; i++) {
+            const d = each1 ? 0 : tune ? tune(i, g.mod, g.seed) : [0, 2, 1, 4, 3, 5, 2][(i + g.seed * (i > 0)) % 7];
+            if (d === null) continue;
+            const t = start + step * (tune ? 0.8 : 1) * (i + (i % 2 ? swing : 0));
+            out.push({ t, as: g.as, f: root * semis((each1 ? 1.4 * pitch(each1[i][1]) + i * 0.01 : high) + deg(d)), a: weight * (0.75 + 0.25 * roll()) / sqrt(1 + 0.25 * hits), long: slow * (0.7 + 0.6 * weight), seed: floor(roll() * 1e6), i });
+        }
+    });
+    return { root, slow, list: out, says: list.map((g) => g.as) };
+}
+const VOICES = {
+    voice(o, e, T, rnd) {                // a throat: a buzz through three hollows that open and close, one for every head
+        const deep = pow(1.7 / size, 0.22) * (e.neck ? 0.85 : 1), rough = T.attack / 99 * (e.jaw ? 1 : 0.55), air = 0.05 + 0.25 * T.glide / 99, A = VOWELS[e.v], B = VOWELS[e.w];
+        for (let h = 0; h < e.n; h++) {
+            const from = floor((e.t + h * 0.14) * RATE), n = floor(e.long * RATE), f0 = e.f * semis(h * 4), y = [0, 0, 0, 0, 0, 0];
+            let p = 0, sub = 0, wob = 0, tilt = 0, k = [];
+            for (let i = 0; i < n && from + i < SLOT; i++) {
+                const u = i / n, open = sin(PI * pow(u, e.jaw ? 0.6 : 0.85));
+                if (i % 32 === 0) { wob += (rnd() - 0.5) * 0.5 - wob * 0.2; k = [0, 1, 2].map((j) => { const c = min(mix(A[j], B[j], ease3(u)) * deep * (0.75 + 0.35 * open), 9000), r = exp(-PI * (70 + 40 * j + 60 * rough) / RATE); return [2 * r * cos(2 * PI * c / RATE), -r * r, 1 - r]; }); }
+                const f = f0 * semis(e.up * 6 * (u - 0.35) + 2.5 * sin(PI * u) + (0.25 + 0.5 * T.charm / 99) * sin(2 * PI * 5.6 * i / RATE) + wob * (0.4 + 2 * rough));
+                p += f / RATE; if (p >= 1) { p -= 1; sub ^= 1; }
+                const pulse = (p < 0.42 ? sin(PI * p / 0.42) - 0.5 * sin(2 * PI * p / 0.42) : 0) * (sub ? 1 : 1 - 0.6 * rough) + (rnd() - 0.5) * (air + 0.5 * rough * (p < 0.3));
+                const x = pulse - 0.86 * tilt; tilt = pulse;
+                let s = 0;
+                for (let j = 0; j < 3; j++) { const v = k[j][0] * y[2 * j] + k[j][1] * y[2 * j + 1] + x * k[j][2] * 6; y[2 * j + 1] = y[2 * j]; y[2 * j] = v; s += v / (1 + j * 0.7); }
+                o[from + i] += e.a / sqrt(e.n) * 0.5 * (s + 0.25 * pulse) * min(1, i / (RATE * 0.02)) * min(1, (n - i) / (RATE * 0.09)) * (0.45 + 0.55 * open) * (e.trill ? 0.45 + 0.55 * sin(2 * PI * e.trill * i / RATE) : 1);
+            }
+        }
+    },
+    string(o, e, T, rnd) { const n = larger(3, RATE / min(e.f * 1.5, 1800)), d = floor(n), fr = n - d, line = Array.from({ length: d + 1 }, () => rnd() * 2 - 1), hold = pow(0.001, 1 / (e.f * 1.5 * larger(0.5, 1.6 * e.long))); let j = 0, last = 0; run(o, e.t, 1.6 * e.long, (i, u) => { const a = line[j], b = line[(j + 1) % (d + 1)], v = mix(a, b, fr); line[j] = (0.5 * v + 0.5 * last) * hold; last = v; j = (j + 1) % (d + 1); return e.a * 0.9 * v * min(1, (1 - u) * 8); }); },
+    pipe(o, e, T, rnd) { let p = 0, z = 0; run(o, e.t, 0.55 * e.long, (i, u) => { p += e.f * semis(0.25 * sin(2 * PI * 5 * i / RATE) * u - 1.2 * exp(-u * 30)) / RATE; z += (rnd() * 2 - 1 - z) * 0.35; return e.a * (0.55 * sin(2 * PI * p) + 0.12 * sin(6 * PI * p) + 0.06 * sin(4 * PI * p) + z * (0.12 + 0.5 * exp(-u * 25))) * min(1, u * 14, (1 - u) * 5); }); },
+    reed(o, e) { const c = [1, semis(7), semis(12) * 1.004, semis(e.i % 2 ? 16 : 15)], p = [0, 0.3, 0.6, 0.1]; let z = 0, y = 0; run(o, e.t, 0.95 * e.long, (i, u) => { let s = 0; c.forEach((r, k) => { p[k] = (p[k] + e.f * r / RATE) % 1; s += p[k] < 0.35 ? 1 : -0.54; }); z += (s - z) * 0.35; y += (z - y) * 0.4; return e.a * 0.22 * y * sin(PI * pow(u, 0.6)); }); },
+    creak(o, e, T, rnd) { let p = 0, y1 = 0, y2 = 0; const c = min(e.f * 5, 5000), r = 0.985, a = 2 * r * cos(2 * PI * c / RATE), b = r * r; run(o, e.t, 0.6 * e.long, (i, u) => { p += (18 + 60 * sin(PI * u) + e.f * 0.12 * u) * (0.8 + 0.4 * rnd()) / RATE; let x = 0; if (p > 1) { p -= 1; x = 1; } const v = a * y1 - b * y2 + x; y2 = y1; y1 = v; return e.a * 0.55 * v * min(1, u * 9, (1 - u) * 6); }); },
+    squelch(o, e, T, rnd) { let l = 0, b = 0; run(o, e.t, 0.32 * e.long, (i, u) => { const c = 2 * sin(PI * min(e.f * (0.8 + 4 * abs(sin(PI * u * 2.5))), 3600) / RATE); l += c * b; b += c * (rnd() * 2 - 1 - l - 0.16 * b); return e.a * 0.3 * b * min(1, u * 12, (1 - u) * 4); }); },
+    motor(o, e, T, rnd) { let p = 0, z = 0, beat = 0; const slowest = clampto(e.f * 0.25, 22, 160); run(o, e.t, 1.1 * e.long, (i, u) => { const turn = sin(PI * pow(u, 0.7)); p += slowest * (0.5 + 1.3 * turn) / RATE; beat += (6 + 14 * turn) / sqrt(size) / RATE; z += ((p % 1 * 2 - 1) + 0.5 * (rnd() - 0.5) - z) * (0.12 + 0.2 * turn); return e.a * 0.6 * z * (0.6 + 0.4 * sin(2 * PI * beat)) * min(1, u * 10, (1 - u) * 4); }); },
+    servo(o, e) { let p = 0; run(o, e.t, 0.45 * e.long, (i, u) => { p += e.f * 2 * (1 + 0.6 * ease3(min(1, u * 1.6)) + (floor(u * 9) % 2) * 0.06) / RATE; return e.a * 0.28 * (p % 1 < 0.5 ? 1 : -1) * min(1, u * 20, (1 - u) * 12); }); }
+};
+function run(o, t, long, f) { const from = floor(t * RATE), n = larger(8, floor(long * RATE)); for (let i = 0; i < n && from + i < SLOT; i++) o[from + i] += f(i, i / n); }
+function strike(o, e, T) {
+    const m = MODES[e.as], f = clampto(e.f * semis(m.up || 0), 30, 3400), rnd = dice(e.seed), ring = m.ring * e.long * (1.2 - 0.6 * T.guard / 99) * clampto(pow(300 / f, 0.25), 0.6, 1.8);
+    const thin = f < 160 ? 0.8 * f / 160 : 0.8;       // what is very low keeps its overtones, or a small loudspeaker would play nothing
+    m.p.concat(f < 110 ? [6.1, 8.7] : []).forEach((r, k) => {
+        if (f * r > 9500) return;
+        const fall = ring / (1 + 0.6 * k), from = floor(e.t * RATE), n = min(floor(min(fall * 5.5, LONG) * RATE), SLOT - from), less = exp(-1 / (fall * RATE)), w = 2 * PI * f * r * (1 + (rnd() - 0.5) * 0.02) / RATE;
+        let p = 0, a = e.a * 0.6 / (1 + k * thin), slide = m.slide || 0; const calm = exp(-28 / RATE);
+        for (let i = 0; i < n; i++) { p += w * (1 + slide); slide *= calm; o[from + i] += a * sin(p) * (i < 30 ? i / 30 : n - i < 200 ? (n - i) / 200 : 1); a *= less; }
+    });
+    let z = 0; if (m.knock) run(o, e.t, 0.03 * e.long, (i, u) => { z += (rnd() * 2 - 1 - z) * clampto(f / 1600, 0.15, 0.8); return e.a * m.knock * z * (1 - u) * (1 - u); });
+}
+function breathe(o, e, T) {
+    const m = AIRS[e.as], rnd = dice(e.seed), f = clampto(m.f * pow(e.f / 320, 0.45), 90, 6500), pace = m.grains ? m.grains / clampto(e.long, 0.5, 2) : 0; let l = 0, b = 0, g = pace ? 0 : 1, c = 0;
+    run(o, e.t, m.long * e.long, (i, u) => {
+        if (i % 16 === 0) c = 2 * sin(PI * min(f * mix(1, m.bend || 1, u) * (pace ? 0.8 + 0.4 * rnd() : 1), 6800) / RATE * 0.5);
+        if (pace) { g *= 0.993; if (rnd() < pace / RATE) g = 0.4 + 0.6 * rnd(); }
+        for (let j = 0; j < 2; j++) { l += c * b; b += c * ((rnd() * 2 - 1) * 1.2 - l - m.q * b); }
+        return e.a * 0.55 * b * sqrt(m.q) * g * min(1, u * 9) * (1 - u);
+    });
+}
+function sing() {                        // the whole of it, as samples
+    const song = compose(), T = scores, o = new Float32Array(SLOT), rnd = dice(likeness() ^ 77);
+    for (const e of song.list) if (MODES[e.as]) strike(o, e, T); else if (AIRS[e.as]) breathe(o, e, T); else if (VOICES[e.as]) VOICES[e.as](o, e, T, rnd);
+    // the traits, over everything
+    const drive = 1 + 3 * pow(T.attack / 99, 2), dark = 1 - exp(-2 * PI * mix(9000, 2600, pow(T.guard / 99, 2)) / RATE), wet = 0.06 + 0.3 * pow(T.magic / 99, 1.5), wide = 0.5 * T.charm / 99, hall = 0.35 * T.shelter / 99, lag = floor(RATE * 0.085 * song.slow), rooms = [0.031, 0.047, 0.071].map((s) => floor(RATE * s * clampto(sqrt(size / 3), 0.5, 1.8)));
+    let z = 0, dc = 0, loud = 0, now = 0;
+    const dry = o.slice();
+    for (let i = 0; i < SLOT; i++) {
+        const back = i - 180 - 110 * sin(2 * PI * 0.9 * i / RATE), n = floor(back);
+        let v = dry[i] + (n > 0 ? wide * mix(dry[n], dry[n + 1], back - n) : 0);
+        if (i > lag) v += wet * o[i - lag] * (0.7 + 0.3 * sin(i * 0.0031));
+        for (const r of rooms) if (i > r) v += hall * 0.4 * o[i - r];
+        o[i] = v;
+    }
+    for (let i = 0; i < SLOT; i++) { z += (o[i] - z) * dark; dc += (z - dc) * 0.002; o[i] = z - dc; now += (o[i] * o[i] - now) / 3000; loud = larger(loud, now); }
+    const up = 0.24 / sqrt(loud || 1e-9), end = SLOT - floor(RATE * 0.25);
+    let last = 0;
+    for (let i = 0; i < SLOT; i++) { const v = o[i] * up * drive; o[i] = 0.95 * v / sqrt(1 + v * v) / sqrt(drive) * (i > end ? (SLOT - 1 - i) / (SLOT - 1 - end) : 1); if (abs(o[i]) > 0.004) last = i; }
+    const n = min(SLOT, last + 200);
+    for (let i = 0; i < 200; i++) o[n - 1 - i] *= i / 200;
+    return { samples: o.slice(0, n), root: song.root, says: [...new Set(song.says)] };
+}
+function tape(who) {                     // its sound in the buffer, made again only if it has changed
+    if (!parts.length || typeof Buffer === "undefined") return null;
+    const key = likeness() + "/" + size + "/" + Object.values(scores).join() + (nature ? nature.curiosity : ""), old = who.tape;
+    if (old && old.key === key && tapes[old.slot] === old) return old;
+    const s = sing(), t = { key, slot: tapeat, len: s.samples.length, root: s.root, says: s.says };
+    tapes[tapeat] = t; tapeat = (tapeat + 1) % SLOTS;
+    if (!reel) reel = new Buffer("psxcries");
+    reel.poke(1, t.slot * SLOT, Array.from(s.samples));
+    return t;
+}
+function cry(b) {                        // b: which of those in the scene, or none in its own patch
+    const who = b ? b.s : sheet, t = who.tape = tape(who);
+    if (!t) return;
+    const level = clampto(0.3 * pow(size / 1.7, 0.2) * (0.55 + scores.hp / 250 + scores.voice / 170), 0.1, 0.8), from = t.slot * SLOT;
+    if (b) outlet(8, "cry", b.id, from, t.len, b.pos[0], b.y + size * 0.6, b.pos[2], level, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.s.name || "yours");
+    else { outlet(8, "level", level); outlet(8, "play", from, from + t.len - 1, t.len / RATE * 1000); }
+    say((name || "It") + ": " + t.says.join(", ") + ", " + Math.round(t.root) + " Hz");
+}
+
+// ---------- 12. who made it, for psx.works.js ----------
+function credit() {                      // title and lines, for the doodle in hand
+    const n = {}, title = name && name !== "yours" ? name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, " ") : "Your doodle";
+    for (const q of parts) { const k = q.recipe.kind.split(".")[1]; n[k] = (n[k] || 0) + q.copies.length; }
+    const sorts = {}; for (const q of parts) { const a = q.recipe.kind.split(".")[0]; sorts[a] = (sorts[a] || 0) + q.made.area; }
+    const best = Object.keys(scores).sort((a, b) => scores[b] - scores[a]).slice(0, 3), way = { walk: "walks", roll: "rolls", fly: "flies", swim: "swims" }[stride.way] || "stays put";
+    return [title, maker === "AI" ? "Ready-made, AI-generated" : "Drawn by " + (maker || "you"), Object.keys(sorts).reduce((a, b) => sorts[b] > sorts[a] ? b : a) + ", " + size + " m tall, " + way,
+        Object.keys(n).map((k) => n[k] > 1 ? n[k] + " " + (k === "leaf" ? "leaves" : /s$|foliage/.test(k) ? k : k + (/ch$|x$/.test(k) ? "es" : "s")) : k).join(", "), kindof + " type: " + best.map((k) => k + " " + scores[k]).join(", ")];
 }

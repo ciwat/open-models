@@ -255,5 +255,5 @@ def make():
 if __name__ == '__main__':
     made = make()
     for name, (size, parts) in made.items():
-        (MAX / f'doodle_{name}.json').write_text(json.dumps(dict(doodle=1, name=name, size=size, parts=parts), separators=(',', ':')), encoding='utf-8')
+        (MAX / f'doodle_{name}.json').write_text(json.dumps(dict(doodle=1, name=name, by='AI', size=size, parts=parts), separators=(',', ':')), encoding='utf-8')
     print(len(made), 'doodles:', ' '.join(made))

@@ -15,7 +15,8 @@ Draw at leisure in `max/psx_doodle.maxpat`, or run `python tools/build_doodle.py
 | H | send the nearest home |
 | K | the nearest stays here, or comes along |
 | [ and ] | the nearest gets smaller, bigger |
-| T | touch it: strings, keys, doors |
+| T | touch it and hear it: strings, keys and doors move too |
+| C, or right-click | the credits: what it is, who drew it, what it is made of |
 | P | draw in the air: drag to draw, comma and full stop change the part, V turns it to be drawn from the side, front or top, Z undoes, P brings it to life |
 
 The DOODLES section of the patch, far right near the bottom, has the same as buttons, and menus for part, form, growth and ink. What walks follows you, also through gates. What can't walk is planted where it was called, and is still there when you return in the same session. A doodle with a light in it lights the scene (it borrows the last of the scene's four lamps). Six may be out in a scene. There are 57 ready-made ones; pick one by name in the `call one` menu, or press G to go through them. The list and its order is `called` in `anatomy.json`, and `tools/make_doodles.py` holds the lines most of them are drawn from; ones you save join them until the patch is closed. `save <name>` saves the nearest.
@@ -54,6 +55,29 @@ Each part keeps its side in the file as `"view"`; without it, it was drawn from 
 ## Size
 
 `metres 11` is how tall it is, from 0.1 to 60. Size counts: big things step slowly, over what small ones walk round; they carry, reach and shelter more, glide and dodge less.
+
+## Sound
+
+Press **T** beside one, or **Touch it** in the browser page. Every doodle has a sound of its own, computed from what it is and the same each time, give or take a third of a semitone. In a scene it comes from where the doodle stands, with the echo of the place.
+
+| What | Does |
+|---|---|
+| size | the pitch (4 m is about a fifth lower than 2 m), the pace, how far it carries |
+| kind of a part | what it sounds like: its `sound` in `anatomy.json` |
+| its length, its area, how many | how high, how loud, how often. Strings, pipes, keys and bells are played one by one, each as high as it is short |
+| growth | a tune from the same numbers: Pascal's remainders, the ups and downs of Collatz, common divisors |
+| type | the scale: attack is dark, magic floats, guard is open |
+| attack, guard, magic, charm, shelter | rougher; duller; echoes; doubled; an inner room |
+| hp, agility, glide | longer; quicker, with more calls; breathier |
+| hp and voice | how loud. Curiosity makes a call end on a question |
+
+Words for `sound`: `voice` (a throat: body, head, neck and jaw share one), struck `wood clack stone metal glass chime bell key drum thud pop blip count`, moving air `swish flap splash rustle rattle hiss puff roar grind`, and `string pipe reed creak squelch motor servo`.
+
+The samples are worked out in `psx.doodle.js` and written to `buffer~ psxcries`; `psx.sound.js` places them.
+
+## Credits
+
+Doodles are a source of their own in the credits, outlined in chalk. `"by": "AI"` in a file says it was ready-made; without it, it was drawn by you, and a ready-made one you add a part to becomes yours. Put your own name there if you like.
 
 ## Growth
 
@@ -94,6 +118,7 @@ A kind is one line. Add an anatomy by adding a block of them.
 | `pair`, `seat`, `splay` | one on each side, how far out (1 = on the surface), degrees leaning outwards |
 | `grow`, `order`, `shrink`, `twist` | its own growth rule; the last two are for `sprout` |
 | `front`, `leaf`, `glow`, `rooted`, `sunk` | sits on the near side, nothing hangs on it, lit, stays put, may go into the ground |
+| `sound` | what it sounds like when touched |
 | `gives` | trait: [`count`, `area`, `length` or `volume`, how much] |
 
 `traits` lists the attributes, combat and everyday. A total of 1 scores 50 and it flattens from there; `per: weight` divides by how heavy the thing is, and `size` is the power of its height that it grows by. Ink leans to attack, magic or guard, and `budget` is how much there is. Curiosity, calm and loyalty come from the first line drawn and change with `feel curiosity 5`.

@@ -33,7 +33,7 @@ main{display:grid;gap:14px}
 <div id="stage"><canvas id="gl" width="320" height="180"></canvas><canvas id="over" aria-label="Drawing stage: drag to draw a part, or to turn the finished thing"></canvas><div id="say" role="status"></div></div>
 <div class="row" style="margin-top:12px">
 <button id="draw">Draw</button><div class="row" id="views" role="group" aria-label="Draw from"></div><button id="alive">Bring to life</button><button id="go">Walk</button><button id="touch">Touch it</button><button id="bones">Show skeleton</button><label class="row">Height <input id="metres" type="range" min="0" max="100" style="width:130px;accent-color:var(--on)"><b id="tall" style="min-width:62px"></b></label></div>
-<p style="margin-top:12px;max-width:66ch">Pick a part below, then drag its outline on the stage, overlapping what it should hang on. A closed line becomes a solid, a line left open becomes a rod. Draw from the side, the front or the top: a line hangs on what you see under it, and the dashed line is the middle, where left meets right. Yellow marks a hub, where the outline forks; white lines are ribs. The blue post is as tall as you are.</p>
+<p style="margin-top:12px;max-width:66ch">Pick a part below, then drag its outline on the stage, overlapping what it should hang on. A closed line becomes a solid, a line left open becomes a rod. Draw from the side, the front or the top: a line hangs on what you see under it, and the dashed line is the middle, where left meets right. Yellow marks a hub, where the outline forks; white lines are ribs. <b>Touch it</b> (or press T) to hear it: its parts, size and attributes make its sound. The blue post is as tall as you are.</p>
 </div>
 <style>
 #side{display:grid;gap:8px;align-content:start}#type{font-size:20px;font-weight:700;color:var(--red)}
@@ -61,7 +61,7 @@ main{display:grid;gap:14px}
 <section id="keep"><h2>Save or load</h2><p>This text is the whole doodle. For Max, save it as <code>doodle_name.json</code> beside the patch.</p><textarea id="json" spellcheck="false" aria-label="Doodle as text"></textarea><div class="row"><button id="copy">Copy text</button><button id="paste">Load this text</button></div></section>
 <script>
 // ---- psx.doodle.js, exactly as Max runs it ----
-window.makeDoodle=function(outlet,File,JitterMatrix,post){var autowatch,inlets,outlets;
+window.makeDoodle=function(outlet,File,JitterMatrix,post,Buffer){var autowatch,inlets,outlets;
 /*DOODLE*/
 return {open,load,unpack,pack,from,onsheet,flattened,kind,form,ink,pair,undo,redo,clear,grow,modulo,metres,draw,go,touch,mouse,mousewheel,viewsize,tick,ground,get s(){return{book,parts,bones,skin,scores,nature,kindof,used,stride,drawing,geo,put,eye,aim,lifted,going,size,tileis,RULES,inkno,stroke,travel,facing}}};
 };
@@ -73,9 +73,13 @@ return {open,load,unpack,pack,from,onsheet,flattened,kind,form,ink,pair,undo,red
 const $=i=>document.getElementById(i),files=JSON.parse($('files').textContent),mat={},cam={};
 class File{constructor(n){this.s=files[n];this.isopen=this.s!==undefined;this.eof=this.isopen?this.s.length:0;this.position=0}readstring(n){const s=this.s.substr(this.position,n);this.position+=n;return s}close(){}}
 class JitterMatrix{constructor(){this.name='m'}copyarraytomatrix(a){this.a=a}}
+// ---- its sound: the samples the script writes for Max's buffer~, through the browser's own ----
+const cries=new Float32Array(8*Math.floor(22050*2.6));let loud=.3,ac=null,playing=null;
+class Buffer{poke(c,at,a){cries.set(a,at)}}
+function play(a,b){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(playing)playing.stop();const q=ac.createBuffer(1,b-a+1,22050);q.copyToChannel(cries.slice(a,b+1),0);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=q;g.gain.value=Math.min(1,loud*1.6);s.connect(g).connect(ac.destination);s.start();playing=s}catch(e){}}
 let page=null,dirty=true;
 const real=JitterMatrix.prototype.copyarraytomatrix;JitterMatrix.prototype.copyarraytomatrix=function(a){real.call(this,a);if(a instanceof Uint8Array)page=a};
-const D=makeDoodle((o,...v)=>{if(o===2)cam[v[0]]=v.slice(1);else if(o===3)mat[v[1]]=v.slice(2);else if(o===4)$('say').textContent=v[1];else if(o===5)dirty=true},File,JitterMatrix,console.log);
+const D=makeDoodle((o,...v)=>{if(o===2)cam[v[0]]=v.slice(1);else if(o===3)mat[v[1]]=v.slice(2);else if(o===4)$('say').textContent=v[1];else if(o===5)dirty=true;else if(o===8){if(v[0]==='level')loud=v[1];else if(v[0]==='play')play(v[1],v[2])}},File,JitterMatrix,console.log,Buffer);
 D.open();
 // ---- the real psx.material.jxs, translated for WebGL as in editor.js ----
 const gl=$('gl').getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});
@@ -172,7 +176,7 @@ over.onpointerdown=e=>{if(e.button)return;pen=e.pointerId;over.setPointerCapture
 over.onpointermove=e=>{if(e.pointerId!==pen)return;for(const q of(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]))D.mouse(...spot(q),1)};
 over.onpointerup=over.onpointercancel=e=>{if(e.pointerId!==pen)return;pen=null;D.mouse(...spot(e),0);if(D.s.drawing)$('example').value=''};
 over.addEventListener('wheel',e=>{if(!D.s.drawing){e.preventDefault();D.mousewheel(-Math.sign(e.deltaY))}},{passive:false});
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();e.shiftKey?D.redo():D.undo()}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();e.shiftKey?D.redo():D.undo()}else if(e.key.toLowerCase()==='t'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))$('touch').click()});
 let draft=null;try{draft=JSON.parse(localStorage.getItem('doodle-draft'))}catch(e){}
 if(draft&&draft.parts&&draft.parts.length&&D.unpack(draft)){$('example').value=names.includes(draft.name)?draft.name:''}else{D.load('strider');$('example').value='strider'}
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)D.go(0);

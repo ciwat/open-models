@@ -240,3 +240,56 @@ test('V turns the easel, in the overworld too', () => {
   w.step(2); assert.match(w.said(), /from the front/); w.tap('p'); assert.match(w.said(), /yours is here/); assert.equal(w.in('facing'), 'side');
   assert.deepEqual(w.m.log.filter((l) => /doodle|walk/.test(l)), []);
 });
+const heard = `(() => { const s = sing().samples; let loud = 0, turns = 0; for (let i = 1; i < s.length; i++) { loud = larger(loud, abs(s[i])); if (s[i] > 0 !== s[i - 1] > 0) turns++; } return JSON.stringify({ n: s.length, loud, bad: s.some((v) => !Number.isFinite(v)), end: abs(s[s.length - 1]), root: compose().root, turns, bands: Array.from({ length: 40 }, (_, i) => { const a = floor(s.length * i / 40), b = floor(s.length * (i + 1) / 40); let e = 0, z = 0; for (let j = a + 1; j < b; j++) { e += s[j] * s[j]; if (s[j] > 0 !== s[j - 1] > 0) z++; } return [Math.sqrt(e / (b - a)), z / (b - a)]; }) }); })()`;
+test('every premade doodle has a clean sound of its own', () => {
+  const b = boot(), all = {};
+  for (const n of b.run('book.called')) {
+    b.run(`load("${n}")`); const r = all[n] = JSON.parse(b.run(heard));
+    assert.ok(!r.bad && r.loud > 0.3 && r.loud < 0.96 && r.end < 0.01 && r.n > 0.4 * 22050, `${n}: ${JSON.stringify({ ...r, bands: 0 })}`);
+    assert.equal(b.run(heard), b.run(heard), `${n} sounds the same each time`);
+  }
+  const names = Object.keys(all), far = (p, q) => Math.hypot(...p.bands.flatMap((e, i) => [e[0] - q.bands[i][0], 2 * (e[1] - q.bands[i][1])]), (p.n - q.n) / 22050);
+  for (const p of names) for (const q of names) if (p < q) assert.ok(far(all[p], all[q]) > 0.25, `${p} and ${q} sound alike: ${far(all[p], all[q])}`);
+  const kinds = b.run('Object.keys(KINDS).filter((k) => { const w = KINDS[k].sound; return !MODES[w] && !AIRS[w] && !VOICES[w]; })'); assert.equal(kinds.length, 0, `no sound for ${kinds}`);
+});
+test('size, parts and attributes make the sound', () => {
+  const b = boot(), get = () => JSON.parse(b.run(heard)); b.run('load("beast")');
+  b.run('metres(0.4)'); const small = get(); b.run('metres(20)'); const big = get();
+  assert.ok(small.root > 5 * big.root, 'big is low'); assert.ok(big.n > small.n, 'and slow');
+  b.run('metres(2.4)'); const was = b.run(heard); b.run('undo()'); assert.notEqual(b.run(heard), was, 'without its wings it sounds different'); b.run('redo()'); assert.equal(b.run(heard), was);
+  for (const t of ['attack', 'magic', 'guard', 'hp', 'agility']) { b.run(`load("beast"); scores.${t} = 5`); const lo = b.run(heard); b.run(`scores.${t} = 95`); assert.notEqual(b.run(heard), lo, t); }
+  // a harp's shorter strings are higher
+  b.run('load("harp")'); const s = JSON.parse(b.run('JSON.stringify(compose().list.filter((e) => e.as === "string").map((e) => e.f))')); assert.equal(s.length, 5); assert.ok(new Set(s.map((v) => v.toFixed(1))).size === 5);
+});
+test('T plays it where it stands, through the sound of the scene', () => {
+  const w = overworld(); w.go('mars'); w.step(300);
+  w.m.send('dd-js', 'call', 'beast'); w.step(3); w.tap('t'); assert.match(w.said(), /^beast: .*voice.* Hz/);
+  const snd = (c) => JSON.parse(w.m.get('snd-js', `JSON.stringify(${c})`)), one = () => snd('emitters.filter((e) => e.d.cry).map((e) => ({ v: e.voice && e.voice.sent, at: e.at, n: e.name, loud: e.loud }))');
+  let e = one(); assert.equal(e.length, 1); assert.equal(e[0].v.kind, 4); assert.ok(e[0].v.gain > 0.05 && e[0].v.len > 9000, JSON.stringify(e)); assert.equal(e[0].n, 'beast');
+  const tape = w.m.tapes.get('psxcries'); assert.ok(tape.slice(e[0].v.from, e[0].v.from + e[0].v.len).some((v) => Math.abs(v) > 0.3), 'its samples are where the voice reads');
+  w.step(5); const p = w.in('herd[0].pos'); e = one(); assert.ok(Math.hypot(e[0].at[0] - p[0], e[0].at[2] - p[2]) < 0.5, 'it comes from the doodle');
+  w.tap('t'); assert.equal(one().length, 1, 'touched again it starts over'); w.step(260); assert.equal(one().length, 0, 'and is over'); assert.ok(snd('emitters.every((e, i) => e.i === i)'));
+  w.m.send('dd-js', 'call', 'ox'); w.step(3); w.tap('t'); assert.equal(one().length, 1); w.m.send('dd-t', 'bang'); w.step(2); assert.equal(one().length, 1, 'the button does the same');
+  w.go('reef'); w.tap('t'); w.step(2); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});
+test('the credits know doodles as a kind of their own', () => {
+  const w = overworld(); w.go('mars'); w.m.send('dd-js', 'call', 'beast'); w.step(3);
+  const wk = (c) => JSON.parse(w.m.get('wk-js', `JSON.stringify(${c})`)), mat = (k) => w.m.boxes.get('dd-mat').state.param[k];
+  const point = () => { const [x, y] = wk('onscreen(DOODLE + 1)'); w.m.send('wk-js', 'mouse', (x + 1) * 640, (1 - y) * 360, 0, 0, 0, 0, 0, 0, 0, 0, 0); };
+  assert.equal(wk('drawn_n'), 1); point(); w.m.key('c'); w.step(40);
+  assert.equal(wk('focus > DOODLE'), true); assert.match(w.m.boxes.get('wk-txt').state.text, /^Beast\. {2}Ready-made, AI-generated\. {2}creature, 2\.4 m tall, walks\. {2}body, neck, head/);
+  assert.equal(mat('works_focus')[0], 1); assert.ok(mat('works_pick')[0] > 0.5 && mat('works')[0] > 0.9); assert.deepEqual(mat('works_split'), [0, 0, 9999, 9999]);
+  assert.equal(w.m.boxes.get('mat').state.param.works_focus[0], 0, 'nothing in the scene lights up with it');
+  // its number is in the length of its normals; the shader reads it from there
+  assert.ok(w.in('Array.from({ length: 50 }, (_, i) => hypot(geo[i * 12 + 5], geo[i * 12 + 6], geo[i * 12 + 7]))').every((l) => Math.abs(l - 2) < 1e-3));
+  w.m.keyup('c'); w.tap('h'); w.step(3); assert.equal(wk('drawn_n'), 0); assert.equal(wk('focus > DOODLE'), false);
+  // the list of the whole scene has them too, and still fits on the screen
+  for (const n of ['stag', 'ox', 'tree']) w.m.send('dd-js', 'call', n); w.step(2);
+  w.m.get('wk-js', '(function () { focus = 0; held = 0; down = 1; drawn = ""; draw(); down = 0; drawn = ""; return 0; })()'); const text = wk('cells.length'), top = wk('Math.min.apply(null, cells.map(function (c) { return c[1]; }))'); assert.ok(text > 600 && top >= 0, `${text} ${top}`);
+  w.m.send('dd-js', 'dismiss', 'all'); w.step(2);
+  // one you draw is yours, and a ready-made one you add to becomes yours
+  w.m.send('dd-js', 'call', 'pup'); w.step(2); assert.match(wk('doodled[1].credit[0]'), /Ready-made/); w.tap('h');
+  w.tap('p'); for (let i = 0; i <= 40; i++) w.m.mouse(640 + 150 * Math.cos(i / 6.4), 360 + 90 * Math.sin(i / 6.4), 1); w.m.mouse(0, 0, 0); w.tap('p'); w.step(2);
+  assert.deepEqual(wk('[doodled[1].title, doodled[1].credit[0]]'), ['Your doodle', 'Drawn by you']);
+  w.go('reef'); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});

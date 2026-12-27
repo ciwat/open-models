@@ -1,7 +1,7 @@
 // Enough of Max to run a patch of this repository without it: the scripts, the message objects between them, and what the
 // Jitter objects were last told. It draws nothing and knows only the objects listed here; everything else swallows what it gets.
 export function runPatch(patch, { read, compile, now }) {
-  const boxes = new Map(), wires = new Map(), log = [], matrices = new Map();
+  const boxes = new Map(), wires = new Map(), log = [], matrices = new Map(), tapes = new Map();
   let serial = 0;
   for (const { box } of patch.patcher.boxes) boxes.set(box.id, { box, state: {}, words: (box.text || '').split(/\s+/) });
   for (const { patchline: l } of patch.patcher.lines) { const k = l.source.join('/'); if (!wires.has(k)) wires.set(k, []); wires.get(k).push(l.destination); }
@@ -16,8 +16,9 @@ export function runPatch(patch, { read, compile, now }) {
   }
   class JitterMatrix {
     constructor(planes, type, ...dim) { if (typeof planes === 'string') { const m = matrices.get(planes); if (m) return m; this.dim = [0]; return; } this.name = 'u' + ++serial; this.dim = dim; this.planecount = planes; matrices.set(this.name, this); }
-    copyarraytomatrix(a) { this.data = a; } setcell1d(i, ...v) { this.data = this.data || []; v.forEach((x, k) => { this.data[i * v.length + k] = x; }); } setcell2d() {} getcell() { return [0, 0, 0, 0]; } importmovie() {} setall() {}
+    copyarraytomatrix(a) { this.data = a; } setcell1d(i, ...v) { this.data = this.data || []; v.forEach((x, k) => { this.data[i * v.length + k] = x; }); } setcell2d() {} getcell() { return [0, 0, 0, 0]; } importmovie() {} setall() {} freepeer() {}
   }
+  class Buffer { constructor(n) { this.n = n; tapes.set(n, tapes.get(n) || []); } poke(channel, at, a) { const t = tapes.get(this.n); [].concat(a).forEach((v, i) => { t[at + i] = v; }); } }
   function send(id, inlet, m) {
     const o = boxes.get(id), { box, state, words } = o, head = m[0], kind = box.maxclass;
     if (kind === 'message') { if (inlet || head === 'set') return; for (const part of box.text.split(',')) out(id, 0, ...part.trim().split(/\s+/).map(atom)); return; }
@@ -37,12 +38,12 @@ export function runPatch(patch, { read, compile, now }) {
     else if (what.startsWith('jit.')) { if (head === 'param') (state.param = state.param || {})[m[1]] = m.slice(2); else state[head] = m.slice(1); }
   }
   for (const [id, o] of boxes) if (/^(js|v8)$/.test(o.words[0])) {
-    const run = compile(read(o.words[1], 'text'), { outlet: (n, ...m) => { m = m.flat(); out(id, n, ...m); }, File, JitterMatrix, post: (...a) => log.push(a.join(' ').trim()), error: (...a) => log.push('ERROR ' + a.join(' ').trim()), arrayfromargs: (a) => Array.from(a) }, o.words[1]);
+    const run = compile(read(o.words[1], 'text'), { outlet: (n, ...m) => { m = m.flat(); out(id, n, ...m); }, File, JitterMatrix, Buffer, post: (...a) => log.push(a.join(' ').trim()), error: (...a) => log.push('ERROR ' + a.join(' ').trim()), arrayfromargs: (a) => Array.from(a) }, o.words[1]);
     o.script = (head, m) => { const f = run.find(typeof head === 'number' ? 'msg_float' : head); if (f) f(...(typeof head === 'number' ? m : m.slice(1))); else { const any = run.find('anything'); if (any) any(...m.slice(1)); } };
     o.run = run;
   }
   const api = {
-    boxes, matrices, log, send: (id, ...m) => send(id, 0, m), out,
+    boxes, matrices, tapes, log, send: (id, ...m) => send(id, 0, m), out,
     start() { for (const [id, o] of boxes) if (o.words[0] === 'loadbang') out(id, 0, 'bang'); },
     frame() { for (const [id, o] of boxes) if (o.words[0] === 'delay' && o.state.at && now() >= o.state.at) { o.state.at = 0; out(id, 0, 'bang'); } for (const [id, o] of boxes) if (o.words[0] === 'jit.world') out(id, 1, 'bang'); },
     key(c) { for (const [id, o] of boxes) if (o.words[0] === 'key') out(id, 0, c.charCodeAt(0)); }, keyup(c) { for (const [id, o] of boxes) if (o.words[0] === 'keyup') out(id, 0, c.charCodeAt(0)); },
