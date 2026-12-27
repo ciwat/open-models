@@ -58,7 +58,7 @@ main{display:grid;gap:14px}
 <div class="row"><h2>Sides</h2><div class="row" id="pairs"></div></div>
 <div class="row" style="flex-wrap:nowrap;align-items:flex-start" id="inkrow"><h2 style="padding-top:9px">Ink</h2><div class="row" id="inks"></div></div>
 </section>
-<section id="keep"><h2>Save or load</h2><p>This text is the whole doodle. For Max, save it as <code>doodle_name.json</code> beside the patch.</p><textarea id="json" spellcheck="false" aria-label="Doodle as text"></textarea><div class="row"><button id="copy">Copy text</button><button id="paste">Load this text</button></div></section>
+<section id="keep"><h2>Save or load</h2><p>This text is the whole doodle. For Max, save it as <code>doodle_name.json</code> beside the patch. To see what you drew in the overworld, open <code>my_doodles.json</code> from beside the patch: they join the examples.</p><textarea id="json" spellcheck="false" aria-label="Doodle as text"></textarea><div class="row"><button id="copy">Copy text</button><button id="paste">Load this text</button><button id="openfile">Open a file</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
 <script>
 // ---- psx.doodle.js, exactly as Max runs it ----
 window.makeDoodle=function(outlet,File,JitterMatrix,post,Buffer){var autowatch,inlets,outlets;
@@ -167,10 +167,20 @@ $('order').onchange=()=>D.grow(grownow,+$('order').value);$('mod').onchange=()=>
 const LO=Math.log(.1),HI=Math.log(60);$('metres').oninput=e=>{const m=Math.exp(LO+(HI-LO)*e.target.value/100);D.metres(m<1?Math.round(m*20)/20:m<10?Math.round(m*10)/10:Math.round(m))};
 $('undo').onclick=()=>D.undo();$('redo').onclick=()=>D.redo();$('clear').onclick=()=>{D.clear();live(1);controls()};
 $('copy').onclick=()=>navigator.clipboard.writeText($('json').value).then(()=>$('say').textContent='Copied',()=>{$('json').select();$('say').textContent='Select the text and copy it'});
-$('paste').onclick=()=>{let d=null;try{d=JSON.parse($('json').value)}catch(e){}if(d&&D.unpack(d)){live(0);controls()}else $('say').textContent='That is not a doodle'};
+$('paste').onclick=()=>{let d=null;try{d=JSON.parse($('json').value)}catch(e){}if(d&&take(d)){live(0);controls()}else $('say').textContent='That is not a doodle'};
+const own=[];
+function take(d){
+ if(!d||!Array.isArray(d.doodles))return d&&D.unpack(d);
+ const good=d.doodles.filter(q=>q&&Array.isArray(q.parts));if(!good.length)return false;
+ own.splice(0,own.length,...good);const g=$('mine')||document.createElement('optgroup');g.id='mine';g.label='From your file';
+ g.replaceChildren(...own.map((q,i)=>{const o=document.createElement('option');o.value='own:'+i;o.textContent=cap(String(q.name||'doodle').replace(/_/g,' '));return o}));$('example').prepend(g);
+ $('example').value='own:'+(own.length-1);return D.unpack(own[own.length-1]);
+}
+$('openfile').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let ok=false;try{$('example').value='';ok=take(JSON.parse(await f.text()))}catch(x){}if(ok){live(0);controls();if(own.length&&$('example').value)$('say').textContent=own.length+' of yours are in the Example menu now'}else $('say').textContent='No doodles in that file'};
 const names=Object.keys(files).filter(n=>n.startsWith('doodle_')).map(n=>n.slice(7,-5));
 $('example').replaceChildren(...['',...names].map(n=>{const o=document.createElement('option');o.value=n;o.textContent=n?cap(n):'Your own';return o}));
-$('example').onchange=e=>{if(e.target.value){D.load(e.target.value);live(0);controls()}};
+$('example').onchange=e=>{const v=e.target.value;if(v){v.startsWith('own:')?D.unpack(own[+v.slice(4)]):D.load(v);live(0);controls()}};
 let pen=null;const spot=e=>{const r=over.getBoundingClientRect();return[(e.clientX-r.left),(e.clientY-r.top)]};
 over.onpointerdown=e=>{if(e.button)return;pen=e.pointerId;over.setPointerCapture(pen);D.mouse(...spot(e),1)};
 over.onpointermove=e=>{if(e.pointerId!==pen)return;for(const q of(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]))D.mouse(...spot(q),1)};

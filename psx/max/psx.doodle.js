@@ -12,19 +12,20 @@
 //      undo | redo | clear | go 0|1 = walk or stand | touch = pluck strings, press keys, open doors, and hear it
 //      detail 2..5              half the sides of a rib | fork 1.7 = how long a side shoot must be, against its width, to become a limb of its own
 //      save <name> | load <name>   doodle_<name>.json beside the patch: the lines you drew, not the mesh
+//      list [1|0] = your own doodles on the screen, kept in my_doodles.json | rename <name> = the chosen or nearest one | forget (twice) = the chosen one
 //      feel curiosity 5         change its nature | ground 0|1 | light 0|1 = set the light of the material too | report
 // in a scene (scene <name> and view ... come from psx.scenes.js, tread n y free from psx.walk.js):
 //      call [name] | dismiss [all] | stay | bigger | smaller | easel 1|0 = draw in the air in front of you
 //      ride = get on the nearest, or off | reins forward right up run saddle   from psx.walk.js while you ride
-//      keydown <code>: R ride, G call the next one, H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw (then: comma and full stop = part, < and > = family, I and shift I = ink, V = side, Z = undo), and P again to bring it to life
+//      keydown <code>: R ride, G call the next one, L list your own (comma, full stop, Enter, Backspace), H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw (then: comma and full stop = part, < and > = family, I and shift I = ink, V = side, Z = undo), and P again to bring it to life
 //      scramble 0..1, scramble_seed, scramble_cells (psx.scenes.js): each doodle takes it as its attributes let it | burst 1 = the same, once, in its own patch
 //                      while drawing: Z undo, V side, front, top, comma and full stop change the part
 // out: 0 mesh  1 its texture  2 jit.gl.camera  3 its own copy of psx.material  4 text for the patch  5 trait <name> <value>, type <name>, speed <v>, touch <kind>
 //      6 psx.walk.js  7 the material of the scene (a lit doodle is a lamp)  8 sound: cry ... for psx.sound.js, or in its own patch level <v> and play <from> <to> <ms> of buffer~ psxcries
-//      9 psx.works.js: what is where, and who drew it
+//      9 psx.works.js: what is where, and who drew it, and the cards on the screen  10 a umenu of your own doodles: clear, append <name>
 autowatch = 1;
 inlets = 1;
-outlets = 10;
+outlets = 11;
 
 const PAGE = 128, CAP = 6000, ALL = 16000, FOV = 50, SHEET = 4.66, FAR = 18, INKLINE = 220;      // texture page, most triangles in one doodle and in all of them, lens, height of the drawing sheet and how far off it is, most pieces of a line being drawn
 const { min, max: larger, abs, sqrt, sin, cos, atan2, hypot, floor, pow, PI, exp, tan } = Math;
@@ -859,7 +860,7 @@ function open() {
     if (!got) { say("anatomy.json is missing or damaged: put it next to the patch"); return false; }
     book = got; KINDS = {};
     for (const a in book.anatomies) for (const k in book.anatomies[a]) KINDS[a + "." + k] = book.anatomies[a][k];
-    assemble(); paint();
+    assemble(); paint(); readmine();
     return true;
 }
 function say(s) { outlet(4, "set", s); }
@@ -974,19 +975,96 @@ function unpack(d) {
     assemble(); say((name ? name + ": " : "") + told());
     return true;
 }
-function load(n) { if (open() && !unpack(readjson("doodle_" + n + ".json"))) say("There is no doodle called " + n); }
-function save(n) {
-    if (!recipe.length && herd.length) { const b = nearest(); keep(sheet); inhand(b.s); save(n); keep(b.s); inhand(sheet); return; }
+function load(n) { if (open() && !unpack(found(n))) say("There is no doodle called " + n); }
+function save(n) {                       // a file for this one alone
+    if (!recipe.length && herd.length) { const b = nearest(), own = b.s.name; keep(sheet); inhand(b.s); save(n); name = own; keep(b.s); inhand(sheet); return; }
+    if (!n) n = name;
     if (!n || !recipe.length) { say("save needs a name, and something drawn"); return; }
-    name = String(n).replace(/[^\w-]/g, "");
-    let folder = "";
-    try { folder = String(this.patcher.filepath || "").replace(/[^\/\\]*$/, ""); } catch (e) {}
-    const f = new File(folder + "doodle_" + name + ".json", "write", "TEXT"), text = JSON.stringify(pack());
-    if (!f.isopen) { say("Could not write doodle_" + name + ".json"); return; }
+    name = tidy(n);
+    const text = JSON.stringify(pack());
+    if (!write("doodle_" + name + ".json", text)) { say("Could not write doodle_" + name + ".json"); return; }
+    if (!saved.includes(name)) saved.push(name);
+    say("Saved as doodle_" + name + ".json, " + text.length + " bytes");
+}
+function folder() { try { return String(this.patcher.filepath || "").replace(/[^\/\\]*$/, ""); } catch (e) { return ""; } }
+function write(file, text) {
+    const f = new File(folder() + file, "write", "TEXT");
+    if (!f.isopen) return false;
     f.eof = 0;
     for (let i = 0; i < text.length; i += 16000) f.writestring(text.slice(i, i + 16000));
-    f.close(); if (!saved.includes(name)) saved.push(name);
-    say("Saved as doodle_" + name + ".json, " + text.length + " bytes");
+    f.close(); return true;
+}
+
+// ---------- your own: everything drawn in the air is kept in one file beside the patch ----------
+const MINE = "my_doodles.json", SPARE = "my_doodles_backup.json";
+let mine = [], listed = -1, sure = "";
+const tidy = (n) => String(n).trim().replace(/\s+/g, "_").replace(/[^\w-]/g, "").slice(0, 40);
+const found = (n) => mine.find((d) => d.name === n) || readjson("doodle_" + n + ".json");
+function readmine() {                    // fresh from the disk each time: another patch may have added to it
+    const get = (f) => readjson(folder() + f), good = (d) => d && Array.isArray(d.doodles), d = get(MINE), e = good(d) ? d : get(SPARE);
+    if (good(e)) mine = e.doodles.filter((q) => q && q.name && Array.isArray(q.parts));
+    outlet(10, "clear"); for (const q of mine) outlet(10, "append", q.name);
+}
+function writemine() {                   // the one before stays as the backup, unless it was damaged
+    const text = (l) => '{"about": "Doodles drawn in the overworld, for psx.doodle.js. One on each line.", "doodles": [\n' + l.map((q) => JSON.stringify(q)).join(",\n") + "\n]}\n", old = readjson(folder() + MINE);
+    if (old && Array.isArray(old.doodles)) write(SPARE, text(old.doodles));
+    const ok = write(MINE, text(mine));
+    outlet(10, "clear"); for (const q of mine) outlet(10, "append", q.name);
+    return ok;
+}
+function newname(want, but) {            // one that is free
+    const taken = (n) => n !== but && (mine.some((d) => d.name === n) || (book.called || []).includes(n) || saved.includes(n));
+    let n = want, i = 2;
+    while (taken(n)) n = want + "_" + i++;
+    return n;
+}
+function remember() {                    // the doodle in hand
+    readmine();
+    const ink = {}, sort = {};
+    for (const q of parts) { ink[q.recipe.ink] = (ink[q.recipe.ink] || 0) + q.made.area; const a = q.recipe.kind.split(".")[0]; sort[a] = (sort[a] || 0) + q.made.area; }
+    const most = (o) => Object.keys(o).reduce((a, b) => o[b] > o[a] ? b : a);
+    name = newname(book.inks[most(ink)].name + "_" + most(sort));
+    const d = new Date(), two = (v) => String(v).padStart(2, "0");
+    mine.push({ ...pack(), drawn: d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) });
+    return writemine();
+}
+function resized(s) {                    // one of yours keeps the size you give it
+    if (s.maker || !mine.some((d) => d.name === s.name)) return;
+    readmine(); const d = mine.find((q) => q.name === s.name);
+    if (d) { d.size = s.size; writemine(); }
+}
+function rename(...n) {                  // the one chosen in the list, or else the nearest
+    if (!open()) return;
+    readmine();
+    const b = listed < 0 && herd.length ? nearest() : null, was8 = b ? (b.s.maker ? "" : b.s.name) : (mine[listed] || {}).name, d = mine.find((q) => q.name === was8), want = tidy(n.join(" "));
+    if (!d || !want) { say(want ? "Only doodles of your own can be renamed" : "rename needs a name"); return; }
+    d.name = newname(want, was8);
+    for (const q of herd) if (!q.s.maker && q.s.name === was8) { q.s.name = d.name; q.card = null; }
+    say(writemine() ? was8 + " is now called " + d.name : "Could not write " + MINE); if (listed >= 0) showlist();
+}
+function forget() {                      // twice, to be sure. One that is out stays out, but is no longer kept
+    const d = mine[listed];
+    if (!d) { say("Open the list with L and choose the one to forget"); return; }
+    if (sure !== d.name) { sure = d.name; say("Press again to forget " + d.name + " for good"); showlist(); return; }
+    readmine(); mine = mine.filter((q) => q.name !== d.name); sure = "";
+    say(writemine() ? d.name + " is forgotten" : "Could not write " + MINE);
+    listed = mine.length ? min(listed, mine.length - 1) : -1; showlist();
+}
+function list(v) {                       // the list on the screen: open, or closed again
+    if (!open() || easeled) return;
+    if (v === undefined ? listed >= 0 : !v) { listed = -1; sure = ""; showlist(); say(""); return; }
+    readmine();
+    if (!mine.length) { say("Nothing of your own yet: P draws something"); outlet(9, "list", "YOUR DOODLES", "none yet: P draws one", -1); listed = -1; noted = 3; return; }
+    listed = mine.length - 1; showlist(); say("Your doodles: comma and full stop choose, Enter calls, Backspace forgets, L closes");
+}
+let noted = 0;                           // seconds until the empty list goes by itself
+function choose(by) { listed = (listed + by + mine.length) % mine.length; sure = ""; showlist(); }
+function showlist() {
+    noted = 0;
+    if (listed < 0) { outlet(9, "list"); return; }
+    const from = clampto(listed - 4, 0, larger(0, mine.length - 9)), rows = mine.slice(from, from + 9);
+    outlet(9, "list", "YOUR DOODLES  " + (listed + 1) + " of " + mine.length, sure ? "Backspace again = forget for good" : ", . choose  Enter call  Backspace forget  L close", listed - from,
+        ...rows.flatMap((d) => { const q = d.parts[0], c = (book.inks[q && q.ink] || book.inks[0]).rgb; return [d.name.replace(/_/g, " "), +(+d.size || 0).toFixed(1) + " m, " + d.parts.length + (d.parts.length > 1 ? " parts" : " part") + (d.drawn ? ", " + d.drawn : ""), ...c.map((v) => v / 255)]; }));
 }
 
 // big things move slowly, as a long pendulum does
@@ -1045,7 +1123,7 @@ function tread(id, y, free) { answer = { y, free }; const b = herd.find((q) => q
 function call(what) {
     if (!open()) return;
     if (!inscene || !you || !you.walking) { say("Calling one needs a scene, and you on foot: turn on walk first"); return; }
-    const list = [...(book.called || []), ...saved], n = what === undefined || what === "" ? list[nextcall++ % larger(list.length, 1)] : String(what), d = readjson("doodle_" + n + ".json");
+    const list = [...(book.called || []), ...saved, ...mine.map((d) => d.name)], n = what === undefined || what === "" ? list[nextcall++ % larger(list.length, 1)] : String(what), d = found(n);
     if (!d) { say("There is no doodle called " + n); return; }
     keep(sheet); const s = {};
     clock = gait = travel = pace = 0; touched = -9;
@@ -1059,7 +1137,7 @@ function arrive(s) {
     if (here.length >= MOSTOF || tris + s.skin.f.length > ALL) { const old = here.filter((b) => b !== ridden).reduce((m, b) => !m || b.id < m.id ? b : m, null); if (old) send(old); }
     const b = { id: serial++, s, scene: place, pos: null, yaw: 0, stay: !s.stride.speed, stuck: 0, lean: 0, y: 0, hurry: 1 };
     herd.push(b); settle(b); withdoodle(b, () => { b.s.tape = tape(b.s); });      // worked out now, so the key answers at once
-    say((s.name || "It") + " is here: " + s.size + " m tall, " + s.skin.f.length + " triangles" + (b.stay ? ". It stays where it is" : ". It comes along"));
+    say(answer9 = (s.name || "It") + " is here: " + s.size + " m tall, " + s.skin.f.length + " triangles" + (b.stay ? ". It stays where it is" : ". It comes along"));
 }
 function settle(b) {                     // a place near you, in front if there is room
     const s = b.s.size, d = 2.2 + s * 1.25, h = atan2(you.fwd[0], you.fwd[2]);
@@ -1085,16 +1163,18 @@ function dismiss(what) { if (what === "all") { herd.slice().forEach(send); say("
 function stay() { const b = nearest(); if (!b) return; if (!b.s.stride.speed) { say((b.s.name || "It") + " can't walk: give it legs or wheels"); return; } b.stay = !b.stay; fence(b); say((b.s.name || "It") + (b.stay ? " stays here" : " comes along")); }
 function bigger() { rung(1); }
 function smaller() { rung(-1); }
-function rung(by) { if (!inscene) { step(by); return; } const b = nearest(); if (b) { withdoodle(b, () => step(by)); fence(b); if (b === ridden && b.s.size < SMALL) { getoff(); say("It is too small to ride now"); } } }
+function rung(by) { if (!inscene) { step(by); return; } const b = nearest(); if (b) { withdoodle(b, () => step(by)); resized(b.s); fence(b); if (b === ridden && b.s.size < SMALL) { getoff(); say("It is too small to ride now"); } } }
 function easel(v) {                      // draw in the air, wherever you are
     if (!open() || !inscene || !!v === easeled) return;
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
+    if (v && listed >= 0) list(0);
     easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0);
     if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, V the side you draw from, Z undoes, P brings it to life"); return; }
     if (stroke.length) ended();
     if (!recipe.length) { say(""); return; }
-    const s = keep({}); s.name = s.name || "yours"; s.clock = s.gait = s.travel = s.pace = 0;
+    const kept = remember(), s = keep({}); s.clock = s.gait = s.travel = s.pace = 0;
     fresh(); keep(sheet); arrive(s);
+    say((kept ? "Kept in your list (L). " : "Could not write " + MINE + ". ") + answer9);
 }
 let pressed = 0;
 function keydown(code) {
@@ -1103,12 +1183,19 @@ function keydown(code) {
     const c = String.fromCharCode(code).toLowerCase();
     if (c === "p") { easel(easeled ? 0 : 1); return; }
     if (easeled) { if (c === "z") undo(); else if (c === "v") { const l = Object.keys(VIEWS); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "i") anotherink(code === 73 ? -1 : 1); else if (c === "," || c === ".") anotherpart(c === "." ? 1 : -1); else if (c === "<" || c === ">") family(c === ">" ? 1 : -1); return; }
+    if (c === "l") { list(); return; }
+    if (listed >= 0) {
+        if (c === "," || c === ".") { choose(c === "." ? 1 : -1); return; }
+        if (code === 13 || code === 3) { const d = mine[listed]; list(0); call(d.name); return; }
+        if (code === 8 || code === 127) { forget(); return; }
+    }
     if (c === "r") ride(); else if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") touch();
 }
 const bare = (c) => c === 60 ? 44 : c === 62 ? 46 : c > 64 && c < 91 ? c + 32 : c;      // shift may be let go first
 function keyup(code) { if (bare(code) === bare(pressed)) pressed = 0; }
 function scene(n) {                      // those who walk come with you; what is planted stays, and is there when you are back
     if (easeled) easel(0);
+    if (listed >= 0) list(0);
     inscene = true; place = String(n); again = ridden; if (ridden) ridden.stay = !ridden.s.stride.speed;
     ridden = null; reined = null;
     for (const b of herd) { if (!b.stay || b === again) { b.pos = null; b.scene = place; } outlet(6, "unwall", "doodle" + b.id); }
@@ -1117,6 +1204,7 @@ function scene(n) {                      // those who walk come with you; what i
 let refence = false;
 function view(...a) {
     inscene = true;
+    if (noted > 0 && (noted -= 1 / 60) <= 0) showlist();
     if (!herd.length && !easeled && !showing) { you = { walking: a[0], at: a.slice(1, 4), fwd: a.slice(10, 13) }; was = Date.now(); if (easeled || !book) open(); return; }
     const now = Date.now(), dt = was ? min((now - was) / 1000, 0.1) : 0;
     was = now;
@@ -1169,7 +1257,7 @@ function roam(dt) {
     if (on || showing) show();
     if (on !== showing) { showing = on; outlet(0, "enable", on ? 1 : 0); outlet(1, "jit_matrix", swatches.name); outlet(3, "param", "own", 1); }
 }
-let told9 = 0, shown = "";
+let answer9 = "", told9 = 0, shown = "";
 function whose(b, i, first) {            // for the credits: the box round it as it stands now
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     for (let o = first * 12; o < put * 12; o += 12) for (let k = 0; k < 3; k++) { const v = geo[o + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }

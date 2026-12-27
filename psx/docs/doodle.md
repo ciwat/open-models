@@ -17,9 +17,21 @@ Draw at leisure in `max/psx_doodle.maxpat`, or run `python tools/build_doodle.py
 | [ and ] | the nearest gets smaller, bigger |
 | T | touch it and hear it: strings, keys and doors move too |
 | C, or right-click | the credits: what it is, who drew it, what it is made of |
-| P | draw in the air: drag to draw, comma and full stop change the part (with shift: the family), I the ink (with shift: back), V turns it to be drawn from the side, front or top, Z undoes, P brings it to life. A card in the corner shows the part and the ink |
+| P | draw in the air: drag to draw, comma and full stop change the part (with shift: the family), I the ink (with shift: back), V turns it to be drawn from the side, front or top, Z undoes, P brings it to life. A card in the corner shows the part and the ink. It is kept in your list |
+| L | the list of your own: comma and full stop choose, Enter calls, Backspace twice forgets, L closes |
 
 The DOODLES section of the patch, far right near the bottom, has the same as buttons, and menus for part, form, growth and ink. What walks follows you, also through gates. What can't walk is planted where it was called, and is still there when you return in the same session. A doodle with a light in it lights the scene (it borrows the last of the scene's four lamps). Six may be out in a scene. There are 57 ready-made ones; pick one by name in the `call one` menu, or press G to go through them. The list and its order is `called` in `anatomy.json`, and `tools/make_doodles.py` holds the lines most of them are drawn from; ones you save join them until the patch is closed. `save <name>` saves the nearest.
+
+## Your own, kept
+
+![The list of your own doodles, with one chosen](doodle-list.png)
+
+Everything you bring to life with **P** is kept in `my_doodles.json` beside the patch, on your computer only: Git ignores it. It is named after its ink and its family (`teal_creature`) and dated. **L** lists them in any later session, and so does a menu in the DOODLES section and in `psx_doodle.maxpat`, where one can be changed.
+
+- `rename old faithful` names the one chosen in the list, or else the nearest. `[` and `]` change the size that is kept.
+- `my_doodles_backup.json` is the list as it was before the last change, and is used if the first is damaged. Copy both to move them.
+- `save` writes the nearest to a file of its own, `doodle_<name>.json`, to share it.
+- The browser page opens the list too: **Open a file**.
 
 ## Riding
 

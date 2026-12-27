@@ -93,11 +93,11 @@ test('growth follows the arithmetic', () => {
   assert.ok(b.run('parts[0].clones.every((q) => q.up < 0 ? q.n === 1 : parts[0].clones[q.up].n === (q.n % 2 ? 3 * q.n + 1 : q.n / 2))'));
 });
 
-function overworld() {
+function overworld(disk) {
   let t = 1e6;
   const read = (n) => { const u = new URL(n, DIR); return fs.existsSync(u) ? fs.readFileSync(u, 'utf8') : undefined; };
   const compile = (code, env) => { const c = vm.createContext({ ...env, messagename: '', patcher: {}, Date: class extends Date { static now() { return t; } } }); vm.runInContext(code, c); return { find: (n) => { try { return vm.runInContext(n, c); } catch (e) { if (e.name === 'ReferenceError' || e.name === 'SyntaxError') return undefined; throw e; } } }; };
-  const m = runPatch(JSON.parse(read('psx_overworld.maxpat')), { read, compile, now: () => t });
+  const m = runPatch(JSON.parse(read('psx_overworld.maxpat')), { read, compile, now: () => t, disk });
   const step = (n) => { for (let i = 0; i < n; i++) { t += 1000 / 60; m.frame(); } };
   // The overworld itself is built, not kept in Git: the demo scenes have everything needed
   const go = (name) => { m.send('js', 'scene', name); m.send('js', 'walk', 1); step(30); };
@@ -130,7 +130,7 @@ test('one drawn in the air comes to life, and goes along through a gate', () => 
   [[540, 350], [530, 420], [525, 500], [520, 560], [570, 560], [580, 480], [590, 410], [600, 350], [560, 345], [540, 350]].forEach(([x, y]) => w.m.mouse(x, y, 1)); w.m.mouse(0, 0, 0);
   w.step(2); assert.equal(w.m.get('dd-js', 'you.fwd.join()'), look, 'drawing does not turn the head');
   assert.match(w.said(), /creature leg x 2 on body/);
-  w.tap('p'); assert.match(w.said(), /yours is here.*comes along/); assert.equal(w.in('recipe.length'), 0);
+  w.tap('p'); assert.match(w.said(), /teal_creature is here.*comes along/); assert.equal(w.in('recipe.length'), 0);
   w.go('reef'); assert.deepEqual(w.in('herd.map((b) => [b.scene, !!b.pos])'), [['reef', true]]);
 });
 
@@ -237,7 +237,7 @@ test('V turns the easel, in the overworld too', () => {
   const w = overworld(); w.go('mars'); w.tap('p'); assert.equal(w.in('facing'), 'side');
   w.tap('v'); assert.equal(w.in('facing'), 'front'); w.step(3); w.tap('v'); assert.equal(w.in('facing'), 'top'); w.step(3); w.tap('v'); assert.equal(w.in('facing'), 'side');
   w.tap('v'); for (let i = 0; i <= 40; i++) w.m.mouse(640 + 120 * Math.cos(i / 40 * 6.283), 360 + 90 * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0);
-  w.step(2); assert.match(w.said(), /from the front/); w.tap('p'); assert.match(w.said(), /yours is here/); assert.equal(w.in('facing'), 'side');
+  w.step(2); assert.match(w.said(), /from the front/); w.tap('p'); assert.match(w.said(), /teal_creature is here/); assert.equal(w.in('facing'), 'side');
   assert.deepEqual(w.m.log.filter((l) => /doodle|walk/.test(l)), []);
 });
 const heard = `(() => { const s = sing().samples; let loud = 0, turns = 0; for (let i = 1; i < s.length; i++) { loud = larger(loud, abs(s[i])); if (s[i] > 0 !== s[i - 1] > 0) turns++; } return JSON.stringify({ n: s.length, loud, bad: s.some((v) => !Number.isFinite(v)), end: abs(s[s.length - 1]), root: compose().root, turns, bands: Array.from({ length: 40 }, (_, i) => { const a = floor(s.length * i / 40), b = floor(s.length * (i + 1) / 40); let e = 0, z = 0; for (let j = a + 1; j < b; j++) { e += s[j] * s[j]; if (s[j] > 0 !== s[j - 1] > 0) z++; } return [Math.sqrt(e / (b - a)), z / (b - a)]; }) }); })()`;
@@ -290,7 +290,7 @@ test('the credits know doodles as a kind of their own', () => {
   // one you draw is yours, and a ready-made one you add to becomes yours
   w.m.send('dd-js', 'call', 'pup'); w.step(2); assert.match(wk('doodled[1].credit[0]'), /Ready-made/); w.tap('h');
   w.tap('p'); for (let i = 0; i <= 40; i++) w.m.mouse(640 + 150 * Math.cos(i / 6.4), 360 + 90 * Math.sin(i / 6.4), 1); w.m.mouse(0, 0, 0); w.tap('p'); w.step(2);
-  assert.deepEqual(wk('[doodled[1].title, doodled[1].credit[0]]'), ['Your doodle', 'Drawn by you']);
+  assert.deepEqual(wk('[doodled[1].title, doodled[1].credit[0]]'), ['Teal creature', 'Drawn by you']);
   w.go('reef'); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
 });
 
@@ -327,4 +327,25 @@ test('I changes the ink on the easel, and a card says what you draw with', () =>
   assert.equal(w.in('recipe[0].ink'), 4); w.tap('p'); w.step(90); assert.equal(card(), null); assert.equal(label(), 0, 'gone with the easel');
   w.tap('i'); assert.equal(w.in('herd[0].s.recipe[0].ink'), 4, 'what lives keeps its ink');
   assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});
+test('what you draw in the overworld is kept in one file, and listed', () => {
+  const disk = new Map(), FILE = 'my_doodles.json', kept = () => JSON.parse(disk.get(FILE)).doodles, sketch = (w, r) => { w.tap('p'); for (let i = 0; i <= 40; i++) w.m.mouse(640 + r * Math.cos(i / 40 * 6.283), 360 + 90 * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0); w.step(2); };
+  let w = overworld(disk); w.go('mars'); const row = () => JSON.parse(w.m.get('wk-js', 'JSON.stringify(menu && [menu[0], menu[2], menu[3 + 5 * menu[2]]])')), menu = () => w.m.boxes.get('dd-mm').state.items;
+  w.tap('l'); assert.match(w.said(), /Nothing of your own yet/); w.step(240); assert.equal(row(), null, 'and that goes by itself'); assert.equal(disk.size, 0, 'nothing drawn, nothing written');
+  sketch(w, 120); w.tap('p'); assert.match(w.said(), /^Kept in your list/); sketch(w, 200); w.tap('p'); sketch(w, 60); w.tap('i'); w.tap('p');
+  assert.deepEqual(kept().map((d) => d.name), ['teal_creature', 'teal_creature_2', 'teal_creature_3']); assert.match(kept()[0].drawn, /^\d{4}-\d\d-\d\d$/); assert.deepEqual(menu(), kept().map((d) => d.name));
+  assert.equal(JSON.parse(disk.get('my_doodles_backup.json')).doodles.length, 2, 'the one before is the backup');
+  w.tap(']'); const size = w.in('nearest().s.size'), who = w.in('nearest().s.name'); assert.equal(kept().find((d) => d.name === who).size, size, 'and its size with it');
+  w.m.send('dd-js', 'call', 'ox'); w.step(3); for (let i = 0; i < 4; i++) w.tap(']'); assert.equal(kept().length, 3, 'ready-made ones are not kept');
+  // tomorrow
+  w = overworld(disk); w.go('mars'); assert.equal(menu().length, 3); w.tap('l'); w.step(10);
+  assert.deepEqual(row(), ['YOUR DOODLES  3 of 3', 2, 'teal creature 3']); assert.equal(w.m.boxes.get('wk-mesh').state.enable[0], 1); w.tap(','); assert.equal(row()[1], 1); w.tap('.'); w.tap('.'); assert.equal(row()[1], 0);
+  w.m.send('dd-js', 'rename', 'old', 'faithful'); assert.equal(kept()[0].name, 'old_faithful'); assert.equal(row()[2], 'old faithful');
+  w.m.send('wlk-pd', 13); w.step(3); w.m.send('wlk-pu', 13); assert.equal(w.in('herd[0].s.name'), 'old_faithful'); assert.equal(row(), null, 'called, and the list is closed'); w.step(90); assert.equal(w.m.boxes.get('wk-mesh').state.enable[0], 0);
+  w.m.send('dd-js', 'rename', 'bob'); assert.equal(w.in('herd[0].s.name'), 'bob'); assert.equal(kept()[0].name, 'bob'); w.m.send('dd-js', 'rename', 'ox'); assert.equal(kept()[0].name, 'ox_2', 'not one that is taken'); assert.equal(kept().length, 3);
+  const back = () => { w.m.send('wlk-pd', 8); w.step(1); w.m.send('wlk-pu', 8); w.step(1); }; w.tap('l'); back(); assert.equal(kept().length, 3, 'once is not enough'); w.tap(','); back(); assert.equal(kept().length, 3); back(); assert.deepEqual(kept().map((d) => d.name), ['ox_2', 'teal_creature_3']);
+  w.m.send('dd-mm', 1); w.step(3); assert.equal(w.in('herd[1].s.name'), 'teal_creature_3', 'the menu calls too');
+  // a damaged file is mended from the backup
+  disk.set(FILE, '{"doodles": [{"na'); w = overworld(disk); w.go('mars'); assert.equal(menu().length, 3); w.tap('l'); sketch(w, 90); assert.equal(row(), null, 'the easel closes the list'); w.tap('p'); assert.equal(kept().length, 4);
+  w.tap('l'); w.go('reef'); assert.equal(row(), null); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
 });

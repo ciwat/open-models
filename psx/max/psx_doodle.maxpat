@@ -16,6 +16,8 @@
    760.0
   ],
   "boxes": [
+   {"box": {"id": "mm", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "patching_rect": [1400, 290, 150, 22], "outlettype": ["", "", ""], "items": [], "parameter_enable": 0}},
+   {"box": {"id": "mc", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1400, 265, 260, 22], "text": "yours, drawn in the overworld"}},
    {"box": {"id": "sb", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1010, 195, 58, 22], "outlettype": [""], "text": "burst 1"}},
    {
     "box": {
@@ -876,7 +878,7 @@
      "id": "js",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 10,
+     "numoutlets": 11,
      "patching_rect": [
       20,
       370,
@@ -885,7 +887,7 @@
      ],
      "text": "v8 psx.doodle.js",
      "outlettype": [
-      "",
+      "", "",
       "",
       "",
       "",
@@ -1728,6 +1730,8 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["js", 10], "destination": ["mm", 0]}},
+   {"patchline": {"source": ["mm", 1], "destination": ["lp", 0]}},
    {"patchline": {"source": ["sb", 0], "destination": ["js", 0]}},
    {
     "patchline": {

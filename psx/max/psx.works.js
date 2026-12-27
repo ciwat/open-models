@@ -5,6 +5,7 @@
 // in:  scene <name>, view <...> every frame (psx.scenes.js, last outlet) | mouse, mouseidle, size (jit.world, right outlet)
 //      doodles <count>, doodle <n> x y z rx ry rz <title> <lines ...>   what psx.doodle.js has out: centre and half size
 //      easel <family> <part> <ink> <number> <side> <form> <14 x r g b>   what you are drawing in the air; easel by itself = done
+//      list <title> <hint> <row chosen> <name what r g b, for each row>   a list to choose from; list by itself = away
 //      keydown / keyup <code> | seen 0|1 (psx.walk.js) | page = open the web page of the work that was shown last
 //      drift 0..1 = how strongly the reticule is pulled, 0 = it just follows the mouse | linger 6 = seconds a credit stays
 // out: 0 psx.material  1 label mesh  2 psx.label shader  3 psx.walk.js  4 text for the patch  5 jit.world  6 the doodles' own material
@@ -20,7 +21,7 @@ var name = "", data = null, sounds = null, moving = {}, win = [1280, 720], mouse
 var down = 0, since = 0, held = 0, last = 0, tick = 0, wires = 0, pick = 0, show = 0, open = 0, until = 0, sent = 0;
 var aim = [0, 0], speed = [0, 0], focus = 0, target = 0, near = [], drawn = "", seenflag = 1;
 var DOODLE = 100000, doodled = {}, drawn_n = 0;       // doodles are numbered from here, the scene's things from 1
-var paper = null, papery = 0;           // what psx.doodle.js is drawing with
+var paper = null, menu = null, papery = 0;           // what psx.doodle.js is drawing with
 var cam = null, matrix = new JitterMatrix(12, "float32", 6);
 
 function readjson(file) {
@@ -76,6 +77,7 @@ function doodle() {                     // they walk about, so this comes every 
     was.title = t; was.credit = a.slice(8).map(String); was.box = a.slice(1, 7);
 }
 function easel() { var a = arrayfromargs(arguments); paper = a.length > 6 ? a : null; }
+function list() { var a = arrayfromargs(arguments); menu = a.length > 2 ? a : null; }
 function doodles(n) {
     for (var k = n + 1; k <= drawn_n; k++) delete doodled[k];
     drawn_n = n;
@@ -151,7 +153,7 @@ function view() {
     var a = arrayfromargs(arguments), now = Date.now(), dt = last ? Math.min((now - last) / 1000, 0.1) : 0, i;
     last = now;
     cam = { walking: a[0], eye: a.slice(1, 4), right: a.slice(4, 7), up: a.slice(7, 10), fwd: a.slice(10, 13), home: a.slice(13, 16) };
-    papery = paper && !down && now > until ? 1 : 0;
+    papery = (paper || menu) && !down && now > until ? 1 : 0;
     if (papery) focus = 0;
     if (!down && show <= 0 && !sent && now > until && !papery) return;
     if (down) {
@@ -229,7 +231,7 @@ function summary() {                    // nothing there: what the whole scene i
     return { list: out.slice(0, 7), more: Math.max(0, out.length - 7), ai: ai };
 }
 function draw() {
-    if (papery) { card(); return; }
+    if (papery) { if (paper) card(); else rows(); return; }
     var w = work(focus), key = (data ? 1 : 0) + "/" + focus + (focus > DOODLE && w ? w.title + w.credit.join() : "") + "/" + drawn_n + "/" + held + "/" + (down ? 1 : 0), i, c, x = 18, y, lines = [];
     if (!w && !down && drawn) return;
     if (held && !w) key = "legend";
@@ -293,6 +295,23 @@ function card() {                       // the part and the ink you draw with, a
         square(x + 2 + i * 15, y + 36, 11, 11, 1, paper.slice(6 + i * 3, 9 + i * 3), 1);
     }
     text(", . part   I ink", x + 182, y, [0.72, 0.72, 0.78]);
+    put();
+}
+function rows() {                       // a list to choose from
+    var key = "list/" + menu.join("/"), n = (menu.length - 3) / 5, i, x = 18, high = 46 + n * 16, y = H - 16 - high, c, on;
+    if (key == drawn) return;
+    drawn = key; cells = [];
+    square(x - 8, y - 5, 488, high + 10, 1, [0.02, 0.02, 0.04], 0.8);
+    square(x - 8, y - 5, 3, high + 10, 1, COLOR[4], 1);
+    text(String(menu[0]), x + 2, y, COLOR[4]);
+    for (i = 0; i < n; i++) {
+        c = menu.slice(3 + i * 5, 8 + i * 5); on = i == Number(menu[2]);
+        if (on) square(x - 3, y + 22 + i * 16, 481, 16, 1, [1, 1, 1], 0.2);
+        square(x + 2, y + 25 + i * 16, 9, 9, 1, c.slice(2), 1);
+        text(String(c[0]).substr(0, 26), x + 18, y + 22 + i * 16, on ? [1, 1, 1] : [0.8, 0.8, 0.85]);
+        text(String(c[1]).substr(0, 29), x + 238, y + 22 + i * 16, [0.72, 0.72, 0.78]);
+    }
+    text(String(menu[1]), x + 2, y + high - 16, [0.72, 0.72, 0.78]);
     put();
 }
 function put() {
