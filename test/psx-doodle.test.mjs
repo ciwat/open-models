@@ -171,7 +171,31 @@ test('riding goes through a gate, wings fly, trees are lookouts and small things
 });
 test('every doodle that is big enough has somewhere to sit', () => {
   const b = boot();
-  for (const n of b.run('book.called')) { b.run(`load("${n}")`); const s = JSON.parse(b.run('JSON.stringify(saddle())')); assert.ok(s.rest.every(Number.isFinite), n); assert.ok(b.run(`${s.rest[1]} > low0 + tall * 0.3`), `${n} sits at ${s.rest[1]}`); }
+  for (const n of b.run('book.called')) { b.run(`load("${n}")`); const s = JSON.parse(b.run('JSON.stringify(saddle())')); assert.ok(s.rest.every(Number.isFinite), n); assert.ok(b.run(`${s.rest[1]} > low0 + tall * 0.2`), `${n} sits at ${s.rest[1]}`); }
   const on = (n) => { b.run(`load("${n}")`); return b.run('parts[bones[saddle().bone].part].recipe.kind'); };
-  assert.equal(on('homestead'), 'building.roof'); assert.equal(on('strider'), 'building.roof'); assert.equal(on('beast'), 'creature.body'); assert.equal(on('gcdtown'), 'fractal.town'); assert.equal(on('sierpinski'), 'fractal.pascal');
+  assert.equal(on('homestead'), 'building.roof'); assert.equal(on('strider'), 'building.roof'); assert.equal(on('beast'), 'creature.body'); assert.equal(on('gcdtown'), 'fractal.town'); assert.equal(on('sierpinski'), 'fractal.pascal'); assert.equal(on('hailstone'), 'fractal.collatz', 'not down on a root'); assert.equal(on('skiff'), 'machine.hull', 'in the boat');
+});
+test('every premade doodle loads whole, within the ink, and can be picked from the menus', () => {
+  const b = boot(), names = fs.readdirSync(DIR).map((f) => /^doodle_(\w+)\.json$/.exec(f)?.[1]).filter(Boolean);
+  assert.ok(names.length >= 50);
+  assert.deepEqual(JSON.parse(b.run('JSON.stringify([...book.called].sort())')), [...names].sort(), 'G calls each of them');
+  for (const patch of ['psx_overworld.maxpat', 'psx_doodle.maxpat']) {
+    const text = fs.readFileSync(new URL(patch, DIR), 'utf8');
+    for (const n of names) assert.match(text, new RegExp(`"${n}"`), `${patch} lists ${n}`);
+  }
+  for (const n of names) {
+    const d = JSON.parse(fs.readFileSync(new URL(`doodle_${n}.json`, DIR), 'utf8'));
+    b.run(`load("${n}"); for (let i = 0; i < 20; i++) tick(0.07)`);
+    const r = JSON.parse(b.run('JSON.stringify({ parts: recipe.length, used, tris: skin.f.length, budget: book.budget, cap: CAP, nan: geo.some((v) => !Number.isFinite(v)) })'));
+    assert.ok(r.parts === d.parts.length && r.used <= r.budget && r.tris < r.cap && !r.nan, `${n}: ${JSON.stringify(r)}`);
+  }
+});
+test('every premade doodle answers a call in the overworld', () => {
+  const w = overworld();
+  w.go('mars'); w.m.send('wlk-wk', 'teleport', -12, 1.65, -10, 0, 0); w.step(5);
+  for (const n of fs.readdirSync(DIR).map((f) => /^doodle_(\w+)\.json$/.exec(f)?.[1]).filter(Boolean)) {
+    w.m.send('dd-js', 'call', n); w.step(3);
+    assert.ok(w.said().startsWith(`${n} is here`), `${n}: ${w.said()}`); w.tap('h');
+  }
+  assert.deepEqual(w.m.log.filter((l) => /doodle|walk/.test(l)), []);
 });

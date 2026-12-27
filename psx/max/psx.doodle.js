@@ -1126,7 +1126,7 @@ function saddle() {
             const d = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2]);
             if (abs(d) < 1e-9) continue;
             const u = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (at - C[2])) / d, w = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (at - C[2])) / d;
-            if (u < 0 || w < 0 || u + w > 1 || part(f[0]).kind.leaf || !STEADY.test(part(f[0]).kind.motor)) continue;
+            if (u < 0 || w < 0 || u + w > 1 || part(f[0]).kind.leaf || part(f[0]).kind.sunk || !STEADY.test(part(f[0]).kind.motor)) continue;
             const h = u * A[1] + w * B[1] + (1 - u - w) * C[1];
             if (h > y + 1e-4) { y = h; bone = skin.bone[f[0]]; z = at; }
         }

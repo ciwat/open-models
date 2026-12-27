@@ -18,7 +18,7 @@ Draw at leisure in `max/psx_doodle.maxpat`, or run `python tools/build_doodle.py
 | T | touch it: strings, keys, doors |
 | P | draw in the air: drag to draw, comma and full stop change the part, Z undoes, P brings it to life |
 
-The DOODLES section of the patch, far right near the bottom, has the same as buttons, and menus for part, form, growth and ink. What walks follows you, also through gates. What can't walk is planted where it was called, and is still there when you return in the same session. A doodle with a light in it lights the scene (it borrows the last of the scene's four lamps). Six may be out in a scene. Which ones G calls, and in what order, is `called` in `anatomy.json`; ones you save join them until the patch is closed. `save <name>` saves the nearest.
+The DOODLES section of the patch, far right near the bottom, has the same as buttons, and menus for part, form, growth and ink. What walks follows you, also through gates. What can't walk is planted where it was called, and is still there when you return in the same session. A doodle with a light in it lights the scene (it borrows the last of the scene's four lamps). Six may be out in a scene. There are 57 ready-made ones; pick one by name in the `call one` menu, or press G to go through them. The list and its order is `called` in `anatomy.json`, and `tools/make_doodles.py` holds the lines most of them are drawn from; ones you save join them until the patch is closed. `save <name>` saves the nearest.
 
 ## Riding
 

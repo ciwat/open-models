@@ -1,7 +1,7 @@
 {
   "about": "What psx.doodle.js can build. A form says how a drawn outline swells into a solid. A kind says what the part is: its usual form, its joints, how it moves and what it is good for. It may also grow: be repeated by a rule. Add your own kinds or whole anatomies here.",
   "budget": 14,
-  "called": ["strider", "homestead", "fern", "beast", "meadow", "sierpinski", "sunflower", "coral", "sponge", "tree", "gcdtown", "crawler", "windmill", "lute"],
+  "called": ["strider", "homestead", "fern", "beast", "meadow", "sierpinski", "sunflower", "coral", "sponge", "tree", "gcdtown", "crawler", "windmill", "lute", "pup", "stag", "ox", "hare", "heron", "drake", "moth", "crab", "beetle", "serpent", "carp", "ray", "octopus", "cactus", "toadstool", "willow", "pine", "lilypad", "bramble", "rover", "copter", "submarine", "digger", "skiff", "tin_robot", "cottage", "lighthouse", "pagoda", "walking_barn", "belfry", "yurt", "sierpinski_kite", "dust_gate", "quilt_walker", "urchin", "antler_tree", "hailstone", "drum", "panpipes", "harp", "chime_stand", "squeezebox", "xylobeast"],
   "forms": {
     "round": { "depth": 0.95 },
     "tube": { "depth": 0.8 },
