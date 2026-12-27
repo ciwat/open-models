@@ -10,6 +10,8 @@
   <param name="scramble_seed" type="float" default="0."><description>Whole numbers; each one is a different arrangement</description></param>
   <param name="scramble_cells" type="float" default="16."><description>Page is cut into this many cells per side: 4 = big patches, 64 = fine mosaic</description></param>
   <param name="scramble_shift" type="vec2" default="0. 0."><description>Slides every surface across the page, 0 to 1 = once round</description></param>
+  <param name="memory" type="float" default="0."><description>Share of the scrambled cells that show the memory page instead, 0 to 1. Needs a second texture on the object: see psx.memory.js</description></param>
+  <param name="recall" type="float" default="0."><description>Memory pull: share of the page that shows the memory page, scrambled or not</description></param>
   <param name="flipv"  type="float" default="0."><description>Turn a texture over by hand. Pages from psx_bake.py are detected automatically</description></param>
 
   <param name="fog_color" type="vec3" default="0.05 0.04 0.09" />
@@ -43,6 +45,7 @@
   <param name="works_ai" type="vec3" default="1. 0.35 0.85" />
 
   <param name="tex0" type="int" default="0" />
+  <param name="tex1" type="int" default="1" />
   <param name="mvp"   type="mat4" state="MODELVIEW_PROJECTION_MATRIX" />
   <param name="world" type="mat4" state="WORLD_MATRIX" />
   <param name="modelview" type="mat4" state="MODELVIEW_MATRIX" />
@@ -92,10 +95,13 @@
     <bind param="scramble_seed" program="fp" />
     <bind param="scramble_cells" program="fp" />
     <bind param="scramble_shift" program="fp" />
+    <bind param="memory" program="fp" />
+    <bind param="recall" program="fp" />
     <bind param="bits" program="fp" />
     <bind param="dither" program="fp" />
     <bind param="fog_color" program="fp" />
     <bind param="tex0" program="fp" />
+    <bind param="tex1" program="fp" />
 
     <program name="vp" type="vertex">
 <![CDATA[
@@ -217,12 +223,15 @@ in jit_PerVertex {
 layout (location = 0) out vec4 outColor;
 
 uniform sampler2D tex0;         // needs jit.gl.texture @rectangle 0
+uniform sampler2D tex1;         // the memory page: 8 x 8 things you looked at in earlier scenes
 uniform float affine;
 uniform float silhouette;
 uniform float scramble;
 uniform float scramble_seed;
 uniform float scramble_cells;
 uniform vec2 scramble_shift;
+uniform float memory;
+uniform float recall;
 uniform float bits;
 uniform float dither;
 uniform vec3 fog_color;
@@ -253,6 +262,17 @@ uint hash(uvec3 v) {                            // integer hash: same pattern on
     h = (h ^ (h >> 16))*2654435761u;
     return h ^ (h >> 15);
 }
+float chance(uint h) { return float(h & 0xffffu)/65536.0; }
+vec3 remembered(vec2 uv, float n, uvec3 key) {  // place on the memory page, and 1; or 0 where this cell remembers nothing
+    if (recall <= 0.0 && (memory <= 0.0 || scramble <= 0.0) || textureSize(tex1, 0).x < 8) return vec3(0.0);
+    if (chance(hash(key + uvec3(101u, 7u, 397u))) >= recall
+        && (chance(hash(key)) >= scramble || chance(hash(key + uvec3(211u, 31u, 71u))) >= memory)) return vec3(0.0);
+    uint h = hash(key + uvec3(43u, 877u, 5u)), g = hash(key + uvec3(5u, 13u, 1999u));
+    vec2 slot = vec2(float(h & 7u), float((h >> 8) & 7u)), corner = vec2(float(g & 0xffffu), float(g >> 16))/65536.0;
+    float part = min(16.0/n, 1.0);              // small cells show a piece of a memory, not a tiny copy of it
+    vec2 at = corner*(1.0 - part) + (uv*n - floor(uv*n))*part;
+    return vec3((slot + clamp(at, 0.01, 0.99))/8.0, 1.0);
+}
 vec2 scrambled(vec2 uv) {
     if (scramble_shift != vec2(0.0)) uv = fract(uv + scramble_shift);
     if (scramble <= 0.0) return uv;
@@ -266,7 +286,9 @@ vec2 scrambled(vec2 uv) {
 }
 
 void main() {
-    vec2 uv = mix(jit_in.uv, jit_in.uvk.xy/jit_in.uvk.z, affine);
+    vec2 uv = mix(jit_in.uv, jit_in.uvk.xy/jit_in.uvk.z, affine), slid = scramble_shift != vec2(0.0) ? fract(uv + scramble_shift) : uv;
+    float n = max(floor(scramble_cells + 0.5), 1.0);
+    vec3 mem = remembered(slid, n, uvec3(uvec2(clamp(floor(slid*n), 0.0, n - 1.0)), uint(max(scramble_seed, 0.0) + 0.5)));
     uv = scrambled(uv);
     ivec2 size = textureSize(tex0, 0);
     vec4 t = vec4(0.6, 0.6, 0.6, 1.0);          // plain grey = no texture reached the shader
@@ -276,6 +298,11 @@ void main() {
         ivec2 px = ivec2(uv*vec2(size));
         if (px.x == 0 && (px.y == 0 || px.y == size.y - 1)) uv.x += 1.0/float(size.x);   // never show the marks
         t = texture(tex0, uv);
+    }
+    if (mem.z > 0.5) {
+        int last = textureSize(tex1, 0).y - 1;
+        if (magenta(texelFetch(tex1, ivec2(0), 0).rgb) && green(texelFetch(tex1, ivec2(0, last), 0).rgb)) mem.y = 1.0 - mem.y;
+        t = vec4(texture(tex1, mem.xy).rgb, 1.0);
     }
     vec4 shade = jit_in.shade/jit_in.uvk.z;
     if (t.a < 0.5) discard;

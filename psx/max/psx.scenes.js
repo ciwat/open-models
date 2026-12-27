@@ -4,6 +4,7 @@
 //      step = new texture scramble | tempo <bpm> = step by itself on every beat, 0 = off
 //      keydown / keyup <code>: tap X for a burst of scramble that heals, hold it to keep it going | burst 0.6 = the same as a tap, this strong
 //      strength 0.6 = how far X goes
+//      memory 0.25 = how much of a scramble comes from psx.memory.js | pull 0.6 4 = a memory pull, gone after 4 seconds (the M key) | remembers <n> from psx.memory.js
 //      walk 1|0 = walk around with [v8 psx.walk.js], or follow the guided camera
 //      keep <name> = keep that scene loaded beside the others, so going back to it is quick (needs outlet 10)
 //      brew <16 numbers> | brew off = what psx.cauldron.js makes of the scene, on top of everything else
@@ -11,13 +12,14 @@
 // out: 0 material  1 sky  2 jit.gl.camera  3 world matrix  4 mover matrix  5 mover mesh  6 texture  7 sky mesh  8 psx.walk.js  9 scene menu
 //      10 kept scene: hubgeo, hubtex, hubon, mainon + a message
 //      11 psx.works.js and psx.cauldron.js: scene <name>, and the view every frame
-//      12 psx.sound.js: the same, the time, and the texture scramble
+//      12 psx.sound.js: the same, the time, and the texture scramble; psx.memory.js too
 autowatch = 1;
 outlets = 13;
 
 var walking = 0, view = { pos: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], fwd: [0, 0, -1], tanfov: [0.829, 0.466], lap: 0 };
 var seed = 0, bpm = 0, beat = 0;
 var pulse = 0, most = 0.6, strong = 0.6, held = 0, since = 0, nextstep = 0;     // the X key
+var share = 0.25, known = 0, tug = 0, tugfrom = 0, tugtime = 4, tugged = 0, tugheld = 0, nexttug = 0;      // memories
 var FOV = 50, ASPECT = 16 / 9;         // vertical lens angle, node width / height
 
 function loop(points, u) {              // closed Catmull-Rom path, u in 0..1
@@ -190,7 +192,7 @@ function sundir(angle, height) {        // degrees: angle 0 = towards +z, 90 = t
 // the "effects" of a scene's look -> shader settings
 function effects(e) {
     var out = {}, k, w = e.wobble || 1;
-    for (k in { silhouette: 1, scramble: 1, scramble_cells: 1, bits: 1, dither: 1 }) if (e[k] !== undefined) out[k] = [e[k]];
+    for (k in { silhouette: 1, scramble: 1, scramble_cells: 1, memory: 1, bits: 1, dither: 1 }) if (e[k] !== undefined) out[k] = [e[k]];
     if (w !== 1) out.snap = [320 / w, 180 / w];
     return out;
 }
@@ -219,6 +221,7 @@ function custom(s) {                    // scene file -> an entry like those in 
         far: Math.max(150, k.fog_range[1] * 1.15),          // large maps see further
         flat: fx.warp === 0,                                // no texture warp
         material: material,
+        pull: fx.pull ? { amount: fx.pull, seconds: fx.pull_seconds || 4, every: fx.pull_every || 40 } : null,     // memories that come by themselves
         sky: { zenith: k.zenith, stars: [k.stars || 0] },
         frame: function (t) {
             var a = t / seconds * 2 * Math.PI, eye, p = home.slice(), turn = 0, lights = [], l;
@@ -280,12 +283,15 @@ function stirred(name, v) {
 var swaying = 0;
 function send(o, name, v) {
     if (brewed) v = stirred(name, v);
+    if (!known && (name == "memory" || name == "recall")) v = [0];                   // nothing to remember yet
     outlet.apply(this, [o, "param", name].concat(v));
     if (o == 0 && name.indexOf("scramble") == 0) outlet(12, [name].concat(v));       // the sound comes apart with the picture
+    if (o == 0 && name == "memory") outlet(12, "share", v[0]);
+    if (o == 0 && name == "recall") outlet(12, "recall", v[0]);
 }
 function params() {
     var s = SCENES[current], k;
-    var plain = { snap: [320, 180], bits: [5], dither: [1], silhouette: [0], scramble: [0], scramble_cells: [16], scramble_shift: [0, 0], baked: [1] };
+    var plain = { snap: [320, 180], bits: [5], dither: [1], silhouette: [0], scramble: [0], scramble_cells: [16], scramble_shift: [0, 0], baked: [1], memory: [share] };
     for (k in plain) if (!s.material[k]) apply(k, plain[k]);     // or the last scene's effects would stay on
     for (k in s.material) apply(k, s.material[k]);
     for (k in s.sky) send(1, k, s.sky[k]);
@@ -294,6 +300,7 @@ function params() {
     send(0, "fog_radial", [walking]);
     for (k in overrides) apply(k, overrides[k]);
     if (pulse > 0) { var there = (overrides.scramble || s.material.scramble || [0])[0]; apply("scramble", [there + (1 - there) * pulse]); }     // on top of what is there already
+    if (!overrides.recall) apply("recall", [tug]);
 }
 function apply(k, v) {
     send(0, k, v);
@@ -340,7 +347,7 @@ function reload() {
 }
 var kept = "", keptready = 0;
 function keep(name) { kept = name || ""; keptready = 0; }
-function reset() { clock = 0; last = Date.now(); }
+function reset() { clock = 0; last = Date.now(); tug = tugfrom = 0; tugheld = 0; nexttug = SCENES[current].pull ? SCENES[current].pull.every : 0; }
 function speed(v) { rate = v; }
 function step() { seed = (seed + 1) % 65536; send(0, "scramble_seed", [seed]); }
 function tempo(v) { bpm = Math.max(v, 0); beat = 0; }
@@ -349,8 +356,26 @@ var TAP = 0.25, HEAL = 1.1, STEPS = 0.35;       // seconds: until a tap is a hol
 function tear(amount) { most = Math.min(Math.max(amount, 0), 1); pulse = most; since = 0; nextstep = STEPS; step(); }
 function burst(amount) { tear(amount === undefined ? strong : amount); }
 function strength(v) { strong = Math.min(Math.max(v, 0), 1); }
-function keydown(code) { if ((code == 120 || code == 88) && !held) { held = 1; tear(strong); } }      // a held key repeats: only the first counts
-function keyup(code) { if (code == 120 || code == 88) held = 0; }
+function keydown(code) {
+    if ((code == 109 || code == 77) && !tugheld) { pull(); tugheld = 1; }
+    if ((code == 120 || code == 88) && !held) { held = 1; tear(strong); }       // a held key repeats: only the first counts
+}
+function keyup(code) { if (code == 120 || code == 88) held = 0; if (code == 109 || code == 77) tugheld = 0; }
+// ---- M, or a scene that asks for it: things you have looked at before surface in the textures, then sink again ----
+function remembers(n) { known = n; }
+function memory(v) { share = Math.min(Math.max(v, 0), 1); }
+function pull(amount, seconds) {
+    if (!known) return;
+    tugfrom = Math.min(Math.max(amount === undefined ? 0.6 : amount, 0), 1); tugtime = Math.max(seconds === undefined ? 4 : seconds, 0.3); tugged = 0; step();
+}
+function sink(dt) {                     // up in a quarter of a second, then a slow way down, cell by cell
+    var own = SCENES[current].pull;
+    if (own && (nexttug -= dt) <= 0) { pull(own.amount, own.seconds); nexttug = own.every; }
+    if (tugfrom <= 0) { tug = 0; return; }
+    tugged = tugheld ? Math.min(tugged + dt, 0.25) : tugged + dt;
+    if (tugged >= tugtime) { tug = tugfrom = 0; return; }
+    tug = tugfrom * (tugged < 0.25 ? tugged / 0.25 : 1 - (tugged - 0.25) / (tugtime - 0.25));
+}
 function heal(dt) {
     if (pulse <= 0) return;
     since += dt; nextstep -= dt;
@@ -360,7 +385,7 @@ function heal(dt) {
 }
 function set() { var a = arrayfromargs(arguments), k = a.shift(); overrides[k] = a; apply(k, a); }
 function clear() {
-    overrides = {}; seed = 0; bpm = 0; pulse = 0;
+    overrides = {}; seed = 0; bpm = 0; pulse = 0; tug = tugfrom = 0;
     var d = { snap: [320, 180], affine: [1], bits: [5], dither: [1], fog_amount: [1], baked: [1], silhouette: [0], flipv: [0],
               scramble: [0], scramble_seed: [0], scramble_cells: [16], scramble_shift: [0, 0] };
     for (var k in d) apply(k, d[k]);
@@ -375,7 +400,7 @@ function bang() {
     clock += Math.min(now - last, 250) / 1000 * rate * (brewed ? brewed.time : 1);
     swaying += Math.min(now - last, 250) / 1000;
     if (bpm > 0) { beat += (now - last) / 60000 * bpm; if (beat >= 1) { beat %= 1; step(); } }
-    heal(Math.min(now - last, 250) / 1000);
+    heal(Math.min(now - last, 250) / 1000); sink(Math.min(now - last, 250) / 1000);
     last = now;
     params();                           // resent every frame so a late shader compile can't miss them
     frame(clock);

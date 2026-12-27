@@ -127,6 +127,10 @@ time you have spent there, how still you stand or which way you look. Your own p
 
 Texture scramble reaches the sound too: the same share of the scene's sound memory is read from the wrong place, on the same `step` and `tempo`.
 
+## Memory
+
+What you look at longest comes back in later scenes: among the pieces of a scramble, or by itself when you press **M**. [docs/memory.md](docs/memory.md) has the settings.
+
 ## Walk around
 
 Turn on `walk` in the patch, then click the render window.
@@ -164,6 +168,7 @@ While walking, the texture warp is lowered to 0.7 so floors don't swim underfoot
 | Vertex fog | `fog_color`, `fog_range`, `fog_amount`, `fog_radial` |
 | Silhouette: black shapes against the fog | `silhouette` |
 | Texture scramble: swaps parts of the texture page around | `scramble`, `scramble_seed`, `scramble_cells`, `scramble_shift` |
+| Memories of earlier scenes, from a second texture | `memory`, `recall` |
 
 In the demo patch, send `set <parameter> <values>` to `js psx.scenes.js` to override any of these, `step` for a new scramble, `tempo 120` to scramble on every beat, and `clear` to reset. Both patches have a Scramble section for this, and the **X** key while you walk: tap it for a burst that heals in about a second, hold it to keep the picture and the sound torn. `burst 0.8` does the same as a tap from another patch, and `strength 0.3` makes X gentler.
 

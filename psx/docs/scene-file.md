@@ -64,6 +64,7 @@ where they meet. Its own `pads` and `paths` lie over all of them; a path with a 
 `look.effects` sets per-scene effects, all optional: `silhouette` (0 to 1, surfaces go black), `scramble` (0 to 1) with
 `scramble_cells` and `drift` (how fast the scrambled texture slides), `wobble` (above 1 gives a coarser vertex grid),
 `bits` (colour bits per channel), `dither`, and `warp` (0 turns texture warp off).
+`memory`, `pull`, `pull_every` and `pull_seconds` bring back things seen in earlier scenes: see [memory.md](memory.md).
 
 Shapes: `box`, `column`, `steps`, `crystal`, `cluster`, `arch`, `dome` (with a doorway), `sphere`, `ring`, `ramp`, `tube`.
 

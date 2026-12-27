@@ -195,7 +195,7 @@ function listen(a, dt) {
     if (pool.pour) { cue("pourx", pool.pour.from[0]); cue("poury", m[1] + 0.3); cue("pourz", pool.pour.from[2] + pool.pour.to[2] * 0.4); }
 }
 const max0 = (v) => v > 0 ? v : 0;
-function whole() { outlet(3, "param", "scramble_shift", 0, 0); outlet(3, "param", "affine", 0.4); }      // the colours of the page mean which fluid it is, so it does not slide
+function whole() { outlet(3, "param", "scramble_shift", 0, 0); outlet(3, "param", "memory", 0); outlet(3, "param", "recall", 0); outlet(3, "param", "affine", 0.4); }      // the colours of the page mean which fluid it is, so it does not slide
 
 // ---------- what is drawn ----------
 // The page: across is how much of fluid 2, down is how much of fluid 3, both is fluid 4. It has to read the same way as the mesh's texture coordinates:

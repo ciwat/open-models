@@ -16,6 +16,27 @@
    900.0
   ],
   "boxes": [
+   {"box": {"id": "mem-c0", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1440, 900, 22], "text": "MEMORY: what you have looked at comes back in later scenes, when the textures scramble (X) or in a memory pull (M). Starts empty every time."}},
+   {"box": {"id": "mem-pu", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1760, 1470, 80, 22], "text": "pull 0.6 4.", "outlettype": [""]}},
+   {"box": {"id": "mem-m0", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1848, 1470, 75, 22], "text": "memory 0.", "outlettype": [""]}},
+   {"box": {"id": "mem-m1", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1931, 1470, 85, 22], "text": "memory 0.25", "outlettype": [""]}},
+   {"box": {"id": "mem-a0", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2024, 1470, 60, 22], "text": "again 0", "outlettype": [""]}},
+   {"box": {"id": "mem-a1", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2092, 1470, 60, 22], "text": "again 1", "outlettype": [""]}},
+   {"box": {"id": "mem-f", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2160, 1470, 55, 22], "text": "forget", "outlettype": [""]}},
+   {"box": {"id": "mem-shc", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [2223, 1470, 95, 22], "text": "In a scramble"}},
+   {"box": {"id": "mem-sh", "maxclass": "flonum", "numinlets": 1, "numoutlets": 2, "patching_rect": [2318, 1470, 55, 22], "outlettype": ["", ""], "format": 6, "minimum": 0.0, "maximum": 1.0, "parameter_enable": 0}},
+   {"box": {"id": "mem-shp", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2378, 1470, 96, 22], "text": "prepend memory", "outlettype": [""]}},
+   {"box": {"id": "mem-mic", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [2484, 1470, 165, 22], "text": "Textures 0 - 1 glimpses"}},
+   {"box": {"id": "mem-mi", "maxclass": "flonum", "numinlets": 1, "numoutlets": 2, "patching_rect": [2649, 1470, 55, 22], "outlettype": ["", ""], "format": 6, "minimum": 0.0, "maximum": 1.0, "parameter_enable": 0}},
+   {"box": {"id": "mem-mip", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2709, 1470, 78, 22], "text": "prepend mix", "outlettype": [""]}},
+   {"box": {"id": "mem-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 4, "patching_rect": [1760, 1505, 760, 22], "text": "v8 psx.memory.js", "outlettype": ["", "", "", ""]}},
+   {"box": {"id": "mem-tex", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 1540, 380, 22], "text": "jit.gl.texture psxnode @name psxmemory @rectangle 0 @filter nearest", "outlettype": ["jit_gl_texture", ""]}},
+   {"box": {"id": "mem-gate", "maxclass": "newobj", "numinlets": 2, "numoutlets": 1, "patching_rect": [2160, 1540, 60, 22], "text": "gate 1 0", "outlettype": [""]}},
+   {"box": {"id": "mem-rd", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2230, 1540, 150, 22], "text": "jit.matrix 4 char 320 180", "outlettype": ["jit_matrix", ""]}},
+   {"box": {"id": "mem-g1", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2400, 1540, 110, 22], "text": "prepend geo main", "outlettype": [""]}},
+   {"box": {"id": "mem-txt", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1570, 760, 22], "text": "What is remembered is shown here"}},
+   {"box": {"id": "mem-pw", "maxclass": "jit.pwindow", "numinlets": 1, "numoutlets": 2, "patching_rect": [2540, 1470, 130, 130], "outlettype": ["jit_matrix", ""]}},
+   {"box": {"id": "mem-g2", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2520, 1620, 110, 22], "text": "prepend geo hub", "outlettype": [""]}},
    {"box": {"id": "flu-c0", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1200, 900, 22], "text": "FLUID: scenes with a hollow, such as still-tarn, quicksilver and caldera. Needs the external fluid.compute (Windows); without it the fluid lies still. Wade in."}},
    {"box": {"id": "flu-on", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1760, 1230, 80, 22], "text": "fluid 1", "outlettype": [""]}},
    {"box": {"id": "flu-off", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1850, 1230, 80, 22], "text": "fluid 0", "outlettype": [""]}},
@@ -1497,7 +1518,7 @@
       640.0,
       22.0
      ],
-     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxgate @depth_enable 1 @blend_enable 0 @cull_face 0 @enable 0",
+     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxgate psxmemory @depth_enable 1 @blend_enable 0 @cull_face 0 @enable 0",
      "outlettype": [
       "",
       ""
@@ -1627,7 +1648,7 @@
       640.0,
       22.0
      ],
-     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxhub @depth_enable 1 @blend_enable 0 @cull_face 0 @enable 0",
+     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxhub psxmemory @depth_enable 1 @blend_enable 0 @cull_face 0 @enable 0",
      "outlettype": [
       "",
       ""
@@ -1669,7 +1690,7 @@
       640.0,
       22.0
      ],
-     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxpage @depth_enable 1 @blend_enable 0 @cull_face 0"
+     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxpage psxmemory @depth_enable 1 @blend_enable 0 @cull_face 0"
     }
    },
    {
@@ -1688,7 +1709,7 @@
       640.0,
       22.0
      ],
-     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxpage @depth_enable 1 @blend_enable 0 @cull_face 0"
+     "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxmat @texture psxpage psxmemory @depth_enable 1 @blend_enable 0 @cull_face 0"
     }
    },
    {
@@ -2943,6 +2964,29 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["mem-pu", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["mem-m0", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["mem-m1", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["mem-a0", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["mem-a1", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["mem-f", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["mem-sh", 0], "destination": ["mem-shp", 0]}},
+   {"patchline": {"source": ["mem-shp", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["mem-mi", 0], "destination": ["mem-mip", 0]}},
+   {"patchline": {"source": ["mem-mip", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["mem-js", 0], "destination": ["mem-tex", 0]}},
+   {"patchline": {"source": ["mem-js", 0], "destination": ["mem-pw", 0]}},
+   {"patchline": {"source": ["mem-js", 1], "destination": ["js", 0]}},
+   {"patchline": {"source": ["mem-js", 2], "destination": ["mem-gate", 0]}},
+   {"patchline": {"source": ["mem-js", 3], "destination": ["mem-txt", 0]}},
+   {"patchline": {"source": ["mem-gate", 0], "destination": ["mem-rd", 0]}},
+   {"patchline": {"source": ["mem-rd", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["low", 0], "destination": ["mem-gate", 1]}},
+   {"patchline": {"source": ["js", 12], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["g1", 0], "destination": ["mem-g1", 0]}},
+   {"patchline": {"source": ["mem-g1", 0], "destination": ["mem-js", 0]}},
+   {"patchline": {"source": ["hm", 0], "destination": ["mem-g2", 0]}},
+   {"patchline": {"source": ["mem-g2", 0], "destination": ["mem-js", 0]}},
    {"patchline": {"source": ["cat-js", 7], "destination": ["flu-js", 0]}},
    {"patchline": {"source": ["flu-js", 5], "destination": ["snd-js", 0]}},
    {"patchline": {"source": ["flu-pa", 0], "destination": ["flu-ppa", 0]}},

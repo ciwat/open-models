@@ -460,7 +460,7 @@ function view(...a) {
     change(dt);
 }
 // The pot has a material of its own that hears everything the scene's does. These come after, so the pot stays whole and lit while the scene comes apart
-function whole() { outlet(6, "param", "scramble", 0); outlet(6, "param", "scramble_shift", 0, 0); outlet(6, "param", "silhouette", 0); }
+function whole() { outlet(6, "param", "scramble", 0); outlet(6, "param", "scramble_shift", 0, 0); outlet(6, "param", "silhouette", 0); outlet(6, "param", "recall", 0); }
 function spoon(fwd, dt) {                // to where you look, if that is in the pot and within arm's reach
     const sp = fluid.spoon, s = vat.size;
     if (stirring == "off") { sp.a = 0; sp.vx = sp.vy = 0; return; }
