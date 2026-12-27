@@ -16,6 +16,10 @@
    900.0
   ],
   "boxes": [
+   {"box": {"id": "va-c", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [730.0, 180.0, 240.0, 22.0], "text": "More or fewer, chosen by your memory"}},
+   {"box": {"id": "va", "maxclass": "number", "numinlets": 1, "numoutlets": 2, "patching_rect": [975.0, 180.0, 50.0, 22.0], "outlettype": ["", ""], "parameter_enable": 0, "minimum": 0}},
+   {"box": {"id": "va-p", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [1035.0, 180.0, 85.0, 22.0], "text": "prepend vary", "outlettype": [""]}},
+   {"box": {"id": "va-i", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1190.0, 180.0, 30.0, 22.0], "text": "2", "outlettype": [""]}},
    {"box": {"id": "mem-c0", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1440, 900, 22], "text": "MEMORY: what you have looked at comes back in later scenes, when the textures scramble (X) or in a memory pull (M). Starts empty every time."}},
    {"box": {"id": "mem-pu", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1760, 1470, 80, 22], "text": "pull 0.6 4.", "outlettype": [""]}},
    {"box": {"id": "mem-m0", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1848, 1470, 75, 22], "text": "memory 0.", "outlettype": [""]}},
@@ -29,7 +33,7 @@
    {"box": {"id": "mem-mic", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [2484, 1470, 165, 22], "text": "Textures 0 - 1 glimpses"}},
    {"box": {"id": "mem-mi", "maxclass": "flonum", "numinlets": 1, "numoutlets": 2, "patching_rect": [2649, 1470, 55, 22], "outlettype": ["", ""], "format": 6, "minimum": 0.0, "maximum": 1.0, "parameter_enable": 0}},
    {"box": {"id": "mem-mip", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2709, 1470, 78, 22], "text": "prepend mix", "outlettype": [""]}},
-   {"box": {"id": "mem-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 4, "patching_rect": [1760, 1505, 760, 22], "text": "v8 psx.memory.js", "outlettype": ["", "", "", ""]}},
+   {"box": {"id": "mem-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 5, "patching_rect": [1760, 1505, 760, 22], "text": "v8 psx.memory.js", "outlettype": ["", "", "", "", ""]}},
    {"box": {"id": "mem-tex", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 1540, 380, 22], "text": "jit.gl.texture psxnode @name psxmemory @rectangle 0 @filter nearest", "outlettype": ["jit_gl_texture", ""]}},
    {"box": {"id": "mem-gate", "maxclass": "newobj", "numinlets": 2, "numoutlets": 1, "patching_rect": [2160, 1540, 60, 22], "text": "gate 1 0", "outlettype": [""]}},
    {"box": {"id": "mem-rd", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2230, 1540, 150, 22], "text": "jit.matrix 4 char 320 180", "outlettype": ["jit_matrix", ""]}},
@@ -2964,6 +2968,11 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["lbs", 0], "destination": ["va-i", 0]}},
+   {"patchline": {"source": ["va-i", 0], "destination": ["va", 0]}},
+   {"patchline": {"source": ["va", 0], "destination": ["va-p", 0]}},
+   {"patchline": {"source": ["va-p", 0], "destination": ["ow", 0]}},
+   {"patchline": {"source": ["mem-js", 4], "destination": ["ow", 0]}},
    {"patchline": {"source": ["mem-pu", 0], "destination": ["mem-js", 0]}},
    {"patchline": {"source": ["mem-m0", 0], "destination": ["mem-js", 0]}},
    {"patchline": {"source": ["mem-m1", 0], "destination": ["mem-js", 0]}},

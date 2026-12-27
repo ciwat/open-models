@@ -25,3 +25,13 @@ test('mix shares the page between glimpses and textures, and forget empties it',
   c.add('texture', 'a', 5); c.mix(0.25); assert.equal(c.inside().dealt, 64);
   c.forget(); assert.equal(c.inside().dealt, 0); assert.deepEqual(c.sent.filter((s) => s[1] === 'remembers').at(-1).slice(1), ['remembers', 0]);
 });
+test('the length of a trip comes from what is remembered', () => {
+  const c = fresh(), o = vm.createContext({ outlet() {}, post() {}, arrayfromargs: (a) => Array.from(a), Date, File: function () {} });
+  vm.runInContext(fs.readFileSync(new URL('../psx/max/psx.overworld.js', import.meta.url), 'utf8'), o);
+  assert.equal(c.chance(), -1); o.chance(-1); assert.equal(o.howmany(), 3);
+  c.add('glimpse', 'a', 1); const m = [...c.inside().minds.glimpse.values()][0], first = c.chance(), seen = {};
+  assert.equal(c.chance(), first, 'the same memories give the same number');
+  for (let i = 0; i < 2000; i++) { m.seconds += 0.1; o.chance(c.chance()); const n = o.howmany(); seen[n] = (seen[n] || 0) + 1; }
+  assert.deepEqual(Object.keys(seen), ['1', '2', '3', '4', '5']); for (const n in seen) assert.ok(seen[n] > 320 && seen[n] < 480, `${n}: ${seen[n]} of 2000`);
+  o.vary(0); assert.equal(o.howmany(), 3); o.stops(2); o.vary(5); o.chance(0); assert.equal(o.howmany(), 1); o.chance(0.9999999); assert.equal(o.howmany(), 7);
+});

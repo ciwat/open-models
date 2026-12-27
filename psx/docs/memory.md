@@ -32,6 +32,12 @@ Nothing happens in the first scene: there is nothing to remember yet. Fluids and
 
 `set scramble_cells 8.` makes the pieces larger, so glimpses are easier to recognise.
 
+## How long a trip is
+
+In the overworld, a gate leads through 3 scenes, give or take 2, so 1 to 5. Which it is comes from a number made from everything you remember at the moment you walk in: what you looked at, and for how long.
+The same memories give the same number, and a little more looking gives another. Set the middle with `stops 3` and the range with `vary 2`, both to `js psx.overworld.js`; `vary 0` makes every trip the same length.
+While there is nothing to remember, a trip is `stops` long.
+
 ## In a scene file
 
 ```json

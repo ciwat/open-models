@@ -29,7 +29,7 @@
    {"box": {"id": "mem-mic", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [2484, 1470, 165, 22], "text": "Textures 0 - 1 glimpses"}},
    {"box": {"id": "mem-mi", "maxclass": "flonum", "numinlets": 1, "numoutlets": 2, "patching_rect": [2649, 1470, 55, 22], "outlettype": ["", ""], "format": 6, "minimum": 0.0, "maximum": 1.0, "parameter_enable": 0}},
    {"box": {"id": "mem-mip", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2709, 1470, 78, 22], "text": "prepend mix", "outlettype": [""]}},
-   {"box": {"id": "mem-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 4, "patching_rect": [1760, 1505, 760, 22], "text": "v8 psx.memory.js", "outlettype": ["", "", "", ""]}},
+   {"box": {"id": "mem-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 5, "patching_rect": [1760, 1505, 760, 22], "text": "v8 psx.memory.js", "outlettype": ["", "", "", "", ""]}},
    {"box": {"id": "mem-tex", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 1540, 380, 22], "text": "jit.gl.texture psxnode @name psxmemory @rectangle 0 @filter nearest", "outlettype": ["jit_gl_texture", ""]}},
    {"box": {"id": "mem-gate", "maxclass": "newobj", "numinlets": 2, "numoutlets": 1, "patching_rect": [2160, 1540, 60, 22], "text": "gate 1 0", "outlettype": [""]}},
    {"box": {"id": "mem-rd", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2230, 1540, 150, 22], "text": "jit.matrix 4 char 320 180", "outlettype": ["jit_matrix", ""]}},

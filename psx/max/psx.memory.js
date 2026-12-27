@@ -8,8 +8,9 @@
 //      mix 0.5 = 0 only textures, 1 only glimpses | again 0|1 = also take glimpses while memories show: copies of copies
 //      keep 0.9 = what is left of a memory at each new scene | crowd 0.34 = the most that one scene may take up | forget | flip 0|1 = glimpses are upside down
 // out: 0 the memory page  1 psx.scenes.js  2 gate that lets one picture through  3 text
+//      4 psx.overworld.js: chance <0 to 1>, a number made from everything remembered; -1 while there is nothing
 autowatch = 1;
-outlets = 4;
+outlets = 5;
 
 const SIDE = 8, CELL = 64, PAGE = SIDE * CELL, CELLS = SIDE * SIDE;      // the memory page: 8 x 8 memories of 64 x 64 pixels
 const EVERY = 100, REACH = 150, SETTLE = 900, FIRST = { glimpse: 0.6, texture: 0.4 }, MOST = 64;       // ms between looks, how far, ms after a scene starts; seconds until it is worth keeping; how many of each kind
@@ -209,5 +210,13 @@ function say() {
     const c = (k) => [...minds[k].values()].filter((m) => m.pixels).length, scenes = new Set([...minds.glimpse.values(), ...minds.texture.values()].filter((m) => m.pixels).map((m) => m.scene)).size;
     const text = c("glimpse") + " glimpses and " + c("texture") + " textures from " + scenes + (scenes == 1 ? " scene. " : " scenes. ") + (dealt ? "They can come up here." : "Nothing to remember here yet.") + (index[place == hub ? "hub" : "main"] ? "" : " (cannot see this scene's geometry)");
     if (text != told) { told = text; outlet(3, "set", text); }
+    outlet(4, "chance", chance());
+}
+// The same memories always give the same number; a tenth of a second more of looking gives another one.
+function chance() {
+    let h = 2166136261, any = 0;
+    for (const k in minds) for (const [key, m] of minds[k]) if (m.pixels) { any = 1; for (const c of k + key + Math.round(m.seconds * 10)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); }
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);       // stir it, or near-equal memories would give near-equal numbers
+    return any ? ((h ^ (h >>> 16)) >>> 0) / 4294967296 : -1;
 }
 function anything() {}                   // time and the rest, which are for psx.sound.js
