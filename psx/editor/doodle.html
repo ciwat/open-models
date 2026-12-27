@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Doodle rig playground</title>
+<meta name="claude:search" content="A drawing toy and rigging test bench: draw an outline and it swells into a low-poly, jointed, moving 3D part in PlayStation 1 style. Build creatures, vegetation, machines, buildings, instruments and arithmetic fractals at any size from a sprig to a colossus, see their skeleton, bones and attributes. Yellow crayon-box controls around a pixelated stage. Similar to Magic Pengel or Teddy sketch modelling.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd94a,#2a2410);--ink:light-dark(#241d2e,#fbeec0);--card:light-dark(#fff,#3a3218);--line:light-dark(#241d2e,#8f7c35);--on:light-dark(#241d2e,#ffd94a);--onink:light-dark(#fff,#241d2e);--red:light-dark(#c9302a,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Mali,"Comic Neue","Segoe UI",sans-serif;overflow-x:clip}
+button,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:4px 12px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:700}h2{font-size:18px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header,main,section{width:min(1240px,100%);margin:auto;padding-inline:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:14px}header h1{margin-right:auto}
+main{display:grid;gap:14px}
+#stage{position:relative;aspect-ratio:16/9;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#9eb8d6}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#gl{image-rendering:pixelated}#over{touch-action:none;cursor:crosshair}
+#say{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);background:#241d2e;color:#fff;border-radius:8px;padding:3px 10px;font-size:14px;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 290px}}
+</style>
+<header><h1>Doodle rig playground</h1>
+<label class="row">Example <select id="example"></select></label>
+<button id="undo">Undo</button><button id="redo">Redo</button><button id="clear">Clear</button></header>
+<main>
+<div>
+<div id="stage"><canvas id="gl" width="320" height="180"></canvas><canvas id="over" aria-label="Drawing stage: drag to draw a part, or to turn the finished thing"></canvas><div id="say" role="status"></div></div>
+<div class="row" style="margin-top:12px">
+<button id="draw">Draw</button><button id="alive">Bring to life</button><button id="go">Walk</button><button id="touch">Touch it</button><button id="bones">Show skeleton</button><label class="row">Height <input id="metres" type="range" min="0" max="100" style="width:130px;accent-color:var(--on)"><b id="tall" style="min-width:62px"></b></label></div>
+<p style="margin-top:12px;max-width:66ch">Pick a part below, then drag its outline on the stage, overlapping what it should hang on. A closed line becomes a solid, a line left open becomes a rod. Yellow marks a hub, where the outline forks; white lines are ribs. The blue post is as tall as you are.</p>
+</div>
+<style>
+#side{display:grid;gap:8px;align-content:start}#type{font-size:20px;font-weight:700;color:var(--red)}
+.set{display:grid;gap:5px 14px}.set div{display:grid;grid-template-columns:76px 1fr 26px;gap:8px;align-items:center;font-size:14px}
+.set i{height:10px;border-radius:5px;background:linear-gradient(var(--on),var(--on)) 0/var(--v) 100% no-repeat,color-mix(in srgb,var(--ink) 16%,transparent)}
+.set b{text-align:right}#side h2{margin-top:4px}
+@media(max-width:999px){#side .set{grid-template-columns:1fr 1fr}}@media(max-width:480px){.set div{grid-template-columns:62px 1fr 22px;font-size:13px}}
+</style>
+<div id="side"><p id="type"></p><h2>Combat</h2><div class="set" id="combat"></div><h2>Everyday</h2><div class="set" id="everyday"></div><h2>Nature</h2><div class="set" id="nature"></div><p id="facts" style="font-size:14px"></p></div>
+</main>
+<style>
+#tools{padding-block:18px 10px;display:grid;gap:14px}#tools h2{flex:0 0 92px}
+#kinds button,#forms button{padding:4px 10px}#inks button{width:44px;padding:0;border-width:2px}#inks button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px;background:var(--c)}#inks button{background:var(--c)}
+#keep{padding-block:8px 40px;display:grid;gap:10px}#json{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;resize:vertical}
+@media(max-width:600px){#tools h2{flex:1 0 100%}#kindrow,#formrow,#growrow,#inkrow{flex-wrap:wrap!important}}
+</style>
+<section id="tools">
+<div class="row"><h2>Anatomy</h2><div class="row" id="anatomies"></div></div>
+<div class="row" style="flex-wrap:nowrap;align-items:flex-start" id="kindrow"><h2 style="padding-top:9px">Part</h2><div class="row" id="kinds"></div></div>
+<div class="row" style="flex-wrap:nowrap;align-items:flex-start" id="formrow"><h2 style="padding-top:9px">Form</h2><div class="row" id="forms"></div></div>
+<div class="row" style="flex-wrap:nowrap;align-items:flex-start" id="growrow"><h2 style="padding-top:9px">Growth</h2><div class="row"><div class="row" id="grows"></div><label class="row">Order <select id="order"><option value="0">Auto</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label class="row" id="modbox">Modulo <select id="mod"><option value="0">Auto</option><option>2</option><option>3</option><option>5</option><option>7</option></select></label><p id="rule" style="flex:1 0 100%;font-size:14px"></p></div></div>
+<div class="row"><h2>Sides</h2><div class="row" id="pairs"></div></div>
+<div class="row" style="flex-wrap:nowrap;align-items:flex-start" id="inkrow"><h2 style="padding-top:9px">Ink</h2><div class="row" id="inks"></div></div>
+</section>
+<section id="keep"><h2>Save or load</h2><p>This text is the whole doodle. For Max, save it as <code>doodle_name.json</code> beside the patch.</p><textarea id="json" spellcheck="false" aria-label="Doodle as text"></textarea><div class="row"><button id="copy">Copy text</button><button id="paste">Load this text</button></div></section>
+<script>
+// ---- psx.doodle.js, exactly as Max runs it ----
+window.makeDoodle=function(outlet,File,JitterMatrix,post){var autowatch,inlets,outlets;
+/*DOODLE*/
+return {open,load,unpack,pack,kind,form,ink,pair,undo,redo,clear,grow,modulo,metres,draw,go,touch,mouse,mousewheel,viewsize,tick,ground,get s(){return{book,parts,bones,skin,scores,nature,kindof,used,stride,drawing,geo,put,eye,aim,lifted,going,size,tileis,RULES,inkno,stroke,travel}}};
+};
+</script>
+<script id="files" type="application/json">/*FILES*/</script>
+<script id="jxs" type="text/plain">/*MATERIAL*/</script>
+<script>
+{
+const $=i=>document.getElementById(i),files=JSON.parse($('files').textContent),mat={},cam={};
+class File{constructor(n){this.s=files[n];this.isopen=this.s!==undefined;this.eof=this.isopen?this.s.length:0;this.position=0}readstring(n){const s=this.s.substr(this.position,n);this.position+=n;return s}close(){}}
+class JitterMatrix{constructor(){this.name='m'}copyarraytomatrix(a){this.a=a}}
+let page=null,dirty=true;
+const real=JitterMatrix.prototype.copyarraytomatrix;JitterMatrix.prototype.copyarraytomatrix=function(a){real.call(this,a);if(a instanceof Uint8Array)page=a};
+const D=makeDoodle((o,...v)=>{if(o===2)cam[v[0]]=v.slice(1);else if(o===3)mat[v[1]]=v.slice(2);else if(o===4)$('say').textContent=v[1];else if(o===5)dirty=true},File,JitterMatrix,console.log);
+D.open();
+// ---- the real psx.material.jxs, translated for WebGL as in editor.js ----
+const gl=$('gl').getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});
+let prog=null,buf,vao,tex,U={};
+if(!gl)$('say').textContent='This browser has no WebGL 2, so the stage stays empty';
+else{
+ const x=new DOMParser().parseFromString($('jxs').textContent.trim(),'text/xml');
+ prog=gl.createProgram();
+ for(const p of x.querySelectorAll('program')){
+  const v=p.getAttribute('type')==='vertex',code=p.textContent.trim().replace('#version 330 core','#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;').replace(/(in|out) jit_PerVertex\s*\{([^}]*)\}\s*jit_\w+;/,(_,d,b)=>b.replace(/\/\/.*/g,'').replace(/(\w+)\s+(\w+);/g,`${d} $1 v_$2;`)).replace(/jit_(in|out)\./g,'v_');
+  const s=gl.createShader(v?gl.VERTEX_SHADER:gl.FRAGMENT_SHADER);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));gl.attachShader(prog,s);
+ }
+ ['jit_position','jit_texcoord','jit_normal','jit_color'].forEach((n,i)=>gl.bindAttribLocation(prog,i,n));
+ gl.linkProgram(prog);gl.useProgram(prog);
+ for(let i=0;i<gl.getProgramParameter(prog,gl.ACTIVE_UNIFORMS);i++){const u=gl.getActiveUniform(prog,i);U[u.name]={at:gl.getUniformLocation(prog,u.name),t:u.type}}
+ for(const p of x.querySelectorAll('param')){const d=p.getAttribute('default');if(d&&!mat[p.getAttribute('name')])mat[p.getAttribute('name')]=d.trim().split(/\s+/).map(Number)}
+ vao=gl.createVertexArray();gl.bindVertexArray(vao);buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ [[0,3,0],[1,2,12],[2,3,20],[3,4,32]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,48,o)});
+ tex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+ const px=new Uint8Array(page.length);for(let i=0;i<page.length;i+=4){px[i]=page[i+1];px[i+1]=page[i+2];px[i+2]=page[i+3];px[i+3]=255}
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,128,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
+ for(const k of['MIN','MAG'])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k+'_FILTER'],gl.NEAREST);
+ gl.enable(gl.DEPTH_TEST);
+}
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)};
+let T=Math.tan(25*Math.PI/180);
+function sight(){T=Math.tan((cam.lens_angle||[50])[0]*Math.PI/360);const e=cam.position||[0,0,5],f=nrm(sub(cam.lookat||[0,0,0],e)),r=nrm(crs(f,[0,1,0])),u=crs(r,f);return{e,f,r,u}}
+const seen=(v,p,W,H)=>{const d=sub(p,v.e),z=dot(d,v.f);return[W/2+dot(d,v.r)/z/T*H/2,H/2-dot(d,v.u)/z/T*H/2]};
+function render(){
+ if(!prog)return;
+ const v=sight(),n=.1,f=80,view=[v.r[0],v.u[0],-v.f[0],0,v.r[1],v.u[1],-v.f[1],0,v.r[2],v.u[2],-v.f[2],0,-dot(v.r,v.e),-dot(v.u,v.e),dot(v.f,v.e),1],P=[1/(T*16/9),0,0,0,0,1/T,0,0,0,0,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0],M=new Array(16).fill(0);
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)M[i*4+j]+=view[i*4+k]*P[k*4+j];
+ const s=D.s,c=mat.fog_color||[.6,.7,.8];gl.viewport(0,0,320,180);gl.clearColor(...c,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ for(const k in U){const u=U[k];if(k==='mvp')gl.uniformMatrix4fv(u.at,false,M);else if(k==='modelview')gl.uniformMatrix4fv(u.at,false,view);else if(k==='world')gl.uniformMatrix4fv(u.at,false,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);else if(k==='tex0')gl.uniform1i(u.at,0);else if(k==='tex1')gl.uniform1i(u.at,1);else if(mat[k])({[gl.FLOAT]:()=>gl.uniform1f(u.at,mat[k][0]),[gl.FLOAT_VEC2]:()=>gl.uniform2fv(u.at,mat[k]),[gl.FLOAT_VEC3]:()=>gl.uniform3fv(u.at,mat[k]),[gl.FLOAT_VEC4]:()=>gl.uniform4fv(u.at,mat[k])}[u.t]||(()=>{}))()}
+ gl.bufferData(gl.ARRAY_BUFFER,s.geo.subarray(0,s.put*12),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,s.put);
+}
+// ---- what the script worked out, drawn over the stage ----
+const over=$('over'),ctx=over.getContext('2d');let show=true;
+const fit=new ResizeObserver(()=>{const r=over.getBoundingClientRect(),k=Math.min(devicePixelRatio||1,2);over.width=r.width*k;over.height=r.height*k;D.viewsize(r.width,r.height)});fit.observe(over);
+function skeleton(){
+ const W=over.width,H=over.height,s=D.s,v=sight();ctx.clearRect(0,0,W,H);if(!show||!W)return;
+ const px=H/720;ctx.lineJoin='round';
+ const path=(a,shut)=>{ctx.beginPath();a.forEach((q,i)=>{const p=seen(v,[q[0],q[1],q[2]||0],W,H);i?ctx.lineTo(...p):ctx.moveTo(...p)});if(shut)ctx.closePath()};
+ if(s.drawing)for(const q of s.parts){const m=q.made;
+  if(m.sk)m.sk.tris.forEach((t,i)=>{if(m.sk.hub[i]){path(t.map(j=>m.shape[j]),true);ctx.fillStyle='rgba(255,230,60,.6)';ctx.fill()}});
+  if(!m.thick)for(const r of m.ribs){path(r);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2*px;ctx.stroke()}
+  if(m.shape){path(m.shape,true);ctx.strokeStyle='#241d2e';ctx.lineWidth=2.5*px;ctx.stroke()}}
+ const up=s.lifted||0;
+ s.bones.forEach(b=>{if(b.part<0||!b.pos)return;const d=b.to,l=b.len,e=[0,1,2].map(i=>b.pos[i]+(b.m[i*3]*d[0]+b.m[i*3+1]*d[1]+b.m[i*3+2]*d[2])*l),A=seen(v,[b.pos[0],b.pos[1]+up,b.pos[2]],W,H),B=seen(v,[e[0],e[1]+up,e[2]],W,H),g=Math.hypot(B[0]-A[0],B[1]-A[1])||1,x=-(B[1]-A[1])/g*5*px,y=(B[0]-A[0])/g*5*px,m=[A[0]+(B[0]-A[0])*.2,A[1]+(B[1]-A[1])*.2];
+  ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(m[0]+x,m[1]+y);ctx.lineTo(...B);ctx.lineTo(m[0]-x,m[1]-y);ctx.closePath();ctx.fillStyle='rgba(36,29,46,.55)';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5*px;ctx.stroke();ctx.beginPath();ctx.arc(...A,4*px,0,7);ctx.fillStyle='#ff5a4a';ctx.fill()});
+}
+// ---- controls ----
+let anatomy='creature',kindnow='body',formnow='auto',pairnow='auto',grownow='auto';
+const TELL={none:'Just what you draw.',sprout:'Every tip carries a smaller copy of your whole drawing.',whorl:'Copies climb round the stem it hangs on, a golden angle apart.',spiral:'Copies packed like the seeds of a sunflower.',tuft:'A clump of copies from one root.',pascal:"Pascal's triangle, leaving out what the modulus divides. Modulo 2 is Sierpinski's triangle.",carpet:'Places whose base-three digits are never both 1.',sponge:'The same in three dimensions: a Menger sponge.',cantor:'Each row drops the middle third of the one above.',collatz:'Every number n carries 2n, and (n - 1) / 3 where that is odd: all ways back to 1.',gcd:'A town where the tower at x, z is as tall as their greatest common divisor.'};
+const chips=(id,list,now,pick)=>{const e=$(id);e.replaceChildren(...list.map(([k,t,c])=>{const b=document.createElement('button');b.textContent=c?'':t;b.id=id+'-'+k;b.setAttribute('aria-pressed',String(k===String(now())));if(c){b.style.setProperty('--c',c);b.title=t;b.setAttribute('aria-label',t)}b.onclick=()=>{pick(k);controls()};return b}))};
+const cap=s=>s[0].toUpperCase()+s.slice(1),book=D.s.book;
+function choose(){D.kind(anatomy+'.'+kindnow)}
+function controls(){
+ const f=document.activeElement&&document.activeElement.id,s=D.s;
+ chips('anatomies',Object.keys(book.anatomies).map(k=>[k,cap(k)]),()=>anatomy,k=>{anatomy=k;kindnow=Object.keys(book.anatomies[k])[0];choose();live(1)});
+ chips('kinds',Object.keys(book.anatomies[anatomy]).map(k=>[k,cap(k)]),()=>kindnow,k=>{kindnow=k;choose();live(1)});
+ chips('forms',[['auto','Auto ('+book.anatomies[anatomy][kindnow].form+')'],...Object.keys(book.forms).map(k=>[k,cap(k)])],()=>formnow,k=>{formnow=k;D.form(k)});
+ const auto=book.anatomies[anatomy][kindnow].grow||'none',rule=grownow==='auto'?auto:grownow;
+ chips('grows',[['auto','Auto ('+auto+')'],['none','None'],...Object.keys(s.RULES).map(k=>[k,cap(k)])],()=>grownow,k=>{grownow=k;D.grow(k,+$('order').value)});
+ $('rule').textContent=TELL[rule];$('modbox').style.display=rule==='pascal'?'':'none';
+ chips('pairs',[['auto','Auto ('+(book.anatomies[anatomy][kindnow].pair?'pair':'single')+')'],['1','Pair'],['0','Single']],()=>pairnow,k=>{pairnow=k;D.pair(k==='auto'?k:+k)});
+ chips('inks',book.inks.map((q,i)=>[String(i),q.name+', leans to '+q.leans,`rgb(${q.rgb})`]),()=>s.inkno,k=>D.ink(+k));
+ $('draw').setAttribute('aria-pressed',!!s.drawing);$('alive').setAttribute('aria-pressed',!s.drawing);$('go').setAttribute('aria-pressed',!!s.going);$('bones').setAttribute('aria-pressed',show);over.style.cursor=s.drawing?'crosshair':'grab';
+ if(f&&$(f)&&document.activeElement.id!==f)$(f).focus();
+}
+function live(v){D.draw(v);mat.fog_amount=[v?0:1]}
+const bars=(id,o)=>$(id).replaceChildren(...Object.entries(o).map(([k,v])=>{const d=document.createElement('div'),a=document.createElement('span'),i=document.createElement('i'),b=document.createElement('b');a.textContent=cap(k);i.style.setProperty('--v',v+'%');b.textContent=v;d.append(a,i,b);return d}));
+function facts(){
+ const s=D.s,of=t=>Object.fromEntries(Object.entries(s.scores).filter(([k])=>book.traits[k].set===t));
+ bars('combat',of('combat'));bars('everyday',of('everyday'));bars('nature',s.nature||{});
+ $('type').textContent=s.kindof?cap(s.kindof==='guard'?'block':s.kindof)+' type, '+({walk:'walks',roll:'rolls',fly:'flies',swim:'swims',still:'stays put'})[s.stride.way]:'Nothing drawn yet';
+ $('facts').textContent=`${s.skin.f.length} triangles, ${s.bones.length-1} bones. Ink ${s.used.toFixed(1)} of ${book.budget}.`;
+ $('tall').textContent=s.size+' m';if(document.activeElement!==$('metres'))$('metres').value=Math.round((Math.log(s.size)-LO)/(HI-LO)*100);
+ $('json').value=JSON.stringify(D.pack());$('undo').disabled=!s.parts.length;
+ try{localStorage.setItem('doodle-draft',$('json').value)}catch(e){}
+}
+$('draw').onclick=()=>{live(1);controls()};$('alive').onclick=()=>{live(0);controls()};$('go').onclick=()=>{D.go(D.s.going?0:1);controls()};$('touch').onclick=()=>{live(0);D.touch();controls()};$('bones').onclick=()=>{show=!show;controls()};
+$('order').onchange=()=>D.grow(grownow,+$('order').value);$('mod').onchange=()=>D.modulo(+$('mod').value);
+const LO=Math.log(.1),HI=Math.log(60);$('metres').oninput=e=>{const m=Math.exp(LO+(HI-LO)*e.target.value/100);D.metres(m<1?Math.round(m*20)/20:m<10?Math.round(m*10)/10:Math.round(m))};
+$('undo').onclick=()=>D.undo();$('redo').onclick=()=>D.redo();$('clear').onclick=()=>{D.clear();live(1);controls()};
+$('copy').onclick=()=>navigator.clipboard.writeText($('json').value).then(()=>$('say').textContent='Copied',()=>{$('json').select();$('say').textContent='Select the text and copy it'});
+$('paste').onclick=()=>{let d=null;try{d=JSON.parse($('json').value)}catch(e){}if(d&&D.unpack(d)){live(0);controls()}else $('say').textContent='That is not a doodle'};
+const names=Object.keys(files).filter(n=>n.startsWith('doodle_')).map(n=>n.slice(7,-5));
+$('example').replaceChildren(...['',...names].map(n=>{const o=document.createElement('option');o.value=n;o.textContent=n?cap(n):'Your own';return o}));
+$('example').onchange=e=>{if(e.target.value){D.load(e.target.value);live(0);controls()}};
+let pen=null;const spot=e=>{const r=over.getBoundingClientRect();return[(e.clientX-r.left),(e.clientY-r.top)]};
+over.onpointerdown=e=>{if(e.button)return;pen=e.pointerId;over.setPointerCapture(pen);D.mouse(...spot(e),1)};
+over.onpointermove=e=>{if(e.pointerId!==pen)return;for(const q of(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]))D.mouse(...spot(q),1)};
+over.onpointerup=over.onpointercancel=e=>{if(e.pointerId!==pen)return;pen=null;D.mouse(...spot(e),0);if(D.s.drawing)$('example').value=''};
+over.addEventListener('wheel',e=>{if(!D.s.drawing){e.preventDefault();D.mousewheel(-Math.sign(e.deltaY))}},{passive:false});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();e.shiftKey?D.redo():D.undo()}});
+let draft=null;try{draft=JSON.parse(localStorage.getItem('doodle-draft'))}catch(e){}
+if(draft&&draft.parts&&draft.parts.length&&D.unpack(draft)){$('example').value=names.includes(draft.name)?draft.name:''}else{D.load('strider');$('example').value='strider'}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)D.go(0);
+live(0);controls();
+let was=0;function frame(t){const dt=Math.min((t-was)/1000,.1);was=t;D.tick(dt);render();skeleton();if(dirty){dirty=false;facts()}requestAnimationFrame(frame)}
+requestAnimationFrame(t=>{was=t;frame(t)});window.D=D;
+}
+</script></body></html>

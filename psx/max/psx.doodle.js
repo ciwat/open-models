@@ -1,0 +1,1067 @@
+// psx.doodle.js : draw an outline, get a solid, jointed, moving part. In [v8 psx.doodle.js]. Used by psx_doodle.maxpat.
+// A drawn outline is cut into triangles and its skeleton is found, as in Teddy (Igarashi, Matsuoka and Tanaka, SIGGRAPH 1999).
+// Where the skeleton forks there is a hub; every stretch between is covered with a few evenly spaced ribs. The ribs keep it
+// low-poly, and hubs and ribs together are already the rig: a hub is where chains of bones part, a rib belongs to one bone.
+// The form of a part says how it swells, its kind says what it is: joints, movement and what it is good for. Both are in anatomy.json.
+// in:  bang = every frame | mouse x y button ... from jit.world | mousewheel | viewsize 1280 720
+//      draw 1|0                 1 = the mouse draws, 0 = it lives, and dragging looks round it
+//      kind creature.leg        what the next line will be | form auto|round|tube|fin|blade|shell|bowl|slab|block | ink 0..13 | pair auto|0|1
+//      grow auto|none|sprout|whorl|spiral|tuft|pascal|carpet|sponge|cantor|collatz|gcd [order 1..5] | order 0..5, 0 = its own | modulo 2..7 (for pascal)
+//      metres 5                 how tall it is, in metres: 0.1 to 60
+//      undo | redo | clear | go 0|1 = walk or stand | touch = pluck strings, press keys, open doors
+//      detail 2..5              half the sides of a rib | fork 1.7 = how long a side shoot must be, against its width, to become a limb of its own
+//      save <name> | load <name>   doodle_<name>.json beside the patch: the lines you drew, not the mesh
+//      feel curiosity 5         change its nature | ground 0|1 | light 0|1 = set the light of the material too | report
+// in a scene (scene <name> and view ... come from psx.scenes.js, tread n y free from psx.walk.js):
+//      call [name] | dismiss [all] | stay | bigger | smaller | easel 1|0 = draw in the air in front of you
+//      keydown <code>: G call the next one, H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw, and P again to bring it to life
+//                      while drawing: Z undo, comma and full stop change the part
+// out: 0 mesh  1 its texture  2 jit.gl.camera  3 its own copy of psx.material  4 text for the patch  5 trait <name> <value>, type <name>, speed <v>, touch <kind>
+//      6 psx.walk.js  7 the material of the scene (a lit doodle is a lamp)
+autowatch = 1;
+inlets = 1;
+outlets = 8;
+
+const PAGE = 128, CAP = 6000, ALL = 16000, FOV = 50, SHEET = 4.66, FAR = 18, INKLINE = 220;      // texture page, most triangles in one doodle and in all of them, lens, height of the drawing sheet and how far off it is, most pieces of a line being drawn
+const { min, max: larger, abs, sqrt, sin, cos, atan2, hypot, floor, pow, PI, exp, tan } = Math;
+const clampto = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, u) => a + (b - a) * u, ease3 = (u) => u * u * (3 - 2 * u);
+
+// ---------- 1. a line of the hand becomes an outline ----------
+const gap = (a, b) => hypot(a[0] - b[0], a[1] - b[1]);
+function area(p) { let s = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j][0] * p[i][1] - p[i][0] * p[j][1]; return s / 2; }
+function inside(p, x, y) {
+    let odd = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++)
+        if (p[i][1] > y !== p[j][1] > y && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) odd = !odd;
+    return odd;
+}
+function edgedist(p, x, y) {             // distance to the outline, negative inside
+    let d = 1e9;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+        const ax = p[j][0], ay = p[j][1], bx = p[i][0] - ax, by = p[i][1] - ay, t = clampto(((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by || 1), 0, 1);
+        d = min(d, hypot(x - ax - bx * t, y - ay - by * t));
+    }
+    return inside(p, x, y) ? -d : d;
+}
+function along(p, closed, n) {           // n points at equal steps
+    const q = closed ? [...p, p[0]] : p, at = [0], out = [];
+    for (let i = 1; i < q.length; i++) at.push(at[i - 1] + gap(q[i], q[i - 1]));
+    const total = at[at.length - 1];
+    for (let k = 0, i = 1; k < n; k++) {
+        const s = total * k / (closed ? n : n - 1);
+        while (i < q.length - 1 && at[i] < s) i++;
+        const u = (s - at[i - 1]) / (at[i] - at[i - 1] || 1);
+        out.push([mix(q[i - 1][0], q[i][0], u), mix(q[i - 1][1], q[i][1], u)]);
+    }
+    return out;
+}
+const turnof = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+function crosses(a, b, c, d) { return turnof(a, b, c) * turnof(a, b, d) < 0 && turnof(c, d, a) * turnof(c, d, b) < 0; }
+function untangle(p) {                   // a line that crosses itself: keep the bigger loop, until none is left
+    for (let guard = 0; guard < 40; guard++) {
+        let hit = null;
+        const n = p.length;
+        for (let i = 0; i < n && !hit; i++) for (let j = i + 2; j < n; j++) {
+            if (i === 0 && j === n - 1) continue;
+            if (crosses(p[i], p[i + 1], p[j], p[(j + 1) % n])) { hit = [i, j]; break; }
+        }
+        if (!hit) return p;
+        const [i, j] = hit, a = p.slice(i + 1, j + 1), b = [...p.slice(j + 1), ...p.slice(0, i + 1)];
+        p = b.length < 3 || a.length > 2 && abs(area(a)) > abs(area(b)) ? a : b;
+        if (p.length < 4) return p;
+    }
+    return p;
+}
+function outline(line) {                 // evenly spaced and smoothed, but sharp corners stay
+    let p = untangle(along(line, true, 160));
+    if (p.length < 5) return null;
+    const size = abs(area(p)), n0 = p.length;
+    let round = 0;
+    for (let i = 0; i < n0; i++) round += gap(p[i], p[(i + 1) % n0]);
+    if (size < 0.004) return null;
+    if (area(p) < 0) p.reverse();
+    p = along(p, true, 160);
+    const bend = p.map((q, i) => {
+        const a = p[(i + 156) % 160], b = p[(i + 4) % 160], c = abs(atan2(turnof(a, q, b), (q[0] - a[0]) * (b[0] - q[0]) + (q[1] - a[1]) * (b[1] - q[1])));
+        return c;
+    }), corners = [];
+    for (let i = 0; i < 160; i++) {
+        if (bend[i] < 0.85) continue;
+        let top = true;
+        for (let k = -6; k <= 6; k++) { const o = bend[(i + k + 160) % 160]; if (o > bend[i] || o === bend[i] && k < 0) top = false; }
+        if (top) corners.push(i);
+    }
+    const want = clampto(round / clampto(2 * size / round * 0.7, 0.04, 0.14), 16, 72), out = [], sharp = [];
+    const from = corners.length ? corners : [0];
+    from.forEach((a, k) => {
+        const b = from[(k + 1) % from.length], len = ((b - a + 160) % 160) || 160, steps = larger(1, Math.round(len / 160 * want));
+        for (let s = 0; s < steps; s++) {
+            const f = a + len * s / steps, i = floor(f), u = f - i, A = p[i % 160], B = p[(i + 1) % 160];
+            out.push([mix(A[0], B[0], u), mix(A[1], B[1], u)]); sharp.push(corners.length > 0 && s === 0);
+        }
+    });
+    const n = out.length, soft = out.map((q, i) => sharp[i] ? q : [0, 1].map((k) => out[(i + n - 1) % n][k] * 0.25 + q[k] * 0.5 + out[(i + 1) % n][k] * 0.25));
+    const done = untangle(soft);
+    return done.length === n ? { p: soft, sharp } : done.length > 4 ? { p: done, sharp: done.map(() => false) } : null;
+}
+function simpler(p, off) {               // Douglas-Peucker round a closed outline: only the points that matter
+    let a = 0, b = 0;
+    p.forEach((q, i) => { if (q[0] < p[a][0]) a = i; });
+    p.forEach((q, i) => { if (gap(q, p[a]) > gap(p[b], p[a])) b = i; });
+    const n = p.length, half = (i, j) => {
+        const len = (j - i + n) % n;
+        let far = 0, at = -1;
+        for (let k = 1; k < len; k++) {
+            const q = p[(i + k) % n], l = gap(p[i], p[j]), d = l < 1e-6 ? gap(q, p[i]) : abs(turnof(p[i], p[j], q)) / l;
+            if (d > far) { far = d; at = (i + k) % n; }
+        }
+        return far > off ? [...half(i, at), ...half(at, j)] : [i];
+    };
+    const keep = [...half(a, b), ...half(b, a)].map((i) => p[i]);
+    return keep.length < 3 || untangle(keep).length !== keep.length ? p : keep;
+}
+
+// ---------- 2. triangles inside the outline, and its skeleton (Teddy) ----------
+function triangulate(p) {                // ears cut off one by one, then flipped until Delaunay. p runs anticlockwise
+    const left = p.map((q, i) => i), tris = [];
+    while (left.length > 3) {
+        const n = left.length;
+        let best = -1, score = -1e9;
+        for (let k = 0; k < n; k++) {
+            const a = p[left[(k + n - 1) % n]], b = p[left[k]], c = p[left[(k + 1) % n]], t = turnof(a, b, c);
+            if (t <= 1e-10) continue;
+            let clear = true;
+            for (const i of left) { const q = p[i]; if (q !== a && q !== b && q !== c && turnof(a, b, q) >= 0 && turnof(b, c, q) >= 0 && turnof(c, a, q) >= 0) { clear = false; break; } }
+            const s = t / (gap(a, c) ** 2 + 1e-9);
+            if (clear && s > score) { score = s; best = k; }
+        }
+        if (best < 0) best = left.reduce((m, _, k) => { const t = (j) => abs(turnof(p[left[(j + n - 1) % n]], p[left[j]], p[left[(j + 1) % n]])); return t(k) < t(m) ? k : m; }, 0);      // nothing but flat corners left
+        tris.push([left[(best + n - 1) % n], left[best], left[(best + 1) % n]]); left.splice(best, 1);
+    }
+    tris.push(left);
+    const n = p.length, side = new Map(), note = (q, t) => { for (let e = 0; e < 3; e++) side.set(q[e] * n + q[(e + 1) % 3], t); };
+    tris.forEach(note);
+    for (let guard = 0, moved = true; moved && guard < 60; guard++) {
+        moved = false;
+        for (let t = 0; t < tris.length; t++) for (let e = 0; e < 3; e++) {
+            const a = tris[t][e], b = tris[t][(e + 1) % 3], c = tris[t][(e + 2) % 3], o = side.get(b * n + a);
+            if (o === undefined) continue;                      // an edge of the outline
+            const d = tris[o].find((i) => i !== a && i !== b);
+            if (turnof(p[c], p[a], p[d]) <= 1e-10 || turnof(p[c], p[d], p[b]) <= 1e-10 || !circled(p[a], p[b], p[c], p[d])) continue;
+            side.delete(a * n + b); side.delete(b * n + a);
+            tris[t] = [c, a, d]; tris[o] = [c, d, b]; note(tris[t], t); note(tris[o], o); moved = true;
+        }
+    }
+    return tris;
+}
+function circled(a, b, c, d) {           // is d inside the circle through a, b, c?
+    const A = a[0] - d[0], B = a[1] - d[1], C = b[0] - d[0], D = b[1] - d[1], E = c[0] - d[0], F = c[1] - d[1];
+    return (A * A + B * B) * (C * F - E * D) - (C * C + D * D) * (A * F - E * B) + (E * E + F * F) * (A * D - C * B) > 1e-9;
+}
+// Where does it fork? A triangle with no edge on the outline is a junction. It is a hub if all three ways out lead somewhere:
+// Teddy's test is a half circle over the way out; here a shoot has to reach "fork" times as far as that.
+function skeleton(p, fork) {
+    const n = p.length, tris = triangulate(p), across = new Map();
+    tris.forEach((q, t) => { for (let e = 0; e < 3; e++) across.set(q[e] * n + q[(e + 1) % 3], t); });
+    const next = (a, b) => across.get(b * n + a), hub = tris.map(() => false);           // the triangle on the far side of a to b
+    const reach = (a, b) => {
+        const m = [(p[a][0] + p[b][0]) / 2, (p[a][1] + p[b][1]) / 2];
+        let far = 0;
+        for (let i = (a + 1) % n; i !== b; i = (i + 1) % n) far = larger(far, gap(p[i], m));
+        return far;
+    };
+    const holds = (a, b) => {
+        const t = next(a, b);
+        if (t === undefined) return false;
+        if (hub[t]) return true;
+        const q = tris[t], k = q.indexOf(a), c = q[(k + 1) % 3];           // seen from the far side the edge runs b, a, so c follows a
+        return holds(a, c) || holds(c, b);
+    };
+    const counts = (a, b) => next(a, b) !== undefined && (reach(a, b) > fork * gap(p[a], p[b]) / 2 && reach(a, b) > 0.12 || holds(a, b));
+    for (let again = true; again;) {
+        again = false;
+        tris.forEach((q, t) => { if (!hub[t] && [0, 1, 2].every((e) => counts(q[e], q[(e + 1) % 3]))) { hub[t] = true; again = true; } });
+    }
+    // from one way out to the end of the limb, noting every edge that is crossed: l and r are its left and right end
+    const follow = (a, b) => {
+        const path = [{ l: b, r: a }];
+        for (;;) {
+            const t = next(a, b), q = tris[t];
+            if (hub[t]) return { path, hub: t, a: b, b: a };
+            const c = q[(q.indexOf(a) + 1) % 3], ways = [[a, c], [c, b]].filter(([u, v]) => next(u, v) !== undefined);
+            if (!ways.length) return { path, tip: c };
+            if (ways.length > 1) ways.sort((u, v) => (counts(...v) - counts(...u)) || reach(...v) - reach(...u));
+            [a, b] = ways[0];
+            path.push({ l: b, r: a });
+        }
+    };
+    return { tris, hub, follow, next };
+}
+
+// ---------- 3. the outline becomes a solid: ribs between hubs ----------
+// A part has points, triangles, and stations: places along its skeleton that points belong to and bones are cut at.
+let coarse = false;                      // parts that are repeated many times make do with fewer ribs
+function solid(shape, form, sides, fork) {
+    const made = { v: [], owner: [], f: [], st: [], size: 0 };
+    if (shape.wire) { wire(made, shape.wire, shape.width, form, sides); return finish(made); }
+    const p = shape.p, n = p.length, sk = skeleton(p, fork), at = [0];
+    for (let i = 0; i < n; i++) at.push(at[i] + gap(p[i], p[(i + 1) % n]));
+    const total = at[n], ahead = (i, j) => (((j - i) % total) + total) % total;       // from one place to another, going round
+    const spot = (s) => {                // a place on the outline by distance
+        s = ((s % total) + total) % total;
+        let i = 0; while (i < n - 1 && at[i + 1] < s) i++;
+        const u = (s - at[i]) / (at[i + 1] - at[i] || 1), a = p[i], b = p[(i + 1) % n];
+        return [mix(a[0], b[0], u), mix(a[1], b[1], u)];
+    };
+    const weld = {}, arcs = {}, hubst = {}, done = {};
+    made.shape = p; made.sk = sk; made.ribs = [];
+    if (form.cut) made.v.length = 0;
+    const hubs = sk.tris.map((q, t) => t).filter((t) => sk.hub[t]);
+    const swell = (w) => form.cut ? 0.01 : w / 2 * form.depth;
+    const arcof = (l, r, st) => {        // the half ovals over and under one edge of a hub, from right to left
+        const k = l + "," + r, m = r + "," + l;
+        if (arcs[k]) return arcs[k];
+        if (arcs[m]) return arcs[k] = { front: arcs[m].front.slice().reverse(), back: arcs[m].back.slice().reverse() };
+        return arcs[k] = arc(made, p[l], p[r], swell(gap(p[l], p[r])), form, sides, st, weld, l, r);
+    };
+    for (const t of hubs) {
+        const q = sk.tris[t], c = [0, 1].map((k) => (p[q[0]][k] + p[q[1]][k] + p[q[2]][k]) / 3), h = swell(larger(gap(p[q[0]], p[q[1]]), gap(p[q[1]], p[q[2]]), gap(p[q[2]], p[q[0]])) * 1.03);
+        hubst[t] = station(made, c, h, 2 * min(gap(c, p[q[0]]), gap(c, p[q[1]]), gap(c, p[q[2]])), true);
+    }
+    for (const t of hubs) {
+        const q = sk.tris[t], s = hubst[t], c = made.st[s].at, top = point(made, [c[0], c[1], made.st[s].h], s), low = point(made, [c[0], c[1], -made.st[s].h * (form.back === undefined ? 1 : form.back)], s);
+        for (let e = 0; e < 3; e++) {
+            const a = q[e], b = q[(e + 1) % 3], w = arcof(b, a, s);
+            for (let j = 0; j < sides; j++) { made.f.push([top, w.front[j], w.front[j + 1]], [low, w.back[j + 1], w.back[j]]); }
+        }
+    }
+    for (const t of hubs) for (let e = 0; e < 3; e++) {
+        const q = sk.tris[t], a = q[e], b = q[(e + 1) % 3], limb = sk.follow(a, b);
+        if (done[t + ":" + a + "," + b]) continue;
+        if (limb.hub !== undefined) done[limb.hub + ":" + limb.a + "," + limb.b] = 1;
+        if (limb.hub !== undefined && limb.path.length === 1) { join(made, hubst[t], hubst[limb.hub]); continue; }
+        run(limb.path, false, limb.hub === undefined, { arc: arcof(b, a, hubst[t]), st: hubst[t] }, limb.hub === undefined ? null : { arc: arcof(limb.path[limb.path.length - 1].l, limb.path[limb.path.length - 1].r, hubst[limb.hub]), st: hubst[limb.hub] });
+    }
+    if (!hubs.length && !slices()) {     // no fork: ribs from one end to the other, along the longest way through
+        let best = null, long = -1;
+        for (const q of sk.tris) {
+            const e = [0, 1, 2].filter((k) => sk.next(q[k], q[(k + 1) % 3]) !== undefined);
+            if (e.length !== 1) continue;
+            const w = sk.follow(q[e[0]], q[(e[0] + 1) % 3]);
+            let l = 0;
+            for (let i = 1; i < w.path.length; i++) l += gap(midof(w.path[i]), midof(w.path[i - 1]));
+            if (l > long) { long = l; best = w.path; }
+        }
+        run(best, true, true, null, null);
+    }
+    if (form.cut) cutout(made, p, form);
+    return finish(made);
+
+    function midof(e) { return [(p[e.l][0] + p[e.r][0]) / 2, (p[e.l][1] + p[e.r][1]) / 2]; }
+    // Where a limb ends: the middle of whatever lies furthest out beyond its last edges, not just any corner there
+    function endof(l, r, m, back) {
+        const d = [m[0] - back[0], m[1] - back[1]], out = [], len = ahead(r, l);
+        for (let i = 0; i < n; i++) if (ahead(r, at[i]) <= len) out.push([ahead(r, at[i]), p[i][0] * d[0] + p[i][1] * d[1]]);
+        const top = out.reduce((a, q) => larger(a, q[1]), -1e9), near = out.filter((q) => q[1] > top - 0.1 * gap(spot(l), spot(r)) * hypot(...d)).map((q) => q[0]);
+        return r + (near.length ? (min(...near) + larger(...near)) / 2 : len / 2);
+    }
+    // Chunky things have no skeleton to speak of: they are sliced straight across their longer axis, if every slice is one piece
+    function slices() {
+        const c = centre(p);
+        let xx = 0, yy = 0, xy = 0;
+        for (let k = 0; k < 200; k++) { const q = spot(total * k / 200), x = q[0] - c[0], y = q[1] - c[1]; xx += x * x; yy += y * y; xy += x * y; }
+        let g = atan2(2 * xy, xx - yy) / 2;
+        const grid = Math.round(g / (PI / 2)) * PI / 2, uneven = hypot(xx - yy, 2 * xy) / (xx + yy);
+        if (uneven < 0.12) g = PI / 2; else if (abs(g - grid) < 0.2) g = grid;           // no longer axis: upright
+        const u = [cos(g), sin(g)], on = (q) => (q[0] - c[0]) * u[0] + (q[1] - c[1]) * u[1], off = (q) => (q[1] - c[1]) * u[0] - (q[0] - c[0]) * u[1];
+        const a = p.map(on), lo = min(...a), hi = larger(...a), wide = larger(...p.map(off)) - min(...p.map(off));
+        if ((hi - lo) / wide > 2.4) return false;
+        const cuts = (s) => { const w = []; for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (a[i] < s !== a[j] < s) w.push(at[i] + (at[i + 1] - at[i]) * (s - a[i]) / (a[j] - a[i])); } return w; };
+        const count = clampto(Math.round((hi - lo) / (wide * 0.3)), 4, 8), path = [];
+        for (let k = 1; k <= count; k++) {
+            const w = cuts(mix(lo, hi, (1 - cos(PI * k / (count + 1))) / 2));
+            if (w.length !== 2) return false;
+            path.push(off(spot(w[0])) > off(spot(w[1])) ? { l: w[0], r: w[1] } : { l: w[1], r: w[0] });
+        }
+        const mids = path.map((q) => (off(spot(q.l)) + off(spot(q.r))) / 2);
+        if (larger(...mids) - min(...mids) > 0.22 * wide) return false;           // it bends: the skeleton knows better
+        const e = path[count - 1], s = path[0], m = (q, k) => { const x = spot(q.l), y = spot(q.r); return [(x[0] + y[0]) / 2 + k * u[0], (x[1] + y[1]) / 2 + k * u[1]]; };
+        ribs(path, endof(s.r, s.l, m(s, -1), m(s, 0)), endof(e.l, e.r, m(e, 1), m(e, 0)), null, null);
+        return true;
+    }
+    // One limb. The edges the skeleton crossed say which place on the left bank lies opposite which on the right;
+    // that pairing is smoothed and read at even steps, which gives square ribs where the triangles alone would zigzag.
+    function run(edges, open0, open1, before, after) {
+        let path = edges.map((e) => ({ l: at[e.l], r: at[e.r], m: midof(e), w: gap(p[e.l], p[e.r]) })), from = null, to = null;
+        const wide = path.map((e) => e.w).sort((a, b) => a - b)[floor(path.length * 0.6)], back = (list) => { const e = list[0].m, far = list.find((q) => gap(q.m, e) > wide * 1.3) || list[list.length - 1], near = list.find((q) => gap(q.m, e) > wide * 0.5) || list[0]; return [near.m, gap(near.m, far.m) > 1e-6 ? far.m : null]; };
+        const cross0 = path[0], cross1 = path[path.length - 1];
+        if (open1) {
+            let [m, b] = back(path.slice().reverse());
+            if (!b) b = before ? made.st[before.st].at : [2 * m[0] - p[0][0], 2 * m[1] - p[0][1]];
+            const e = path.slice().reverse().find((q) => q.m === m); to = endof(e.l, e.r, m, b);
+            path = path.filter((q) => ahead(cross0.r, q.r) <= ahead(cross0.r, to) && ahead(q.l, cross0.l) <= ahead(to, cross0.l));
+        }
+        if (open0) {
+            const [m, b] = back(path), e = path.find((q) => q.m === m); from = endof(e.r, e.l, m, b || [2 * m[0] - p[0][0], 2 * m[1] - p[0][1]]);
+            path = path.filter((q) => ahead(q.r, cross1.r) <= ahead(from, cross1.r) && ahead(cross1.l, q.l) <= ahead(cross1.l, from));
+        }
+        const l0 = from === null ? path[0].l : from, r0 = from === null ? path[0].r : from, T = [], L = [], R = [];
+        let last = null, t = 0;
+        const put = (l, r) => { const a = spot(l), b = spot(r), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (last) t += gap(m, last); last = m; T.push(t); L.push(ahead(l, l0)); R.push(ahead(r0, r)); };
+        if (from !== null) put(from, from);
+        for (const e of path) put(e.l, e.r);
+        if (to !== null) put(to, to);
+        for (let i = 1; i < T.length; i++) { L[i] = larger(L[i], L[i - 1]); R[i] = larger(R[i], R[i - 1]); }
+        const look = (list, s) => { let i = 1; while (i < T.length - 1 && T[i] < s) i++; return T.length < 2 ? list[0] : mix(list[i - 1], list[i], clampto((s - T[i - 1]) / (T[i] - T[i - 1] || 1), 0, 1)); };
+        const tips = (from !== null) + (to !== null), list = [];
+        const count = clampto(Math.round(t / larger(wide * 0.7, 0.05)), tips === 2 ? 4 : 2, coarse ? 4 : 9), slim = clampto((t / (wide || 1) - 1.5) / 3, 0, 0.8), soft = t / count * 0.8;
+        const even = (list, s) => { const h = min(soft, s, t - s); let sum = 0; for (let k = -3; k <= 3; k++) sum += look(list, s + h * k / 3); return sum / 7; };
+        for (let k = 1; k <= count; k++) {
+            const u = k / (count + 1), v = mix(tips === 2 ? (1 - cos(PI * u)) / 2 : tips ? sin(PI * u / 2) : u, u, slim), s = t * v;      // closer together at round ends
+            list.push({ l: l0 - even(L, s), r: r0 + even(R, s) });
+        }
+        ribs(list, from, to, before, after);
+    }
+    function ribs(list, from, to, before, after) {
+        const tip = (s) => { const q = spot(s), st = station(made, q, 0, 0); return { tip: point(made, [q[0], q[1], 0], st), st }; };
+        let prev = before || tip(from);
+        for (const e of list) {
+            const a = spot(e.l), b = spot(e.r), w = gap(a, b);
+            if (w < 0.004) continue;
+            const st = station(made, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], swell(w), w), here = { arc: arc(made, a, b, swell(w), form, sides, st), st };
+            made.ribs.push([a, b]); strip(prev, here); prev = here;
+        }
+        strip(prev, after || tip(to));
+    }
+    function strip(a, b) { bridge(made, a, b, sides); }
+}
+function station(made, at, h, w, hub) { made.st.push({ at, h, w, hub: !!hub, near: [] }); return made.st.length - 1; }
+function join(made, a, b) { made.st[a].near.push(b); made.st[b].near.push(a); }
+function point(made, v, st) { made.v.push(v); made.owner.push(st); return made.v.length - 1; }
+function arc(made, l, r, h, form, sides, st, weld, li, ri) {
+    const m = [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2], a = [(r[0] - l[0]) / 2, (r[1] - l[1]) / 2], pw = 2 / (form.power || 2), front = [], back = [], under = form.back === undefined ? 1 : form.back;
+    const end = (q, i) => weld ? weld[i] === undefined ? weld[i] = point(made, [q[0], q[1], 0], st) : weld[i] : point(made, [q[0], q[1], 0], st);
+    for (let j = 0; j <= sides; j++) {
+        if (j === 0) { front.push(end(r, ri)); back.push(front[0]); continue; }
+        if (j === sides) { front.push(end(l, li)); back.push(front[j]); continue; }
+        const g = PI * j / sides, c = cos(g), u = abs(c) < 1e-9 ? 0 : (c < 0 ? -1 : 1) * pow(abs(c), pw), z = h * pow(sin(g), pw);
+        front.push(point(made, [m[0] + a[0] * u, m[1] + a[1] * u, z], st)); back.push(point(made, [m[0] + a[0] * u, m[1] + a[1] * u, -z * under], st));
+    }
+    return { front, back };
+}
+function bridge(made, a, b, sides) {     // skin between two ribs, or between a rib and a tip
+    join(made, a.st, b.st);
+    if (a.tip !== undefined && b.tip !== undefined) return;
+    for (let j = 0; j < sides; j++) {
+        if (a.tip !== undefined) made.f.push([a.tip, b.arc.front[j], b.arc.front[j + 1]], [a.tip, b.arc.back[j + 1], b.arc.back[j]]);
+        else if (b.tip !== undefined) made.f.push([a.arc.front[j], b.tip, a.arc.front[j + 1]], [b.tip, a.arc.back[j], a.arc.back[j + 1]]);
+        else {
+            const A = a.arc, B = b.arc;
+            made.f.push([A.front[j], B.front[j], B.front[j + 1]], [A.front[j], B.front[j + 1], A.front[j + 1]], [B.back[j], A.back[j], B.back[j + 1]], [B.back[j + 1], A.back[j], A.back[j + 1]]);
+        }
+    }
+}
+function wire(made, line, width, form, sides) {          // a line that was not closed: a rod along it
+    const n = clampto(Math.round(line.length), 4, 10), p = along(line, false, n + 2), round = Object.assign({}, form, { cut: 0, depth: 1, back: 1, power: 2 });
+    made.shape = null; made.ribs = []; made.line = p;
+    const tip = (q) => { const st = station(made, q, 0, 0); return { tip: point(made, [q[0], q[1], 0], st), st }; };
+    let prev = tip(p[0]);
+    for (let k = 1; k <= n; k++) {
+        const d = [p[k + 1][0] - p[k - 1][0], p[k + 1][1] - p[k - 1][1]], l = hypot(...d) || 1, w = width / 2, a = [p[k][0] - d[1] / l * w, p[k][1] + d[0] / l * w], b = [p[k][0] + d[1] / l * w, p[k][1] - d[0] / l * w];
+        const st = station(made, p[k], w, width), here = { arc: arc(made, a, b, w, round, min(sides, 3), st), st };
+        made.ribs.push([a, b]); bridge(made, prev, here, min(sides, 3)); prev = here;
+    }
+    bridge(made, prev, tip(p[n + 1]), min(sides, 3));
+}
+function cutout(made, p, form) {         // flat-sided things are cut out like a biscuit: the triangles of the outline, twice, and a wall round them
+    const q = simpler(p, 0.022), n = q.length, tris = triangulate(q);
+    let round = 0;
+    for (let i = 0; i < n; i++) round += gap(q[i], q[(i + 1) % n]);
+    const h = form.share ? form.cut * abs(area(q)) / round * 2 : form.cut / 2;
+    made.v = []; made.owner = []; made.f = [];
+    const near = (a) => made.st.reduce((m, s, i) => gap(s.at, a) < gap(made.st[m].at, a) ? i : m, 0);
+    for (const z of [h, -h]) for (const a of q) point(made, [a[0], a[1], z], near(a));
+    for (const [a, b, c] of tris) made.f.push([a, b, c], [a + n, c + n, b + n]);
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; made.f.push([i, i + n, j + n], [i, j + n, j]); }
+    made.st.forEach((s) => { s.h = h; }); made.plain = q; made.thick = h;
+}
+function finish(made) {                  // how much of it there is
+    let vol = 0;
+    for (const [a, b, c] of made.f) { const A = made.v[a], B = made.v[b], C = made.v[c]; vol += (A[0] * (B[1] * C[2] - B[2] * C[1]) - A[1] * (B[0] * C[2] - B[2] * C[0]) + A[2] * (B[0] * C[1] - B[1] * C[0])) / 6; }
+    made.volume = abs(vol);
+    made.area = made.shape ? abs(area(made.shape)) : made.line.reduce((s, q, i) => i ? s + gap(q, made.line[i - 1]) * made.st[1].w : 0, 0);
+    let far = [0, 0], best = 0;          // the longest way through the skeleton: from anywhere to the far end, and back from there
+    for (let k = 0; k < 2; k++) { const d = distances(made, far[k ? 1 : 0]); best = larger(...d); far[1] = d.indexOf(best); }
+    made.length = best;
+    return made;
+}
+function distances(made, from) {
+    const d = made.st.map(() => -1), todo = [from];
+    d[from] = 0;
+    while (todo.length) { const s = todo.shift(); for (const o of made.st[s].near) if (d[o] < 0) { d[o] = d[s] + gap(made.st[s].at, made.st[o].at); todo.push(o); } }
+    return d;
+}
+
+// ---------- 4. parts are hung on each other, and bones are cut ----------
+let book = null, KINDS = {};
+let size = 1.7, tall = 1, mid = 0, foot = 0.3, low0 = 0;     // height in metres; height, middle, width near the ground and lowest point as drawn
+let parts = [], bones = [], skin = { v: [], n: [], bone: [], f: [] }, gone = [];
+let nature = null, seed = 1, scores = {}, kindof = "", used = 0, stride = { length: 0, legs: 0, speed: 0, way: "still" };
+let sidesn = 3, forkn = 1.7;
+
+function surface(made, x, y) {           // how thick a part is above a place on its drawing
+    if (made.thick) return made.thick;
+    let s = made.st[0], d = 1e9;
+    for (const q of made.st) { const e = hypot(q.at[0] - x, q.at[1] - y) / (q.w + 0.05); if (q.h > 0 && e < d) { d = e; s = q; } }
+    const u = min(hypot(s.at[0] - x, s.at[1] - y) / (s.w / 2 || 1), 0.95);
+    return s.h * sqrt(1 - u * u);
+}
+function hold(made, x, y) { return made.shape ? edgedist(made.shape, x, y) : made.line.reduce((d, q) => min(d, gap(q, [x, y])), 1e9); }
+function formof(r) { return book.forms[r.form && r.form !== "auto" ? r.form : KINDS[r.kind].form] || book.forms.round; }
+function assemble() {                    // from the lines to everything else. Always the whole creature: it is quick, and cannot drift
+    parts = []; bones = [{ parent: -1, at: [0, 0, 0], motor: "root", part: -1, k: 0, n: 1, side: 1 }];
+    skin = { v: [], bone: [], f: [], uv: [], flat: [] };
+    let legs = 0;
+    for (const r of recipe) {
+        const kind = KINDS[r.kind];
+        if (!kind || !r.shape) continue;
+        const fm = formof(r), rule = RULES[r.grow || kind.grow] ? r.grow || kind.grow : "";
+        coarse = !!rule;
+        const made = solid(r.shape, fm, rule ? 2 : sidesn, forkn), part = { rule, recipe: r, kind, made, form: fm, copies: [], index: parts.length, turn: 0 };
+        // what does it hang on? The part it lies over the most, or else the nearest; and by the place that reaches furthest in
+        let host = null, root = 0, best = -1e9;
+        for (const o of parts) {
+            if (o.kind.leaf) continue;
+            let deep = 1e9, at = 0, over = 0;
+            made.st.forEach((s, i) => { const d = hold(o.made, s.at[0], s.at[1]) + (s.w ? 0 : 0.02); if (d < deep) { deep = d; at = i; } if (d < 0) over -= d * (s.w + 0.02); });
+            const score = over > 0 ? over : -deep;
+            if (score > best) { best = score; host = o; root = at; }
+        }
+        if (kind.at === "centre" || !host) {
+            const c = [0, 1].map((k) => made.st.reduce((s, q) => s + q.at[k] * (q.w + 0.01), 0) / made.st.reduce((s, q) => s + q.w + 0.01, 0));
+            const middle = made.st.reduce((m, q, i) => gap(q.at, c) < gap(made.st[m].at, c) ? i : m, 0);
+            if (kind.at === "centre") root = middle; else root = made.st.reduce((m, q, i) => q.at[1] < made.st[m].at[1] ? i : m, 0);      // the first thing stands on its lowest end
+        }
+        const pivot = kind.at === "centre" && kind.bones < 2 && made.shape ? centre(made.shape) : made.st[root].at, both = r.pair === undefined || r.pair === "auto" ? !!kind.pair : !!r.pair;
+        const lift = host && (both || kind.front) ? surface(host.made, pivot[0], pivot[1]) * (kind.seat === undefined ? 0.7 : kind.seat) : host || !both ? 0 : 0.3;
+        const far = made.st.reduce((m, q) => gap(q.at, pivot) > gap(m.at, pivot) ? q : m, made.st[root]), lean = both && kind.splay ? kind.splay * PI / 180 * (far.at[1] < pivot[1] ? -1 : 1) : 0;
+        if (rule) { const v = made.v.map((q) => q[0]), w = made.v.map((q) => q[1]), z = made.v.map((q) => q[2]); part.lo = [min(...v), min(...w), min(...z)]; part.hi = [larger(...v), larger(...w), larger(...z)]; }
+        part.root = root; part.pivot = pivot; part.host = host; part.lean = lean; part.lift = lift; part.reach = gap(far.at, pivot);
+        if (kind.motor === "walk") part.turn = (legs++ % 2) * 0.5;
+        part.clones = grown(part);
+        for (const h of host ? host.copies : [null]) for (const s of both && !(host && host.copies.length > 1) ? [1, -1] : [1]) hang(part, h, s);
+        parts.push(part);
+    }
+    let hi = -1e9, wl = 1e9, wh = -1e9;
+    low0 = 1e9; foot = 0;
+    for (const v of skin.v) { low0 = min(low0, v[1]); hi = larger(hi, v[1]); wl = min(wl, v[0]); wh = larger(wh, v[0]); }
+    tall = skin.v.length ? larger(hi - low0, 0.05) : 1; mid = skin.v.length ? (wl + wh) / 2 : 0; if (!skin.v.length) low0 = 0;
+    for (const v of skin.v) if (v[1] < low0 + 0.2 * tall) foot = larger(foot, abs(v[0] - mid), abs(v[2]));
+    measure(); motion();
+}
+function centre(p) { let x = 0, y = 0, a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const c = p[j][0] * p[i][1] - p[i][0] * p[j][1]; a += c; x += (p[i][0] + p[j][0]) * c; y += (p[i][1] + p[j][1]) * c; } return [x / (3 * a), y / (3 * a)]; }
+function hang(part, h, s) {
+    const { made, kind, pivot, lean, lift } = part, c = cos(lean), n = sin(lean);
+    const own = (v) => { const y = v[1] - pivot[1], z = v[2], q = [v[0], pivot[1] + y * c - z * n, (y * n + z * c + lift) * s]; return h ? h.place(q) : q; };
+    const copy = { place: own, side: s * (h ? h.side : 1), bone: made.st.map(() => 0), root: bones.length };
+    part.copies.push(copy);
+    // the bone it hangs on is that of the nearest station of the other part
+    let up = 0;
+    const o = h && part.host.made;
+    if (h) up = h.bone[o.st.reduce((m, q, i) => gap(q.at, pivot) < gap(o.st[m].at, pivot) ? i : m, 0)];
+    const d = distances(made, part.root), long = larger(...d) || 1, seg = long / larger(kind.bones || 1, 1), whole = part.rule && !RULES[part.rule].chain;
+    if (whole) { bones.push({ parent: up, at: own([pivot[0], pivot[1], 0]), motor: "hold", part: part.index, k: 0, n: 1, i: 0, side: copy.side, len: 0.1, to: [0, 1, 0] }); up = bones.length - 1; copy.bone.fill(up); }
+    const lo = [1e9, 1e9], hi = [-1e9, -1e9];
+    for (const v of made.v) for (let k = 0; k < 2; k++) { lo[k] = min(lo[k], v[k]); hi[k] = larger(hi[k], v[k]); }
+    const span = larger(hi[0] - lo[0], hi[1] - lo[1]) || 1, eye = kind.page === "eye", sets = [];
+    const uv = (cell) => made.v.map((v) => swatch(cell, (v[0] - lo[0]) / (eye ? hi[0] - lo[0] || 1 : span), (v[1] - lo[1]) / (eye ? hi[1] - lo[1] || 1 : span))), uvs = {};
+    part.clones.forEach((q, i) => {
+        const put = (v) => own(moved(q, v)), mine = made.st.map(() => 0), from = bones.length, first = skin.v.length;
+        const on = q.up >= 0 ? sets[q.up][q.tip] : q.station !== undefined && h ? h.bone[q.station] : up, root = whole ? q.c : pivot;
+        const add = (parent, at, k) => { bones.push({ parent, at: put([at[0], at[1], 0]), motor: kind.motor, part: part.index, k, n: 1, i, side: copy.side, len: 0, to: null }); return bones.length - 1; };
+        const walk = (st, came, bone, start, k) => {
+            mine[st] = bone;
+            const e = made.st[st], tip = put([e.at[0], e.at[1], 0]), b = bones[bone], l = hypot(tip[0] - b.at[0], tip[1] - b.at[1], tip[2] - b.at[2]);
+            if (l > b.len) { b.len = l; b.to = [(tip[0] - b.at[0]) / l, (tip[1] - b.at[1]) / l, (tip[2] - b.at[2]) / l]; }
+            const next = e.near.filter((o) => o !== came), split = kind.bones > 1 && (e.hub && next.length > 1 && st !== part.root || e.hub && st === part.root && d.some((v) => v > seg));
+            for (const o of next) {
+                const cut = split && !made.st[o].hub || kind.bones > 1 && d[st] - start >= seg * 0.98 && long - d[st] > seg * 0.3;
+                if (cut) walk(o, st, add(bone, e.at, k + 1), d[st], k + 1); else walk(o, st, bone, start, k);
+            }
+        };
+        if (whole) mine.fill(add(on, root, 0)); else walk(part.root, -1, add(on, root, 0), 0, 0);
+        sets.push(mine);
+        const chain = bones.slice(from), deep = larger(...chain.map((b) => b.k)) + 1;
+        chain.forEach((b) => { b.n = deep; if (!b.to) { b.to = [0, 1, 0]; b.len = part.reach * q.s[1]; } });
+        const cell = eye ? 14 : (part.recipe.ink + (q.ink || 0)) % 14, tex = uvs[cell] || (uvs[cell] = uv(cell));
+        made.v.forEach((v, j) => { skin.v.push(put(v)); skin.bone.push(mine[made.owner[j]]); skin.uv.push(tex[j]); });
+        const how = (part.form.flat ? 1 : 0) + (kind.glow ? 2 : 0) + (kind.page === "hub" ? 4 : 0);
+        for (const [a, b, e] of made.f) { skin.f.push(copy.side > 0 ? [a + first, b + first, e + first] : [a + first, e + first, b + first]); skin.flat.push(how); }
+        if (!i) { copy.first = first; if (!whole) copy.bone = mine; }
+    });
+}
+// ---------- 4b. growth: a part repeated by a rule. You draw one piece, arithmetic does the rest ----------
+// A clone is a moved, turned and shrunk copy of the drawing: c goes to at. "up" is the clone it sits on, by the station "tip".
+// Rules with chain grow out of each other; the others fill the place of the drawing with small copies of it.
+const GOLDEN = PI * (3 - sqrt(5)), FIB = [5, 8, 13, 21, 34, 55, 89], MODULO = 2;
+const moved = (q, v) => { const p = apply3(q.m, [(v[0] - q.c[0]) * q.s[0], (v[1] - q.c[1]) * q.s[1], (v[2] - (q.c[2] || 0)) * q.s[2]]); return [q.at[0] + p[0], q.at[1] + p[1], q.at[2] + p[2]]; };
+function round3(u, g) { const [x, y, z] = u, c = cos(g), s = sin(g), t = 1 - c; return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c]; }
+function luck(i, k) { const v = sin(i * 127.1 + k * 311.7) * 43758.5453; return v - floor(v); }
+const gcd = (a, b) => b ? gcd(b, a % b) : a, each = (v) => [v, v, v];
+const RULES = {
+    // every tip carries a smaller copy of the whole drawing: what you draw is the rule
+    sprout: { chain: 1, make(q, order, most) {
+        const st = q.made.st, tips = st.map((e, i) => i).filter((i) => i !== q.root && st[i].near.length === 1), hub = st.findIndex((e) => e.hub), far = hub >= 0 && hub !== q.root ? st[hub].at : tips.length ? st[tips[0]].at : [q.pivot[0], q.pivot[1] + 1];
+        const u = unit([far[0] - q.pivot[0], far[1] - q.pivot[1]]), out = [self(q)], ratio = q.kind.shrink || 0.58;
+        const ways = tips.map((i) => { let e = i, from = -1; for (let k = 0; k < 2; k++) { const n = st[e].near.find((o) => o !== from); if (n === undefined) break; from = e; e = n; } const w = unit([st[i].at[0] - st[e].at[0], st[i].at[1] - st[e].at[1]]); return { i, g: atan2(w[1], w[0]) - atan2(u[1], u[0]) }; });
+        for (let n = 1, from = 0; n <= order; n++) { const to = out.length; for (let k = from; k < to; k++) for (const w of ways) { if (out.length >= most) return out; const p = out[k], s = p.s[0] * ratio; out.push({ c: q.pivot, s: each(s), m: times(times(p.m, turned("z", w.g)), round3([u[0], u[1], 0], q.kind.twist === undefined ? 1.3 : q.kind.twist)), at: moved(p, [...st[w.i].at, 0]), up: k, tip: w.i }); } from = to; }
+        return out;
+    } },
+    // round a stem, each the golden angle on from the last
+    whorl: { chain: 1, make(q, order, most) {
+        if (!q.host) return RULES.spiral.make(q, order, most);
+        const o = q.host.made, d = distances(o, q.host.root), far = d.indexOf(larger(...d)), way = [far], n = min(FIB[order], most), out = [];
+        while (d[way[0]] > 0) { const e = o.st[way[0]].near.find((k) => d[k] < d[way[0]]); if (e === undefined) break; way.unshift(e); }
+        const a = o.st[way[0]].at, b = o.st[far].at, u = unit([b[0] - a[0], b[1] - a[1]]);
+        for (let i = 0; i < n; i++) {
+            const f = 0.22 + 0.74 * (i + 0.5) / n, l = f * d[far]; let k = 1; while (k < way.length - 1 && d[way[k]] < l) k++;
+            const A = o.st[way[k - 1]], B = o.st[way[k]] || A, g = clampto((l - d[way[k - 1]]) / (d[way[k]] - d[way[k - 1]] || 1), 0, 1);
+            out.push({ c: q.pivot, s: each(1.15 - 0.7 * f), m: round3([u[0], u[1], 0], i * GOLDEN), at: [mix(A.at[0], B.at[0], g), mix(A.at[1], B.at[1], g), 0], up: -1, station: way[k] });
+        }
+        return out;
+    } },
+    tuft: { chain: 1, make(q, order, most) {
+        const n = min([7, 13, 24, 40, 60][order - 1], most), out = [], w = (q.hi[1] - q.lo[1]) * 0.12 * sqrt(n);
+        for (let i = 0; i < n; i++) { const e = w * sqrt((i + 0.5) / n), g = i * GOLDEN; out.push({ c: q.pivot, s: each(0.55 + 0.45 * luck(i, 1)), m: times(turned("y", g + luck(i, 2)), turned("z", -0.5 * (i + 0.5) / n - 0.25 * luck(i, 3))), at: [q.pivot[0] + e * cos(g), q.pivot[1], -e * sin(g)], up: -1 }); }
+        return out;
+    } },
+    // 1 at the root; every number n carries 2n, and (n - 1) / 3 where that is a whole odd number: all ways back to 1
+    collatz: { chain: 1, make(q, order, most) {
+        const st = q.made.st, d = distances(q.made, q.root), tip = d.indexOf(larger(...d)), u = unit([st[tip].at[0] - q.pivot[0], st[tip].at[1] - q.pivot[1]]), out = [Object.assign(self(q), { s: each(0.45), n: 1 })];
+        for (let deep = 1, from = 0; deep <= 5 + 3 * order; deep++) { const to = out.length; for (let k = from; k < to; k++) { const p = out[k], next = [[p.n * 2, 0.16]]; if (p.n % 6 === 4 && p.n > 4) next.push([(p.n - 1) / 3, -0.75]); for (const [n, g] of next) { if (out.length >= most) return out; out.push({ n, c: q.pivot, s: each(p.s[0] * 0.95), m: times(times(p.m, turned("z", g)), round3([u[0], u[1], 0], 0.5)), at: moved(p, [...st[tip].at, 0]), up: k, tip, ink: n % 2 && n > 1 ? 1 : 0 }); } } from = to; }
+        return out;
+    } },
+    // the seeds of a sunflower
+    spiral: { make(q, order, most) {
+        const n = min(FIB[order + 1], most), w = larger(q.hi[0] - q.lo[0], q.hi[1] - q.lo[1]), out = [], c = middle(q);
+        for (let i = 0; i < n; i++) { const f = sqrt((i + 0.5) / n), g = i * GOLDEN; out.push({ c, s: each(1.5 / sqrt(n) * (0.6 + 0.5 * f)), m: turned("z", g), at: [c[0] + 0.5 * w * f * cos(g), c[1] + 0.5 * w * f * sin(g), 0.12 * w * (1 - f * f)], up: -1 }); }
+        return out;
+    } },
+    // Pascal's triangle, leaving out what the modulus divides. Modulo 2 it is Sierpinski's; the rest of the division is the ink
+    pascal: { make(q, order, most, mod) {
+        const rows = [2, 3, 5, 7].includes(mod) ? min(pow(mod, order), 27) : min(4 * order, 20), out = [], c = middle(q), w = q.hi[0] - q.lo[0], h = q.hi[1] - q.lo[1];
+        let row = [1];
+        for (let r = 0; r < rows; r++) {
+            row.forEach((v, k) => { if (v % mod && out.length < most) out.push({ c, s: [1 / rows, 1 / rows, larger(1 / rows, 0.2)], m: ID, at: [c[0] + (k - r / 2) * w / rows, q.hi[1] - (r + 0.5) * h / rows, 0], up: -1, ink: mod > 2 ? v % mod - 1 : 0 }); });
+            row = [1, ...row.slice(1).map((v, k) => (v + row[k]) % mod), 1];
+        }
+        return out;
+    } },
+    // numbers in base three: out goes every place where both digits are 1, or in a line, where one is
+    carpet: { make(q, order, most) {
+        const n = pow(3, min(order, 3)), out = [], c = middle(q), w = q.hi[0] - q.lo[0], h = q.hi[1] - q.lo[1];
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = x, b = y, ok = true; while (a || b) { if (a % 3 === 1 && b % 3 === 1) ok = false; a = floor(a / 3); b = floor(b / 3); } if (ok && out.length < most) out.push({ c, s: [1 / n, 1 / n, larger(1 / n, 0.2)], m: ID, at: [q.lo[0] + (x + 0.5) * w / n, q.lo[1] + (y + 0.5) * h / n, 0], up: -1 }); }
+        return out;
+    } },
+    sponge: { make(q, order, most) {
+        const n = order > 1 && most >= 400 ? 9 : 3, out = [], c = middle(q), w = q.hi[0] - q.lo[0], h = q.hi[1] - q.lo[1], t = q.hi[2] - q.lo[2], deep = larger(w, 0.01);
+        for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = x, b = y, e = z, ok = true; for (let k = 0; k < 2; k++) { if ((a % 3 === 1) + (b % 3 === 1) + (e % 3 === 1) > 1) ok = false; a = floor(a / 3); b = floor(b / 3); e = floor(e / 3); } if (ok) out.push({ c, s: [1 / n, 1 / n, deep / t / n], m: ID, at: [q.lo[0] + (x + 0.5) * w / n, q.lo[1] + (y + 0.5) * h / n, ((z + 0.5) / n - 0.5) * deep], up: -1 }); }
+        return out;
+    } },
+    cantor: { make(q, order, most) {
+        const out = [], c = middle(q), w = q.hi[0] - q.lo[0], h = q.hi[1] - q.lo[1];
+        for (let g = 0; g <= order; g++) for (let i = 0; i < 1 << g; i++) { let x = 0; for (let b = 0; b < g; b++) if (i >> b & 1) x += 2 / pow(3, g - b); if (out.length < most) out.push({ c, s: [pow(3, -g), 0.75 / (order + 1), larger(pow(3, -g), 0.15)], m: ID, at: [q.lo[0] + (x + pow(3, -g) / 2) * w, q.lo[1] + (g + 0.5) * h / (order + 1), 0], up: -1 }); }
+        return out;
+    } },
+    // a town on a square grid: the tower at x, z is as high as the greatest number that divides both
+    gcd: { make(q, order, most) {
+        const n = min(2 * order + 2, 12, floor(sqrt(most))), out = [], c = [(q.lo[0] + q.hi[0]) / 2, q.lo[1], 0], w = q.hi[0] - q.lo[0], t = q.hi[2] - q.lo[2];
+        for (let z = 1; z <= n; z++) for (let x = 1; x <= n; x++) { const g = gcd(x, z); out.push({ c, s: [0.86 / n, g / n, 0.86 * w / t / n], m: ID, at: [q.lo[0] + (x - 0.5) * w / n, q.lo[1], (0.5 - (z - 0.5) / n) * w], up: -1, ink: g > 1 ? g - 1 : 0 }); }
+        return out;
+    } }
+};
+function unit(v) { const l = hypot(...v) || 1; return v.map((x) => x / l); }
+function self(q) { return { c: q.pivot, s: [1, 1, 1], m: ID, at: [q.pivot[0], q.pivot[1], 0], up: -1 }; }
+function middle(q) { return [(q.lo[0] + q.hi[0]) / 2, (q.lo[1] + q.hi[1]) / 2, 0]; }
+function grown(part) {
+    if (!part.rule) return [self(part)];
+    const r = part.recipe, k = part.kind, n = larger(1, floor((CAP - skin.f.length) * 0.9 / part.made.f.length / (part.host ? part.host.copies.length : 1)));
+    return RULES[part.rule].make(part, clampto(r.order || k.order || 2, 1, 5), n, clampto(r.modulo || k.modulo || MODULO, 2, 7));
+}
+
+// ---------- 5. what it is good for ----------
+function measure() {
+    const sum = {}, lean = { attack: 0, magic: 0, guard: 0 }, colors = {}, sorts = {};
+    let weight = 0;
+    used = 0;
+    for (const k in book.traits) sum[k] = 0;
+    for (const q of parts) {
+        const n = q.copies.length, all = (f) => q.clones.reduce((s, e) => s + f(e.s), 0) * n, m = { count: n, area: q.made.area * all((e) => e[0] * e[1]), volume: q.made.volume * all((e) => e[0] * e[1] * e[2]), length: q.made.length * all((e) => e[1]) };
+        used += q.made.area * n;       // ink is for what you draw: what grows from it is free
+        weight += m.volume; lean[book.inks[q.recipe.ink].leans] += m.area; colors[q.recipe.ink] = 1; sorts[q.recipe.kind] = 1;
+        for (const k in q.kind.gives || {}) sum[k] += m[q.kind.gives[k][0]] * q.kind.gives[k][1];
+    }
+    if (parts.length) {
+        const ink = lean.attack + lean.magic + lean.guard;
+        for (const k in lean) sum[k] += lean[k] / ink * sqrt(used) * 0.6;
+        sum.hp += weight; sum.charm += 0.08 * Object.keys(colors).length + 0.05 * Object.keys(sorts).length;
+        for (const k in book.traits) { if (book.traits[k].per === "weight") sum[k] /= 0.35 + weight; sum[k] *= pow(size / 1.7, book.traits[k].size || 0); }
+    }
+    scores = {};
+    for (const k in sum) scores[k] = Math.round(99 * sum[k] / (1 + sum[k]));         // twice as much is never twice as good
+    kindof = parts.length ? Object.keys(lean).reduce((a, b) => lean[b] > lean[a] ? b : a) : "";
+    if (!nature && parts.length) birth();
+    for (const k in scores) outlet(5, "trait", k, scores[k]);
+    for (const k in nature || {}) outlet(5, "trait", k, nature[k]);
+    outlet(5, "type", kindof || "none");
+}
+function birth() {                       // its nature comes from the first line drawn, so the same drawing is always the same character
+    let h = 2166136261;
+    for (const c of JSON.stringify(recipe[0].line)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    const roll = (k) => { let t = Math.imul(h ^ k * 0x9E3779B1, 0x85EBCA6B); t ^= t >>> 13; t = Math.imul(t, 0xC2B2AE35); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
+    nature = { curiosity: 20 + floor(roll(1) * 60), calm: 20 + floor(roll(2) * 60), loyalty: 10 + floor(roll(3) * 40) };
+}
+function feel(what, by) { if (nature && nature[what] !== undefined) { nature[what] = clampto(nature[what] + (by || 0), 0, 99); outlet(5, "trait", what, nature[what]); } }
+
+// ---------- 6. movement: a kind names a motor, never a clip, so it fits whatever was drawn ----------
+const STANCE = 0.6, SWINGUP = 0.42;
+let clock = 0, gait = 0, travel = 0, going = 1, pace = 0, touched = -9, last = 0;
+function motion() {                      // how does it get about?
+    const has = (m) => parts.filter((q) => q.kind.motor === m), legs = has("walk"), wheels = has("roll"), rooted = parts.length && parts[0].kind.rooted;
+    const mean = (l) => l.reduce((s, q) => s + q.reach, 0) / (l.length || 1);
+    stride = { length: mean(legs), legs: legs.length, speed: 0, way: "still", every: 1 };
+    if (!parts.length || rooted && !legs.length && !wheels.length) return outlet(5, "speed", 0);       // give a house legs and it goes
+    if (legs.length) { stride.way = "walk"; stride.every = 1.15 * sqrt(larger(stride.length, 0.1)); stride.speed = 2 * stride.length * sin(SWINGUP) / (STANCE * stride.every); }      // as far as a foot moves while it is down
+    else if (wheels.length) { stride.way = "roll"; stride.speed = 1.3; }
+    else if (has("flap").length || has("spin").some((q) => q.kind.axis === "y")) { stride.way = "fly"; stride.speed = 1; }
+    else if (parts.some((q) => q.kind.gives && q.kind.gives.swim)) { stride.way = "swim"; stride.speed = 0.7; }
+    outlet(5, "speed", stride.speed);
+}
+const ID = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+function times(a, b) { const m = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) m[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return m; }
+function turned(axis, g) { const c = cos(g), s = sin(g); return axis === "x" ? [1, 0, 0, 0, c, -s, 0, s, c] : axis === "y" ? [c, 0, s, 0, 1, 0, -s, 0, c] : [c, -s, 0, s, c, 0, 0, 0, 1]; }
+const apply3 = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+const MOTORS = {                         // b = the bone: k = how far down the chain, n = bones in the chain. Returns turn, slide and scale
+    root: () => null, hold: () => null,
+    breathe: (b, q, t) => ({ scale: 1 + q.amp * sin(t * 2), turn: b.k ? ["z", 0.06 * sin(t * 1.7 + b.k + b.at[0] * 3)] : null }),
+    pulse: (b, q, t) => ({ scale: 1 + q.amp * larger(0, sin(t * PI * 2 * q.rate)) ** 3 }),
+    rattle: (b, q, t) => ({ slide: [0, q.amp * sin(t * 41) * (0.4 + pace), 0] }),
+    wave: (b, q, t) => ({ slide: [0, 0, q.amp * sin(t * 1.4 - b.at[0] * 1.7 - b.at[1] * 1.1)] }),
+    look: (b, q, t) => ({ turn: ["y", q.amp * sin(t * 0.7) * sin(t * 0.31 + 1)], then: ["z", 0.3 * q.amp * sin(t * 1.1)] }),
+    swing: (b, q, t) => ({ turn: ["z", (b.k ? 0.35 : 1) * q.amp * sin((pace > 0.05 && stride.legs ? gait * 2 * PI : t * 2.2) + (b.side > 0 ? 0 : PI)) * (b.k ? 1 : 0.6 + 0.4 * pace)] }),
+    sway: (b, q, t) => ({ turn: [q.axis, q.amp * (0.5 + b.k / b.n) * sin(t * 1.9 - b.k * 0.75 + b.part + b.i * 0.9)] }),
+    ripple: (b, q, t) => ({ turn: [q.axis, q.amp * (b.k ? 1 : 0.4) * sin(t * 3 - b.k * 1.1 + b.part + b.i * 0.9) * (q.axis === "z" ? 1 : b.side)] }),
+    grip: (b, q, t) => b.k ? { turn: ["y", q.amp * (0.5 + 0.5 * sin(t * 1.3)) * (b.to[0] < 0 ? 1 : -1)], then: ["x", q.amp * (0.5 + 0.5 * sin(t * 1.3)) * (b.to[1] < 0 ? -1 : 1) * abs(b.to[1])] } : null,
+    flap: (b, q, t) => ({ turn: ["x", -b.side * q.amp * (b.k ? 0.45 : 1) * sin(t * 5.2 - b.k * 0.9)] }),
+    spin: (b, q, t) => ({ turn: [q.axis, t * 2 * PI * q.rate * (q.axis === "z" ? -1 : 1)] }),
+    roll: (b, q) => ({ turn: ["z", -travel / larger(q.reach, 0.05)] }),
+    pump: (b, q, t) => { const s = q.amp * (0.5 + 0.5 * sin(t * 2 * PI * q.rate + b.part)) * larger(b.len, 0.2); return { slide: b.to.map((v) => v * s) }; },
+    hinge: (b, q, t) => { const s = larger(ease3(clampto(1.4 * sin(t * 0.8 + b.part) - 0.4, 0, 1)), 1 - min(abs(t - touched - 0.8), 1)); return { turn: [q.axis, -q.amp * s * (q.axis === "y" ? (b.to[0] < 0 ? -1 : 1) : 1)] }; },
+    touch: (b, q, t) => ({ turn: ["x", q.amp * larger(0, 1 - (t - touched - 0.08 * b.part % 0.6) * 4) * (t - touched - 0.08 * b.part % 0.6 > 0)] }),
+    pluck: (b, q, t) => { const s = t - touched - 0.06 * (b.part % 6), a = s > 0 ? exp(-s * 2.2) : 0, here = (g) => sin(PI * g / b.n); return { slide: [0, 0, q.amp * a * sin(s * 46) * (here(b.k + 0.5) - (b.k ? here(b.k - 0.5) : 0))] }; },
+    walk: (b, q) => {                    // while a foot is down it moves back at an even speed, then it is lifted and swings forward
+        const g = gait + q.turn + (b.side < 0 ? 0.5 : 0), u = g - floor(g), down = u < STANCE, s = down ? 0 : (u - STANCE) / (1 - STANCE), hip = (down ? SWINGUP * (1 - 2 * u / STANCE) : mix(-SWINGUP, SWINGUP, ease3(s))) * pace, knee = 0.95 * sin(PI * s) * (down ? 0 : 1) * pace;
+        return { turn: ["z", b.k === 0 ? hip + knee * 0.35 : b.k === 1 ? -knee : knee * 0.5] };
+    }
+};
+function pose(still) {
+    const V = skin.v, out = new Float32Array(V.length * 3);
+    for (const b of bones) {
+        const q = b.part < 0 ? null : parts[b.part], set = q && { amp: q.kind.amp || 0.1, axis: q.kind.axis || "z", rate: q.kind.rate || 1, reach: q.reach, turn: q.turn };
+        const m = still || !q ? null : (MOTORS[b.motor] || MOTORS.hold)(b, set, clock), up = b.parent < 0 ? null : bones[b.parent];
+        const base = up ? up.m : ID, off = up ? [b.at[0] - up.at[0], b.at[1] - up.at[1], b.at[2] - up.at[2]] : b.at, slide = m && m.slide;
+        const p = apply3(base, slide ? [off[0] + slide[0], off[1] + slide[1], off[2] + slide[2]] : off);
+        b.pos = up ? [up.pos[0] + p[0], up.pos[1] + p[1], up.pos[2] + p[2]] : p;
+        b.m = m && m.turn ? times(base, turned(m.turn[0], m.turn[1])) : base;
+        if (m && m.then) b.m = times(b.m, turned(m.then[0], m.then[1]));
+        b.scale = m && m.scale || 1;
+    }
+    let low = 1e9;
+    for (let i = 0; i < V.length; i++) {
+        const b = bones[skin.bone[i]], v = V[i], x = (v[0] - b.at[0]) * b.scale, y = (v[1] - b.at[1]) * b.scale, z = (v[2] - b.at[2]) * b.scale, m = b.m;
+        out[i * 3] = b.pos[0] + m[0] * x + m[1] * y + m[2] * z; out[i * 3 + 1] = b.pos[1] + m[3] * x + m[4] * y + m[5] * z; out[i * 3 + 2] = b.pos[2] + m[6] * x + m[7] * y + m[8] * z;
+        if (!(b.part >= 0 && parts[b.part].kind.sunk)) low = min(low, out[i * 3 + 1]);
+    }
+    return { out, low: low < 1e9 ? low : 0 };
+}
+
+// ---------- 7. triangles for jit.gl.mesh, in the layout of the scene meshes: position 3, texture 2, normal 3, baked light 4 ----------
+let mesh = null, swatches = null, room = 0, geo = null, put = 0, posed = null, lifted = 0, still = false, tileis = 1;
+function swatch(cell, u, v) { const pad = 0.1; return [(cell % 4 + pad + u * (1 - 2 * pad)) / 4, 1 - (floor(cell / 4) + pad + (1 - v) * (1 - 2 * pad)) / 4]; }
+function corner(x, y, z, uv, nx, ny, nz, light) {
+    const o = put++ * 12, l = hypot(nx, ny, nz) || 1;
+    geo[o] = x; geo[o + 1] = y; geo[o + 2] = z; geo[o + 3] = uv[0]; geo[o + 4] = uv[1]; geo[o + 5] = nx / l; geo[o + 6] = ny / l; geo[o + 7] = nz / l;
+    geo[o + 8] = geo[o + 9] = geo[o + 10] = light; geo[o + 11] = 0;
+}
+function begin(tris) {
+    const need = tris * 3;
+    if (need > room || !mesh || need < room / 4 && room > 6144) { room = larger(768, (floor(need / 768) + 1) * 768); geo = new Float32Array(room * 12); mesh = new JitterMatrix(12, "float32", room); }
+    put = 0;
+}
+function show() { geo.fill(0, put * 12); mesh.copyarraytomatrix(geo); outlet(0, "jit_matrix", mesh.name); }
+// the doodle that is in hand, moved by at, turned by the rows of m and scaled by k
+function emit(at, m, k, bare) {
+    const P = posed.out, N = new Float32Array(P.length), all = skin.f.length > CAP ? skin.f.slice(0, CAP) : skin.f;
+    for (let i = 0; i < P.length; i += 3) { const x = P[i] * k, y = P[i + 1] * k, z = P[i + 2] * k; P[i] = at[0] + m[0] * x + m[1] * y + m[2] * z; P[i + 1] = at[1] + m[3] * x + m[4] * y + m[5] * z; P[i + 2] = at[2] + m[6] * x + m[7] * y + m[8] * z; }
+    const flat = all.map((f) => { const a = f[0] * 3, b = f[1] * 3, c = f[2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; });
+    all.forEach((f, t) => { for (const i of f) for (let j = 0; j < 3; j++) N[i * 3 + j] += flat[t][j]; });
+    all.forEach((f, t) => {
+        const how = skin.flat[t], light = how & 2 ? 0.45 : how & 4 && t % 2 ? 0.35 : bare;       // wheels are streaked, to show them turning
+        for (const i of f) { const j = i * 3; if (how & 1) corner(P[j], P[j + 1], P[j + 2], skin.uv[i], flat[t][0], flat[t][1], flat[t][2], light); else corner(P[j], P[j + 1], P[j + 2], skin.uv[i], N[j], N[j + 1], N[j + 2], light); }
+    });
+}
+const hover = () => stride.way === "fly" ? 0.5 + 0.12 * sin(clock * 5.2) : stride.way === "swim" ? 0.5 + 0.08 * sin(clock * 1.4) : 0;
+function brush(at, m, k) {               // the line being drawn, just in front of everything
+    const every = larger(1, stroke.length / INKLINE), uv = swatch(inkno, 0.5, 0.5), w = 0.022, z = 0.9, near = (FAR - z) / FAR;
+    for (let i = every; i < stroke.length; i += every) {
+        const a = stroke[floor(i - every)], b = stroke[floor(i)], l = gap(a, b) || 1, x = -(b[1] - a[1]) / l * w, y = (b[0] - a[0]) / l * w, c = m === ID ? near : 1 - z * k / HANG;
+        const q = [[a[0] * c + x, a[1] * c + y], [b[0] * c + x, b[1] * c + y], [b[0] * c - x, b[1] * c - y], [a[0] * c - x, a[1] * c - y]].map((e) => apply3(m, [e[0] * k, e[1] * k, z * k]));
+        for (const j of [0, 1, 2, 0, 2, 3]) corner(at[0] + q[j][0], at[1] + q[j][1], at[2] + q[j][2], uv, m[2], m[5], m[8], 0.4);
+    }
+}
+function build() {                       // by itself, in its own patch: on a floor of tiles
+    still = drawing; posed = pose(still);
+    const up = drawing ? 0 : hover() - posed.low, floors = flooring && !drawing;
+    begin(min(skin.f.length, CAP) + (floors ? 2 * 14 * 10 + 24 : 0) + 2 * min(stroke.length, INKLINE));
+    lifted = up;
+    emit([0, up, 0], ID, 1, 0);
+    if (floors) {                        // a tile is 1 metre, or 10, or 0.1; the post beside it is as tall as you
+        const metre = tall / size, wide = larger(...skin.v.map((v) => abs(v[0])), 0.5) * 2;
+        let tile = metre; tileis = 1;
+        while (tile < wide / 14) { tile *= 10; tileis *= 10; } while (tile > wide * 1.2) { tile /= 10; tileis /= 10; }
+        const x0 = -7 * tile - (travel % tile), A = swatch(15, 0, 0), B = swatch(15, 1, 0), C = swatch(15, 1, 1), D = swatch(15, 0, 1);
+        for (let i = 0; i < 14; i++) for (let j = 0; j < 10; j++) {
+            const x = x0 + i * tile, z = (j - 5) * tile, e = tile;
+            corner(x, 0, z + e, A, 0, 1, 0, 0); corner(x + e, 0, z + e, B, 0, 1, 0, 0); corner(x + e, 0, z, C, 0, 1, 0, 0);
+            corner(x, 0, z + e, A, 0, 1, 0, 0); corner(x + e, 0, z, C, 0, 1, 0, 0); corner(x, 0, z, D, 0, 1, 0, 0);
+        }
+        const h = 1.7 * metre, px = wide / 2 + 0.35 * metre + 0.1 * tall;
+        if (size > 0.25) for (const [y0, y1, w, c] of [[0, 0.82, 0.13, 6], [0.84, 1, 0.075, 12]]) for (let g = 0; g < 4; g++) {
+            const a = g * PI / 2 + PI / 4, b = a + PI / 2, n = [sin(a + PI / 4), 0, cos(a + PI / 4)], q = (e, y) => [px + sin(e) * w * h, y * h, cos(e) * w * h], uv = swatch(c, 0.5, 0.5);
+            for (const v of [q(a, y0), q(b, y0), q(b, y1), q(a, y0), q(b, y1), q(a, y1)]) corner(...v, uv, ...n, 0.1);
+        }
+    }
+    brush([0, 0, 0], ID, 1);
+    show();
+}
+function paint() {                       // sixteen swatches of crayon. ARGB, marked like the pages of psx_bake.py so the shader finds which way up it is
+    const b = new Uint8Array(PAGE * PAGE * 4), put4 = (x, y, r, g, l) => { const o = (y * PAGE + x) * 4; b[o] = 255; b[o + 1] = clampto(r, 0, 255); b[o + 2] = clampto(g, 0, 255); b[o + 3] = clampto(l, 0, 255); };
+    const noise = (x, y) => { const s = sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - floor(s); };
+    for (let y = 0; y < PAGE; y++) for (let x = 0; x < PAGE; x++) {
+        const c = floor(x / 32) + 4 * floor(y / 32), u = x % 32, v = y % 32, g = 0.86 + 0.12 * noise((x + y) >> 1, (x - y + 128) >> 3) + 0.08 * noise(x, y);
+        if (c < 14) { const i = book.inks[c] || book.inks[0]; put4(x, y, i.rgb[0] * g, i.rgb[1] * g, i.rgb[2] * g); }
+        else if (c === 14) { const d = hypot(u - 18, v - 15.5), s = hypot(u - 20, v - 12); if (s < 2) put4(x, y, 255, 255, 255); else if (d < 7) put4(x, y, 24, 20, 32); else put4(x, y, 244, 240, 226); }
+        else { const e = u < 5 || v > 26 ? 0.86 : 1; put4(x, y, 196 * g * e, 188 * g * e, 172 * g * e); }
+    }
+    put4(0, 0, 255, 0, 255); put4(0, PAGE - 1, 0, 255, 0);
+    if (!swatches) swatches = new JitterMatrix(4, "char", PAGE, PAGE);
+    swatches.copyarraytomatrix(b); outlet(1, "jit_matrix", swatches.name);
+}
+
+// ---------- 8. drawing ----------
+let recipe = [], stroke = [], drawing = 1, chosen = "creature.body", formed = "auto", paired = "auto", growing = "auto", orders = 0, moduli = 0, inkno = 5, name = "";
+let W = 1280, H = 720, yaw = 0.5, pitch = 0.22, zoom = 1, held = null, flooring = 1, lighting = 1, frames = 0;
+function open() {
+    if (book) return true;
+    const got = readjson("anatomy.json");
+    if (!got) { say("anatomy.json is missing or damaged: put it next to the patch"); return false; }
+    book = got; KINDS = {};
+    for (const a in book.anatomies) for (const k in book.anatomies[a]) KINDS[a + "." + k] = book.anatomies[a][k];
+    assemble(); paint();
+    return true;
+}
+function say(s) { outlet(4, "set", s); }
+function readjson(file) {
+    const f = new File(file, "read");
+    let text = "";
+    if (!f.isopen) return null;
+    while (f.position < f.eof) { const part = f.readstring(16384); if (!part) break; text += part; }
+    f.close();
+    try { return JSON.parse(text); } catch (e) { return null; }
+}
+function shapeof(line) {                 // closed, or a rod?
+    const p = [];
+    for (let i = 0; i < line.length; i += 2) p.push([line[i] / 100, line[i + 1] / 100]);
+    let long = 0;
+    for (let i = 1; i < p.length; i++) long += gap(p[i], p[i - 1]);
+    if (long < 0.15 || p.length < 3) return null;
+    if (gap(p[0], p[p.length - 1]) > 0.3 * long) return { wire: along(p, false, clampto(Math.round(long / 0.16), 4, 10)), width: 0.07 };
+    const o = outline(p);
+    return o && { p: o.p, sharp: o.sharp };
+}
+function add(entry) {
+    entry.shape = shapeof(entry.line);
+    if (!entry.shape) return false;
+    recipe.push(entry);
+    return true;
+}
+function ended() {                       // the hand is lifted
+    let long = 0;
+    for (let i = 1; i < stroke.length; i++) long += gap(stroke[i], stroke[i - 1]);
+    const line = long > 0.15 ? along(stroke, false, clampto(Math.round(long / 0.06), 8, 72)).flat().map((v) => Math.round(v * 100)) : null;
+    stroke = [];
+    if (!line) return;
+    const entry = { kind: chosen, ink: inkno, line };
+    if (growing !== "auto") entry.grow = growing;
+    if (orders) entry.order = orders;
+    if (moduli) entry.modulo = moduli;
+    if (formed !== "auto") entry.form = formed;
+    if (paired !== "auto") entry.pair = paired;
+    if (!add(entry)) { say("That line is too small or too tangled: try again"); return; }
+    try { assemble(); } catch (e) { recipe.pop(); assemble(); post("psx.doodle: could not build that part: " + e + "\n"); say("Could not make a solid of that line: try again"); return; }
+    if (used > book.budget) { recipe.pop(); assemble(); say("Not enough ink left for that"); return; }
+    gone = [];
+    if (skin.f.length > CAP) say("More than " + CAP + " triangles: some are left out"); else say(told());
+}
+function told() {
+    const q = parts[parts.length - 1];
+    if (!q) return "Draw a body";
+    return q.recipe.kind.replace(".", " ") + (q.copies.length > 1 ? " x " + q.copies.length : "") + (q.host ? " on " + q.host.recipe.kind.split(".")[1] : "") + ". " + skin.f.length + " triangles, " + (bones.length - 1) + " bones, ink " + used.toFixed(1) + " of " + book.budget;
+}
+const onpaper = (x, y) => { const k = SHEET / H; return [(x - W / 2) * k, (H / 2 - y) * k]; };
+function mouse(x, y, down) {
+    if (!book || inscene && !easeled) return;
+    if (drawing) {
+        if (down) { const p = onpaper(x, y), q = stroke[stroke.length - 1]; if (!q || gap(p, q) > 0.012) stroke.push(p); }
+        else if (stroke.length) ended();
+        return;
+    }
+    if (down && held) { yaw -= (x - held[0]) * 0.008; pitch = clampto(pitch + (y - held[1]) * 0.006, -0.1, 1.3); }
+    held = down ? [x, y] : null;
+}
+function mousewheel(...a) { if (a.length && !drawing) zoom = clampto(zoom * exp(-clampto(a[a.length - 1], -5, 5) * 0.08), 0.4, 3); }
+function viewsize(w, h) { if (w > 0 && h > 0) { W = w; H = h; } }
+function draw(v) { if (stroke.length) ended(); drawing = v ? 1 : 0; held = null; if (v) say("Draw: " + chosen.replace(".", " ")); }
+function kind(k) { if (open() && KINDS[k]) { chosen = k; say("Draw: " + k.replace(".", " ") + ". Close the line for a solid, leave it open for a rod"); } else if (book) post("psx.doodle: no kind called " + k + ". There are: " + Object.keys(KINDS).join(", ") + "\n"); }
+function anatomy(a, k) { kind(a + "." + k); }
+function form(f) { formed = f; }
+function grow(how, order) { growing = how === "auto" || how === "none" || RULES[how] ? how : "auto"; orders = order > 0 ? clampto(floor(order), 1, 5) : 0; }
+function order(v) { orders = v > 0 ? clampto(floor(v), 1, 5) : 0; }
+function modulo(v) { moduli = v > 1 ? clampto(floor(v), 2, 7) : 0; }
+function ink(v) { inkno = clampto(floor(v), 0, 13); }
+function ground(v) { flooring = v ? 1 : 0; }
+function pair(v) { paired = v === "auto" ? "auto" : v ? 1 : 0; }
+function undo() { if (recipe.length) { gone.push(recipe.pop()); if (!recipe.length) nature = null; assemble(); say(told()); } }
+function redo() { if (gone.length) { recipe.push(gone.pop()); assemble(); say(told()); } }
+function clear() { recipe = []; gone = []; nature = null; name = ""; size = 1.7; stroke = []; if (open()) assemble(); travel = 0; say("Draw a body"); }
+function go(v) { going = v ? 1 : 0; }
+function touch() { touched = clock; for (const q of parts) if (/pluck|touch|hinge/.test(q.kind.motor)) outlet(5, "touch", q.recipe.kind, q.made.length); }
+function ofsize(v) { size = clampto(+v || 1.7, 0.1, 60); }
+const LADDER = [0.15, 0.4, 0.9, 1.7, 3, 5, 9, 16, 28, 45];
+function step(by) { const at = LADDER.reduce((m, v, i) => abs(v - size) < abs(LADDER[m] - size) ? i : m, 0); ofsize(LADDER[clampto(at + by, 0, LADDER.length - 1)]); measure(); say(size + " m tall"); }
+function detail(v) { sidesn = clampto(floor(v), 2, 5); if (book) assemble(); }
+function fork(v) { forkn = clampto(v, 1, 4); if (book) assemble(); }
+function light(v) { lighting = v ? 1 : 0; }
+function report() { if (open()) post("psx.doodle: " + told() + "; " + Object.keys(scores).map((k) => k + " " + scores[k]).join(", ") + "; " + stride.way + " " + stride.speed.toFixed(2) + "\n"); }
+function metres(v) { ofsize(v); if (book) measure(); }
+function anything() {}
+function pack() { return { doodle: 1, name, size, nature, parts: recipe.map((r) => { const q = { kind: r.kind, ink: r.ink, line: r.line }; for (const k of ["form", "grow", "order", "modulo"]) if (r[k]) q[k] = r[k]; if (r.pair !== undefined) q.pair = r.pair; return q; }) }; }
+function unpack(d) {
+    if (!d || !Array.isArray(d.parts) || !open()) return false;
+    recipe = []; gone = []; travel = 0; name = String(d.name || ""); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
+    for (const q of d.parts.slice(0, 64)) if (KINDS[q.kind] && Array.isArray(q.line) && q.line.length <= 400 && q.line.every(Number.isFinite)) {
+        const e = { kind: q.kind, ink: clampto(floor(+q.ink || 0), 0, 13), line: q.line.map((v) => clampto(v, -900, 900)) };
+        if (book.forms[q.form]) e.form = q.form;
+        if (q.grow === "none" || RULES[q.grow]) e.grow = q.grow;
+        if (q.order > 0) e.order = clampto(floor(q.order), 1, 5);
+        if (q.modulo > 1) e.modulo = clampto(floor(q.modulo), 2, 7);
+        if (q.pair !== undefined) e.pair = q.pair ? 1 : 0;
+        add(e);
+    }
+    assemble(); say((name ? name + ": " : "") + told());
+    return true;
+}
+function load(n) { if (open() && !unpack(readjson("doodle_" + n + ".json"))) say("There is no doodle called " + n); }
+function save(n) {
+    if (!recipe.length && herd.length) { const b = nearest(); keep(sheet); inhand(b.s); save(n); keep(b.s); inhand(sheet); return; }
+    if (!n || !recipe.length) { say("save needs a name, and something drawn"); return; }
+    name = String(n).replace(/[^\w-]/g, "");
+    let folder = "";
+    try { folder = String(this.patcher.filepath || "").replace(/[^\/\\]*$/, ""); } catch (e) {}
+    const f = new File(folder + "doodle_" + name + ".json", "write", "TEXT"), text = JSON.stringify(pack());
+    if (!f.isopen) { say("Could not write doodle_" + name + ".json"); return; }
+    f.eof = 0;
+    for (let i = 0; i < text.length; i += 16000) f.writestring(text.slice(i, i + 16000));
+    f.close(); if (!saved.includes(name)) saved.push(name);
+    say("Saved as doodle_" + name + ".json, " + text.length + " bytes");
+}
+
+// big things move slowly, as a long pendulum does
+const tempo = () => clampto(sqrt(1.7 / size), 0.22, 2.2);
+// ---------- every frame ----------
+function bang() {
+    if (!open()) return;
+    const now = Date.now(), dt = last ? min((now - last) / 1000, 0.1) : 0;
+    last = now; tick(dt);
+}
+function tick(dt) {
+    if (!drawing) {
+        pace += ((going && stride.speed ? 1 : 0) - pace) * (1 - exp(-dt / 0.3));
+        const t = dt * tempo(); clock += t; gait += t / stride.every * pace; travel += t * stride.speed * pace;
+    }
+    build(); lens();
+    if (frames++ % 60 === 0) { if (lighting) lamps(); outlet(1, "jit_matrix", swatches.name); }
+}
+let eye = [0, 0, 5], aim = [0, 0, 0];
+function lens() {
+    if (drawing) { eye = [0, 0, FAR]; aim = [0, 0, 0]; }      // from far away through a long lens, so what you draw lies on what you see
+    else {
+        let lo = 0, hi = 1, wide = 0.8;
+        for (const v of skin.v) { lo = min(lo, v[1]); hi = larger(hi, v[1]); wide = larger(wide, abs(v[0])); }
+        const tall = skin.v.length ? hi - lo : 1.5, r = larger(tall * 0.62, wide * 0.8, 0.8) / tan(FOV * PI / 360) * 1.25 / zoom, y = tall * 0.45 + (stride.way === "fly" || stride.way === "swim" ? 0.4 : 0);
+        aim = [0, y, 0]; eye = [r * sin(yaw) * cos(pitch), larger(0.15, y + r * sin(pitch)), r * cos(yaw) * cos(pitch)];
+    }
+    outlet(2, "lens_angle", drawing ? atan2(SHEET / 2, FAR) * 360 / PI : FOV); outlet(2, "position", ...eye); outlet(2, "lookat", ...aim);
+}
+function lamps() {
+    const set = (k, ...v) => outlet(3, "param", k, ...v);
+    set("ambient", 0.5, 0.48, 0.56); set("sun_dir", 0.45, 0.8, 0.6); set("sun_color", 0.62, 0.58, 0.48); set("fog_color", 0.62, 0.72, 0.84); set("fog_range", 9, 22); set("fog_amount", drawing ? 0 : 1); set("fog_radial", 1); set("baked", 1);
+}
+
+// ---------- 9. in a scene: they come when they are called, and go where you go ----------
+// Everything above works on the doodle in hand. In a scene there are several: each is put in hand for its turn.
+const HANG = 3, MOSTOF = 6;              // how far in front of you the easel hangs, how many may be out at once
+let herd = [], sheet = {}, you = null, place = "", inscene = false, easeled = false, nextcall = 0, answer = null, saved = [], was = 0, serial = 1, showing = false;
+function keep(s) { Object.assign(s, { parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed }); return s; }
+function inhand(s) { ({ parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed } = s); }
+function fresh() { recipe = []; gone = []; nature = null; name = ""; size = 1.7; clock = gait = travel = pace = 0; touched = -9; assemble(); }
+function withdoodle(b, f) { keep(sheet); inhand(b.s); try { return f(); } finally { keep(b.s); inhand(sheet); } }
+const present = () => herd.filter((b) => b.scene === place);
+function nearest() { return present().reduce((m, b) => !m || away(b) < away(m) ? b : m, null) || herd[0]; }
+function away(b) { return b.pos && you ? hypot(b.pos[0] - you.at[0], b.pos[2] - you.at[2]) - b.s.size * 0.3 : 1e9; }
+// is there room at x, z for something this big, and how high is the floor? psx.walk.js knows, and answers with tread
+function ask(b, x, y, z) {
+    const s = b.s.size, r = clampto(b.s.foot * s / b.s.tall * 0.7, 0.15, 1.5);
+    answer = null;
+    outlet(6, "tread", b.id, x, y, z, r, clampto(s * 0.9, 0.3, 30), larger(0.45, s * 0.22));
+    const a = answer || b.heard || { y, free: 1 };
+    b.heard = a;
+    return a;
+}
+function tread(id, y, free) { answer = { y, free }; const b = herd.find((q) => q.id === id); if (b) b.heard = answer; }
+function call(what) {
+    if (!open()) return;
+    if (!inscene || !you || !you.walking) { say("Calling one needs a scene, and you on foot: turn on walk first"); return; }
+    const list = [...(book.called || []), ...saved], n = what === undefined || what === "" ? list[nextcall++ % larger(list.length, 1)] : String(what), d = readjson("doodle_" + n + ".json");
+    if (!d) { say("There is no doodle called " + n); return; }
+    keep(sheet); const s = {};
+    clock = gait = travel = pace = 0; touched = -9;
+    const ok = unpack(d);
+    if (ok) keep(s);
+    inhand(sheet);
+    if (ok) arrive(s);
+}
+function arrive(s) {
+    const here = present(), tris = here.reduce((n, b) => n + b.s.skin.f.length, 0);
+    if (here.length >= MOSTOF || tris + s.skin.f.length > ALL) { const old = here.reduce((m, b) => b.id < m.id ? b : m, here[0]); if (old) send(old); }
+    const b = { id: serial++, s, scene: place, pos: null, yaw: 0, stay: !s.stride.speed, stuck: 0, lean: 0, y: 0, hurry: 1 };
+    herd.push(b); settle(b);
+    say((s.name || "It") + " is here: " + s.size + " m tall, " + s.skin.f.length + " triangles" + (b.stay ? ". It stays where it is" : ". It comes along"));
+}
+function settle(b) {                     // a place near you, in front if there is room
+    const s = b.s.size, d = 2.2 + s * 1.25, h = atan2(you.fwd[0], you.fwd[2]);
+    let got = null;
+    b.heard = null;
+    for (const k of [1, 1.5, 0.75]) for (const g of [s > 10 ? 0.12 : 0.35, -0.35, 0.8, -0.8, 1.4, -1.4, 2.2, -2.2, PI]) {
+        if (got) break;
+        const x = you.at[0] + sin(h + g) * d * k, z = you.at[2] + cos(h + g) * d * k, a = ask(b, x, you.at[1] - 1.2, z);
+        if (a.free && !present().some((o) => o !== b && o.pos && hypot(o.pos[0] - x, o.pos[2] - z) < (o.s.size + s) * 0.3)) got = [x, a.y, z];
+    }
+    if (!got) { const x = you.at[0] + sin(h) * d, z = you.at[2] + cos(h) * d; got = [x, ask(b, x, you.at[1] - 1.2, z).y, z]; }
+    b.pos = got; b.y = got[1]; b.scene = place; b.stuck = 0;
+    b.yaw = atan2(you.at[0] - got[0], you.at[2] - got[2]) + 0.35;        // as it was drawn, a little turned
+    fence(b);
+}
+function fence(b) {                      // you can't walk through what stands still
+    const w = b.s.foot * b.s.size / b.s.tall * 0.8, on = b.stay && b.scene === place && b.pos;
+    outlet(6, "unwall", "doodle" + b.id);
+    if (on && w > 0.1) outlet(6, "wall", "doodle" + b.id, b.pos[0] - w, b.pos[2] - w, b.pos[0] + w, b.pos[2] + w);
+}
+function send(b) { outlet(6, "unwall", "doodle" + b.id); herd = herd.filter((q) => q !== b); }
+function dismiss(what) { if (what === "all") { herd.slice().forEach(send); say("All gone home"); return; } const b = nearest(); if (b) { send(b); say((b.s.name || "It") + " has gone home"); } }
+function stay() { const b = nearest(); if (!b) return; if (!b.s.stride.speed) { say((b.s.name || "It") + " can't walk: give it legs or wheels"); return; } b.stay = !b.stay; fence(b); say((b.s.name || "It") + (b.stay ? " stays here" : " comes along")); }
+function bigger() { rung(1); }
+function smaller() { rung(-1); }
+function rung(by) { if (!inscene) { step(by); return; } const b = nearest(); if (b) { withdoodle(b, () => step(by)); fence(b); } }
+function easel(v) {                      // draw in the air, wherever you are
+    if (!open() || !inscene || !!v === easeled) return;
+    if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
+    easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0);
+    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, Z undoes, P brings it to life"); return; }
+    if (stroke.length) ended();
+    if (!recipe.length) { say(""); return; }
+    const s = keep({}); s.name = s.name || "yours"; s.clock = s.gait = s.travel = s.pace = 0;
+    fresh(); keep(sheet); arrive(s);
+}
+let pressed = 0;
+function keydown(code) {
+    if (!inscene || pressed === code) return;            // a held key repeats
+    pressed = code;
+    const c = String.fromCharCode(code).toLowerCase();
+    if (c === "p") { easel(easeled ? 0 : 1); return; }
+    if (easeled) { if (c === "z") undo(); else if (c === "," || c === ".") { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + (c === "." ? 1 : l.length - 1)) % l.length]); } return; }
+    if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") { const b = nearest(); if (b) withdoodle(b, touch); }
+}
+function keyup(code) { if (code === pressed) pressed = 0; }
+function scene(n) {                      // those who walk come with you; what is planted stays, and is there when you are back
+    if (easeled) easel(0);
+    inscene = true; place = String(n);
+    for (const b of herd) { if (!b.stay) { b.pos = null; b.scene = place; } outlet(6, "unwall", "doodle" + b.id); }
+    refence = true;
+}
+let refence = false;
+function view(...a) {
+    inscene = true;
+    if (!herd.length && !easeled && !showing) { you = { walking: a[0], at: a.slice(1, 4), fwd: a.slice(10, 13) }; was = Date.now(); if (easeled || !book) open(); return; }
+    const now = Date.now(), dt = was ? min((now - was) / 1000, 0.1) : 0;
+    was = now;
+    you = { walking: a[0], at: a.slice(1, 4), right: a.slice(4, 7), up: a.slice(7, 10), fwd: a.slice(10, 13) };
+    roam(dt);
+}
+function roam(dt) {
+    const here = present();
+    if (refence) { here.forEach(fence); refence = false; }
+    for (const b of here) if (!b.pos) settle(b);
+    begin(here.reduce((n, b) => n + min(b.s.skin.f.length, CAP), 0) + (easeled ? min(skin.f.length, CAP) + 2 * min(stroke.length, INKLINE) : 0));
+    let lamp = null;
+    keep(sheet);
+    here.forEach((b, i) => {
+        inhand(b.s);
+        const k = size / tall, t = dt * tempo();
+        follow(b, i, dt, k);
+        const q = t * b.hurry;
+        clock += t; gait += q / stride.every * pace; travel += q * stride.speed * pace;
+        posed = pose(false);
+        const c = cos(b.yaw), n = sin(b.yaw), m = [c, 0, n, 0, 1, 0, -n, 0, c], off = apply3(m, [-mid * k, (hover() - posed.low) * k, 0]);
+        emit([b.pos[0] + off[0], b.y + off[1], b.pos[2] + off[2]], m, k, 0.03);
+        if (scores.light > 15 && (!lamp || away(b) < away(lamp.b))) lamp = { b, v: scores.light / 99, r: 4 + size * 1.5, y: b.y + size * 0.6 };
+        keep(b.s);
+    });
+    inhand(sheet);
+    if (easeled) {
+        const tx = hypot(...you.right), ty = hypot(...you.up), R = you.right.map((v) => v / tx), U = you.up.map((v) => v / ty), F = unit(you.fwd), k = 2 * HANG * ty / SHEET;
+        posed = pose(true);
+        const at = you.at.map((v, i) => v + F[i] * HANG), m = [R[0], U[0], -F[0], R[1], U[1], -F[1], R[2], U[2], -F[2]];
+        emit(at, m, k, 0.1); brush(at, m, k);
+    }
+    if (lamp) for (const o of [3, 7]) { outlet(o, "param", "l3_pos", lamp.b.pos[0], lamp.y, lamp.b.pos[2], lamp.r); outlet(o, "param", "l3_color", 1.1 * lamp.v, 0.85 * lamp.v, 0.45 * lamp.v); }
+    const on = here.length > 0 || easeled;
+    if (on || showing) show();
+    if (on !== showing) { showing = on; outlet(0, "enable", on ? 1 : 0); outlet(1, "jit_matrix", swatches.name); }
+}
+function follow(b, i, dt, k) {
+    const s = size, reach = 1.6 + s * 0.9 + i * 0.5, dx = you.at[0] - b.pos[0], dz = you.at[2] - b.pos[2], d = hypot(dx, dz);
+    let want = 0;
+    if (!b.stay && going && d > reach * (b.moving ? 1.05 : 1.4)) {
+        want = 1; b.hurry = clampto((d - reach) / (3 + s * 0.6), 1, 3.5);
+        if (d > 45 + s * 3 || b.stuck > 5) { settle(b); return; }                      // lost: it turns up beside you again
+        const to = atan2(-dz, dx) + b.lean, turn = atan2(sin(to - b.yaw), cos(to - b.yaw)), rate = 2.6 * tempo() * dt * b.hurry;
+        b.yaw += clampto(turn, -rate, rate);
+        const v = stride.speed * k * tempo() * b.hurry * pace * larger(0, cos(turn)) * dt, x = b.pos[0] + cos(b.yaw) * v, z = b.pos[2] - sin(b.yaw) * v, a = ask(b, x, b.pos[1], z);
+        if (a.free && a.y - b.pos[1] < larger(0.5, s * 0.25)) { b.pos = [x, a.y, z]; b.lean *= exp(-dt * 0.8); b.stuck = larger(0, b.stuck - dt * 0.5); }
+        else { b.stuck += dt; if (abs(b.lean) < 0.05) b.lean = luck(b.id, floor(was / 1000)) > 0.5 ? 0.5 : -0.5; b.lean = clampto(b.lean * (1 + dt * 2), -2.4, 2.4); }        // something is in the way: bear round it
+    } else b.hurry = 1;
+    b.moving = want > 0;
+    pace += (want - pace) * (1 - exp(-dt / 0.3));
+    b.y += (b.pos[1] - b.y) * (1 - exp(-dt / 0.12));
+}

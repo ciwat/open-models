@@ -1,0 +1,69 @@
+# Doodles: from a line to a moving thing
+
+Draw an outline and it swells into a low-poly solid with bones in it, hangs itself on what you drew before, moves, and has attributes. Creatures, vegetation, machines, buildings, instruments and arithmetic fractals, and any mixture: a house with legs walks.
+
+Draw at leisure in `max/psx_doodle.maxpat`, or run `python tools/build_doodle.py` for a page that runs the same script in a browser.
+
+![A walking homestead, a sunflower, a strider and a walking Sierpinski triangle, a town on legs behind the castle, and a creature being drawn in the air](doodles.png)
+
+## In the overworld, and every scene
+
+| Key | While walking |
+|---|---|
+| G | call the next one to you |
+| H | send the nearest home |
+| K | the nearest stays here, or comes along |
+| [ and ] | the nearest gets smaller, bigger |
+| T | touch it: strings, keys, doors |
+| P | draw in the air: drag to draw, comma and full stop change the part, Z undoes, P brings it to life |
+
+The DOODLES section of the patch, far right near the bottom, has the same as buttons, and menus for part, form, growth and ink. What walks follows you, also through gates. What can't walk is planted where it was called, and is still there when you return in the same session. A doodle with a light in it lights the scene (it borrows the last of the scene's four lamps). Six may be out in a scene. Which ones G calls, and in what order, is `called` in `anatomy.json`; ones you save join them until the patch is closed. `save <name>` saves the nearest.
+
+## Size
+
+`metres 11` is how tall it is, from 0.1 to 60. Size counts: big things step slowly, over what small ones walk round; they carry, reach and shelter more, glide and dodge less.
+
+## Growth
+
+A part can be repeated by a rule: you draw one piece, `grow <rule> [order 1 to 5]` does the rest. Ink is only spent on what you draw.
+
+| Rule | |
+|---|---|
+| `sprout` | every tip carries a smaller copy of the whole drawing, so a forked line is its own rule |
+| `whorl` | up the stem it hangs on, each a golden angle on |
+| `spiral` | packed like the seeds of a sunflower |
+| `tuft` | a clump from one root |
+| `pascal` | Pascal's triangle without the multiples of `modulo`; 2 gives Sierpinski's triangle. Remainders pick the ink |
+| `carpet`, `sponge`, `cantor` | places by their digits in base three |
+| `collatz` | every number n carries 2n, and (n - 1) / 3 where that is odd: all ways back to 1 |
+| `gcd` | a town whose tower at x, z is as tall as their greatest common divisor |
+
+One doodle has at most 6,000 triangles; a rule that would need more stops early.
+
+## How a line becomes a rig
+
+1. **Outline.** The line is closed, evened out and smoothed; sharp corners stay. If it crosses itself the bigger loop is kept. A line left open becomes a rod.
+2. **Skeleton, from Teddy** (Igarashi, Matsuoka and Tanaka, SIGGRAPH 1999). The outline is cut into triangles. One with no edge on the outline is a junction. It is a **hub** if all three ways out lead to something `fork` times as long as half its width.
+3. **Ribs.** Every limb between or beyond hubs is crossed by 2 to 9 ribs. The triangles say which place on one side lies opposite which on the other; that pairing is smoothed and read at even steps. Chunky shapes are sliced straight across instead.
+4. **Form** makes it solid: ribs swell into ovals (`round`, `tube`, `fin`, `blade`, `shell`, `bowl`), or the outline is cut out flat (`slab`, `block`).
+5. **Bones.** Chains part at hubs; along a limb a bone ends every so many ribs. A rib belongs to one bone, so there are no weights.
+6. **Kind** gives the motor: `walk`, `flap`, `roll`, `hinge`, `pluck`... A motor is a rule, not a clip, so it fits any proportions.
+
+## Your own anatomy: `max/anatomy.json`
+
+A kind is one line. Add an anatomy by adding a block of them.
+
+| Field | |
+|---|---|
+| `form` | its usual form; the player can choose another |
+| `at` | `centre` = hangs and turns by its middle, else by the end that overlaps |
+| `bones` | bones in a chain; 1 = stiff |
+| `motor`, `axis`, `amp`, `rate` | `hold breathe pulse wave rattle look swing sway ripple grip flap spin roll pump hinge touch pluck walk` |
+| `pair`, `seat`, `splay` | one on each side, how far out (1 = on the surface), degrees leaning outwards |
+| `grow`, `order`, `shrink`, `twist` | its own growth rule; the last two are for `sprout` |
+| `front`, `leaf`, `glow`, `rooted`, `sunk` | sits on the near side, nothing hangs on it, lit, stays put, may go into the ground |
+| `gives` | trait: [`count`, `area`, `length` or `volume`, how much] |
+
+`traits` lists the attributes, combat and everyday. A total of 1 scores 50 and it flattens from there; `per: weight` divides by how heavy the thing is, and `size` is the power of its height that it grows by. Ink leans to attack, magic or guard, and `budget` is how much there is. Curiosity, calm and loyalty come from the first line drawn and change with `feel curiosity 5`.
+
+All messages are at the top of `max/psx.doodle.js`.

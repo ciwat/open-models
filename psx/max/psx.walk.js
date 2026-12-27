@@ -9,6 +9,7 @@
 //   sight x y z  x y z reach  is anything in the way from one point to within reach of another? (outlet 2: seen 0|1)
 //   hear n  x y z  x y z reach  the same for psx.sound.js (outlet 2: heard n 0|1)
 //   potspot                  find level ground for psx.cauldron.js in front of you (outlet 2: pot x y z size, or pot none)
+//   tread n  x y z  r tall step   the floor there for psx.doodle.js, coming from height y, and is there room for something so wide and tall? (outlet 2: tread n y 0|1)
 //   brew <gravity> <pace>    what its contents do to falling and walking, 1 1 = nothing
 //   keep <name>              keep that scene's walking data in memory
 //   Extra signals: air (0|1), lap (times round a repeating street)
@@ -385,6 +386,14 @@ function potspot() {
         if (!bad && clearline(e[0], e[1], e[2], x, y + 0.9 * size, z, 0.3)) { outlet(1, "pot", x, y, z, size); return; }
     }
     outlet(1, "pot", "none");
+}
+// (big feet step over small things, not onto them)
+function tread(n, x, y, z, r, tall, step) {
+    const body = params.bodyradius;
+    params.bodyradius = r;
+    const f = floorat(x, z, y + Math.min(step, 0.6)), bad = !free(x, z) || terrain(x, z) > y + step || touching(x, z, (lo, hi) => hi > f + step && lo < f + tall);
+    params.bodyradius = body;
+    outlet(1, "tread", n, f, bad ? 0 : 1);
 }
 let heavy = 1, hurry = 1;
 function brew(g, p) { heavy = g > 0 ? g : 1; hurry = p > 0 ? p : 1; }

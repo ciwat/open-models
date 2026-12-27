@@ -104,6 +104,10 @@ web page of the last work). Scenes built before this was added need building onc
 
 Press **B** while walking and a pot appears in front of you, in any scene. Hold **1** to **9** or **0** to pour, look into it to stir, **V** to tip it out. What is in it changes the scene: milk brings fog, violet goo lowers gravity, nougat stops time, and a brew that is still in streaks scrambles the textures until it comes together. Ingredients are in `max/cauldron.json`. See [docs/cauldron.md](docs/cauldron.md).
 
+## Doodles
+
+Draw an outline and it becomes a solid, jointed, moving part of a creature, plant, machine, building, instrument or arithmetic fractal, from ten centimetres to sixty metres tall. In the overworld press **G** while walking to call one, such as a house with legs, and **P** to draw your own in the air. Or draw in `max/psx_doodle.maxpat`, or in a browser with `python tools/build_doodle.py`. See [docs/doodle.md](docs/doodle.md).
+
 ## Fluid
 
 ![Fluid scenes](docs/fluid.png)
