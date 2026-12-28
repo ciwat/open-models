@@ -4,8 +4,8 @@
 // Reads psx_<scene>_works.json and the object numbers in the geometry, both written by tools/build_scene.py.
 // in:  scene <name>, view <...> every frame (psx.scenes.js, last outlet) | mouse, mouseidle, size (jit.world, right outlet)
 //      doodles <count>, doodle <n> x y z rx ry rz <title> <lines ...>   what psx.doodle.js has out: centre and half size
-//      easel <family> <part> <ink> <number> <side> <form> <14 x r g b>   what you are drawing in the air; easel by itself = done
-//      list <title> <hint> <row chosen> <name what r g b, for each row>   a list to choose from; list by itself = away
+//      easel <family> <part> <ink> <number> <side> <form> <14 x r g b>   what you are drawing in the air; easel 0 = done
+//      sketches <title> <hint> <row chosen> <name what r g b, for each row>   a list to choose from; sketches 0 = away
 //      keydown / keyup <code> | seen 0|1 (psx.walk.js) | page = open the web page of the work that was shown last
 //      drift 0..1 = how strongly the reticule is pulled, 0 = it just follows the mouse | linger 6 = seconds a credit stays
 // out: 0 psx.material  1 label mesh  2 psx.label shader  3 psx.walk.js  4 text for the patch  5 jit.world  6 the doodles' own material
@@ -77,7 +77,7 @@ function doodle() {                     // they walk about, so this comes every 
     was.title = t; was.credit = a.slice(8).map(String); was.box = a.slice(1, 7);
 }
 function easel() { var a = arrayfromargs(arguments); paper = a.length > 6 ? a : null; }
-function list() { var a = arrayfromargs(arguments); menu = a.length > 2 ? a : null; }
+function sketches() { var a = arrayfromargs(arguments); menu = a.length > 2 ? a : null; }
 function doodles(n) {
     for (var k = n + 1; k <= drawn_n; k++) delete doodled[k];
     drawn_n = n;

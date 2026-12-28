@@ -259,7 +259,7 @@ test('size, parts and attributes make the sound', () => {
   b.run('metres(2.4)'); const was = b.run(heard); b.run('undo()'); assert.notEqual(b.run(heard), was, 'without its wings it sounds different'); b.run('redo()'); assert.equal(b.run(heard), was);
   for (const t of ['attack', 'magic', 'guard', 'hp', 'agility']) { b.run(`load("beast"); scores.${t} = 5`); const lo = b.run(heard); b.run(`scores.${t} = 95`); assert.notEqual(b.run(heard), lo, t); }
   // a harp's shorter strings are higher
-  b.run('load("harp")'); const s = JSON.parse(b.run('JSON.stringify(compose().list.filter((e) => e.as === "string").map((e) => e.f))')); assert.equal(s.length, 5); assert.ok(new Set(s.map((v) => v.toFixed(1))).size === 5);
+  b.run('load("harp")'); const s = JSON.parse(b.run('JSON.stringify(compose().list.filter((e) => e.as === "string").map((e) => e.f))')); const own = new Set(s.map((v) => v.toFixed(1))).size; assert.ok(s.length > 4 && own > 2 && own <= 5, 'it plays its tune on the five it has');
 });
 test('T plays it where it stands, through the sound of the scene', () => {
   const w = overworld(); w.go('mars'); w.step(300);
@@ -308,7 +308,7 @@ test('a scramble gets through and heals as the attributes say', () => {
 test('touched while scrambled, its samples come from elsewhere, without a click', () => {
   const w = overworld(); w.go('mars'); w.step(300); w.m.send('dd-js', 'call', 'fern'); w.step(3); w.tap('t');
   const voice = () => JSON.parse(w.m.get('snd-js', 'JSON.stringify(emitters.filter((e) => e.d.cry).map((e) => e.voice.sent))'))[0], tape = () => w.m.tapes.get('psxcries'), cut = (v) => tape().slice(v.from, v.from + v.len), whole = cut(voice());
-  w.tap('x'); w.tap('t'); const v = voice(), s = cut(v); assert.equal(v.from, w.in('SLOTS * SLOT')); assert.equal(s.length, whole.length); assert.ok(s.every(Number.isFinite)); assert.notDeepEqual(s, whole);
+  w.tap('x'); w.tap('t'); const v = voice(), s = cut(v); assert.equal(v.from, w.in('SLOTS * SLOT')); const played = w.in('Array.from(herd[0].s.tape.samples)'); assert.equal(s.length, played.length); assert.ok(s.every(Number.isFinite)); assert.notDeepEqual(s, played);
   const jump = (a) => a.reduce((m, x, i) => i ? Math.max(m, Math.abs(x - a[i - 1])) : m, 0); assert.ok(jump(s) < jump(whole) * 1.3 + 0.03, `${jump(s)} ${jump(whole)}`);
   assert.ok(w.in('(SLOTS + 1) * SLOT') < 12 * 44100, 'it fits the buffer');
   w.step(60 * 8); w.tap('t'); assert.notEqual(voice().from, v.from, 'whole again');
@@ -348,4 +348,20 @@ test('what you draw in the overworld is kept in one file, and listed', () => {
   // a damaged file is mended from the backup
   disk.set(FILE, '{"doodles": [{"na'); w = overworld(disk); w.go('mars'); assert.equal(menu().length, 3); w.tap('l'); sketch(w, 90); assert.equal(row(), null, 'the easel closes the list'); w.tap('p'); assert.equal(kept().length, 4);
   w.tap('l'); w.go('reef'); assert.equal(row(), null); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});
+test('each doodle has a melody, and touching it again varies it', () => {
+  const b = boot(), tune = (turn) => JSON.parse(b.run(`JSON.stringify(melody(${turn}))`)), text = (turn) => tune(turn).map((e) => e.d + (e.quiet ? '-' : '')).join(' ');
+  assert.ok(b.run('Object.values(KINDS).every((k) => FIGURES[k.melody]) && book.inks.every((i) => i.mode[0] === 0)'));
+  const themes = new Set();
+  for (const n of b.run('open(), book.called')) { b.run(`load("${n}")`); themes.add(text(0)); assert.equal(text(4), text(0), 'every fourth is the theme'); for (let i = 1; i < 12; i++) { if (i % 4) assert.notEqual(text(i), text(0), `${n} ${i}`); assert.equal(text(i), text(i)); assert.ok(tune(i).every((e) => e.r > 0 && e.d >= -5 && e.d <= 11)); } }
+  assert.ok(themes.size > 50, `${themes.size} themes`);
+  b.run('load("beast"); metres(0.4)'); const small = tune(0).length; b.run('metres(20)'); assert.ok(small > tune(0).length + 2, 'small ones have more to say'); b.run('metres(2.4)');
+  const was = b.run('scaleof().join()'), first = text(0); b.run('recipe.forEach((r) => { r.ink = 3; }); assemble()'); assert.notEqual(b.run('scaleof().join()'), was, 'the ink is the scale');
+  b.run('load("beast"); KINDS["creature.leg"].melody = "coil"; assemble()'); assert.notEqual(text(0), first, 'and the kinds the figures');
+});
+test('T again plays the next variation, worked out in between', () => {
+  const w = overworld(); w.go('mars'); w.step(300); w.m.send('dd-js', 'call', 'ox'); w.step(3); const heard = [];
+  for (let i = 0; i < 5; i++) { w.tap('t'); heard.push(w.in('Array.from(herd[0].s.tape.samples).slice(0, 30000).join()')); assert.match(w.said(), i % 4 ? new RegExp(`variation ${i % 4}`) : /its theme/); w.step(90); assert.equal(w.in('herd[0].s.next.work'), null, 'ready before the next touch'); }
+  assert.equal(new Set(heard).size, 4); assert.equal(heard[4], heard[0]);
+  assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
 });

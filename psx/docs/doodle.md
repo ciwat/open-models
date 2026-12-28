@@ -85,7 +85,7 @@ The share travels with each doodle in its texture coordinates: `psx.material.jxs
 
 ## Sound
 
-Press **T** beside one, or **Touch it** in the browser page. Every doodle has a sound of its own, computed from what it is and the same each time, give or take a third of a semitone. In a scene it comes from where the doodle stands, with the echo of the place.
+Press **T** beside one, or **Touch it** in the browser page. Every doodle has a sound and a melody of its own, computed from what it is. The first touch is its theme, the next three vary it, and then the theme returns. In a scene it comes from where the doodle stands, with the echo of the place.
 
 | What | Does |
 |---|---|
@@ -93,10 +93,21 @@ Press **T** beside one, or **Touch it** in the browser page. Every doodle has a 
 | kind of a part | what it sounds like: its `sound` in `anatomy.json` |
 | its length, its area, how many | how high, how loud, how often. Strings, pipes, keys and bells are played one by one, each as high as it is short |
 | growth | a tune from the same numbers: Pascal's remainders, the ups and downs of Collatz, common divisors |
-| type | the scale: attack is dark, magic floats, guard is open |
 | attack, guard, magic, charm, shelter | rougher; duller; echoes; doubled; an inner room |
 | hp, agility, glide | longer; quicker, with more calls; breathier |
 | hp and voice | how loud. Curiosity makes a call end on a question |
+
+### Melody
+
+| What | Does |
+|---|---|
+| main ink | the scale (`mode` in `anatomy.json`, in semitones), and the way it varies: attack inks push the rhythm and leave gaps, magic ones add grace notes and leaps, guard ones hold notes and move phrases |
+| other inks | where the tune moves from phrase to phrase |
+| kinds of parts | the figures it is made of (`melody` in `anatomy.json`): legs march, wings flutter, tails fall, tentacles coil, horns blow a fanfare |
+| size | small: up to 11 notes, wide steps, quick. Big: 3 or so, close together, slow |
+| curiosity, agility | how far a variation strays. A curious one ends on a question |
+
+An instrument plays the tune on the strings, pipes or keys it has; else the throat sings it; else the largest part that has a pitch. Growths keep the tune of their numbers and start elsewhere in it. Words for `melody`: `hum call rise fall bark march skip flutter wave coil fanfare drone peal`.
 
 Words for `sound`: `voice` (a throat: body, head, neck and jaw share one), struck `wood clack stone metal glass chime bell key drum thud pop blip count`, moving air `swish flap splash rustle rattle hiss puff roar grind`, and `string pipe reed creak squelch motor servo`.
 

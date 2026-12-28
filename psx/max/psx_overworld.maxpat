@@ -16,8 +16,8 @@
    900.0
   ],
   "boxes": [
-   {"box": {"id": "dd-mm", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "patching_rect": [2400, 1812, 150, 22], "outlettype": ["", "", ""], "items": [], "parameter_enable": 0}},
-   {"box": {"id": "dd-l", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2560, 1812, 34, 22], "outlettype": [""], "text": "list"}},
+   {"box": {"id": "dd-mm", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "patching_rect": [2400, 1812, 132, 22], "outlettype": ["", "", ""], "items": [], "parameter_enable": 0}},
+   {"box": {"id": "dd-l", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2540, 1812, 58, 22], "outlettype": [""], "text": "sketches"}},
    {"box": {"id": "dd-rn", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2602, 1812, 115, 22], "outlettype": [""], "text": "rename my_name"}},
    {"box": {"id": "dd-fg", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2725, 1812, 50, 22], "outlettype": [""], "text": "forget"}},
    {"box": {"id": "dd-c3", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [2783, 1812, 300, 22], "text": "your own, from my_doodles.json (L in the scene)"}},

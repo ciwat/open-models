@@ -12,7 +12,7 @@
 //      undo | redo | clear | go 0|1 = walk or stand | touch = pluck strings, press keys, open doors, and hear it
 //      detail 2..5              half the sides of a rib | fork 1.7 = how long a side shoot must be, against its width, to become a limb of its own
 //      save <name> | load <name>   doodle_<name>.json beside the patch: the lines you drew, not the mesh
-//      list [1|0] = your own doodles on the screen, kept in my_doodles.json | rename <name> = the chosen or nearest one | forget (twice) = the chosen one
+//      sketches [1|0] = your own doodles on the screen, kept in my_doodles.json | rename <name> = the chosen or nearest one | forget (twice) = the chosen one
 //      feel curiosity 5         change its nature | ground 0|1 | light 0|1 = set the light of the material too | report
 // in a scene (scene <name> and view ... come from psx.scenes.js, tread n y free from psx.walk.js):
 //      call [name] | dismiss [all] | stay | bigger | smaller | easel 1|0 = draw in the air in front of you
@@ -1050,20 +1050,20 @@ function forget() {                      // twice, to be sure. One that is out s
     say(writemine() ? d.name + " is forgotten" : "Could not write " + MINE);
     listed = mine.length ? min(listed, mine.length - 1) : -1; showlist();
 }
-function list(v) {                       // the list on the screen: open, or closed again
+function sketches(v) {                     // the list on the screen: open, or closed again
     if (!open() || easeled) return;
     if (v === undefined ? listed >= 0 : !v) { listed = -1; sure = ""; showlist(); say(""); return; }
     readmine();
-    if (!mine.length) { say("Nothing of your own yet: P draws something"); outlet(9, "list", "YOUR DOODLES", "none yet: P draws one", -1); listed = -1; noted = 3; return; }
+    if (!mine.length) { say("Nothing of your own yet: P draws something"); outlet(9, "sketches", "YOUR DOODLES", "none yet: P draws one", -1); listed = -1; noted = 3; return; }
     listed = mine.length - 1; showlist(); say("Your doodles: comma and full stop choose, Enter calls, Backspace forgets, L closes");
 }
 let noted = 0;                           // seconds until the empty list goes by itself
 function choose(by) { listed = (listed + by + mine.length) % mine.length; sure = ""; showlist(); }
 function showlist() {
     noted = 0;
-    if (listed < 0) { outlet(9, "list"); return; }
+    if (listed < 0) { outlet(9, "sketches", 0); return; }
     const from = clampto(listed - 4, 0, larger(0, mine.length - 9)), rows = mine.slice(from, from + 9);
-    outlet(9, "list", "YOUR DOODLES  " + (listed + 1) + " of " + mine.length, sure ? "Backspace again = forget for good" : ", . choose  Enter call  Backspace forget  L close", listed - from,
+    outlet(9, "sketches", "YOUR DOODLES  " + (listed + 1) + " of " + mine.length, sure ? "Backspace again = forget for good" : ", . choose  Enter call  Backspace forget  L close", listed - from,
         ...rows.flatMap((d) => { const q = d.parts[0], c = (book.inks[q && q.ink] || book.inks[0]).rgb; return [d.name.replace(/_/g, " "), +(+d.size || 0).toFixed(1) + " m, " + d.parts.length + (d.parts.length > 1 ? " parts" : " part") + (d.drawn ? ", " + d.drawn : ""), ...c.map((v) => v / 255)]; }));
 }
 
@@ -1080,7 +1080,7 @@ function tick(dt) {
         pace += ((going && stride.speed ? 1 : 0) - pace) * (1 - exp(-dt / 0.3));
         const t = dt * tempo(); clock += t; gait += t / stride.every * pace; travel += t * stride.speed * pace;
     }
-    calm(dt); build(); lens();
+    calm(dt); rehearse(); build(); lens();
     if (frames++ % 60 === 0) { if (lighting) lamps(); outlet(1, "jit_matrix", swatches.name); }
 }
 let eye = [0, 0, 5], aim = [0, 0, 0];
@@ -1136,7 +1136,7 @@ function arrive(s) {
     const here = present(), tris = here.reduce((n, b) => n + b.s.skin.f.length, 0);
     if (here.length >= MOSTOF || tris + s.skin.f.length > ALL) { const old = here.filter((b) => b !== ridden).reduce((m, b) => !m || b.id < m.id ? b : m, null); if (old) send(old); }
     const b = { id: serial++, s, scene: place, pos: null, yaw: 0, stay: !s.stride.speed, stuck: 0, lean: 0, y: 0, hurry: 1 };
-    herd.push(b); settle(b); withdoodle(b, () => { b.s.tape = tape(b.s); });      // worked out now, so the key answers at once
+    herd.push(b); settle(b); withdoodle(b, () => { tape(b.s); });      // worked out now, so the key answers at once
     say(answer9 = (s.name || "It") + " is here: " + s.size + " m tall, " + s.skin.f.length + " triangles" + (b.stay ? ". It stays where it is" : ". It comes along"));
 }
 function settle(b) {                     // a place near you, in front if there is room
@@ -1167,7 +1167,7 @@ function rung(by) { if (!inscene) { step(by); return; } const b = nearest(); if 
 function easel(v) {                      // draw in the air, wherever you are
     if (!open() || !inscene || !!v === easeled) return;
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
-    if (v && listed >= 0) list(0);
+    if (v && listed >= 0) sketches(0);
     easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0);
     if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, V the side you draw from, Z undoes, P brings it to life"); return; }
     if (stroke.length) ended();
@@ -1183,10 +1183,10 @@ function keydown(code) {
     const c = String.fromCharCode(code).toLowerCase();
     if (c === "p") { easel(easeled ? 0 : 1); return; }
     if (easeled) { if (c === "z") undo(); else if (c === "v") { const l = Object.keys(VIEWS); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "i") anotherink(code === 73 ? -1 : 1); else if (c === "," || c === ".") anotherpart(c === "." ? 1 : -1); else if (c === "<" || c === ">") family(c === ">" ? 1 : -1); return; }
-    if (c === "l") { list(); return; }
+    if (c === "l") { sketches(); return; }
     if (listed >= 0) {
         if (c === "," || c === ".") { choose(c === "." ? 1 : -1); return; }
-        if (code === 13 || code === 3) { const d = mine[listed]; list(0); call(d.name); return; }
+        if (code === 13 || code === 3) { const d = mine[listed]; sketches(0); call(d.name); return; }
         if (code === 8 || code === 127) { forget(); return; }
     }
     if (c === "r") ride(); else if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") touch();
@@ -1195,7 +1195,7 @@ const bare = (c) => c === 60 ? 44 : c === 62 ? 46 : c > 64 && c < 91 ? c + 32 : 
 function keyup(code) { if (bare(code) === bare(pressed)) pressed = 0; }
 function scene(n) {                      // those who walk come with you; what is planted stays, and is there when you are back
     if (easeled) easel(0);
-    if (listed >= 0) list(0);
+    if (listed >= 0) sketches(0);
     inscene = true; place = String(n); again = ridden; if (ridden) ridden.stay = !ridden.s.stride.speed;
     ridden = null; reined = null;
     for (const b of herd) { if (!b.stay || b === again) { b.pos = null; b.scene = place; } outlet(6, "unwall", "doodle" + b.id); }
@@ -1223,7 +1223,7 @@ function roam(dt) {
     let lamp = null;
     keep(sheet);
     if (struck || storm > before + 1e-3) here.forEach((b) => { b.s.torn = larger(b.s.torn, storm * through(b.s.scores)); });
-    struck = false; before = storm;
+    struck = false; before = storm; rehearse();
     for (const b of herd) b.s.torn = larger(0, b.s.torn - dt / mending(b.s.scores));
     here.forEach((b, i) => {
         inhand(b.s);
@@ -1251,7 +1251,7 @@ function roam(dt) {
         const flat = flattened(); emit(at.map((v, i) => v + m[i * 3 + 2] * flat.z * k), times(m, flat.m), k, 0.1); guide(at, m, k); brush(at, m, k);
     }
     const card = easeled ? [chosen, inkno, facing, formed === "auto" ? KINDS[chosen].form : formed].join() : "";
-    if (card !== shown) { shown = card; if (easeled) outlet(9, "easel", ...chosen.split("."), book.inks[inkno].name, inkno, ...card.split(",").slice(2), ...book.inks.flatMap((q) => q.rgb.map((v) => v / 255))); else outlet(9, "easel"); }
+    if (card !== shown) { shown = card; if (easeled) outlet(9, "easel", ...chosen.split("."), book.inks[inkno].name, inkno, ...card.split(",").slice(2), ...book.inks.flatMap((q) => q.rgb.map((v) => v / 255))); else outlet(9, "easel", 0); }
     if (lamp) for (const o of [3, 7]) { outlet(o, "param", "l3_pos", lamp.b.pos[0], lamp.y, lamp.b.pos[2], lamp.r); outlet(o, "param", "l3_color", 1.1 * lamp.v, 0.85 * lamp.v, 0.45 * lamp.v); }
     const on = here.length > 0 || easeled;
     if (on || showing) show();
@@ -1434,7 +1434,7 @@ const AIRS = {                           // things that move air: how high, how 
 };
 const SCALES = { attack: [0, 1, 3, 6, 7, 10], magic: [0, 2, 4, 6, 9, 11], guard: [0, 2, 5, 7, 9] };
 const VOWELS = [[310, 870, 2250], [400, 2000, 2550], [530, 1840, 2480], [660, 1720, 2410], [730, 1090, 2440], [570, 840, 2410], [300, 2290, 3010], [440, 1020, 2240]];
-let tapes = [], tapeat = 0, reel = null;
+let tapeat = 0, reel = null;
 function dice(seed) { let h = seed | 0; return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function likeness() { let h = 2166136261; for (const c of JSON.stringify(recipe.map((r) => [r.kind, r.ink, r.line, r.form, r.grow, r.order, r.modulo, r.view, r.pair]))) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h; }
 const semis = (n) => pow(2, n / 12);
@@ -1446,31 +1446,81 @@ const TUNES = {
     cantor: (i) => i % 3 === 1 || floor(i / 3) % 3 === 1 ? null : i % 3 + floor(i / 3), collatz: (i, m, s) => { let n = 2 * s + 7; while (i-- > 0) n = n % 2 ? 3 * n + 1 : n / 2; return Math.round(2.2 * Math.log2(n)) - 6; },
     gcd: (i, m, s) => gcd(i + 1, 12 - s % 5) - 1, spiral: (i) => floor(i * 0.618034 % 1 * 9), sprout: (i) => [0, 2, 4, 2, 4, 6, 4, 6, 8][i % 9], whorl: (i) => i, tuft: (i) => i * 3 % 7
 };
-function compose() {                     // the doodle in hand, as a list of sounds: when, what, how high, how loud
+// A melody for each: its inks choose the scale ("mode") and where the tune moves, its kinds the figures it is made of ("melody"), its size how
+// many notes and how wide the steps. The first touch is the theme; the next ones vary it, and every fourth is the theme again.
+const FIGURES = {                        // steps of the scale, and how long each lasts
+    hum: [[0, 0, 1, 0], [1.4, 0.7, 0.7, 1.6]], call: [[0, 4, 3], [0.7, 0.8, 2]], rise: [[0, 1, 2, 4], [1, 0.8, 0.8, 1.6]], fall: [[4, 3, 2, 1, 0], [1.2, 0.7, 0.7, 0.7, 1.4]], bark: [[0, 0, -1], [0.5, 0.5, 1.2]],
+    march: [[0, 4, 0, 4], [1, 1, 1, 1]], skip: [[0, 2, 1, 3], [1.3, 0.6, 1.3, 0.6]], flutter: [[0, 1, 0, 1, 3], [0.45, 0.45, 0.45, 0.45, 1]], wave: [[0, 2, 3, 2, 0], [1, 0.8, 1.2, 0.8, 1]], coil: [[0, 3, 1, 4, 2], [0.7, 0.7, 0.7, 0.7, 1]],
+    fanfare: [[0, 0, 2, 4], [0.6, 0.4, 0.8, 1.8]], drone: [[0, 0, 2, 0], [2, 1, 1, 2]], peal: [[4, 2, 1, 0], [1, 1, 1, 1.4]]
+};
+const ranked = (of, how) => { const m = new Map(); for (const q of parts) m.set(of(q), (m.get(of(q)) || 0) + how(q)); return [...m.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]); };
+function melody(turn) {
+    const roll = dice(likeness() ^ 4711), T = scores, wide = clampto(pow(1.7 / size, 0.15), 0.65, 1.4), many = clampto(Math.round(6.5 * pow(1.7 / size, 0.28)), 3, 11);
+    const inks = ranked((q) => q.recipe.ink, (q) => q.made.area * q.copies.length), figures = ranked((q) => q.kind.melody || "hum", (q) => pow(q.made.area, 0.4) * q.copies.length).slice(0, 3), curious = nature ? nature.curiosity : 50;
+    let notes = [], at = floor(roll() * 3);
+    for (let k = 0; notes.length < many; k++) {
+        const [steps, beats] = FIGURES[figures[k % figures.length]] || FIGURES.hum, flip = roll() < 0.25 ? -1 : 1;
+        steps.forEach((d, i) => notes.push({ d: at + Math.round(d * wide) * flip, r: beats[i] }));
+        at += inks.length > 1 ? inks[1 + k % (inks.length - 1)] % 5 - 2 : floor(roll() * 3) - 1;      // the other inks move it
+    }
+    notes = notes.slice(0, many);
+    const home = (l) => { const e = l[l.length - 1]; e.d = curious > 60 ? 4 : 0; e.r = larger(e.r, 1.5); };
+    home(notes);
+    if (turn % 4) {
+        const chance = dice(likeness() ^ Math.imul(turn, 0x9E3779B1)), pick = (n) => floor(chance() * n), sung = () => notes.map((e) => e.quiet ? "" : e.d).join(), was8 = sung(), lean = book.inks[inks[0]].leans;
+        const ways = {
+            step: (l) => { l[pick(l.length - 1)].d += chance() < 0.5 ? 1 : -1; }, move: (l) => { const by = [-2, -1, 1, 2][pick(4)]; for (let i = l.length >> 1; i < l.length; i++) l[i].d += by; },
+            turnover: (l) => { const from = l.length >> 1; for (let i = from + 1; i < l.length; i++) l[i].d = 2 * l[from].d - l[i].d; }, back: (l) => { const d = l.map((e) => e.d).reverse(); l.forEach((e, i) => { e.d = d[i]; }); },
+            push: (l) => { const i = pick(l.length - 1), r = l[i].r; l[i].r = l[i + 1].r * 0.6; l[i + 1].r = r * 1.4; }, rest: (l) => { if (l.length > 3) l[1 + pick(l.length - 2)].quiet = true; },
+            grace: (l) => { const i = pick(l.length - 1), e = l[i]; if (l.length < 13) { l.splice(i + 1, 0, { d: e.d + 1, r: e.r * 0.4 }); e.r *= 0.6; } }, leap: (l) => { l[1 + pick(l.length - 2)].d += scaleof().length; }, hold: (l) => { l[pick(l.length)].r *= 2.2; }
+        };
+        const liked = { attack: ["push", "rest", "push"], magic: ["grace", "leap", "grace"], guard: ["hold", "move", "hold"] }[lean] || [], bag = [...Object.keys(ways), ...liked];      // the first ink has its own way of varying
+        for (let i = 1 + pick(1.5 + curious / 40 + T.agility / 60); i > 0; i--) ways[bag[pick(bag.length)]](notes);
+        if (chance() < 0.6) home(notes);
+        if (sung() === was8) notes[pick(notes.length - 1)].d += 1;
+    }
+    for (const e of notes) e.d = clampto(e.d, -5, 11);
+    return notes;
+}
+function scaleof() { return book.inks[ranked((q) => q.recipe.ink, (q) => q.made.area * q.copies.length)[0]].mode || SCALES[kindof] || SCALES.guard; }
+function compose(turn = 0) {             // the doodle in hand, as a list of sounds: when, what, how high, how loud
     const roll = dice(likeness()), T = scores, extent = larger(tall, ...parts.map((q) => q.made.length * 0.5), 0.1), groups = new Map(), out = [];
-    const root = clampto(320 * pow(1.7 / size, 0.6), 34, 1900) * semis((roll() - 0.5) * 7), slow = clampto(pow(size / 1.7, 0.28) * (1.3 - T.agility / 160), 0.55, 1.9), scale = SCALES[kindof] || SCALES.guard;
+    const root = clampto(320 * pow(1.7 / size, 0.6), 34, 1900) * semis((roll() - 0.5) * 7), slow = clampto(pow(size / 1.7, 0.28) * (1.3 - T.agility / 160), 0.55, 1.9), scale = scaleof(), tune8 = melody(turn), beat = clampto(slow * (0.7 + 0.075 * tune8.length + 0.5 * T.hp / 99), 0.7, 2.15) / tune8.reduce((n, e) => n + e.r, 0);
     for (const q of parts) {
         const n = q.copies.length * q.clones.length, as = q.kind.sound || "wood", k = as === "voice" ? "voice" : q.recipe.kind + (q.rule || ""), g = groups.get(k) || { as, n: 0, own: 0, area: 0, long: 0, rule: q.rule, mod: q.recipe.modulo || q.kind.modulo || MODULO, kinds: {}, all: [], seed: floor(roll() * 9), at: 1e9 };
         g.all.push([q.pivot[0], q.made.length]); g.n += n; g.own += q.copies.length; g.area += q.made.area * q.copies.length; g.long = larger(g.long, q.made.length); g.at = min(g.at, -q.pivot[0]); g.kinds[q.recipe.kind.split(".")[1]] = (g.kinds[q.recipe.kind.split(".")[1]] || 0) + q.copies.length; groups.set(k, g);
     }
     const list = [...groups.values()].sort((a, b) => b.area - a.area), most = larger(...list.map((g) => g.area), 1e-3), led = list.some((g) => /string|pipe|drum|key|bell|reed/.test(g.as));
+    const sings = list.find((g) => /string|pipe|drum|key|bell|reed/.test(g.as)) || list.find((g) => g.as === "voice") || list.find((g) => /chime|count/.test(g.as)) || list.find((g) => MODES[g.as]) || list[0];     // who has the tune
     list.slice(0, 10).forEach((g, order) => {
-        const pitch = (long) => inscale(clampto(-9 * Math.log2(larger(long, 0.05) / extent / 0.6), -7, 26), scale), step = 0.115 * slow * (0.75 + 0.6 * roll()), start = g.as === "voice" ? 0.02 : (0.06 * order + 0.12 * roll()) * slow, lead = /string|pipe|drum|key|bell|reed|chime|count/.test(g.as), weight = clampto(pow(g.area / most, 0.35), lead ? 0.9 : 0.3, 1) * (led && !lead ? 0.45 : 1);
+        const pitch = (long) => inscale(clampto(-9 * Math.log2(larger(long, 0.05) / extent / 0.6), -7, 26), scale), step = 0.115 * slow * (0.75 + 0.6 * roll()), start = g.as === "voice" ? 0.02 : (0.06 * order + 0.12 * roll()) * slow, lead = /string|pipe|drum|key|bell|reed|chime|count/.test(g.as), weight = clampto(pow(g.area / most, 0.35), lead ? 0.9 : 0.3, 1) * (led && !lead ? 0.45 : g !== sings && sings.as === "voice" ? 0.7 : 1);
         const high = pitch(g.long), deg = (d) => { const l = scale.length; return scale[(d % l + l) % l] + 12 * floor(d / l); };
-        if (g.as === "voice") {          // a call: one long note or a few short ones, the quick and small say more
-            const quick = clampto((T.agility + T.glide) / 120 + (size < 1.5 ? 0.4 : 0) - (size > 5 ? 0.5 : 0), 0, 1.4), syllables = 1 + floor(roll() * (1.6 + 2.6 * quick)), long = slow * (0.3 + 0.45 * T.hp / 99 + (g.kinds.neck ? 0.2 : 0)) * pow(syllables, -0.55), trill = roll() < 0.15 + 0.35 * quick ? 9 + 22 * roll() : 0, curious = ((nature ? nature.curiosity : 50) - 50) / 60;
-            let t = 0.02, d = floor(roll() * 3);
-            for (let i = 0; i < syllables; i++) {
-                const each1 = long * (i === syllables - 1 ? 1.35 : 0.65 + 0.6 * roll());
-                out.push({ t, as: "voice", f: root * semis(clampto(high, -7, 5) + deg(d)), a: 1.1 * (i ? 0.8 + 0.2 * roll() : 1), n: clampto(g.kinds.head || 1, 1, 3), jaw: g.kinds.jaw ? 1 : 0, neck: g.kinds.neck ? 1 : 0, long: each1, trill, v: floor(roll() * 8), w: floor(roll() * 8), up: roll() * 2.4 - 1.2 + curious });
-                t += each1 * (0.9 + 0.5 * roll()); d += floor(roll() * 5) - 2;
-            }
+        if (g.as === "voice") {          // it sings the tune
+            const quick = clampto((T.agility + T.glide) / 120 + (size < 1.5 ? 0.4 : 0) - (size > 5 ? 0.5 : 0), 0, 1.4), trill = roll() < 0.1 + 0.25 * quick ? 9 + 22 * roll() : 0, curious = ((nature ? nature.curiosity : 50) - 50) / 60, vowels = [floor(roll() * 8), floor(roll() * 8), floor(roll() * 8)];
+            let t = 0.02;
+            tune8.forEach((e, i) => {
+                const last = i === tune8.length - 1; let f = root * semis(clampto(high, -7, 5) + deg(e.d));
+                while (f > 2300) f /= 2; while (f < 40) f *= 2;
+                if (!e.quiet) out.push({ t, as: "voice", f, a: (g === sings ? 1.1 : 0.5) * (i ? 0.8 + 0.2 * roll() : 1), n: clampto(g.kinds.head || 1, 1, 3), jaw: g.kinds.jaw ? 1 : 0, neck: g.kinds.neck ? 1 : 0, long: larger(0.07, e.r * beat * (g.kinds.jaw ? 0.75 : 0.95)), trill, v: vowels[i % 3], w: vowels[(i + 1) % 3], up: (roll() - 0.5) * 0.4 + (last ? curious : 0) });
+                t += e.r * beat;
+            });
             return;
         }
-        const tune = TUNES[g.rule], each1 = !tune && lead && g.all.length > 1 ? g.all.sort((a, b) => a[0] - b[0]).slice(0, 9) : null;       // strings, pipes and keys are played one by one, each as high as it is short
+        const tune = TUNES[g.rule];
+        if (g === sings && !tune) {      // strings, keys and pipes play it on those they have, the rest at any height
+            const own8 = lead && g.all.length > 1 ? g.all.sort((a, b) => a[0] - b[0]).slice(0, 9).map((a, i) => 1.4 * pitch(a[1]) + i * 0.01) : null;
+            let t = 0.02;
+            tune8.forEach((e, i) => {
+                const w = own8 ? own8.length : 1, up8 = own8 ? own8[(e.d % w + w) % w] : high + deg(e.d);
+                if (!e.quiet) out.push({ t, as: g.as, f: root * semis(up8), a: weight * (0.8 + 0.2 * roll()) / sqrt(1 + 0.12 * tune8.length), long: slow * (0.7 + 0.6 * weight), seed: floor(roll() * 1e6), i });
+                t += e.r * beat;
+            });
+            return;
+        }
+        const from8 = g === sings ? turn % 4 * (1 + turn % 5) : 0, each1 = !tune && lead && g.all.length > 1 ? g.all.sort((a, b) => a[0] - b[0]).slice(0, 9) : null;       // strings, pipes and keys are played one by one, each as high as it is short
         const hits = each1 ? each1.length : tune ? clampto(4 + 2 * floor(Math.log2(g.n)), 5, AIRS[g.as] ? 6 : 14) : clampto(Math.round(pow(g.own, 0.8) * (MODES[g.as] ? 1.3 : 1)), 1, 7), swing = roll() * 0.4;
         for (let i = 0; i < hits; i++) {
-            const d = each1 ? 0 : tune ? tune(i, g.mod, g.seed) : [0, 2, 1, 4, 3, 5, 2][(i + g.seed * (i > 0)) % 7];
+            const d = each1 ? 0 : tune ? tune(i + from8, g.mod, g.seed) : [0, 2, 1, 4, 3, 5, 2][(i + g.seed * (i > 0)) % 7];
             if (d === null) continue;
             const t = start + step * (tune ? 0.8 : 1) * (i + (i % 2 ? swing : 0));
             out.push({ t, as: g.as, f: root * semis((each1 ? 1.4 * pitch(each1[i][1]) + i * 0.01 : high) + deg(d)), a: weight * (0.75 + 0.25 * roll()) / sqrt(1 + 0.25 * hits), long: slow * (0.7 + 0.6 * weight), seed: floor(roll() * 1e6), i });
@@ -1487,13 +1537,13 @@ const VOICES = {
             for (let i = 0; i < n && from + i < SLOT; i++) {
                 const u = i / n, open = sin(PI * pow(u, e.jaw ? 0.6 : 0.85));
                 if (i % 32 === 0) { wob += (rnd() - 0.5) * 0.5 - wob * 0.2; k = [0, 1, 2].map((j) => { const c = min(mix(A[j], B[j], ease3(u)) * deep * (0.75 + 0.35 * open), 9000), r = exp(-PI * (70 + 40 * j + 60 * rough) / RATE); return [2 * r * cos(2 * PI * c / RATE), -r * r, 1 - r]; }); }
-                const f = f0 * semis(e.up * 6 * (u - 0.35) + 2.5 * sin(PI * u) + (0.25 + 0.5 * T.charm / 99) * sin(2 * PI * 5.6 * i / RATE) + wob * (0.4 + 2 * rough));
+                const f = f0 * semis(e.up * 5 * (u - 0.35) + 0.6 * sin(PI * u) - 1.5 * exp(-u * 18) + (0.25 + 0.5 * T.charm / 99) * sin(2 * PI * 5.6 * i / RATE) + wob * (0.25 + 1.2 * rough));
                 p += f / RATE; if (p >= 1) { p -= 1; sub ^= 1; }
                 const pulse = (p < 0.42 ? sin(PI * p / 0.42) - 0.5 * sin(2 * PI * p / 0.42) : 0) * (sub ? 1 : 1 - 0.6 * rough) + (rnd() - 0.5) * (air + 0.5 * rough * (p < 0.3));
                 const x = pulse - 0.86 * tilt; tilt = pulse;
                 let s = 0;
                 for (let j = 0; j < 3; j++) { const v = k[j][0] * y[2 * j] + k[j][1] * y[2 * j + 1] + x * k[j][2] * 6; y[2 * j + 1] = y[2 * j]; y[2 * j] = v; s += v / (1 + j * 0.7); }
-                o[from + i] += e.a / sqrt(e.n) * 0.5 * (s + 0.25 * pulse) * min(1, i / (RATE * 0.02)) * min(1, (n - i) / (RATE * 0.09)) * (0.45 + 0.55 * open) * (e.trill ? 0.45 + 0.55 * sin(2 * PI * e.trill * i / RATE) : 1);
+                o[from + i] += e.a / sqrt(e.n) * 0.5 * (s + 0.25 * pulse) * min(1, i / (RATE * 0.02)) * min(1, (n - i) / (RATE * min(0.09, e.long * 0.35))) * (0.45 + 0.55 * open) * (e.trill ? 0.45 + 0.55 * sin(2 * PI * e.trill * i / RATE) : 1);
             }
         }
     },
@@ -1526,9 +1576,10 @@ function breathe(o, e, T) {
         return e.a * 0.55 * b * sqrt(m.q) * g * min(1, u * 9) * (1 - u);
     });
 }
-function sing() {                        // the whole of it, as samples
-    const song = compose(), T = scores, o = new Float32Array(SLOT), rnd = dice(likeness() ^ 77);
-    for (const e of song.list) if (MODES[e.as]) strike(o, e, T); else if (AIRS[e.as]) breathe(o, e, T); else if (VOICES[e.as]) VOICES[e.as](o, e, T, rnd);
+function sing(turn) { const g = singing(turn); let r; do r = g.next(); while (!r.done); return r.value; }
+function* singing(turn) {               // the whole of it, as samples, a sound at a time, so that it can be worked out between frames
+    const song = compose(turn), T = scores, o = new Float32Array(SLOT), rnd = dice(likeness() ^ 77);
+    for (const e of song.list) { if (MODES[e.as]) strike(o, e, T); else if (AIRS[e.as]) breathe(o, e, T); else if (VOICES[e.as]) VOICES[e.as](o, e, T, rnd); yield; }
     // the traits, over everything
     const drive = 1 + 3 * pow(T.attack / 99, 2), dark = 1 - exp(-2 * PI * mix(9000, 2600, pow(T.guard / 99, 2)) / RATE), wet = 0.06 + 0.3 * pow(T.magic / 99, 1.5), wide = 0.5 * T.charm / 99, hall = 0.35 * T.shelter / 99, lag = floor(RATE * 0.085 * song.slow), rooms = [0.031, 0.047, 0.071].map((s) => floor(RATE * s * clampto(sqrt(size / 3), 0.5, 1.8)));
     let z = 0, dc = 0, loud = 0, now = 0;
@@ -1540,7 +1591,9 @@ function sing() {                        // the whole of it, as samples
         for (const r of rooms) if (i > r) v += hall * 0.4 * o[i - r];
         o[i] = v;
     }
+    yield;
     for (let i = 0; i < SLOT; i++) { z += (o[i] - z) * dark; dc += (z - dc) * 0.002; o[i] = z - dc; now += (o[i] * o[i] - now) / 3000; loud = larger(loud, now); }
+    yield;
     const up = 0.24 / sqrt(loud || 1e-9), end = SLOT - floor(RATE * 0.25);
     let last = 0;
     for (let i = 0; i < SLOT; i++) { const v = o[i] * up * drive; o[i] = 0.95 * v / sqrt(1 + v * v) / sqrt(drive) * (i > end ? (SLOT - 1 - i) / (SLOT - 1 - end) : 1); if (abs(o[i]) > 0.004) last = i; }
@@ -1548,16 +1601,26 @@ function sing() {                        // the whole of it, as samples
     for (let i = 0; i < 200; i++) o[n - 1 - i] *= i / 200;
     return { samples: o.slice(0, n), root: song.root, says: [...new Set(song.says)] };
 }
-function tape(who) {                     // its sound in the buffer, made again only if it has changed
+function tape(who) {                     // the one it plays next: worked out before, if there was time
     if (!parts.length || typeof Buffer === "undefined") return null;
-    const key = likeness() + "/" + size + "/" + Object.values(scores).join() + (nature ? nature.curiosity : ""), old = who.tape;
-    if (old && old.key === key && tapes[old.slot] === old) return old;
-    const s = sing(), t = { key, slot: tapeat, len: s.samples.length, samples: s.samples, root: s.root, says: s.says };
-    tapes[tapeat] = t; tapeat = (tapeat + 1) % SLOTS;
-    if (!reel) reel = new Buffer("psxcries");
-    reel.poke(1, t.slot * SLOT, Array.from(s.samples));
+    const key = likeness() + "/" + size + "/" + Object.values(scores).join() + (nature ? nature.curiosity : ""), turn = who.turn || 0;
+    let t = who.next;
+    if (!t || t.key !== key || t.turn !== turn) t = who.next = { key, turn, work: singing(turn) };
+    while (t.work) further(t);
     return t;
 }
+function further(t) {
+    const r = t.work.next();
+    if (r.done) { t.work = null; t.samples = r.value.samples; t.len = t.samples.length; t.root = r.value.root; t.says = r.value.says; }
+}
+let rehearsing = null;                   // whose next one is being worked out, a few milliseconds in each frame
+function rehearse() {
+    const who = rehearsing, b = who && who !== sheet ? herd.find((q) => q.s === who) : null, till = Date.now() + 3;
+    if (!who || !who.next || !who.next.work || who !== sheet && !b) { rehearsing = null; return; }
+    const on = () => { try { do further(who.next); while (who.next.work && Date.now() < till); } catch (e) { who.next = null; } };
+    if (b) withdoodle(b, on); else on();
+}
+function played(t) { if (!reel) reel = new Buffer("psxcries"); const at = tapeat * SLOT; tapeat = (tapeat + 1) % SLOTS; reel.poke(1, at, Array.from(t.samples)); return at; }
 function shuffled(t) {                   // the samples in blocks, some of them read from elsewhere, as psx.sound.js does to a scene. It has a place of its own, after the others
     const n = t.len, block = clampto(Math.round(2 * RATE / pieces), 64, n), many = Math.ceil(n / block), rnd = dice(shuffle * 7919 + 13), from = [], o = new Float32Array(n), soft = min(48, block >> 2);
     for (let i = 0; i < many; i++) { const hit = rnd() < torn, other = floor(rnd() * many); from.push(hit ? other : i); }
@@ -1568,16 +1631,18 @@ function shuffled(t) {                   // the samples in blocks, some of them 
         if (k < many - 1 && seam(k) !== seam(k + 1)) g = min(g, (block - 1 - u) / soft);
         o[i] = (t.samples[from[k] * block + u] || 0) * g * min(1, (n - 1 - i) / 200);
     }
+    if (!reel) reel = new Buffer("psxcries");
     reel.poke(1, SLOTS * SLOT, Array.from(o));
     return SLOTS * SLOT;
 }
 function cry(b) {                        // b: which of those in the scene, or none in its own patch
-    const who = b ? b.s : sheet, t = who.tape = tape(who);
+    const who = b ? b.s : sheet, t = tape(who);
     if (!t) return;
-    const level = clampto(0.3 * pow(size / 1.7, 0.2) * (0.55 + scores.hp / 250 + scores.voice / 170), 0.1, 0.8), from = torn > 0.02 ? shuffled(t) : t.slot * SLOT;
+    who.tape = t; who.turn = t.turn + 1; who.next = { key: t.key, turn: who.turn, work: singing(who.turn) }; rehearsing = who;
+    const level = clampto(0.3 * pow(size / 1.7, 0.2) * (0.55 + scores.hp / 250 + scores.voice / 170), 0.1, 0.8), from = torn > 0.02 ? shuffled(t) : played(t);
     if (b) outlet(8, "cry", b.id, from, t.len, b.pos[0], b.y + size * 0.6, b.pos[2], level, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.s.name || "yours");
     else { outlet(8, "level", level); outlet(8, "play", from, from + t.len - 1, t.len / RATE * 1000); }
-    say((name || "It") + ": " + t.says.join(", ") + ", " + Math.round(t.root) + " Hz");
+    say((name || "It") + ": " + t.says.join(", ") + ", " + Math.round(t.root) + " Hz, " + (t.turn % 4 ? "variation " + t.turn % 4 : "its theme"));
 }
 
 // ---------- 12. who made it, for psx.works.js ----------

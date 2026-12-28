@@ -20,6 +20,7 @@ export function runPatch(patch, { read, compile, now, disk = new Map() }) {
   }
   class Buffer { constructor(n) { this.n = n; tapes.set(n, tapes.get(n) || []); } poke(channel, at, a) { const t = tapes.get(this.n); [].concat(a).forEach((v, i) => { t[at + i] = v; }); } }
   function send(id, inlet, m) {
+    if (m[0] === 'list' && m.length === 1) return;       // Max keeps this word for itself: a list of nothing is no message
     const o = boxes.get(id), { box, state, words } = o, head = m[0], kind = box.maxclass;
     if (kind === 'message') { if (inlet || head === 'set') return; for (const part of box.text.split(',')) out(id, 0, ...part.trim().split(/\s+/).map(atom)); return; }
     if (kind === 'toggle' || kind === 'number' || kind === 'flonum') { if (head === 'set') { state.v = m[1]; return; } if (head !== 'bang') state.v = head; out(id, 0, state.v || 0); return; }
