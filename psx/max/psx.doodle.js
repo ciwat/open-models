@@ -18,7 +18,7 @@
 // in a scene (scene <name> and view ... come from psx.scenes.js, tread n y free from psx.walk.js):
 //      call [name] | dismiss [all] | stay | bigger | smaller | easel 1|0 = draw in the air in front of you
 //      ride = get on the nearest, or off | reins forward right up run saddle   from psx.walk.js while you ride
-//      keydown <code>: R ride, G call the next one, L list your own (comma, full stop, Enter, Backspace), H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, J whether they talk, P draw (then: comma and full stop = part, < and > = family, I and shift I = ink, V = side, Z = undo), and P again to bring it to life
+//      keydown <code>: R ride, G call the next one, L list your own (comma, full stop, Enter, Backspace), H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, J whether they talk, P draw (then: comma and full stop = part, < and > = family, I and shift I = ink, F = shape, G = growth, V = side, Z = undo), and P again to bring it to life
 //      scramble 0..1, scramble_seed, scramble_cells (psx.scenes.js): each doodle takes it as its attributes let it | burst 1 = the same, once, in its own patch
 //                      while drawing: Z undo, V side, front, top, comma and full stop change the part
 // out: 0 mesh  1 its texture  2 jit.gl.camera  3 its own copy of psx.material  4 text for the patch  5 trait <name> <value>, type <name>, speed <v>, touch <kind>
@@ -939,6 +939,9 @@ function ink(v) { inkno = clampto(floor(v), 0, 13); }
 function ground(v) { flooring = v ? 1 : 0; }
 function pair(v) { paired = v === "auto" ? "auto" : v ? 1 : 0; }
 function anotherink(by) { if (!open()) return; ink((inkno + by + 14) % 14); say("Ink: " + book.inks[inkno].name); }
+function anothershape(by) { const l = ["auto", ...Object.keys(book.forms)]; form(l[(larger(l.indexOf(formed), 0) + by + l.length) % l.length]); say("Shape: " + shapenow()); }
+function anothergrowth(by) { const l = ["auto", "none", ...Object.keys(RULES)]; grow(l[(larger(l.indexOf(growing), 0) + by + l.length) % l.length], orders); say("Growth: " + growthnow()); }
+const shapenow = () => formed === "auto" ? "auto (" + KINDS[chosen].form + ")" : formed, growthnow = () => growing === "auto" ? "auto (" + (KINDS[chosen].grow || "none") + ")" : growing;
 function anotherpart(by) { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + by + l.length) % l.length]); }
 function family(by) { const l = Object.keys(book.anatomies), a = l[(l.indexOf(chosen.split(".")[0]) + by + l.length) % l.length]; kind(a + "." + Object.keys(book.anatomies[a])[0]); }
 function undo() { if (recipe.length) { gone.push(recipe.pop()); if (!recipe.length) nature = null; assemble(); say(told()); } }
@@ -1041,6 +1044,7 @@ function rename(...n) {                  // the one chosen in the list, or else 
     const b = listed < 0 && herd.length ? nearest() : null, was8 = b ? (b.s.maker ? "" : b.s.name) : (mine[listed] || {}).name, d = mine.find((q) => q.name === was8), want = tidy(n.join(" "));
     if (!d || !want) { say(want ? "Only doodles of your own can be renamed" : "rename needs a name"); return; }
     d.name = newname(want, was8);
+    for (const q of [...mine, ...herd.map((h) => h.s)]) if (q.friends && was8 in q.friends && was8 !== d.name) { q.friends[d.name] = q.friends[was8]; delete q.friends[was8]; }
     for (const q of herd) if (!q.s.maker && q.s.name === was8) { q.s.name = d.name; q.card = null; }
     say(writemine() ? was8 + " is now called " + d.name : "Could not write " + MINE); if (listed >= 0) showlist();
 }
@@ -1130,7 +1134,7 @@ function call(what) {
     keep(sheet); const s = {};
     clock = gait = travel = pace = 0; touched = -9;
     const ok = unpack(d);
-    if (ok) keep(s);
+    if (ok) { keep(s); remembered(s, d); }
     inhand(sheet);
     if (ok) arrive(s);
 }
@@ -1170,8 +1174,8 @@ function easel(v) {                      // draw in the air, wherever you are
     if (!open() || !inscene || !!v === easeled) return;
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
     if (v && listed >= 0) sketches(0);
-    easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0);
-    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, V the side you draw from, Z undoes, P brings it to life"); return; }
+    easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0); outlet(6, "sketch", easeled ? 1 : 0);
+    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, F the shape, G the growth, V the side you draw from, Z undoes, P brings it to life"); return; }
     if (stroke.length) ended();
     if (!recipe.length) { say(""); return; }
     const kept = remember(), s = keep({}); s.clock = s.gait = s.travel = s.pace = 0;
@@ -1184,7 +1188,7 @@ function keydown(code) {
     pressed = code;
     const c = String.fromCharCode(code).toLowerCase();
     if (c === "p") { easel(easeled ? 0 : 1); return; }
-    if (easeled) { if (c === "z") undo(); else if (c === "v") { const l = Object.keys(VIEWS); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "i") anotherink(code === 73 ? -1 : 1); else if (c === "," || c === ".") anotherpart(c === "." ? 1 : -1); else if (c === "<" || c === ">") family(c === ">" ? 1 : -1); return; }
+    if (easeled) { if (c === "z") undo(); else if (c === "v") { const l = Object.keys(VIEWS); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "i") anotherink(code === 73 ? -1 : 1); else if (c === "f") anothershape(code === 70 ? -1 : 1); else if (c === "g") anothergrowth(code === 71 ? -1 : 1); else if (c === "," || c === ".") anotherpart(c === "." ? 1 : -1); else if (c === "<" || c === ">") family(c === ">" ? 1 : -1); return; }
     if (c === "l") { sketches(); return; }
     if (listed >= 0) {
         if (c === "," || c === ".") { choose(c === "." ? 1 : -1); return; }
@@ -1255,7 +1259,7 @@ function roam(dt) {
         const at = you.eye.map((v, i) => v + F[i] * HANG), m = [R[0], U[0], -F[0], R[1], U[1], -F[1], R[2], U[2], -F[2]];
         const flat = flattened(); emit(at.map((v, i) => v + m[i * 3 + 2] * flat.z * k), times(m, flat.m), k, 0.1); guide(at, m, k); brush(at, m, k);
     }
-    const card = easeled ? [chosen, inkno, facing, formed === "auto" ? KINDS[chosen].form : formed].join() : "";
+    const card = easeled ? [chosen, inkno, facing, shapenow(), growthnow()].join() : "";
     if (card !== shown) { shown = card; if (easeled) outlet(9, "easel", ...chosen.split("."), book.inks[inkno].name, inkno, ...card.split(",").slice(2), ...book.inks.flatMap((q) => q.rgb.map((v) => v / 255))); else outlet(9, "easel", 0); }
     if (lamp) for (const o of [3, 7]) { outlet(o, "param", "l3_pos", lamp.b.pos[0], lamp.y, lamp.b.pos[2], lamp.r); outlet(o, "param", "l3_color", 1.1 * lamp.v, 0.85 * lamp.v, 0.45 * lamp.v); }
     const on = here.length > 0 || easeled;
@@ -1661,7 +1665,7 @@ function cry(b, line) {                  // b: which of those in the scene, or n
 // voice; with a question; or with words of its own. Its nature decides which. Friends answer sooner, repeat more, and pick up a phrase.
 let heed = 0, chat = null, quiet = 8, talking = 1, picked = null, chats = 0;
 const organ = (q) => q.kind.gives && q.kind.gives.sense || q.recipe.kind === "creature.head", aware = (b) => b.s.parts.some(organ);
-const apart = (a, b) => hypot(a.pos[0] - b.pos[0], a.pos[2] - b.pos[2]), closeness = (a, b) => (a.friends || {})[b.id] || 0;
+const apart = (a, b) => hypot(a.pos[0] - b.pos[0], a.pos[2] - b.pos[2]), known = (a, b) => { const v = (a.s.friends || {})[b.s.name]; return b.s.name && typeof v === "number" ? clampto(v, 0, 1) : 0; }, closeness = (a, b) => larger(known(a, b), known(b, a));      // by name: the ready-made ones forget, yours remember
 function hears(a, b) { return a !== b && a.pos && b.pos && a.scene === b.scene && aware(a) && apart(a, b) < 10 + 40 * a.s.scores.sense / 99 + 0.12 * b.s.scores.voice + 1.5 * (a.s.size + b.s.size); }
 function talk(v) { if (!inscene) return; talking = v === undefined ? 1 - talking : v ? 1 : 0; if (!talking) chat = null; quiet = 3; say(talking ? "They may speak with each other" : "They only answer when touched"); }
 function overheard(b) {                  // you touched one: the others may answer
@@ -1708,15 +1712,30 @@ function converse(here, dt) {
     }
     chat.wait -= dt;
     if (chat.wait > 0) return;
-    if (!chat.next) { chat = null; quiet = 14 + 30 * luck(++chats, 5); return; }
+    if (!chat.next) { chat = null; befriended(here); quiet = 14 + 30 * luck(++chats, 5); return; }
     const c = chat, a = c.next, b = c.by, t = c.line, near = min(1, closeness(a, b) + 0.12);
     withdoodle(a, () => {
         touched = clock; cry(a, t);
         if (c.manner === "an echo" || near > 0.5) picked = c.heard.filter((e) => !e.quiet).slice(0, 3).map((e) => ({ d: e.d, r: e.r }));
     });
-    for (const [p, q] of [[a, b], [b, a]]) (p.friends = p.friends || {})[q.id] = near;
+    for (const [p, q] of [[a, b], [b, a]]) if (q.s.name) (p.s.friends = p.s.friends || {})[q.s.name] = Math.round(near * 100) / 100;
     say((a.s.name || "It") + " to " + (b.s.name || "another") + ": " + c.manner);
     c.last = b; c.by = a; c.heard = t.notes; c.wait = t.len / RATE; c.line = null; prepare();
+}
+function befriended(here) {              // yours keep their friends and what they picked up
+    const own = here.filter((b) => !b.s.maker && b.s.friends && mine.some((d) => d.name === b.s.name));
+    if (!own.length) return;
+    readmine(); let new8 = false;
+    for (const b of own) {
+        const d = mine.find((q) => q.name === b.s.name), more = d && { friends: b.s.friends, picked: b.s.picked || undefined };
+        if (d && JSON.stringify([d.friends, d.picked]) !== JSON.stringify([more.friends, more.picked])) { d.friends = Object.assign({}, more.friends); if (more.picked) d.picked = more.picked; new8 = true; }
+    }
+    if (new8) writemine();
+}
+function remembered(s, d) {              // what the file says of its friends
+    const f = d.friends && typeof d.friends === "object" ? Object.entries(d.friends).filter((e) => Number.isFinite(e[1])).slice(0, 200) : [], p = Array.isArray(d.picked) ? d.picked.slice(0, 3).filter((e) => e && Number.isFinite(e.d) && e.r > 0) : [];
+    s.friends = f.length ? Object.fromEntries(f.map(([n, v]) => [n, clampto(v, 0, 1)])) : undefined;
+    if (p.length) s.picked = p.map((e) => ({ d: clampto(e.d, -5, 11), r: min(e.r, 4) }));
 }
 function attend(b, dt) {                 // turn to who is singing, or who is about to answer; to you, if you touched it
     let at = null;

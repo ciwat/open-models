@@ -319,9 +319,9 @@ test('every trait is reachable, and burst shows it in its own patch', () => {
 });
 test('I changes the ink on the easel, and a card says what you draw with', () => {
   const w = overworld(); w.go('mars'); w.tap('p'); w.step(20);
-  const card = () => w.m.get('wk-js', 'paper && paper.slice(0, 6).join()'), label = () => w.m.boxes.get('wk-mesh').state.enable?.[0];
-  assert.equal(card(), 'creature,body,teal,5,side,round'); assert.equal(label(), 1);
-  w.tap('i'); assert.equal(card(), 'creature,body,blue,6,side,round'); assert.match(w.said(), /Ink: blue/); w.tap('I'); w.tap('I'); assert.match(card(), /green,4/);
+  const card = () => w.m.get('wk-js', 'paper && paper.slice(0, 7).join()'), label = () => w.m.boxes.get('wk-mesh').state.enable?.[0];
+  assert.equal(card(), 'creature,body,teal,5,side,auto (round),auto (none)'); assert.equal(label(), 1);
+  w.tap('i'); assert.equal(card(), 'creature,body,blue,6,side,auto (round),auto (none)'); assert.match(w.said(), /Ink: blue/); w.tap('I'); w.tap('I'); assert.match(card(), /green,4/);
   w.tap('.'); assert.match(card(), /^creature,head/); w.tap('>'); assert.match(card(), /^vegetation,trunk/); w.tap('<'); w.tap('<'); assert.match(card(), /^instrument,soundbox/); w.tap('v'); assert.match(card(), /front/);
   for (let i = 0; i <= 40; i++) w.m.mouse(640 + 120 * Math.cos(i / 40 * 6.283), 360 + 90 * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0); w.step(2);
   assert.equal(w.in('recipe[0].ink'), 4); w.tap('p'); w.step(90); assert.equal(card(), null); assert.equal(label(), 0, 'gone with the easel');
@@ -375,7 +375,7 @@ test('those with heads or senses hear each other, turn and answer', () => {
   for (let i = 0; i < 60 * 14; i++) { w.step(1); if (/ to /.test(w.said())) said.add(w.said()); looked = Math.max(looked, Math.abs(w.in('herd[1].heed'))); if (w.in('!!(chat && chat.line && chat.wait < 0.05 && chat.line.work)')) waits.push(i); }
   const c = w.in('CRIES'); assert.ok(c.length >= 3, `${c.length} calls`); assert.ok(c.every((q) => q[0] !== 'fern')); assert.deepEqual(c.slice(0, 3).map((q) => q[0]), ['ox', 'hare', 'ox'], 'in turn');
   assert.ok([...said].some((s) => /^hare to ox: (an echo|an answer|a question|in its own words|a goodbye)$/.test(s)), [...said].join()); assert.ok([...said].some((s) => /goodbye/.test(s))); assert.ok(looked > 0.05); assert.deepEqual(waits, [], 'worked out before it is due');
-  assert.equal(w.in('chat'), null, 'and it ends'); assert.ok(w.in('herd[0].friends[herd[1].id]') > 0.2);
+  assert.equal(w.in('chat'), null, 'and it ends'); assert.ok(w.in('closeness(herd[0], herd[1])') > 0.2);
   // toward each other
   const off = w.in('(() => { const [a, b] = herd, to = Math.atan2(-(b.pos[2] - a.pos[2]), b.pos[0] - a.pos[0]); return Math.abs(Math.atan2(Math.sin(to - a.yaw), Math.cos(to - a.yaw))); })()'); assert.ok(off < 0.7, `${off}`);
   const n = c.length; w.step(60 * 60); assert.equal(w.in('CRIES.length'), n, 'talk 0: only when touched'); w.tap('j'); w.step(60 * 60); assert.ok(w.in('CRIES.length') > n + 1, 'J: of their own accord');
@@ -389,4 +389,20 @@ test('an answer takes up what was heard, and friends keep a phrase', () => {
   let far = 0; for (let i = 0; i < 300; i++) { const r = ask(0, i); if (r.manner === 'an echo') { far++; assert.notDeepEqual(r.notes.map((e) => e.d), [0, 4, 2, 7]); } } assert.ok(far < kinds['an echo'].length / 2, 'strangers seldom do'); assert.equal(ask(0, 1, true).manner, 'a goodbye');
   const theme = b.run('melody(0).map((e) => e.d).join()'); b.run('picked = [{ d: 0, r: 1 }, { d: 4, r: 1 }, { d: 2, r: 1 }]'); assert.equal(b.run('melody(0).map((e) => e.d).join()'), theme, 'its theme stays its own'); assert.match(b.run('melody(2).map((e) => e.d).join()'), /0,4,2$/);
   b.run('load("ox")'); assert.equal(b.run('picked'), null);
+});
+test('F changes the shape and G the growth on the easel', () => {
+  const w = overworld(); w.go('mars'); w.tap('p'); w.step(5); const card = () => w.m.get('wk-js', 'paper && paper.slice(5, 7).join()');
+  const oval = () => { for (let i = 0; i <= 40; i++) w.m.mouse(640 + 120 * Math.cos(i / 40 * 6.283), 360 + 90 * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0); w.step(2); };
+  w.m.send('dd-js', 'easel', 0); w.m.key('w'); w.step(60); w.m.keyup('w'); w.step(60); w.tap('p'); w.step(3); const stood = w.in('you.at.map((v) => Math.round(v * 100) / 100 + 0)'); w.tap('f'); w.step(10); assert.deepEqual(w.in('you.at.map((v) => Math.round(v * 100) / 100 + 0)'), stood, 'F does not send you back while you draw'); assert.equal(card(), 'round,auto (none)'); assert.match(w.said(), /Shape: round/); w.tap('F'); w.tap('F'); assert.match(card(), /^block/); w.tap('g'); w.tap('g'); assert.equal(card(), 'block,sprout'); assert.equal(w.in('herd.length'), 0, 'G calls nobody while you draw'); w.tap('G');
+  oval(); assert.equal(w.in('recipe[0].form'), 'block'); assert.equal(w.in('recipe[0].grow'), 'none');
+  const seen = new Set(); for (let i = 0; i < 12; i++) { seen.add(card().split(',')[1]); w.tap('g'); } assert.equal(seen.size, w.in('Object.keys(RULES).length') + 2, 'all of them, and round again'); assert.equal(card(), 'block,none');
+  w.tap('p'); w.tap('g'); assert.equal(w.in('herd.length'), 2, 'on foot G calls again'); w.tap('f'); w.step(10); assert.notDeepEqual(w.in('you.at.map((v) => Math.round(v * 100) / 100 + 0)'), stood, 'and F brings you back'); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});
+test('your own remember their friends', () => {
+  const disk = new Map(), kept = () => JSON.parse(disk.get('my_doodles.json')).doodles; let w = overworld(disk); w.go('mars');
+  w.tap('p'); for (const [k, x, y, r] of [['creature.body', 640, 380, 110], ['creature.head', 760, 300, 50]]) { w.m.send('dd-js', 'kind', k); for (let i = 0; i <= 40; i++) w.m.mouse(x + r * Math.cos(i / 40 * 6.283), y + 0.8 * r * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0); w.step(2); } w.tap('p');
+  w.m.send('dd-js', 'call', 'ox'); w.m.send('dd-js', 'talk', 0); w.step(60); for (let i = 0; i < 6; i++) { w.in('(withdoodle(herd[1], () => touch(herd[1])), 0)'); w.step(60 * 14); }
+  const close = kept()[0].friends.ox; assert.ok(close > 0.5, `${close}`); assert.ok(kept()[0].picked.length > 0); assert.equal(disk.has('doodle_ox.json'), false);
+  w = overworld(disk); w.go('mars'); w.m.send('dd-js', 'call', 'teal_creature'); w.m.send('dd-js', 'call', 'ox'); w.step(5); assert.equal(w.in('closeness(herd[1], herd[0])'), close, 'another day'); assert.deepEqual(w.in('herd[0].s.picked'), kept()[0].picked);
+  w.m.send('dd-js', 'dismiss', 'all'); w.m.send('dd-js', 'call', 'ox'); assert.ok(!w.in('herd[0].s.picked'), 'but not the next one in hand'); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
 });

@@ -17,11 +17,13 @@ Draw at leisure in `max/psx_doodle.maxpat`, or run `python tools/build_doodle.py
 | [ and ] | the nearest gets smaller, bigger |
 | T | touch it and hear it: strings, keys and doors move too |
 | C, or right-click | the credits: what it is, who drew it, what it is made of |
-| P | draw in the air: drag to draw, comma and full stop change the part (with shift: the family), I the ink (with shift: back), V turns it to be drawn from the side, front or top, Z undoes, P brings it to life. A card in the corner shows the part and the ink. It is kept in your list |
+| P | draw in the air: drag to draw, comma and full stop change the part (with shift: the family), I the ink, F the shape, G the growth (with shift: back), V turns it to be drawn from the side, front or top, Z undoes, P brings it to life. A card in the corner shows them all. It is kept in your list |
 | J | whether they speak with each other of their own accord |
 | L | the list of your own: comma and full stop choose, Enter calls, Backspace twice forgets, L closes |
 
 The DOODLES section of the patch, far right near the bottom, has the same as buttons, and menus for part, form, growth and ink. What walks follows you, also through gates. What can't walk is planted where it was called, and is still there when you return in the same session. A doodle with a light in it lights the scene (it borrows the last of the scene's four lamps). Six may be out in a scene. There are 57 ready-made ones; pick one by name in the `call one` menu, or press G to go through them. The list and its order is `called` in `anatomy.json`, and `tools/make_doodles.py` holds the lines most of them are drawn from; ones you save join them until the patch is closed. `save <name>` saves the nearest.
+
+![Drawing in the air: the card shows part, ink, side, shape and growth](doodle-easel.png)
 
 ## Your own, kept
 
@@ -83,7 +85,7 @@ Doodles with a head or a sense organ (anything that gives `sense`: eyes, ears, a
 | in its own words | otherwise | a variation of its own tune |
 | a goodbye | at the end | three notes, down to home |
 
-A conversation has 3 to 5 calls, and others within reach may join in. Each exchange makes two of them closer; friends answer sooner and echo more, and one who echoes keeps three notes of what it heard, which turn up in its second variation. Its theme stays its own. Friendships and phrases last while they are out, and are not saved.
+A conversation has 3 to 5 calls, and others within reach may join in. Each exchange makes two of them closer; friends answer sooner and echo more, and one who echoes keeps three notes of what it heard, which turn up in its second variation. Its theme stays its own. Your own doodles remember: when a conversation ends, their friends (by name) and the phrase they picked up are written to `my_doodles.json`. Ready-made ones forget when they go home, but a doodle of yours that knew one still does.
 
 ## Scramble
 

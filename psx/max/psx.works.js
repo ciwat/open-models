@@ -4,7 +4,7 @@
 // Reads psx_<scene>_works.json and the object numbers in the geometry, both written by tools/build_scene.py.
 // in:  scene <name>, view <...> every frame (psx.scenes.js, last outlet) | mouse, mouseidle, size (jit.world, right outlet)
 //      doodles <count>, doodle <n> x y z rx ry rz <title> <lines ...>   what psx.doodle.js has out: centre and half size
-//      easel <family> <part> <ink> <number> <side> <form> <14 x r g b>   what you are drawing in the air; easel 0 = done
+//      easel <family> <part> <ink> <number> <side> <shape> <growth> <14 x r g b>   what you are drawing in the air; easel 0 = done
 //      sketches <title> <hint> <row chosen> <name what r g b, for each row>   a list to choose from; sketches 0 = away
 //      keydown / keyup <code> | seen 0|1 (psx.walk.js) | page = open the web page of the work that was shown last
 //      drift 0..1 = how strongly the reticule is pulled, 0 = it just follows the mouse | linger 6 = seconds a credit stays
@@ -283,18 +283,20 @@ function draw() {
     put();
 }
 function card() {                       // the part and the ink you draw with, and all the inks in a row
-    var key = "easel/" + paper.slice(0, 6).join(), i, x = 18, y = H - 72, n = Number(paper[3]), wide = 330, c = paper.slice(6 + n * 3, 9 + n * 3);
+    var key = "easel/" + paper.slice(0, 7).join(), i, x = 18, y = H - 104, n = Number(paper[3]), wide = 330, c = paper.slice(7 + n * 3, 10 + n * 3), dim = [0.72, 0.72, 0.78];
     if (key == drawn) return;
     drawn = key; cells = [];
-    square(x - 8, y - 5, wide, 66, 1, [0.02, 0.02, 0.04], 0.72);
-    square(x - 8, y - 5, 3, 66, 1, c, 1);
+    square(x - 8, y - 5, wide, 98, 1, [0.02, 0.02, 0.04], 0.72);
+    square(x - 8, y - 5, 3, 98, 1, c, 1);
     text(paper[1] + ", " + paper[2], x + 2, y, [1, 1, 1]);
-    text(paper[0] + ", " + paper[5] + ", from the " + paper[4], x + 2, y + 16, [0.72, 0.72, 0.78]);
+    text(paper[0] + ", from the " + paper[4], x + 2, y + 16, dim);
+    text("F shape", x + 2, y + 32, dim); text(String(paper[5]), x + 82, y + 32, [1, 1, 1]);
+    text("G growth", x + 2, y + 48, dim); text(String(paper[6]), x + 82, y + 48, [1, 1, 1]);
     for (i = 0; i < 14; i++) {
-        if (i == n) square(x + i * 15, y + 34, 15, 15, 1, [1, 1, 1], 1);
-        square(x + 2 + i * 15, y + 36, 11, 11, 1, paper.slice(6 + i * 3, 9 + i * 3), 1);
+        if (i == n) square(x + i * 15, y + 66, 15, 15, 1, [1, 1, 1], 1);
+        square(x + 2 + i * 15, y + 68, 11, 11, 1, paper.slice(7 + i * 3, 10 + i * 3), 1);
     }
-    text(", . part   I ink", x + 182, y, [0.72, 0.72, 0.78]);
+    text(", . part   I ink", x + 182, y, dim); text("V side", x + 254, y + 16, dim);
     put();
 }
 function rows() {                       // a list to choose from
