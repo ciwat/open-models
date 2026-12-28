@@ -18,6 +18,7 @@ Draw at leisure in `max/psx_doodle.maxpat`, or run `python tools/build_doodle.py
 | T | touch it and hear it: strings, keys and doors move too |
 | C, or right-click | the credits: what it is, who drew it, what it is made of |
 | P | draw in the air: drag to draw, comma and full stop change the part (with shift: the family), I the ink (with shift: back), V turns it to be drawn from the side, front or top, Z undoes, P brings it to life. A card in the corner shows the part and the ink. It is kept in your list |
+| J | whether they speak with each other of their own accord |
 | L | the list of your own: comma and full stop choose, Enter calls, Backspace twice forgets, L closes |
 
 The DOODLES section of the patch, far right near the bottom, has the same as buttons, and menus for part, form, growth and ink. What walks follows you, also through gates. What can't walk is planted where it was called, and is still there when you return in the same session. A doodle with a light in it lights the scene (it borrows the last of the scene's four lamps). Six may be out in a scene. There are 57 ready-made ones; pick one by name in the `call one` menu, or press G to go through them. The list and its order is `called` in `anatomy.json`, and `tools/make_doodles.py` holds the lines most of them are drawn from; ones you save join them until the patch is closed. `save <name>` saves the nearest.
@@ -67,6 +68,22 @@ Each part keeps its side in the file as `"view"`; without it, it was drawn from 
 ## Size
 
 `metres 11` is how tall it is, from 0.1 to 60. Size counts: big things step slowly, over what small ones walk round; they carry, reach and shelter more, glide and dodge less.
+
+## Talking
+
+![An ox and a hare, before and during a conversation](doodle-talking.png)
+
+Doodles with a head or a sense organ (anything that gives `sense`: eyes, ears, antennas, lamps, windows, towers) hear a call within reach, turn to it and may answer. `sense` is how far they hear, the caller's `voice` and both sizes how far it carries. The rest can be heard, but do not take part. **T** starts a conversation; every so often they start one themselves, unless **J** (`talk 0`) stops that.
+
+| The answer | When | What is sung |
+|---|---|---|
+| an echo | loyal ones, and friends | what was heard, in its own scale and voice. One note is off until they know each other |
+| a question | curious ones | the last two notes, then up |
+| an answer | calm ones | what was heard, turned upside down, and home |
+| in its own words | otherwise | a variation of its own tune |
+| a goodbye | at the end | three notes, down to home |
+
+A conversation has 3 to 5 calls, and others within reach may join in. Each exchange makes two of them closer; friends answer sooner and echo more, and one who echoes keeps three notes of what it heard, which turn up in its second variation. Its theme stays its own. Friendships and phrases last while they are out, and are not saved.
 
 ## Scramble
 

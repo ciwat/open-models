@@ -365,3 +365,28 @@ test('T again plays the next variation, worked out in between', () => {
   assert.equal(new Set(heard).size, 4); assert.equal(heard[4], heard[0]);
   assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
 });
+test('those with heads or senses hear each other, turn and answer', () => {
+  const w = overworld(); w.go('mars'); w.step(200);
+  for (const n of ['ox', 'hare', 'fern']) { w.m.send('dd-js', 'call', n); w.step(5); }
+  w.m.send('dd-js', 'talk', 0);
+  assert.deepEqual(w.in('herd.map((b) => aware(b))'), [true, true, false], 'a fern has no ears');
+  const cries = []; w.in('(globalThis.CRIES = [], globalThis.cry0 = cry, cry = function (b, l) { CRIES.push([b.s.name, l ? l.notes.map((e) => e.d) : null, clock]); return cry0(b, l); }, 0)');
+  w.in('(withdoodle(herd[0], () => touch(herd[0])), 0)'); const said = new Set(); let looked = 0, waits = [];
+  for (let i = 0; i < 60 * 14; i++) { w.step(1); if (/ to /.test(w.said())) said.add(w.said()); looked = Math.max(looked, Math.abs(w.in('herd[1].heed'))); if (w.in('!!(chat && chat.line && chat.wait < 0.05 && chat.line.work)')) waits.push(i); }
+  const c = w.in('CRIES'); assert.ok(c.length >= 3, `${c.length} calls`); assert.ok(c.every((q) => q[0] !== 'fern')); assert.deepEqual(c.slice(0, 3).map((q) => q[0]), ['ox', 'hare', 'ox'], 'in turn');
+  assert.ok([...said].some((s) => /^hare to ox: (an echo|an answer|a question|in its own words|a goodbye)$/.test(s)), [...said].join()); assert.ok([...said].some((s) => /goodbye/.test(s))); assert.ok(looked > 0.05); assert.deepEqual(waits, [], 'worked out before it is due');
+  assert.equal(w.in('chat'), null, 'and it ends'); assert.ok(w.in('herd[0].friends[herd[1].id]') > 0.2);
+  // toward each other
+  const off = w.in('(() => { const [a, b] = herd, to = Math.atan2(-(b.pos[2] - a.pos[2]), b.pos[0] - a.pos[0]); return Math.abs(Math.atan2(Math.sin(to - a.yaw), Math.cos(to - a.yaw))); })()'); assert.ok(off < 0.7, `${off}`);
+  const n = c.length; w.step(60 * 60); assert.equal(w.in('CRIES.length'), n, 'talk 0: only when touched'); w.tap('j'); w.step(60 * 60); assert.ok(w.in('CRIES.length') > n + 1, 'J: of their own accord');
+  w.tap('t'); w.step(3); w.go('reef'); assert.equal(w.in('chat'), null); w.m.send('dd-js', 'dismiss', 'all'); w.step(60); w.m.send('dd-js', 'call', 'ox'); w.tap('t'); w.step(200); assert.equal(w.in('chat'), null, 'nobody to answer');
+  assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});
+test('an answer takes up what was heard, and friends keep a phrase', () => {
+  const b = boot(); b.run('open(); load("hare")'); const heard = [{ d: 0, r: 1 }, { d: 4, r: 1 }, { d: 2, r: 1 }, { d: 7, r: 2 }], ask = (close, seed, last) => JSON.parse(b.run(`JSON.stringify(reply(${JSON.stringify(heard)}, ${close}, dice(${seed}), ${!!last}))`));
+  const kinds = {}; for (let i = 0; i < 300; i++) { const r = ask(1, i); (kinds[r.manner] = kinds[r.manner] || []).push(r.notes.map((e) => e.d)); assert.ok(r.notes.length > 2 && r.notes.every((e) => e.r > 0 && e.d >= -5 && e.d <= 11)); }
+  assert.deepEqual(kinds['an echo'][0], [0, 4, 2, 7], 'a friend repeats it exactly'); assert.ok(kinds['a question'].every((d) => d[d.length - 1] > d[1])); assert.ok(kinds['an answer'].every((d) => d[d.length - 1] === 0));
+  let far = 0; for (let i = 0; i < 300; i++) { const r = ask(0, i); if (r.manner === 'an echo') { far++; assert.notDeepEqual(r.notes.map((e) => e.d), [0, 4, 2, 7]); } } assert.ok(far < kinds['an echo'].length / 2, 'strangers seldom do'); assert.equal(ask(0, 1, true).manner, 'a goodbye');
+  const theme = b.run('melody(0).map((e) => e.d).join()'); b.run('picked = [{ d: 0, r: 1 }, { d: 4, r: 1 }, { d: 2, r: 1 }]'); assert.equal(b.run('melody(0).map((e) => e.d).join()'), theme, 'its theme stays its own'); assert.match(b.run('melody(2).map((e) => e.d).join()'), /0,4,2$/);
+  b.run('load("ox")'); assert.equal(b.run('picked'), null);
+});

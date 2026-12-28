@@ -13,11 +13,12 @@
 //      detail 2..5              half the sides of a rib | fork 1.7 = how long a side shoot must be, against its width, to become a limb of its own
 //      save <name> | load <name>   doodle_<name>.json beside the patch: the lines you drew, not the mesh
 //      sketches [1|0] = your own doodles on the screen, kept in my_doodles.json | rename <name> = the chosen or nearest one | forget (twice) = the chosen one
+//      talk [1|0] = whether they speak with each other of their own accord (J)
 //      feel curiosity 5         change its nature | ground 0|1 | light 0|1 = set the light of the material too | report
 // in a scene (scene <name> and view ... come from psx.scenes.js, tread n y free from psx.walk.js):
 //      call [name] | dismiss [all] | stay | bigger | smaller | easel 1|0 = draw in the air in front of you
 //      ride = get on the nearest, or off | reins forward right up run saddle   from psx.walk.js while you ride
-//      keydown <code>: R ride, G call the next one, L list your own (comma, full stop, Enter, Backspace), H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, P draw (then: comma and full stop = part, < and > = family, I and shift I = ink, V = side, Z = undo), and P again to bring it to life
+//      keydown <code>: R ride, G call the next one, L list your own (comma, full stop, Enter, Backspace), H send the nearest home, K stay here or come along, [ ] smaller and bigger, T touch, J whether they talk, P draw (then: comma and full stop = part, < and > = family, I and shift I = ink, V = side, Z = undo), and P again to bring it to life
 //      scramble 0..1, scramble_seed, scramble_cells (psx.scenes.js): each doodle takes it as its attributes let it | burst 1 = the same, once, in its own patch
 //                      while drawing: Z undo, V side, front, top, comma and full stop change the part
 // out: 0 mesh  1 its texture  2 jit.gl.camera  3 its own copy of psx.material  4 text for the patch  5 trait <name> <value>, type <name>, speed <v>, touch <kind>
@@ -720,7 +721,7 @@ const MOTORS = {                         // b = the bone: k = how far down the c
     pulse: (b, q, t) => ({ scale: 1 + q.amp * larger(0, sin(t * PI * 2 * q.rate)) ** 3 }),
     rattle: (b, q, t) => ({ slide: [0, q.amp * sin(t * 41) * (0.4 + pace), 0] }),
     wave: (b, q, t) => ({ slide: [0, 0, q.amp * sin(t * 1.4 - b.at[0] * 1.7 - b.at[1] * 1.1)] }),
-    look: (b, q, t) => ({ turn: ["y", q.amp * sin(t * 0.7) * sin(t * 0.31 + 1)], then: ["z", 0.3 * q.amp * sin(t * 1.1)] }),
+    look: (b, q, t) => ({ turn: ["y", q.amp * sin(t * 0.7) * sin(t * 0.31 + 1) * (1 - 0.7 * min(abs(heed) * 3, 1)) + heed], then: ["z", 0.3 * q.amp * sin(t * 1.1)] }),
     swing: (b, q, t) => ({ turn: ["z", (b.k ? 0.35 : 1) * q.amp * sin((pace > 0.05 && stride.legs ? gait * 2 * PI : t * 2.2) + (b.side > 0 ? 0 : PI)) * (b.k ? 1 : 0.6 + 0.4 * pace)] }),
     sway: (b, q, t) => ({ turn: [q.axis, q.amp * (0.5 + b.k / b.n) * sin(t * 1.9 - b.k * 0.75 + b.part + b.i * 0.9)] }),
     ripple: (b, q, t) => ({ turn: [q.axis, q.amp * (b.k ? 1 : 0.4) * sin(t * 3 - b.k * 1.1 + b.part + b.i * 0.9) * (q.axis === "z" ? 1 : b.side)] }),
@@ -942,12 +943,13 @@ function anotherpart(by) { const l = Object.keys(KINDS); kind(l[(l.indexOf(chose
 function family(by) { const l = Object.keys(book.anatomies), a = l[(l.indexOf(chosen.split(".")[0]) + by + l.length) % l.length]; kind(a + "." + Object.keys(book.anatomies[a])[0]); }
 function undo() { if (recipe.length) { gone.push(recipe.pop()); if (!recipe.length) nature = null; assemble(); say(told()); } }
 function redo() { if (gone.length) { recipe.push(gone.pop()); assemble(); say(told()); } }
-function clear() { recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; stroke = []; facing = "side"; if (open()) assemble(); travel = torn = 0; say("Draw a body"); }
+function clear() { recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; stroke = []; facing = "side"; if (open()) assemble(); travel = torn = 0; picked = null; say("Draw a body"); }
 function go(v) { going = v ? 1 : 0; }
 function touch(b) {                      // it answers with a sound of its own, and what can move on it does
     if (inscene && !b) { const q = nearest(); if (q && q.pos) withdoodle(q, () => touch(q)); return; }
     touched = clock; for (const q of parts) if (/pluck|touch|hinge/.test(q.kind.motor)) outlet(5, "touch", q.recipe.kind, q.made.length);
     cry(b);
+    if (b) overheard(b);
 }
 function ofsize(v) { size = clampto(+v || 1.7, 0.1, 60); }
 const LADDER = [0.15, 0.4, 0.9, 1.7, 3, 5, 9, 16, 28, 45];
@@ -961,7 +963,7 @@ function anything() {}
 function pack() { return { doodle: 1, name, ...(maker ? { by: maker } : {}), size, nature, parts: recipe.map((r) => { const q = { kind: r.kind, ink: r.ink, line: r.line }; for (const k of ["view", "form", "grow", "order", "modulo"]) if (r[k]) q[k] = r[k]; if (r.pair !== undefined) q.pair = r.pair; return q; }) }; }
 function unpack(d) {
     if (!d || !Array.isArray(d.parts) || !open()) return false;
-    recipe = []; gone = []; travel = torn = 0; facing = "side"; name = String(d.name || ""); maker = String(d.by || "").slice(0, 60); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
+    recipe = []; gone = []; travel = torn = 0; picked = null; facing = "side"; name = String(d.name || ""); maker = String(d.by || "").slice(0, 60); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
     for (const q of d.parts.slice(0, 64)) if (KINDS[q.kind] && Array.isArray(q.line) && q.line.length <= 400 && q.line.every(Number.isFinite)) {
         const e = { kind: q.kind, ink: clampto(floor(+q.ink || 0), 0, 13), line: q.line.map((v) => clampto(v, -900, 900)) };
         if (q.view === "front" || q.view === "top") e.view = q.view;
@@ -1103,9 +1105,9 @@ function lamps() {
 // Everything above works on the doodle in hand. In a scene there are several: each is put in hand for its turn.
 const HANG = 3, MOSTOF = 6;              // how far in front of you the easel hangs, how many may be out at once
 let herd = [], sheet = {}, you = null, place = "", inscene = false, easeled = false, nextcall = 0, answer = null, saved = [], was = 0, serial = 1, showing = false;
-function keep(s) { Object.assign(s, { parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed, torn }); return s; }
-function inhand(s) { ({ parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed, torn } = s); }
-function fresh() { facing = "side"; recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; clock = gait = travel = pace = torn = 0; touched = -9; assemble(); }
+function keep(s) { Object.assign(s, { parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed, torn, picked }); return s; }
+function inhand(s) { ({ parts, bones, skin, gone, nature, scores, kindof, used, stride, recipe, name, maker, size, tall, mid, foot, low0, clock, gait, travel, pace, touched, posed, torn, picked } = s); }
+function fresh() { facing = "side"; recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; clock = gait = travel = pace = torn = 0; picked = null; touched = -9; assemble(); }
 function withdoodle(b, f) { keep(sheet); inhand(b.s); try { return f(); } finally { keep(b.s); inhand(sheet); } }
 const present = () => herd.filter((b) => b.scene === place);
 function nearest() { if (ridden) return ridden; return present().reduce((m, b) => !m || away(b) < away(m) ? b : m, null) || herd[0]; }
@@ -1189,13 +1191,14 @@ function keydown(code) {
         if (code === 13 || code === 3) { const d = mine[listed]; sketches(0); call(d.name); return; }
         if (code === 8 || code === 127) { forget(); return; }
     }
-    if (c === "r") ride(); else if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") touch();
+    if (c === "r") ride(); else if (c === "g") call(); else if (c === "h") dismiss(); else if (c === "k") stay(); else if (c === "[") smaller(); else if (c === "]") bigger(); else if (c === "t") touch(); else if (c === "j") talk();
 }
 const bare = (c) => c === 60 ? 44 : c === 62 ? 46 : c > 64 && c < 91 ? c + 32 : c;      // shift may be let go first
 function keyup(code) { if (bare(code) === bare(pressed)) pressed = 0; }
 function scene(n) {                      // those who walk come with you; what is planted stays, and is there when you are back
     if (easeled) easel(0);
     if (listed >= 0) sketches(0);
+    chat = null; quiet = 8;
     inscene = true; place = String(n); again = ridden; if (ridden) ridden.stay = !ridden.s.stride.speed;
     ridden = null; reined = null;
     for (const b of herd) { if (!b.stay || b === again) { b.pos = null; b.scene = place; } outlet(6, "unwall", "doodle" + b.id); }
@@ -1223,12 +1226,13 @@ function roam(dt) {
     let lamp = null;
     keep(sheet);
     if (struck || storm > before + 1e-3) here.forEach((b) => { b.s.torn = larger(b.s.torn, storm * through(b.s.scores)); });
-    struck = false; before = storm; rehearse();
+    struck = false; before = storm; rehearse(); converse(here, dt);
     for (const b of herd) b.s.torn = larger(0, b.s.torn - dt / mending(b.s.scores));
     here.forEach((b, i) => {
         inhand(b.s);
         const k = size / tall, t = dt * tempo();
         if (b === ridden) steer(b, dt, k); else follow(b, i, dt, k);
+        attend(b, dt); heed = b.heed || 0;
         const q = t * b.hurry;
         clock += t; gait += q / stride.every * pace; travel += q * stride.speed * pace;
         posed = pose(false);
@@ -1241,6 +1245,7 @@ function roam(dt) {
         if (scores.light > 15 && (!lamp || away(b) < away(lamp.b))) lamp = { b, v: scores.light / 99, r: 4 + size * 1.5, y: b.y + size * 0.6 };
         keep(b.s);
     });
+    heed = 0;
     if (here.length !== told9) { if (!here.length) outlet(9, "doodles", 0); told9 = here.length; }
     if (told9) outlet(9, "doodles", told9);
     inhand(sheet);
@@ -1278,6 +1283,7 @@ function follow(b, i, dt, k) {
         else { b.stuck += dt; if (abs(b.lean) < 0.05) b.lean = luck(b.id, floor(was / 1000)) > 0.5 ? 0.5 : -0.5; b.lean = clampto(b.lean * (1 + dt * 2), -2.4, 2.4); }        // something is in the way: bear round it
     } else b.hurry = 1;
     b.moving = want > 0;
+    if (!want && b.turning) want = 0.4;
     pace += (want - pace) * (1 - exp(-dt / 0.3));
     b.y += (b.pos[1] - b.y) * (1 - exp(-dt / 0.12));
 }
@@ -1477,15 +1483,16 @@ function melody(turn) {
         const liked = { attack: ["push", "rest", "push"], magic: ["grace", "leap", "grace"], guard: ["hold", "move", "hold"] }[lean] || [], bag = [...Object.keys(ways), ...liked];      // the first ink has its own way of varying
         for (let i = 1 + pick(1.5 + curious / 40 + T.agility / 60); i > 0; i--) ways[bag[pick(bag.length)]](notes);
         if (chance() < 0.6) home(notes);
+        if (picked && turn % 4 === 2 && notes.length > picked.length) picked.forEach((e, i) => { notes[notes.length - picked.length + i] = { d: e.d, r: e.r }; });      // what it has from a friend
         if (sung() === was8) notes[pick(notes.length - 1)].d += 1;
     }
     for (const e of notes) e.d = clampto(e.d, -5, 11);
     return notes;
 }
 function scaleof() { return book.inks[ranked((q) => q.recipe.ink, (q) => q.made.area * q.copies.length)[0]].mode || SCALES[kindof] || SCALES.guard; }
-function compose(turn = 0) {             // the doodle in hand, as a list of sounds: when, what, how high, how loud
+function compose(turn = 0, said) {             // the doodle in hand, as a list of sounds: when, what, how high, how loud
     const roll = dice(likeness()), T = scores, extent = larger(tall, ...parts.map((q) => q.made.length * 0.5), 0.1), groups = new Map(), out = [];
-    const root = clampto(320 * pow(1.7 / size, 0.6), 34, 1900) * semis((roll() - 0.5) * 7), slow = clampto(pow(size / 1.7, 0.28) * (1.3 - T.agility / 160), 0.55, 1.9), scale = scaleof(), tune8 = melody(turn), beat = clampto(slow * (0.7 + 0.075 * tune8.length + 0.5 * T.hp / 99), 0.7, 2.15) / tune8.reduce((n, e) => n + e.r, 0);
+    const root = clampto(320 * pow(1.7 / size, 0.6), 34, 1900) * semis((roll() - 0.5) * 7), slow = clampto(pow(size / 1.7, 0.28) * (1.3 - T.agility / 160), 0.55, 1.9), scale = scaleof(), tune8 = said || melody(turn), beat = clampto(slow * (0.7 + 0.075 * tune8.length + 0.5 * T.hp / 99), 0.7, 2.15) / tune8.reduce((n, e) => n + e.r, 0);
     for (const q of parts) {
         const n = q.copies.length * q.clones.length, as = q.kind.sound || "wood", k = as === "voice" ? "voice" : q.recipe.kind + (q.rule || ""), g = groups.get(k) || { as, n: 0, own: 0, area: 0, long: 0, rule: q.rule, mod: q.recipe.modulo || q.kind.modulo || MODULO, kinds: {}, all: [], seed: floor(roll() * 9), at: 1e9 };
         g.all.push([q.pivot[0], q.made.length]); g.n += n; g.own += q.copies.length; g.area += q.made.area * q.copies.length; g.long = larger(g.long, q.made.length); g.at = min(g.at, -q.pivot[0]); g.kinds[q.recipe.kind.split(".")[1]] = (g.kinds[q.recipe.kind.split(".")[1]] || 0) + q.copies.length; groups.set(k, g);
@@ -1507,7 +1514,7 @@ function compose(turn = 0) {             // the doodle in hand, as a list of sou
             return;
         }
         const tune = TUNES[g.rule];
-        if (g === sings && !tune) {      // strings, keys and pipes play it on those they have, the rest at any height
+        if (g === sings && (!tune || said)) {      // strings, keys and pipes play it on those they have, the rest at any height
             const own8 = lead && g.all.length > 1 ? g.all.sort((a, b) => a[0] - b[0]).slice(0, 9).map((a, i) => 1.4 * pitch(a[1]) + i * 0.01) : null;
             let t = 0.02;
             tune8.forEach((e, i) => {
@@ -1576,9 +1583,9 @@ function breathe(o, e, T) {
         return e.a * 0.55 * b * sqrt(m.q) * g * min(1, u * 9) * (1 - u);
     });
 }
-function sing(turn) { const g = singing(turn); let r; do r = g.next(); while (!r.done); return r.value; }
-function* singing(turn) {               // the whole of it, as samples, a sound at a time, so that it can be worked out between frames
-    const song = compose(turn), T = scores, o = new Float32Array(SLOT), rnd = dice(likeness() ^ 77);
+function sing(turn, said) { const g = singing(turn, said); let r; do r = g.next(); while (!r.done); return r.value; }
+function* singing(turn, said) {               // the whole of it, as samples, a sound at a time, so that it can be worked out between frames
+    const song = compose(turn, said), T = scores, o = new Float32Array(SLOT), rnd = dice(likeness() ^ 77);
     for (const e of song.list) { if (MODES[e.as]) strike(o, e, T); else if (AIRS[e.as]) breathe(o, e, T); else if (VOICES[e.as]) VOICES[e.as](o, e, T, rnd); yield; }
     // the traits, over everything
     const drive = 1 + 3 * pow(T.attack / 99, 2), dark = 1 - exp(-2 * PI * mix(9000, 2600, pow(T.guard / 99, 2)) / RATE), wet = 0.06 + 0.3 * pow(T.magic / 99, 1.5), wide = 0.5 * T.charm / 99, hall = 0.35 * T.shelter / 99, lag = floor(RATE * 0.085 * song.slow), rooms = [0.031, 0.047, 0.071].map((s) => floor(RATE * s * clampto(sqrt(size / 3), 0.5, 1.8)));
@@ -1603,7 +1610,7 @@ function* singing(turn) {               // the whole of it, as samples, a sound 
 }
 function tape(who) {                     // the one it plays next: worked out before, if there was time
     if (!parts.length || typeof Buffer === "undefined") return null;
-    const key = likeness() + "/" + size + "/" + Object.values(scores).join() + (nature ? nature.curiosity : ""), turn = who.turn || 0;
+    const key = likeness() + "/" + size + "/" + Object.values(scores).join() + (nature ? nature.curiosity : "") + (picked ? picked.map((e) => e.d).join() : ""), turn = who.turn || 0;
     let t = who.next;
     if (!t || t.key !== key || t.turn !== turn) t = who.next = { key, turn, work: singing(turn) };
     while (t.work) further(t);
@@ -1613,11 +1620,12 @@ function further(t) {
     const r = t.work.next();
     if (r.done) { t.work = null; t.samples = r.value.samples; t.len = t.samples.length; t.root = r.value.root; t.says = r.value.says; }
 }
-let rehearsing = null;                   // whose next one is being worked out, a few milliseconds in each frame
+let rehearsing = [];                     // what is being worked out, and for whom, a few milliseconds in each frame
 function rehearse() {
-    const who = rehearsing, b = who && who !== sheet ? herd.find((q) => q.s === who) : null, till = Date.now() + 3;
-    if (!who || !who.next || !who.next.work || who !== sheet && !b) { rehearsing = null; return; }
-    const on = () => { try { do further(who.next); while (who.next.work && Date.now() < till); } catch (e) { who.next = null; } };
+    const { who, t } = rehearsing[0] || {}, b = who && who !== sheet ? herd.find((q) => q.s === who) : null, till = Date.now() + 3;
+    if (!who) return;
+    if (!t.work || who !== sheet && !b) { rehearsing.shift(); return; }
+    const on = () => { try { do further(t); while (t.work && Date.now() < till); } catch (e) { rehearsing.shift(); if (who.next === t) who.next = null; } };
     if (b) withdoodle(b, on); else on();
 }
 function played(t) { if (!reel) reel = new Buffer("psxcries"); const at = tapeat * SLOT; tapeat = (tapeat + 1) % SLOTS; reel.poke(1, at, Array.from(t.samples)); return at; }
@@ -1635,14 +1643,93 @@ function shuffled(t) {                   // the samples in blocks, some of them 
     reel.poke(1, SLOTS * SLOT, Array.from(o));
     return SLOTS * SLOT;
 }
-function cry(b) {                        // b: which of those in the scene, or none in its own patch
-    const who = b ? b.s : sheet, t = tape(who);
+function cry(b, line) {                  // b: which of those in the scene, or none in its own patch. line: something to say, instead of its tune
+    const who = b ? b.s : sheet, t = line || tape(who);
     if (!t) return;
-    who.tape = t; who.turn = t.turn + 1; who.next = { key: t.key, turn: who.turn, work: singing(who.turn) }; rehearsing = who;
+    while (t.work) further(t);
+    who.tape = t;
+    if (!line) { t.notes = melody(t.turn); who.turn = t.turn + 1; who.next = { key: t.key, turn: who.turn, work: singing(who.turn) }; rehearsing.push({ who, t: who.next }); }
     const level = clampto(0.3 * pow(size / 1.7, 0.2) * (0.55 + scores.hp / 250 + scores.voice / 170), 0.1, 0.8), from = torn > 0.02 ? shuffled(t) : played(t);
     if (b) outlet(8, "cry", b.id, from, t.len, b.pos[0], b.y + size * 0.6, b.pos[2], level, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.s.name || "yours");
     else { outlet(8, "level", level); outlet(8, "play", from, from + t.len - 1, t.len / RATE * 1000); }
+    if (line) return;
     say((name || "It") + ": " + t.says.join(", ") + ", " + Math.round(t.root) + " Hz, " + (t.turn % 4 ? "variation " + t.turn % 4 : "its theme"));
+}
+
+// ---------- 11a. they speak with each other ----------
+// Whoever has a head or a sense organ hears a call within reach, turns to it, and may answer: with what it heard, in its own scale and
+// voice; with a question; or with words of its own. Its nature decides which. Friends answer sooner, repeat more, and pick up a phrase.
+let heed = 0, chat = null, quiet = 8, talking = 1, picked = null, chats = 0;
+const organ = (q) => q.kind.gives && q.kind.gives.sense || q.recipe.kind === "creature.head", aware = (b) => b.s.parts.some(organ);
+const apart = (a, b) => hypot(a.pos[0] - b.pos[0], a.pos[2] - b.pos[2]), closeness = (a, b) => (a.friends || {})[b.id] || 0;
+function hears(a, b) { return a !== b && a.pos && b.pos && a.scene === b.scene && aware(a) && apart(a, b) < 10 + 40 * a.s.scores.sense / 99 + 0.12 * b.s.scores.voice + 1.5 * (a.s.size + b.s.size); }
+function talk(v) { if (!inscene) return; talking = v === undefined ? 1 - talking : v ? 1 : 0; if (!talking) chat = null; quiet = 3; say(talking ? "They may speak with each other" : "They only answer when touched"); }
+function overheard(b) {                  // you touched one: the others may answer
+    const t = b.s.tape; if (!t || !t.notes) return;
+    begun(b, t);
+}
+function begun(b, t) { chat = { by: b, last: null, heard: t.notes, left: 2 + floor(luck(++chats, b.id) * 3), wait: t.len / RATE, line: null, next: null }; prepare(); }
+function prepare() {                     // who answers, and what: worked out while the other still sings
+    const c = chat, ears = present().filter((a) => hears(a, c.by));
+    if (!ears.length || c.left <= 0) { c.next = null; return; }
+    const keen = (a) => 0.4 + closeness(a, c.by) + a.s.nature.loyalty / 150 + a.s.nature.curiosity / 200 + (a === c.last ? 0.9 : 0) + 0.8 * luck(chats * 7 + c.left, a.id) - apart(a, c.by) / 60;
+    const a = ears.reduce((m, q) => keen(q) > keen(m) ? q : m), roll = dice(a.id * 7919 + chats * 104729 + c.left);
+    c.next = a; c.manner = ""; c.left--;
+    c.wait += 0.12 + 0.5 * roll() * (1.4 - a.s.nature.curiosity / 99) * clampto(pow(a.s.size / 1.7, 0.28), 0.6, 2);
+    withdoodle(a, () => {
+        const r = reply(c.heard, closeness(a, c.by), roll, c.left <= 0);
+        c.manner = r.manner; c.line = { key: "", turn: 1, notes: r.notes, work: singing(1, r.notes) }; rehearsing.unshift({ who: a.s, t: c.line });
+    });
+}
+function reply(heard, close, roll, last) {        // the one who answers is in hand
+    const own = melody(1 + floor(roll() * 3)), said = heard.filter((e) => !e.quiet), many = clampto(own.length, 3, 9), chance = roll(), echo = 0.12 + 0.45 * close + nature.loyalty / 250, asks = echo + (1 - echo) * nature.curiosity / 160;
+    const manner = !said.length ? "in its own words" : last ? "a goodbye" : chance < echo ? "an echo" : chance < asks ? "a question" : nature.calm / 99 > roll() * 0.9 ? "an answer" : "in its own words";
+    let notes = own;
+    const taken = said.slice(0, many).map((e) => ({ d: e.d, r: e.r }));
+    if (manner === "an echo") { notes = taken; if (close < 0.6 && notes.length > 2) notes[1 + floor(roll() * (notes.length - 2))].d += roll() < 0.5 ? 1 : -1; }      // not quite right, until they know each other
+    else if (manner === "a question") { notes = said.slice(-2).map((e) => ({ d: e.d, r: e.r * 0.8 })); const d = notes[notes.length - 1].d; notes.push({ d: d + 1, r: 0.5 }, { d: d + (roll() < 0.5 ? 3 : 4), r: 1.6 }); }
+    else if (manner === "an answer") { const f = taken[0].d; notes = taken.map((e, i) => ({ d: i < 1 ? e.d : 2 * f - e.d, r: e.r })); notes[notes.length - 1] = { d: 0, r: 1.8 }; }
+    else if (manner === "a goodbye") notes = [{ d: said[said.length - 1].d, r: 0.7 }, { d: 2, r: 0.7 }, { d: 0, r: 2 }];
+    notes = notes.map((e) => Object.assign({}, e, { d: clampto(e.d, -5, 11) }));
+    return { manner, notes };
+}
+function converse(here, dt) {
+    if (chat && [chat.by, chat.next].some((b) => b && (!herd.includes(b) || b.scene !== place))) chat = null;
+    if (!chat) {
+        if (!talking || easeled || here.length < 2) return;
+        quiet -= dt;
+        if (quiet > 0) return;
+        quiet = 14 + 30 * luck(++chats, 3);
+        const keen = here.filter((b) => b.pos && b !== ridden && aware(b) && here.some((a) => hears(a, b)));
+        if (!keen.length) return;
+        const b = keen.reduce((m, q) => q.s.nature.curiosity + 90 * luck(chats, q.id) > m.s.nature.curiosity + 90 * luck(chats, m.id) ? q : m);
+        withdoodle(b, () => { touched = clock; cry(b); });
+        begun(b, b.s.tape); return;
+    }
+    chat.wait -= dt;
+    if (chat.wait > 0) return;
+    if (!chat.next) { chat = null; quiet = 14 + 30 * luck(++chats, 5); return; }
+    const c = chat, a = c.next, b = c.by, t = c.line, near = min(1, closeness(a, b) + 0.12);
+    withdoodle(a, () => {
+        touched = clock; cry(a, t);
+        if (c.manner === "an echo" || near > 0.5) picked = c.heard.filter((e) => !e.quiet).slice(0, 3).map((e) => ({ d: e.d, r: e.r }));
+    });
+    for (const [p, q] of [[a, b], [b, a]]) (p.friends = p.friends || {})[q.id] = near;
+    say((a.s.name || "It") + " to " + (b.s.name || "another") + ": " + c.manner);
+    c.last = b; c.by = a; c.heard = t.notes; c.wait = t.len / RATE; c.line = null; prepare();
+}
+function attend(b, dt) {                 // turn to who is singing, or who is about to answer; to you, if you touched it
+    let at = null;
+    b.turning = false;
+    if (chat && aware(b) && b.pos) { const q = b === chat.by ? chat.next || chat.last : hears(b, chat.by) ? chat.by : null; at = q && q.pos; }
+    if (!at && clock - touched < 3 && b !== ridden) at = you.at;
+    let g = 0;
+    if (at) {
+        const to = atan2(-(at[2] - b.pos[2]), at[0] - b.pos[0]), off = atan2(sin(to - b.yaw), cos(to - b.yaw));
+        if (chat && !b.moving && b !== ridden && stride.speed && abs(off) > 0.5) { const rate = 1.5 * tempo() * dt; b.yaw += clampto(off, -rate, rate); b.turning = true; }
+        g = clampto(off, -1.1, 1.1);
+    }
+    b.heed = (b.heed || 0) + (g - (b.heed || 0)) * (1 - exp(-dt / 0.25));
 }
 
 // ---------- 12. who made it, for psx.works.js ----------

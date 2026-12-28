@@ -16,6 +16,7 @@
    900.0
   ],
   "boxes": [
+   {"box": {"id": "dd-tk", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2833, 1750, 40, 22], "outlettype": [""], "text": "talk"}},
    {"box": {"id": "dd-mm", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "patching_rect": [2400, 1812, 132, 22], "outlettype": ["", "", ""], "items": [], "parameter_enable": 0}},
    {"box": {"id": "dd-l", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2540, 1812, 58, 22], "outlettype": [""], "text": "sketches"}},
    {"box": {"id": "dd-rn", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [2602, 1812, 115, 22], "outlettype": [""], "text": "rename my_name"}},
@@ -3017,6 +3018,7 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["dd-tk", 0], "destination": ["dd-js", 0]}},
    {"patchline": {"source": ["dd-js", 10], "destination": ["dd-mm", 0]}},
    {"patchline": {"source": ["dd-mm", 1], "destination": ["dd-mp", 0]}},
    {"patchline": {"source": ["dd-l", 0], "destination": ["dd-js", 0]}},
