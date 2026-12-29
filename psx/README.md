@@ -20,15 +20,6 @@ The scenes render at 320 x 180 and scale up 4x to a 1280 x 720 window.
 
 `max/psx_overworld.maxpat` is one large map, sewn together from six of the big landscapes, with gates to all the other scenes.
 
-### Portrait or landscape
-
-The key `\` stands the picture on end and lays it down again; so do **portrait** and **landscape** beside `v8 psx.screen.js`, for keyboards without that key. Portrait is a 540 x 960 window over a picture of 180 x 320. `windowsize 1080 1920` (or any other size) opens it larger and turns it to match. The two resolution messages work in both.
-
-- The lens opens from 50 to about 75 degrees, on foot, riding and in the guided shots, so you see less to the sides and more above and below.
-- The cards and credits have a layout for the narrow screen.
-- Your choice is kept in `my_screen.json` beside the patch. Git ignores it, so there is no need to save the patch. Delete it to start wide again.
-- The demo scenes in `psx_scenes.maxpat` stay wide.
-
 ```sh
 python tools/build_overworld.py --only 20     # a quick start: the overworld and the 20 quickest scenes
 python tools/build_overworld.py               # everything: 114 scenes, about 1.1 GB, 5 minutes or more
@@ -45,6 +36,15 @@ until all have been seen. Every scene has a glowing gate somewhere you can walk 
   Click **fps 1000, sync 0** first to see how much speed is to spare; otherwise everything that keeps up reads 60.
 
 Which gate leads where is set in `tools/make_overworld.py`: change `POOLS` (and `BASIN` for where the dry basin lies), run it, then `python tools/build_overworld.py overworld --rebuild`.
+
+### Portrait or landscape
+
+The key `\` stands the picture on end and lays it down again; so do **portrait** and **landscape** beside `v8 psx.screen.js`, for keyboards without that key. Portrait is a 540 x 960 window over a picture of 180 x 320. `windowsize 1080 1920` (or any other size) opens it larger and turns it to match. The two resolution messages work in both.
+
+- The lens opens from 50 to about 75 degrees, on foot, riding and in the guided shots, so you see less to the sides and more above and below.
+- The cards and credits have a layout for the narrow screen.
+- Your choice is kept in `my_screen.json` beside the patch. Git ignores it, so there is no need to save the patch. Delete it to start wide again.
+- The demo scenes in `psx_scenes.maxpat` stay wide.
 
 ## Make your own scenes
 
