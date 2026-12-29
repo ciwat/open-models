@@ -414,12 +414,12 @@ const mounted = (disk, who = 'ox') => {
 };
 test('you play, and the one you ride follows as well as it knows you', () => {
   const w = mounted(); assert.equal(w.in('duet.reeds.filter((r) => r.work).length'), 0, 'practised by now');
-  const loyal = w.in('0.7 + 0.3 * ridden.s.nature.loyalty / 99'), at = (f) => w.friend(f / loyal), scale = w.in('duet.scale'), root = w.in('duet.root'), inscale = (p) => scale.some((s) => Math.abs((((p - root - s) % 12) + 12) % 12) < 1e-6 || Math.abs((((p - root - s) % 12) + 12) % 12 - 12) < 1e-6);
+  const loyal = w.in('Math.min(1, 0.8 + 0.4 * ridden.s.nature.loyalty / 99)'), at = (f) => w.friend(f / loyal), scale = w.in('duet.scale'), root = w.in('duet.root'), inscale = (p) => scale.some((s) => Math.abs((((p - root - s) % 12) + 12) % 12) < 1e-6 || Math.abs((((p - root - s) % 12) + 12) % 12 - 12) < 1e-6);
   const tries = (n = 24) => { const out = []; for (let i = 0; i < n; i++) { const p = Math.round(root) + (i * 5) % 17; w.play(p, 100, 30); out.push([p, w.sings()]); w.play(p, 0, 20); assert.equal(w.live().length, 0, 'let go'); } return out; };
   const off = (l) => l.reduce((n, [p, s]) => n + Math.abs(p - s), 0) / l.length;
   at(0.05); const stranger = tries(); assert.ok(stranger.every(([, s]) => inscale(s))); at(0.45); const half = tries(); assert.ok(half.every(([, s]) => inscale(s))); at(0.7); const near = tries(); assert.ok(near.every(([, s]) => inscale(s)));
   assert.ok(off(stranger) > off(half) && off(half) > off(near), [off(stranger), off(half), off(near)].join()); assert.ok(off(near) < 1.6);
-  if (loyal > 0.86) { at(0.86); assert.equal(off(tries()), 0, 'exactly what you play'); }
+  { at(0.86); assert.equal(off(tries()), 0, 'exactly what you play'); }
   // loudness
   const swing = () => { w.play(60, 20); const a = w.live()[0].sent.gain; w.play(60, 0, 20); w.play(60, 127); const b = w.live()[0].sent.gain; w.play(60, 0, 20); return b / a; };
   at(0.05); const deaf = swing(); at(0.8); const keen = swing(); assert.ok(Math.abs(deaf - 1) < 0.1, `${deaf}`); assert.ok(keen > 2, `${keen}`);

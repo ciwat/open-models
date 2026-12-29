@@ -93,14 +93,14 @@ A conversation has 3 to 5 calls, and others within reach may join in. Each excha
 
 While you ride, play a MIDI keyboard (`notein`, any port) or **1** to **0**, and your mount sings. The ten keys are spread evenly over one, two or three octaves up from its own pitch (**-** and **+**; with three, they begin an octave lower), so most lie between the notes of a piano. They have no velocity: they are as loud as you are fast. The cauldron does not get the numbers while you ride.
 
-How well it follows is `friendship x (0.7 + 0.3 x loyalty)`:
+How well it follows is `friendship x (0.8 + 0.4 x loyalty)`, 1 at most:
 
 | From | It | Pitch | Loudness |
 |---|---|---|---|
 | 0 | goes its own way | its own tune, up to two steps nearer to you | its own |
 | 0.3 | listens to you | the nearest note of its scale, late, sometimes the one beside it | partly yours |
 | 0.6 | sings with you | the nearest note of its scale, at once | mostly yours |
-| 0.85 | sings as you play | your note, whatever it is. Needs a loyalty over 50 | yours |
+| 0.85 | sings as you play | your note, whatever it is. The least loyal (under 13 of 99) never quite get there | yours |
 
 Friendship grows with the way you go together (riding three times as fast as walking), with each note you play and with **T**, now and then; always by a share of what is missing, so it slows down. The loyal are quicker. It is kept in `my_doodles.json`: with each doodle of your own, and under `ready_made`, by name, for the others, along with their friends among each other. `befriend 0.7` sets it for the nearest, to try the stages.
 

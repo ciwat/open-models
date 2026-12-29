@@ -1770,7 +1770,7 @@ function attend(b, dt) {                 // turn to who is singing, or who is ab
 // A call is a finished recording, so for this it practises four notes, an octave apart, when you get on. They go round for as long as you hold.
 const NSLOT = floor(RATE * 2.2), NOTES = (SLOTS + 1) * SLOT, SPREAD = [0, 12, -12, 24], DIGITS = "1234567890", SHIFTED = "!@#$%^&*()";
 let octaves = 2, duet = null, savein = 40, tuneat = 0, noteid = 0;
-const midi = (f) => 69 + 12 * Math.log2(f / 440), follows = (s) => clampto(s.player || 0, 0, 1) * (0.7 + 0.3 * s.nature.loyalty / 99);
+const midi = (f) => 69 + 12 * Math.log2(f / 440), follows = (s) => clampto(s.player || 0, 0, 1) * min(1, 0.8 + 0.4 * s.nature.loyalty / 99);       // few are more loyal than 50
 const manner = (f) => f < 0.3 ? "goes its own way" : f < 0.6 ? "listens to you" : f < 0.85 ? "sings with you" : "sings as you play";
 function numberkey(code) { const c = String.fromCharCode(code), i = DIGITS.indexOf(c); return i >= 0 ? i : SHIFTED.indexOf(c); }        // shift is held at a gallop
 function closer(s, k) { s.player = min(1, (s.player || 0) + (1 - (s.player || 0)) * k * (0.6 + 0.8 * s.nature.loyalty / 99)); }
