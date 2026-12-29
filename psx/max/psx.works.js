@@ -328,7 +328,7 @@ function song() {                       // you play, it sings
     text("friendship", x + 2, y + 18, dim); text(String(n), x + 290, y + 18, [1, 1, 1]);
     square(x + 92, y + 23, 190, 7, 1, [0.25, 0.24, 0.32], 1);
     if (n > 0) square(x + 92, y + 23, Math.max(2, 190 * n / 99), 7, 1, COLOR[4], 1);
-    text("you " + duo[4], x + 2, y + 36, dim); text("it " + duo[5], x + 140, y + 36, [1, 1, 1]);
+    text("you " + duo[4], x + 2, y + 36, dim); text(String("it " + duo[5]).substr(0, 25), x + 108, y + 36, [1, 1, 1]);
     text("1 to 0 = " + duo[3] + (Number(duo[3]) > 1 ? " octaves" : " octave") + "   - + changes", x + 2, y + 54, dim);
     put();
 }

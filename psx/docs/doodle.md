@@ -85,6 +85,8 @@ Doodles with a head or a sense organ (anything that gives `sense`: eyes, ears, a
 | in its own words | otherwise | a variation of its own tune |
 | a goodbye | at the end | three notes, down to home |
 
+Every kind of part is a layer of the sound. A reply always has the leading one, usually the throat; which others join is drawn by lot. The lot is seeded by the drawing, so it is a habit and not a whim, and weighted twice: by the reply (an echo is nearly always the throat alone, a question takes bright layers such as eyes, ears and bells, an answer heavy ones such as legs and walls, a goodbye airy ones such as wings and tails, its own words most of them) and by the attributes (attack and guard for heavy, glide and agility for airy, magic, charm and sense for bright). The odds are `MIXES` in `psx.doodle.js`.
+
 A conversation has 3 to 5 calls, and others within reach may join in. Each exchange makes two of them closer; friends answer sooner and echo more, and one who echoes keeps three notes of what it heard, which turn up in its second variation. Its theme stays its own. Your own doodles remember: when a conversation ends, their friends (by name) and the phrase they picked up are written to `my_doodles.json`. Ready-made ones are kept there too, by name.
 
 ## Singing with you
@@ -101,6 +103,8 @@ How well it follows is `friendship x (0.8 + 0.4 x loyalty)`, 1 at most:
 | 0.3 | listens to you | the nearest note of its scale, late, sometimes the one beside it | partly yours |
 | 0.6 | sings with you | the nearest note of its scale, at once | mostly yours |
 | 0.85 | sings as you play | your note, whatever it is. The least loyal (under 13 of 99) never quite get there | yours |
+
+The harder you play, the more of it sounds. Two of its other layers can join the leading one, drawn by lot in the same way, each from a velocity of its own: the fierce are quick to stamp, the calm hold back. It takes friendship too: none below 0.3, one below 0.6, then both. On the number keys, riding faster is playing harder. The card names those that joined.
 
 Friendship grows with the way you go together (riding three times as fast as walking), with each note you play and with **T**, now and then; always by a share of what is missing, so it slows down. The loyal are quicker. It is kept in `my_doodles.json`: with each doodle of your own, and under `ready_made`, by name, for the others, along with their friends among each other. `befriend 0.7` sets it for the nearest, to try the stages.
 

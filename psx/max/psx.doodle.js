@@ -1501,11 +1501,11 @@ function melody(turn) {
     return notes;
 }
 function scaleof() { return book.inks[ranked((q) => q.recipe.ink, (q) => q.made.area * q.copies.length)[0]].mode || SCALES[kindof] || SCALES.guard; }
-function compose(turn = 0, said) {             // the doodle in hand, as a list of sounds: when, what, how high, how loud
+function compose(turn = 0, said, only) {             // the doodle in hand, as a list of sounds: when, what, how high, how loud
     const roll = dice(likeness()), T = scores, extent = larger(tall, ...parts.map((q) => q.made.length * 0.5), 0.1), groups = new Map(), out = [];
     const root = clampto(320 * pow(1.7 / size, 0.6), 34, 1900) * semis((roll() - 0.5) * 7), slow = clampto(pow(size / 1.7, 0.28) * (1.3 - T.agility / 160), 0.55, 1.9), scale = scaleof(), tune8 = said || melody(turn), beat = clampto(slow * (0.7 + 0.075 * tune8.length + 0.5 * T.hp / 99), 0.7, 2.15) / tune8.reduce((n, e) => n + e.r, 0);
     for (const q of parts) {
-        const n = q.copies.length * q.clones.length, as = q.kind.sound || "wood", k = as === "voice" ? "voice" : q.recipe.kind + (q.rule || ""), g = groups.get(k) || { as, n: 0, own: 0, area: 0, long: 0, rule: q.rule, mod: q.recipe.modulo || q.kind.modulo || MODULO, kinds: {}, all: [], seed: floor(roll() * 9), at: 1e9 };
+        const n = q.copies.length * q.clones.length, as = q.kind.sound || "wood", k = as === "voice" ? "voice" : q.recipe.kind + (q.rule || ""), g = groups.get(k) || { key: k, as, n: 0, own: 0, area: 0, long: 0, rule: q.rule, mod: q.recipe.modulo || q.kind.modulo || MODULO, kinds: {}, all: [], seed: floor(roll() * 9), at: 1e9 };
         g.all.push([q.pivot[0], q.made.length]); g.n += n; g.own += q.copies.length; g.area += q.made.area * q.copies.length; g.long = larger(g.long, q.made.length); g.at = min(g.at, -q.pivot[0]); g.kinds[q.recipe.kind.split(".")[1]] = (g.kinds[q.recipe.kind.split(".")[1]] || 0) + q.copies.length; groups.set(k, g);
     }
     const list = [...groups.values()].sort((a, b) => b.area - a.area), most = larger(...list.map((g) => g.area), 1e-3), led = list.some((g) => /string|pipe|drum|key|bell|reed/.test(g.as));
@@ -1519,7 +1519,7 @@ function compose(turn = 0, said) {             // the doodle in hand, as a list 
             tune8.forEach((e, i) => {
                 const last = i === tune8.length - 1; let f = root * semis(clampto(high, -7, 5) + deg(e.d));
                 while (f > 2300) f /= 2; while (f < 40) f *= 2;
-                if (!e.quiet) out.push({ t, as: "voice", f, a: (g === sings ? 1.1 : 0.5) * (i ? 0.8 + 0.2 * roll() : 1), n: clampto(g.kinds.head || 1, 1, 3), jaw: g.kinds.jaw ? 1 : 0, neck: g.kinds.neck ? 1 : 0, long: larger(0.07, e.r * beat * (g.kinds.jaw ? 0.75 : 0.95)), trill, v: vowels[i % 3], w: vowels[(i + 1) % 3], up: (roll() - 0.5) * 0.4 + (last ? curious : 0) });
+                if (!e.quiet) out.push({ of: g.key, t, as: "voice", f, a: (g === sings ? 1.1 : 0.5) * (i ? 0.8 + 0.2 * roll() : 1), n: clampto(g.kinds.head || 1, 1, 3), jaw: g.kinds.jaw ? 1 : 0, neck: g.kinds.neck ? 1 : 0, long: larger(0.07, e.r * beat * (g.kinds.jaw ? 0.75 : 0.95)), trill, v: vowels[i % 3], w: vowels[(i + 1) % 3], up: (roll() - 0.5) * 0.4 + (last ? curious : 0) });
                 t += e.r * beat;
             });
             return;
@@ -1530,7 +1530,7 @@ function compose(turn = 0, said) {             // the doodle in hand, as a list 
             let t = 0.02;
             tune8.forEach((e, i) => {
                 const w = own8 ? own8.length : 1, up8 = own8 ? own8[(e.d % w + w) % w] : high + deg(e.d);
-                if (!e.quiet) out.push({ t, as: g.as, f: root * semis(up8), a: weight * (0.8 + 0.2 * roll()) / sqrt(1 + 0.12 * tune8.length), long: slow * (0.7 + 0.6 * weight), seed: floor(roll() * 1e6), i });
+                if (!e.quiet) out.push({ of: g.key, t, as: g.as, f: root * semis(up8), a: weight * (0.8 + 0.2 * roll()) / sqrt(1 + 0.12 * tune8.length), long: slow * (0.7 + 0.6 * weight), seed: floor(roll() * 1e6), i });
                 t += e.r * beat;
             });
             return;
@@ -1541,10 +1541,10 @@ function compose(turn = 0, said) {             // the doodle in hand, as a list 
             const d = each1 ? 0 : tune ? tune(i + from8, g.mod, g.seed) : [0, 2, 1, 4, 3, 5, 2][(i + g.seed * (i > 0)) % 7];
             if (d === null) continue;
             const t = start + step * (tune ? 0.8 : 1) * (i + (i % 2 ? swing : 0));
-            out.push({ t, as: g.as, f: root * semis((each1 ? 1.4 * pitch(each1[i][1]) + i * 0.01 : high) + deg(d)), a: weight * (0.75 + 0.25 * roll()) / sqrt(1 + 0.25 * hits), long: slow * (0.7 + 0.6 * weight), seed: floor(roll() * 1e6), i });
+            out.push({ of: g.key, t, as: g.as, f: root * semis((each1 ? 1.4 * pitch(each1[i][1]) + i * 0.01 : high) + deg(d)), a: weight * (0.75 + 0.25 * roll()) / sqrt(1 + 0.25 * hits), long: slow * (0.7 + 0.6 * weight), seed: floor(roll() * 1e6), i });
         }
     });
-    return { root, slow, list: out, says: list.map((g) => g.as), lead: sings.as, jaw: sings.kinds.jaw ? 1 : 0, neck: sings.kinds.neck ? 1 : 0, scale };
+    return { root, slow, list: only ? out.filter((e) => e.of === sings.key || only.includes(e.of)) : out, layers: list.slice(0, 10).map((g) => ({ key: g.key, as: g.as, lead: g === sings, name: Object.keys(g.kinds).reduce((m, k) => g.kinds[k] > g.kinds[m] ? k : m), long: g.long })), says: list.map((g) => g.as), lead: sings.as, jaw: sings.kinds.jaw ? 1 : 0, neck: sings.kinds.neck ? 1 : 0, scale };
 }
 const VOICES = {
     voice(o, e, T, rnd) {                // a throat: a buzz through three hollows that open and close, one for every head
@@ -1594,9 +1594,9 @@ function breathe(o, e, T) {
         return e.a * 0.55 * b * sqrt(m.q) * g * min(1, u * 9) * (1 - u);
     });
 }
-function sing(turn, said) { const g = singing(turn, said); let r; do r = g.next(); while (!r.done); return r.value; }
-function* singing(turn, said) {               // the whole of it, as samples, a sound at a time, so that it can be worked out between frames
-    const song = compose(turn, said), T = scores, o = new Float32Array(SLOT), rnd = dice(likeness() ^ 77);
+function sing(turn, said, only) { const g = singing(turn, said, only); let r; do r = g.next(); while (!r.done); return r.value; }
+function* singing(turn, said, only) {               // the whole of it, as samples, a sound at a time, so that it can be worked out between frames
+    const song = compose(turn, said, only), T = scores, o = new Float32Array(SLOT), rnd = dice(likeness() ^ 77);
     for (const e of song.list) { if (MODES[e.as]) strike(o, e, T); else if (AIRS[e.as]) breathe(o, e, T); else if (VOICES[e.as]) VOICES[e.as](o, e, T, rnd); yield; }
     // the traits, over everything
     const drive = 1 + 3 * pow(T.attack / 99, 2), dark = 1 - exp(-2 * PI * mix(9000, 2600, pow(T.guard / 99, 2)) / RATE), wet = 0.06 + 0.3 * pow(T.magic / 99, 1.5), wide = 0.5 * T.charm / 99, hall = 0.35 * T.shelter / 99, lag = floor(RATE * 0.085 * song.slow), rooms = [0.031, 0.047, 0.071].map((s) => floor(RATE * s * clampto(sqrt(size / 3), 0.5, 1.8)));
@@ -1667,6 +1667,29 @@ function cry(b, line) {                  // b: which of those in the scene, or n
     say((name || "It") + ": " + t.says.join(", ") + ", " + Math.round(t.root) + " Hz, " + (t.turn % 4 ? "variation " + t.turn % 4 : "its theme"));
 }
 
+// ---------- 11. b: which of its layers sound ----------
+// Every kind of part is a layer of the sound. Which of them join the leading one is drawn by lot, but the lot is seeded by the drawing and
+// weighted by the attributes, so each doodle has habits of its own: a fierce one stamps, a quick one flaps, a charming one rings.
+const SORTS = { heavy: /^(thud|stone|wood|clack|drum|creak|motor|grind|metal|squelch)$/, airy: /^(swish|flap|splash|rustle|rattle|hiss|puff|roar)$/ };
+const sortof = (as) => SORTS.heavy.test(as) ? "heavy" : SORTS.airy.test(as) ? "airy" : "bright";
+const leaning = { heavy: (T) => (T.attack + T.guard) / 198, airy: (T) => (T.glide + T.agility) / 198, bright: (T) => (T.magic + T.charm + T.sense) / 297 };
+const MIXES = {                          // how likely each sort joins in: heavy, airy, bright
+    "an echo": [0.03, 0.03, 0.06], "a question": [0.1, 0.25, 0.8], "an answer": [0.8, 0.2, 0.2], "a goodbye": [0.15, 0.8, 0.25], "in its own words": [0.8, 0.8, 0.8]
+};
+const lot = (word) => { let h = likeness(); for (const c of word) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return dice(h)(); };
+function mixof(manner) {                 // the layers for a reply, beside the leading one
+    const m = MIXES[manner] || MIXES["in its own words"], rest = compose(0).layers.filter((l) => !l.lead).map((l) => { const s = sortof(l.as); return { l, by: m[["heavy", "airy", "bright"].indexOf(s)] + (manner === "an echo" ? 0 : 0.5 * (leaning[s](scores) - 0.3)) - lot(manner + "/" + l.key) }; });
+    const some = rest.filter((r) => r.by > 0);
+    if (!some.length && rest.length && manner !== "an echo") some.push(rest.reduce((a, b) => b.by > a.by ? b : a));       // one at least, or it would be an echo
+    return some.map((r) => r.l);
+}
+function band() {                        // the two that join when you play harder, and how hard that is
+    const T = scores, rest = compose(0).layers.filter((l) => !l.lead), first = clampto(0.35 + 0.25 * lot("first") - 0.15 * T.attack / 99 + 0.1 * (nature ? nature.calm : 50) / 99, 0.2, 0.65);
+    const by = (l) => pow(larger(lot("band/" + l.key), 1e-6), 1 / (0.15 + leaning[sortof(l.as)](T)));
+    return rest.sort((a, b) => by(b) - by(a)).slice(0, 2).map((l, i) => Object.assign({ from: i ? clampto(first + 0.18 + 0.17 * lot("second"), 0.4, 0.92) : first, up: sortof(l.as) === "bright" ? [0, 7, 12][floor(3 * lot("up/" + l.key))] : 0, late: 0.05 * lot("late/" + l.key) }, l));
+}
+const spoken = (n) => n === "voice" ? "voice" : n.replace(/_/g, " ");
+
 // ---------- 11a. they speak with each other ----------
 // Whoever has a head or a sense organ hears a call within reach, turns to it, and may answer: with what it heard, in its own scale and
 // voice; with a question; or with words of its own. Its nature decides which. Friends answer sooner, repeat more, and pick up a phrase.
@@ -1689,7 +1712,7 @@ function prepare() {                     // who answers, and what: worked out wh
     c.wait += 0.12 + 0.5 * roll() * (1.4 - a.s.nature.curiosity / 99) * clampto(pow(a.s.size / 1.7, 0.28), 0.6, 2);
     withdoodle(a, () => {
         const r = reply(c.heard, closeness(a, c.by), roll, c.left <= 0);
-        c.manner = r.manner; c.line = { key: "", turn: 1, notes: r.notes, work: singing(1, r.notes) }; rehearsing.unshift({ who: a.s, t: c.line });
+        c.manner = r.manner; c.line = { key: "", turn: 1, notes: r.notes, work: singing(1, r.notes, r.layers.map((l) => l.key)) }; c.layers = r.layers; rehearsing.unshift({ who: a.s, t: c.line });
     });
 }
 function reply(heard, close, roll, last) {        // the one who answers is in hand
@@ -1702,7 +1725,7 @@ function reply(heard, close, roll, last) {        // the one who answers is in h
     else if (manner === "an answer") { const f = taken[0].d; notes = taken.map((e, i) => ({ d: i < 1 ? e.d : 2 * f - e.d, r: e.r })); notes[notes.length - 1] = { d: 0, r: 1.8 }; }
     else if (manner === "a goodbye") notes = [{ d: said[said.length - 1].d, r: 0.7 }, { d: 2, r: 0.7 }, { d: 0, r: 2 }];
     notes = notes.map((e) => Object.assign({}, e, { d: clampto(e.d, -5, 11) }));
-    return { manner, notes };
+    return { manner, notes, layers: mixof(manner) };
 }
 function converse(here, dt) {
     if (chat && [chat.by, chat.next].some((b) => b && (!herd.includes(b) || b.scene !== place))) chat = null;
@@ -1726,7 +1749,7 @@ function converse(here, dt) {
         if (c.manner === "an echo" || near > 0.5) picked = c.heard.filter((e) => !e.quiet).slice(0, 3).map((e) => ({ d: e.d, r: e.r }));
     });
     for (const [p, q] of [[a, b], [b, a]]) if (q.s.name) (p.s.friends = p.s.friends || {})[q.s.name] = Math.round(near * 100) / 100;
-    say((a.s.name || "It") + " to " + (b.s.name || "another") + ": " + c.manner);
+    say((a.s.name || "It") + " to " + (b.s.name || "another") + ": " + c.manner + (c.layers.length ? ", with " + c.layers.slice(0, 4).map((l) => spoken(l.name)).join(", ") : ""));
     c.last = b; c.by = a; c.heard = t.notes; c.wait = t.len / RATE; c.line = null; prepare();
 }
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
@@ -1825,14 +1848,16 @@ function warmup(b) {                     // as soon as you are on
     rehearsing = rehearsing.filter((q) => !q.t.held);
     withdoodle(b, () => {
         const root = compose(0).root;
-        duet = { root: midi(root), scale: scaleof(), tune: melody(0), reeds: SPREAD.map((d, i) => ({ held: true, i, work: holding(root * semis(d)) })), down: [], sung: null, due: null, t: 0, idle: 99, card: "", yours: "", its: "" };
+        duet = { root: midi(root), scale: scaleof(), tune: melody(0), reeds: SPREAD.map((d, i) => ({ held: true, i, work: holding(root * semis(d)) })), down: [], sung: null, due: null, t: 0, idle: 99, card: "", yours: "", its: "", later: [], rings: [] };
+        duet.band = band().map((l, i) => Object.assign(l, { hits: [0, 1].map((k) => ({ held: true, at: EXTRA + (2 * i + k) * HALF, want: midi(root) + 12 * k, work: striking(l, root * semis(12 * k)) })) }));
     });
-    for (const t of duet.reeds) rehearsing.push({ who: b.s, t });
+    for (const t of [...duet.reeds, ...duet.band.flatMap((l) => l.hits)]) rehearsing.push({ who: b.s, t });
     outlet(11, "riding", 1);
 }
 function silence() {                     // off its back, or away
     if (!duet) return;
     if (duet.sung) outlet(8, "unsung", duet.sung.id);
+    for (const r of duet.rings) outlet(8, "unsung", r.id);
     rehearsing = rehearsing.filter((q) => !q.t.held);
     duet = null; outlet(9, "duet", 0); outlet(11, "riding", 0);
 }
@@ -1875,7 +1900,8 @@ function answerto(q, slur) {             // the doodle in hand makes up its mind
     else p = f < 0.85 ? d.root + height(near) : q.p;
     const trust = clampto((f - 0.25) / 0.6, 0, 1), level = clampto(0.3 * pow(size / 1.7, 0.2) * (0.55 + scores.hp / 250 + scores.voice / 170), 0.1, 0.8);
     d.idle = 0; d.yours = noted8(q.p);
-    d.due = { p, gain: level * (0.15 + 1.35 * mix(0.45, q.loud, trust)), at: d.t + wait, slur, short: false };
+    const hands = joined(q, q.loud);
+    d.due = { p, hands, hard: q.loud, gain: level * (0.15 + 1.35 * mix(0.45, q.loud, trust)), at: d.t + wait, slur, short: false };
     if (wait < 0.02) sound8();
 }
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -1893,12 +1919,15 @@ function sound8() {
         d.sung = { id: 1000000 + ++noteid, t, p: q.p, now: q.p, gain: q.gain, on: d.t, off: null };
         outlet(8, "sung", d.sung.id, NOTES + t.i * NSLOT, t.len, t.back, q.p - midi(t.root), q.gain, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.pos[0], b.y + size * 0.6, b.pos[2], b.s.name || "yours");
     }
+    for (const l of q.hands) d.later.push({ l, p: q.p + l.up, at: d.t + l.late, gain: q.gain * mix(0.45, 0.85, clampto((q.hard - l.from) / 0.4, 0, 1)) });
+    joining(d, b, d.t); d.its += q.hands.map((l) => " + " + spoken(l.name)).join("");
     if (q.short) d.sung.off = d.t + 0.18;
 }
 function duetting(b, dt) {               // every frame, with it in hand
     const d = duet; if (!d) return;
     d.t += dt; d.idle += dt; if (d.down.length) d.idle = 0;
     if (d.due && d.t >= d.due.at) sound8();
+    joining(d, b, d.t);
     const s = d.sung;
     if (s) {
         if (s.off !== null && d.t >= s.off) { outlet(8, "unsung", s.id); d.sung = null; }
@@ -1910,6 +1939,37 @@ function duetting(b, dt) {               // every frame, with it in hand
     }
     const seen = d.idle < 4 ? [String(b.s.name || "It").replace(/_/g, " "), Math.round(99 * (b.s.player || 0)), manner(follows(b.s)), octaves, d.yours || "-", d.its || "-"] : [0], card = seen.join("/");
     if (card !== d.card) { d.card = card; outlet(9, "duet", ...seen); }
+}
+
+// What joins in when you play harder: each of the two others has two short samples, an octave apart, and rings out by itself.
+const EXTRA = NOTES + SPREAD.length * NSLOT, HALF = floor(NSLOT / 2);
+function* striking(l, f) {
+    const T = scores, o = new Float32Array(HALF), song = compose(0), rnd = dice(likeness() ^ 55), e = { t: 0, as: l.as, f: clampto(f, 40, 1900), a: 1, long: clampto(song.slow, 0.6, 1.3), seed: floor(1e6 * lot("hit/" + l.key)), i: 0, n: 1, jaw: 0, neck: 0, trill: 0, v: 1, w: 4, up: 0, pure: 1 };
+    yield;
+    if (MODES[e.as]) strike(o, e, T); else if (AIRS[e.as]) breathe(o, e, T); else if (VOICES[e.as]) { e.long = min(e.long, 0.7); VOICES[e.as](o, e, T, rnd); }
+    yield;
+    let loud = 0, now = 0, last = 0; for (const v of o) { now += (v * v - now) / 1200; loud = larger(loud, now); }
+    const up = 0.2 / sqrt(loud || 1e-9);
+    for (let i = 0; i < HALF; i++) { const v = o[i] * up; o[i] = 0.95 * v / sqrt(1 + v * v); if (abs(o[i]) > 0.004) last = i; }
+    const n = clampto(last + 200, 400, HALF); for (let i = 0; i < 200; i++) o[n - 1 - i] *= i / 200;
+    return { samples: o.slice(0, n), root: e.f, says: [l.as], back: 0 };
+}
+function joined(q, effort) {             // how many join: the harder you play the more, as far as it trusts you
+    const d = duet, f = follows(ridden.s), many = f < 0.3 ? 0 : f < 0.6 ? 1 : 2;
+    return d.band.filter((l, i) => i < many && effort >= l.from);
+}
+function joining(d, b, now8) {           // those whose moment has come
+    for (const x of d.later.filter((x) => now8 >= x.at)) {
+        const t = x.l.hits.reduce((m, r) => abs(r.want - x.p) < abs(m.want - x.p) ? r : m);
+        while (t.work) further(t);
+        if (!t.put) { if (!reel) reel = new Buffer("psxcries"); reel.poke(1, t.at, Array.from(t.samples)); t.put = true; }
+        const id = 2000000 + ++noteid, shift = clampto(x.p - midi(t.root), -24, 24);
+        if (d.rings.length > 3) outlet(8, "unsung", d.rings.shift().id);
+        d.rings.push({ id, shift, gain: x.gain, until: d.t + t.len / RATE / semis(shift) });
+        outlet(8, "sung", id, t.at, t.len, 0, shift, x.gain, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.pos[0], b.y + size * 0.4, b.pos[2], b.s.name || "yours");
+    }
+    d.later = d.later.filter((x) => now8 < x.at); d.rings = d.rings.filter((r) => r.until > d.t);
+    for (const r of d.rings) outlet(8, "singing", r.id, r.shift, r.gain, b.pos[0], b.y + size * 0.4, b.pos[2]);
 }
 
 // ---------- 12. who made it, for psx.works.js ----------

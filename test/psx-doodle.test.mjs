@@ -374,7 +374,7 @@ test('those with heads or senses hear each other, turn and answer', () => {
   w.in('(withdoodle(herd[0], () => touch(herd[0])), 0)'); const said = new Set(); let looked = 0, waits = [];
   for (let i = 0; i < 60 * 14; i++) { w.step(1); if (/ to /.test(w.said())) said.add(w.said()); looked = Math.max(looked, Math.abs(w.in('herd[1].heed'))); if (w.in('!!(chat && chat.line && chat.wait < 0.05 && chat.line.work)')) waits.push(i); }
   const c = w.in('CRIES'); assert.ok(c.length >= 3, `${c.length} calls`); assert.ok(c.every((q) => q[0] !== 'fern')); assert.deepEqual(c.slice(0, 3).map((q) => q[0]), ['ox', 'hare', 'ox'], 'in turn');
-  assert.ok([...said].some((s) => /^hare to ox: (an echo|an answer|a question|in its own words|a goodbye)$/.test(s)), [...said].join()); assert.ok([...said].some((s) => /goodbye/.test(s))); assert.ok(looked > 0.05); assert.deepEqual(waits, [], 'worked out before it is due');
+  assert.ok([...said].some((s) => /^hare to ox: (an echo|an answer|a question|in its own words|a goodbye)(, with .+)?$/.test(s)), [...said].join()); assert.ok([...said].some((s) => /goodbye/.test(s))); assert.ok(looked > 0.05); assert.deepEqual(waits, [], 'worked out before it is due');
   assert.equal(w.in('chat'), null, 'and it ends'); assert.ok(w.in('closeness(herd[0], herd[1])') > 0.2);
   // toward each other
   const off = w.in('(() => { const [a, b] = herd, to = Math.atan2(-(b.pos[2] - a.pos[2]), b.pos[0] - a.pos[0]); return Math.abs(Math.atan2(Math.sin(to - a.yaw), Math.cos(to - a.yaw))); })()'); assert.ok(off < 0.7, `${off}`);
@@ -408,7 +408,7 @@ test('your own remember their friends', () => {
 });
 const mounted = (disk, who = 'ox') => {
   const w = overworld(disk); w.go('mars'); w.step(200); w.m.send('dd-js', 'call', who); w.step(5); w.m.send('dd-js', 'talk', 0); w.tap('r'); w.step(60); assert.ok(w.in('!!ridden'), w.said());
-  w.live = () => JSON.parse(w.m.get('snd-js', 'JSON.stringify(emitters.filter((e) => e.d.cry && e.id >= 1000000).map((e) => ({ id: e.id, sent: e.voice && e.voice.sent })))'));
+  w.live = () => JSON.parse(w.m.get('snd-js', 'JSON.stringify(emitters.filter((e) => e.d.cry && e.id >= 1000000 && e.id < 2000000).map((e) => ({ id: e.id, sent: e.voice && e.voice.sent })))'));
   w.sings = () => w.in('duet.sung && duet.sung.p'); w.friend = (v) => w.in(`(ridden.s.player = ${v}, 0)`); w.play = (p, v = 100, n = 40) => { w.m.send('dd-js', 'note', p, v); w.step(n); }; w.clean = () => assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works|cauldron/.test(l)), []);
   return w;
 };
@@ -461,4 +461,26 @@ test('the voice in gen~ goes round where it is told', () => {
   assert.match(code, /Param v_back\(0\);/); assert.match(part, /v_back/);
   const run = (loop, n) => new Function('v_loop', 'N', `const v_kind = 4, v_len = 101, v_from = 1000, v_back = 41, samplerate = 44100, c_speed = 1.5, cries = 0, floor = Math.floor, peek = (b, i) => i; let c_on = 1, c_pos = 0, y = 0, n, f, i; const out = []; for (let t = 0; t < N; t++) { y = 0; ${part} out.push(y); } return out;`)(loop, n);
   const held = run(1, 1000); assert.ok(held.every((v) => v >= 1000 && v <= 1100)); assert.ok(held.slice(200).every((v) => v >= 1040.9)); assert.equal(run(0, 1000).slice(300).every((v) => v === 0), true, 'and a call ends');
+});
+test('which layers join a reply is drawn by lot, weighted by the attributes, and stays the habit of each', () => {
+  const b = boot(); b.run('open()'); const M = b.run('Object.keys(MIXES)'), n = {}, habits = new Set(), sorts = {};
+  for (const who of b.run('book.called')) {
+    b.run(`load("${who}")`); const all = b.run('compose(0).layers.filter((l) => !l.lead).length'), of = (m) => JSON.parse(b.run(`JSON.stringify(mixof("${m}").map((l) => [l.key, sortof(l.as)]))`));
+    for (const m of M) { const a = of(m); assert.deepEqual(of(m), a, 'the same each time'); (n[m] = n[m] || []).push(all ? a.length / all : 0); if (m !== 'an echo' && all) assert.ok(a.length > 0, `${who} ${m}`); for (const [, s] of a) { sorts[m] = sorts[m] || {}; sorts[m][s] = (sorts[m][s] || 0) + 1; } }
+    if (all > 1) habits.add(M.map((m) => of(m).length).join());
+  }
+  const mean = (l) => l.reduce((a, c) => a + c, 0) / l.length; assert.ok(mean(n['an echo']) < 0.12); assert.ok(mean(n['in its own words']) > 0.65 && mean(n['in its own words']) < 1); assert.ok(habits.size > 12, `${habits.size}`);
+  assert.ok(sorts['an answer'].heavy > sorts['an answer'].airy + (sorts['an answer'].bright || 0)); assert.ok(sorts['a goodbye'].airy >= sorts['a question'].airy); assert.ok(sorts['a question'].bright > sorts['an answer'].bright);
+  b.run('load("ox")'); const heard = b.run('(() => { const only = mixof("an answer").map((l) => l.key), a = compose(1, melody(1), only), l = compose(1, melody(1)); return [a.list.length, l.list.length, a.list.every((e) => e.of === a.layers.find((q) => q.lead).key || only.includes(e.of))]; })()'); assert.ok(heard[0] < heard[1] && heard[2]);
+  // more attack, sooner a second layer; the lot follows the attributes
+  const from = b.run('band()[0].from'); b.run('scores.attack = 99'); assert.ok(b.run('band()[0].from') <= from);
+});
+test('the harder you play the more of it sounds, as far as it trusts you', () => {
+  const w = mounted(), rings = () => JSON.parse(w.m.get('snd-js', 'JSON.stringify(emitters.filter((e) => e.d.cry && e.id >= 2000000).map((e) => e.voice.sent))')), hit = (v) => { w.play(60, v, 6); const r = rings(); w.play(60, 0, 100); assert.equal(rings().length, 0, 'they ring out'); return r; };
+  assert.equal(w.in('duet.band.length'), 2); assert.ok(w.in('duet.band[0].from < duet.band[1].from')); assert.equal(w.in('duet.band.flatMap((l) => l.hits).filter((t) => t.work).length'), 0);
+  w.friend(1); const n = [10, 40, 60, 80, 100, 127].map((v) => hit(v).length); assert.equal(n[0], 0); assert.equal(n[5], 2); assert.deepEqual([...n].sort(), n, n.join());
+  w.friend(0.45); assert.equal(hit(127).length, 1); w.friend(0.1); assert.equal(hit(127).length, 0, 'a stranger gives you the tune alone');
+  w.friend(1); const r = hit(127); assert.ok(r.every((s) => s.loop === 0 && s.gain > 0 && s.from >= w.in('EXTRA') && s.from + s.len <= w.in('EXTRA + 2 * NSLOT'))); assert.ok(w.in('(EXTRA + 2 * NSLOT)') < 40 * 44100);
+  w.play(60, 127, 3); assert.match(w.in('duet.its'), /^C4( \+ \w+){2}$/); for (let i = 0; i < 12; i++) w.play(61 + i, 127, 3); assert.ok(rings().length <= 4); w.tap('r'); w.step(10); assert.equal(rings().length, 0); w.clean();
+  const b = boot(); b.run('open()'); for (const who of b.run('book.called')) { b.run(`load("${who}")`); for (const l of b.run('band().length ? [0, 1].slice(0, band().length) : []')) { const p = b.run(`(() => { const g = striking(band()[${l}], compose(0).root); let r; do r = g.next(); while (!r.done); let p = 0; for (const v of r.value.samples) p = Math.max(p, Math.abs(v)); return p; })()`); assert.ok(p > 0.1 && p < 1, `${who} ${l} ${p}`); } }
 });
