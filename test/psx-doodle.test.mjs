@@ -457,9 +457,9 @@ test('friendship with you grows on the way, and everyone remembers it', () => {
   w = overworld(disk); w.go('mars'); w.step(100); w.m.send('dd-js', 'call', 'ox'); w.step(5); assert.ok(Math.abs(f() - 0.62) < 0.02, 'the next day'); w.m.send('dd-js', 'call', 'hare'); assert.equal(w.in('herd[1].s.player'), 0, 'the hare does not know you'); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
 });
 test('the voice in gen~ goes round where it is told', () => {
-  const code = JSON.parse(fs.readFileSync(new URL('psx_voicedsp.gendsp', DIR), 'utf8')).patcher.boxes.map((b) => b.box.code).find(Boolean).replace(/\r/g, ''), a = code.indexOf('if (v_kind > 3.5) {'), part = code.slice(a, code.indexOf('else if (v_kind < 0.5)', a));
+  const code = JSON.parse(fs.readFileSync(new URL('psx_voicedsp.gendsp', DIR), 'utf8')).patcher.boxes.map((b) => b.box.code).find(Boolean).replace(/\r/g, ''), a = code.indexOf('if (v_kind > 3.5) {\n        if (c_on'), part = code.slice(a, code.indexOf('else if (v_kind < 0.5)', a));
   assert.match(code, /Param v_back\(0\);/); assert.match(part, /v_back/);
-  const run = (loop, n) => new Function('v_loop', 'N', `const v_kind = 4, v_len = 101, v_from = 1000, v_back = 41, samplerate = 44100, c_speed = 1.5, cries = 0, floor = Math.floor, peek = (b, i) => i; let c_on = 1, c_pos = 0, y = 0, n, f, i; const out = []; for (let t = 0; t < N; t++) { y = 0; ${part} out.push(y); } return out;`)(loop, n);
+  const run = (loop, n) => new Function('v_loop', 'N', `const v_torn = 0, v_block = 2756, v_seed = 0, min = Math.min, max = Math.max, sin = Math.sin; let away, m, b, r, q, c_off = 0, c_res = 0, c_last = 0; const v_kind = 4, v_len = 101, v_from = 1000, v_back = 41, samplerate = 44100, c_speed = 1.5, cries = 0, floor = Math.floor, peek = (b, i) => i; let c_on = 1, c_pos = 0, y = 0, n, f, i; const out = []; for (let t = 0; t < N; t++) { y = 0; ${part} out.push(y); } return out;`)(loop, n);
   const held = run(1, 1000); assert.ok(held.every((v) => v >= 1000 && v <= 1100)); assert.ok(held.slice(200).every((v) => v >= 1040.9)); assert.equal(run(0, 1000).slice(300).every((v) => v === 0), true, 'and a call ends');
 });
 test('which layers join a reply is drawn by lot, weighted by the attributes, and stays the habit of each', () => {
@@ -536,4 +536,33 @@ test('a tall window draws where the mouse is', () => {
   const drawn = (tall, win) => { const w = overworld(); w.go('mars'); if (tall) w.m.send('sc-js', 'portrait'); w.m.boxes.get('w').state.size8 = win; const [a, b] = win, r = 0.14 * b; w.tap('p');
     for (let i = 0; i <= 40; i++) w.m.mouse(a / 2 + r * Math.cos(i / 40 * 6.283), b * 0.45 + r * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0); w.step(2); return w.in('recipe[0].line'); };
   const plain = drawn(0, [1280, 720]); for (const win of [[540, 960], [1080, 1920]]) drawn(1, win).forEach((v, i) => assert.ok(Math.abs(v - plain[i]) <= 2, `${win}: ${v} for ${plain[i]}`));
+});
+test('a note it sings comes apart with it, and heals with it', () => {
+  const w = mounted(); w.friend(1); const v = () => w.live()[0].sent, rips = () => JSON.parse(w.m.get('snd-js', 'JSON.stringify(emitters.filter((e) => e.d.cry && e.id >= 1000000 && e.voice).map((e) => e.voice.sent.torn))'));
+  w.play(60, 127, 20); assert.equal(v().torn, 0); const go = v().go, share = w.in('through(ridden.s.scores)');
+  w.m.key('x'); w.step(4); w.m.keyup('x'); const top = v().torn; assert.ok(top > 0.05 && top <= share + 0.02, `${top} of ${share}`); assert.equal(v().go, go, 'the same note goes on'); assert.ok(Math.abs(top - w.in('ridden.s.torn')) < 0.02);
+  w.play(64, 127, 6); const all = rips(); assert.ok(all.length > 1 && all.every((t) => t > 0.02), `new ones and those that join in too: ${all}`);
+  w.step(60); assert.ok(v().torn < top); w.step(60 * 40); assert.equal(v().torn, 0, 'whole again'); assert.equal(w.in('ridden.s.torn'), 0);
+  // a call afterwards must not find the voice still torn
+  w.m.key('x'); w.step(4); w.m.keyup('x'); w.play(60, 0); w.play(64, 0, 40); w.tap('r'); w.tap('t'); w.step(5); assert.deepEqual(JSON.parse(w.m.get('snd-js', 'JSON.stringify(emitters.filter((e) => e.d.cry && e.voice).map((e) => e.voice.sent.torn))')), [0]); w.clean();
+  // how much of it: those that resist hardly notice
+  const b = boot(); b.run('open()'); const shares = b.run('book.called').map((n) => { b.run(`load("${n}")`); return b.run('through(scores)'); }); assert.ok(Math.max(...shares) > 0.8 && Math.min(...shares) < 0.5);
+});
+test('torn, the voice stays in the note, without clicks, and as many blocks go astray as asked', () => {
+  const code = JSON.parse(fs.readFileSync(new URL('psx_voicedsp.gendsp', DIR), 'utf8')).patcher.boxes.map((b) => b.box.code).find(Boolean).replace(/\r/g, ''), a = code.indexOf('if (v_kind > 3.5) {\n        if (c_on'), part = code.slice(a, code.indexOf('else if (v_kind < 0.5)', a));
+  assert.ok(a > 0);
+  const F = 200, L = 22050 * 1.2 | 0, run = (v_torn, v_seed = 3, loop = 1) => { const seen = [0, 1e9, 0]; return Object.assign(new Function('v_torn', 'v_seed', 'v_loop', 'seen', `const v_kind = 4, v_len = ${L}, v_from = 5000, v_back = 6615, v_block = 2756, samplerate = 44100, c_speed = 1, cries = 0, floor = Math.floor, min = Math.min, max = Math.max, sin = Math.sin, peek = (b, i) => { seen[1] = min(seen[1], i); seen[2] = max(seen[2], i); return 0.3 * sin(2 * Math.PI * ${F} * i / 22050); };
+    let c_on = 1, c_pos = 0, y = 0, n, f, i, away, m, b, r, q, c_off = 0, c_res = 0, c_last = 0; const out = []; for (let t = 0; t < 44100 * 4; t++) { y = 0; ${part} out.push(y); if (c_off) seen[0]++; } return out;`)(v_torn, v_seed, loop, seen), { seen, share: seen[0] / (44100 * 4) }); };
+  const steepest = (o) => { let m = 0; for (let i = 1; i < o.length; i++) m = Math.max(m, Math.abs(o[i] - o[i - 1])); return m; };
+  const clean = run(0), half = [1, 2, 3, 4, 5, 6, 7, 8].map((s) => run(0.5, s)), full = run(1);
+  assert.equal(clean.share, 0); assert.equal(full.share, 1); const mean = half.reduce((s, o) => s + o.share, 0) / 8; assert.ok(mean > 0.35 && mean < 0.65, `${mean}`);
+  for (const o of [...half, full, run(1, 9, 0)]) { assert.ok(o.seen[1] >= 5000 && o.seen[2] <= 5000 + L, `${o.seen}`); assert.ok(o.every((v) => Math.abs(v) < 1)); assert.ok(steepest(o) < 0.05, `${steepest(o)}`); assert.notDeepEqual(o.slice(0, 44100), clean.slice(0, 44100)); }
+  assert.ok(run(1, 9, 0).slice(-44100).every((v) => Math.abs(v) < 1e-6), 'what rings out still ends');
+});
+test('U hides the cards and brings them back, and it is remembered; the list still comes', () => {
+  const files = new Map(), w = mounted(files), on = () => w.m.boxes.get('wk-mesh').state.enable?.[0]; w.friend(1);
+  w.play(60, 90, 40); assert.equal(on(), 1); w.tap('u'); w.step(120); assert.equal(on(), 0, 'gone while it sings'); assert.ok(w.sings()); assert.equal(JSON.parse(files.get('my_screen.json')).cards, 0);
+  for (let i = 0; i < 20; i++) { w.m.key('u'); w.step(3); } w.step(60); w.m.keyup('u'); assert.equal(on(), 1, 'a held key counts once'); w.step(60); w.tap('u'); w.step(120); assert.equal(on(), 0); w.play(60, 0); w.tap('r'); w.step(30);
+  w.tap('p'); w.step(60); assert.equal(on(), 0, 'nor while drawing'); w.tap('p'); w.step(30); w.tap('l'); w.step(60); assert.equal(on(), 1); w.step(400); assert.equal(on(), 0); w.m.key('c'); w.step(60); assert.equal(on(), 1, 'credits too'); w.m.keyup('c'); w.step(600);
+  const x = mounted(files); x.play(60, 90, 60); assert.equal(x.m.boxes.get('wk-mesh').state.enable?.[0], 0, 'the next day'); assert.equal(x.m.boxes.get('w').state.size, undefined); x.tap('u'); x.step(60); assert.equal(x.m.boxes.get('wk-mesh').state.enable?.[0], 1); w.clean(); x.clean();
 });

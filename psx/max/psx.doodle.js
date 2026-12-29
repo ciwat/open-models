@@ -922,6 +922,7 @@ const onpaper = (x, y) => { const k = SHEET / H; return [(x - W / 2) * k, (H / 2
 // The picture fills the window, whatever its size: the mouse is counted in the window, so it has to be told.
 let windowed = [0, 0];
 function framed(w, h) { if (w > 0 && h > 0) { W = 4 * w; H = 4 * h; } }          // psx.screen.js: the picture has another shape
+function cards(v) { if (v && duet) duet.idle = 0; }          // psx.screen.js: they are shown again, so show one
 function windowsize(w, h) { if (w > 0 && h > 0) windowed = [w, h]; }
 function mouse(x, y, down) {
     if (!book || inscene && !easeled) return;
@@ -1946,12 +1947,13 @@ function sound8() {
         if (d.sung) outlet(8, "unsung", d.sung.id);
         outlet(8, "unsung", b.id);         // no call of its own in between
         d.sung = { id: 1000000 + ++noteid, t, p: q.p, now: q.p, gain: q.gain, on: d.t, off: null };
-        outlet(8, "sung", d.sung.id, NOTES + t.i * NSLOT, t.len, t.back, q.p - midi(t.root), q.gain, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.pos[0], b.y + size * 0.6, b.pos[2], b.s.name || "yours");
+        outlet(8, "sung", d.sung.id, NOTES + t.i * NSLOT, t.len, t.back, q.p - midi(t.root), q.gain, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.pos[0], b.y + size * 0.6, b.pos[2], b.s.name || "yours", ripped());
     }
     for (const l of q.hands) d.later.push({ l, p: q.p + l.up, at: d.t + l.late, gain: q.gain * mix(0.45, 0.85, clampto((q.hard - l.from) / 0.4, 0, 1)) });
     joining(d, b, d.t); d.its += q.hands.map((l) => " + " + spoken(l.name)).join("");
     if (q.short) d.sung.off = d.t + 0.18;
 }
+const ripped = () => Math.round(torn * 64) / 64;        // X tears the notes it is singing as much as its skin, and they heal together
 function duetting(b, dt) {               // every frame, with it in hand
     const d = duet; if (!d) return;
     d.t += dt; d.idle += dt; if (d.down.length) d.idle = 0;
@@ -1963,7 +1965,7 @@ function duetting(b, dt) {               // every frame, with it in hand
         else {
             s.now += (s.p - s.now) * (1 - exp(-dt / mix(0.09, 0.012, clampto(follows(b.s), 0, 1))));
             const age = d.t - s.on, shake = s.t.back ? 0.22 * scores.charm / 99 * clampto(age - 0.25, 0, 1) * sin(2 * PI * 5.4 * age) : 0;
-            outlet(8, "singing", s.id, s.now + shake - midi(s.t.root), s.gain, b.pos[0], b.y + size * 0.6, b.pos[2]);
+            outlet(8, "singing", s.id, s.now + shake - midi(s.t.root), s.gain, b.pos[0], b.y + size * 0.6, b.pos[2], ripped());
         }
     }
     const seen = d.idle < 4 ? [String(b.s.name || "It").replace(/_/g, " "), Math.round(99 * (b.s.player || 0)), manner(follows(b.s)), octaves, d.yours || "-", d.its || "-"] : [0], card = seen.join("/");
@@ -1995,10 +1997,10 @@ function joining(d, b, now8) {           // those whose moment has come
         const id = 2000000 + ++noteid, shift = clampto(x.p - midi(t.root), -24, 24);
         if (d.rings.length > 3) outlet(8, "unsung", d.rings.shift().id);
         d.rings.push({ id, shift, gain: x.gain, until: d.t + t.len / RATE / semis(shift) });
-        outlet(8, "sung", id, t.at, t.len, 0, shift, x.gain, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.pos[0], b.y + size * 0.4, b.pos[2], b.s.name || "yours");
+        outlet(8, "sung", id, t.at, t.len, 0, shift, x.gain, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.pos[0], b.y + size * 0.4, b.pos[2], b.s.name || "yours", ripped());
     }
     d.later = d.later.filter((x) => now8 < x.at); d.rings = d.rings.filter((r) => r.until > d.t);
-    for (const r of d.rings) outlet(8, "singing", r.id, r.shift, r.gain, b.pos[0], b.y + size * 0.4, b.pos[2]);
+    for (const r of d.rings) outlet(8, "singing", r.id, r.shift, r.gain, b.pos[0], b.y + size * 0.4, b.pos[2], ripped());
 }
 
 // ---------- 12. who made it, for psx.works.js ----------

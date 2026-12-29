@@ -108,6 +108,8 @@ How well it follows is `friendship x (0.8 + 0.4 x loyalty)`, 1 at most:
 
 The harder you play, the more of it sounds. Two of its other layers can join the leading one, drawn by lot in the same way, each from a velocity of its own: the fierce are quick to stamp, the calm hold back. It takes friendship too: none below 0.3, one below 0.6, then both. On the number keys, riding faster is playing harder. The card names those that joined.
 
+**U** hides the cards for singing, friendship and drawing, and brings them back; it is remembered in `my_screen.json`, with the shape of the picture. Your list (**L**) and the credits (**C**) still come when you ask.
+
 Friendship grows with the way you go together (riding three times as fast as walking), with each note you play and with **T**, now and then; always by a share of what is missing, so it slows down. The loyal are quicker. It is kept in `my_doodles.json`: with each doodle of your own, and under `ready_made`, by name, for the others, along with their friends among each other. `befriend 0.7` sets it for the nearest, to try the stages.
 
 A call is a finished recording and cannot follow you, so when you get on it practises four notes, an octave apart. Voices, reeds and pipes go round in whole periods for as long as you hold, struck and plucked things ring out. The nearest of the four is bent to the pitch it chose. `psx.sound.js` has `sung`, `singing` and `unsung` for it, and the voice in `gen~` a `v_back`.
@@ -123,7 +125,7 @@ A call is a finished recording and cannot follow you, so when you get on it prac
 | `scramble_resistance` | how little gets through: 0 lets in all of it, 50 about half, 99 almost nothing | carapaces, walls, hulls, domes, trunks, eyes and antennas; ink of the guard kind; size |
 | `scramble_heal` | how soon it is whole again: from 40 seconds for a full scramble down to under one | leaves, flowers, fruit, tentacles, bells and fractals; ink of the magic kind; being small |
 
-Every new arrangement (X, `step`, a beat of `tempo`) hits again, and between them they heal, even where the scene stays scrambled. Touch one while it is scrambled and its sound comes apart in the same share: blocks of its samples are read from elsewhere, as `psx.sound.js` does to the scene. The rider is scrambled with the mount. The browser page has **Scramble it** (X); `psx_doodle.maxpat` has `burst 1`.
+Every new arrangement (X, `step`, a beat of `tempo`) hits again, and between them they heal, even where the scene stays scrambled. **X** works while you ride and play, too: the note that sounds comes apart as much as the skin of the one that sings it, and heals with it; hold X and it is rearranged about three times a second. A torn block is another moment of the same note, as it was, an octave off or a fifth up, so it is out of joint but not out of tune. What is struck or plucked keeps its strike, then stutters. This happens in the voice itself (`v_torn` in `gen~`), without a break in the note. Touch one while it is scrambled and its sound comes apart in the same share: blocks of its samples are read from elsewhere, as `psx.sound.js` does to the scene. The rider is scrambled with the mount. The browser page has **Scramble it** (X); `psx_doodle.maxpat` has `burst 1`.
 
 The share travels with each doodle in its texture coordinates: `psx.material.jxs` with `own` at 1 reads whole numbers added to u as 64ths.
 

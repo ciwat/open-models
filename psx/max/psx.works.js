@@ -47,6 +47,8 @@ function scene(s) {
 
 // ---- input ----
 function framed(w, h) { if (w < h) { W = 360; H = 640; } else { W = 640; H = 360; } drawn = ""; }          // psx.screen.js: the picture has another shape
+var cardson = 1;
+function cards(v) { cardson = v ? 1 : 0; drawn = ""; }          // the same: U hides what the doodles show by themselves. The list and the credits come when asked for
 function narrow() { return W < 480; }
 function size(w, h) { if (w > 0 && h > 0) win = [w, h]; }
 function at(x, y) { mouseat = [clamp(2 * x / win[0] - 1, -1, 1), clamp(1 - 2 * y / win[1], -1, 1)]; }
@@ -157,7 +159,7 @@ function view() {
     var a = arrayfromargs(arguments), now = Date.now(), dt = last ? Math.min((now - last) / 1000, 0.1) : 0, i;
     last = now;
     cam = { walking: a[0], eye: a.slice(1, 4), right: a.slice(4, 7), up: a.slice(7, 10), fwd: a.slice(10, 13), home: a.slice(13, 16) };
-    papery = (paper || menu || duo) && !down && now > until ? 1 : 0;
+    papery = (menu || cardson && (paper || duo)) && !down && now > until ? 1 : 0;
     if (papery) focus = 0;
     if (!down && show <= 0 && !sent && now > until && !papery) return;
     if (down) {
@@ -235,7 +237,7 @@ function summary() {                    // nothing there: what the whole scene i
     return { list: out.slice(0, 7), more: Math.max(0, out.length - 7), ai: ai };
 }
 function draw() {
-    if (papery) { if (paper) card(); else if (menu) rows(); else song(); return; }
+    if (papery) { if (paper && cardson) card(); else if (menu) rows(); else song(); return; }
     var w = work(focus), key = (data ? 1 : 0) + "/" + focus + (focus > DOODLE && w ? w.title + w.credit.join() : "") + "/" + drawn_n + "/" + held + "/" + (down ? 1 : 0), i, c, x = 18, y, lines = [];
     if (!w && !down && drawn) return;
     if (held && !w) key = "legend";

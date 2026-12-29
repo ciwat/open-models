@@ -16,7 +16,8 @@
    900.0
   ],
   "boxes": [
-   {"box": {"id": "sc-t", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [3140, 1712, 330, 22], "text": "THE SHAPE OF THE PICTURE (key \\ turns it)"}},
+   {"box": {"id": "sc-u", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [3352, 1742, 50, 22], "text": "cards", "outlettype": [""]}},
+   {"box": {"id": "sc-t", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [3140, 1712, 330, 22], "text": "THE SHAPE OF THE PICTURE (key \\ turns it, U = cards)"}},
    {"box": {"id": "sc-lb", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [3140, 1742, 60, 22], "text": "loadbang", "outlettype": ["bang"]}},
    {"box": {"id": "sc-p", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [3210, 1742, 56, 22], "text": "portrait", "outlettype": [""]}},
    {"box": {"id": "sc-l", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [3274, 1742, 70, 22], "text": "landscape", "outlettype": [""]}},
@@ -40,7 +41,7 @@
    {"box": {"id": "dd-s2", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [1880, 2060, 145, 22], "outlettype": [""], "text": "prepend scramble_seed"}},
    {"box": {"id": "dd-s3", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2035, 2060, 150, 22], "outlettype": [""], "text": "prepend scramble_cells"}},
    {"box": {"id": "dd-buf", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2670, 1970, 150, 22], "outlettype": ["float", "bang"], "text": "buffer~ psxcries 40000"}},
-   {"box": {"id": "dd-c", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1720, 1150, 22], "text": "DOODLES: G calls one to you, R rides it (1 to 0 or a MIDI keyboard = it sings with you, Tab = in the saddle), H sends the nearest home, K = stay here or come along, [ and ] = smaller and bigger, T = touch. P draws a new one in the air (, . = part, I = ink, F = shape, G = growth, V = side), P again brings it to life and keeps it. L lists your own. More in psx_doodle.maxpat."}},
+   {"box": {"id": "dd-c", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1720, 1150, 22], "text": "DOODLES: G calls one to you, R rides it (1 to 0 or a MIDI keyboard = it sings with you, Tab = in the saddle), H sends the nearest home, K = stay here or come along, [ and ] = smaller and bigger, T = touch. P draws a new one in the air (, . = part, I = ink, F = shape, G = growth, V = side), P again brings it to life and keeps it. L lists your own, U hides the cards. More in psx_doodle.maxpat."}},
    {"box": {"id": "dd-g", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1760, 1750, 44, 22], "text": "call", "outlettype": [""]}},
    {"box": {"id": "dd-h", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1812, 1750, 65, 22], "text": "dismiss", "outlettype": [""]}},
    {"box": {"id": "dd-ha", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1885, 1750, 93, 22], "text": "dismiss all", "outlettype": [""]}},
@@ -3031,6 +3032,7 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["sc-u", 0], "destination": ["sc-js", 0]}},
    {"patchline": {"source": ["sc-lb", 0], "destination": ["sc-js", 0]}},
    {"patchline": {"source": ["sc-p", 0], "destination": ["sc-js", 0]}},
    {"patchline": {"source": ["sc-l", 0], "destination": ["sc-js", 0]}},

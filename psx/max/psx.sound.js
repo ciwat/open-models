@@ -3,7 +3,7 @@
 // in:  scene <name>, view <...>, time <seconds> every frame (psx.scenes.js, last outlet)
 //      step walk|run, jump, land <speed>, heard <n> 0|1 (psx.walk.js, middle outlet) | loaded (the bank has been read)
 //      pot x y z | pot off   the cauldron of psx.cauldron.js
-//      sung <id> <from> <samples> <back> <semitones> <gain> <near> <far> x y z <name>, singing <id> <semitones> <gain> x y z, unsung <id>   a note that a doodle holds for you
+//      sung <id> <from> <samples> <back> <semitones> <gain> <near> <far> x y z <name> <torn>, singing <id> <semitones> <gain> x y z <torn>, unsung <id>   a note that a doodle holds for you
 //      cry <id> <from> <samples> x y z <gain> <near> <far> <name>, crying <id> x y z   a doodle of psx.doodle.js was touched, and where it is while it sounds. It is in buffer~ psxcries
 //      fluid 1|0             the pool of psx.fluid.js, which also sends cues: fluidx y z (its shore nearest to you), fluidsway, fluidwade, fluidwet, fluidswirl, fluidpour, fluidthick, fluidheat, fluidsplash
 //      play <name> | stop <name> | set <name> <field> <value or formula> | unset <name> | cue <word> <number>
@@ -251,6 +251,7 @@ function speedof(e, v) { return clamp(Math.pow(2, ((e.shift || 0) + e.f.pitch(v)
 function update(e, dt) {
     const v = e.voice, d = e.d, p = place(e), fresh = !e.at;
     e.here = p;
+    if (d.cry) put(v, "torn", (e.torn || 0) * follow_);          // a call has it in its samples already
     let bend = 1, side = 0, front = 1, cut = 16000;
     if (p && eye) {
         const r = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]], l = Math.sqrt(dist2(p, eye)) || 0.01, w = Math.min(1, l / 1.2);      // inside a metre it closes round you
@@ -450,16 +451,16 @@ function cry(id, from, len, x, y, z, gain, near, far, name) {
 }
 function crying(id, x, y, z) { const e = emitters.find((q) => q.d.cry && q.id === id); if (e) e.pos = [() => x, () => y, () => z]; }
 // a note held for as long as you play it: from, samples and where it goes round (0 = it rings out), then semitones and loudness, which singing changes
-function sung(id, from, len, back, shift, gain, near, far, x, y, z, name) {
+function sung(id, from, len, back, shift, gain, near, far, x, y, z, name, share) {
     if (!data || !ready) return;
     hushed((e) => e.d.cry && e.id === id);
     const e = emitter({ name: name || "doodle", sound: "cry", cry: [from, len, back], near: near, far: far, room: 1, doppler: 0, pos: [x, y, z] }, emitters.length);
-    e.id = id; e.steady = false; e.f.pitch = () => shift; e.f.gain = () => gain;
+    e.id = id; e.steady = false; e.f.pitch = () => shift; e.f.gain = () => gain; e.torn = share || 0;
     emitters.push(e); begin(e);
     if (back > 0) e.ends = 1e12;
     if (e.voice) put(e.voice, "fade", 0.03);
 }
-function singing(id, shift, gain, x, y, z) { const e = emitters.find((q) => q.d.cry && q.id === id); if (e) { e.f.pitch = () => shift; e.f.gain = () => gain; e.pos = [() => x, () => y, () => z]; } }
+function singing(id, shift, gain, x, y, z, share) { const e = emitters.find((q) => q.d.cry && q.id === id); if (e) { e.f.pitch = () => shift; e.f.gain = () => gain; e.pos = [() => x, () => y, () => z]; e.torn = share || 0; } }
 function unsung(id) { hushed((e) => e.d.cry && e.id === id); }
 function cue(word, v) { cues[word] = v === undefined ? 1 : v; }
 function mute(v) { muted = v ? 1 : 0; master(); sent = ""; }
