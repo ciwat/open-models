@@ -445,8 +445,8 @@ test('the sound has the pitch it should, and goes round without a seam', () => {
 test('1 to 0 are ten even notes over one to three octaves, and the cauldron keeps out of it', () => {
   const w = mounted(); w.friend(1); w.in('(ridden.s.nature.loyalty = 99, 0)'); const root = w.in('duet.root'), ten = () => [...'1234567890'].map((c) => { w.m.key(c); w.step(20); const p = w.sings(); w.m.keyup(c); w.step(15); return p - root; });
   const even = (n, low) => ten().forEach((p, i) => assert.ok(Math.abs(p - (low + i * 12 * n / 9)) < 1e-6, `${n}: ${i} ${p}`));
-  even(2, 0); w.tap('+'); even(3, -12); w.tap('+'); assert.equal(w.in('octaves'), 3); w.tap('-'); w.tap('-'); even(1, 0); w.tap('-'); assert.equal(w.in('octaves'), 1); w.tap('='); assert.equal(w.in('octaves'), 2);
-  w.m.key('!'); w.step(3); assert.equal(w.sings(), root, 'with shift too'); w.m.keyup('1'); w.step(20); assert.equal(w.in('duet.sung'), null);
+  const low = (n) => 12 * Math.round((w.in('duet.home') - root - 6 * n) / 12); even(2, low(2)); w.tap('+'); even(3, low(3)); w.tap('+'); assert.equal(w.in('octaves'), 3); w.tap('-'); w.tap('-'); even(1, low(1)); w.tap('-'); assert.equal(w.in('octaves'), 1); w.tap('='); assert.equal(w.in('octaves'), 2);
+  w.m.key('!'); w.step(3); assert.ok(Math.abs(w.sings() - root - low(2)) < 1e-6, 'with shift too'); w.m.keyup('1'); w.step(20); assert.equal(w.in('duet.sung'), null);
   assert.equal(w.m.get('cat-js', 'mounted'), 1); w.tap('r'); assert.equal(w.m.get('cat-js', 'mounted'), 0); w.tap('5'); assert.equal(w.in('duet'), null);
   const card = () => w.m.get('wk-js', 'duo && duo.slice(0, 4).join()'); assert.equal(card(), null); w.clean();
 });
@@ -498,4 +498,13 @@ test('a line lands under the mouse whatever the size of the window', () => {
   const drawn = (win) => { const w = overworld(); w.go('mars'); if (win) w.m.boxes.get('w').state.size8 = win; const [a, b] = win || [1280, 720]; w.tap('p');
     for (let i = 0; i <= 40; i++) w.m.mouse(a * (0.6 + 0.15 * Math.cos(i / 40 * 6.283)), b * (0.45 + 0.2 * Math.sin(i / 40 * 6.283)), 1); w.m.mouse(0, 0, 0); w.step(2); return w.in('recipe[0].line'); };
   const plain = drawn(); for (const win of [[1920, 1080], [2560, 1440], [1280, 651], [900, 900]]) drawn(win).forEach((v, i) => assert.ok(Math.abs(v - plain[i]) <= 2, `${win}: ${v} for ${plain[i]}`));
+});
+test('size is in the pitch of what it sings with you, as in its calls', () => {
+  const at = {}; for (const [n, size] of [['moth', 1.3], ['ox', 2.4], ['serpent', 7]]) { const w = mounted(new Map(), n); w.friend(1); w.in('(ridden.s.nature.loyalty = 99, 0)'); assert.equal(w.in('ridden.s.size'), size);
+    w.play(60, 100); at[n] = w.sings(); assert.equal(((at[n] - 60) % 12 + 12) % 12, 0, 'still a C'); assert.ok(Math.abs(at[n] - w.in('duet.home')) <= 6.01, `${n}: ${at[n]} for ${w.in('duet.home')}`); assert.equal(w.in('duet.yours'), 'C4');
+    const s = w.live()[0].sent; w.play(60, 0, 20); w.m.key('1'); w.step(20); const one = w.sings(); w.m.keyup('1'); w.step(20); w.m.key('0'); w.step(20); const ten = w.sings(); w.m.keyup('0'); w.step(20); assert.ok(Math.abs((one + ten) / 2 - w.in('duet.home')) <= 6.01); assert.ok(s.speed > 0.3 && s.speed < 3, `${n} ${s.speed}`);
+    w.m.send('dd-js', 'register', 0); w.play(60, 100); assert.equal(w.sings(), 60); w.play(60, 0, 20); w.clean(); }
+  assert.ok(at.moth >= at.ox && at.ox > at.serpent, JSON.stringify(at));
+  const w = mounted(), home = w.in('duet.home'); for (let i = 0; i < 12; i++) w.tap(']'); w.step(60); assert.ok(w.in('duet.home') < home - 5, 'made bigger under you, it sings lower'); w.clean();
+  const b = boot(); b.run('open()'); for (const n of b.run('book.called')) { b.run(`load("${n}")`); assert.ok(b.run('(() => { const c = compose(0); return c.layers.some((l) => l.lead) && c.list.some((e) => e.of === c.leadkey); })()'), `${n} has no tune`); }
 });

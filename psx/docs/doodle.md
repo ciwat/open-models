@@ -95,7 +95,7 @@ A conversation has 3 to 5 calls, and others within reach may join in. Each excha
 
 ![Riding an ox that sings what it is played](doodle-singing.png)
 
-While you ride, play a MIDI keyboard (`notein`, any port) or **1** to **0**, and your mount sings. The ten keys are spread evenly over one, two or three octaves up from its own pitch (**-** and **+**; with three, they begin an octave lower), so most lie between the notes of a piano. They have no velocity: they are as loud as you are fast. The cauldron does not get the numbers while you ride.
+While you ride, play a MIDI keyboard (`notein`, any port) or **1** to **0**, and your mount sings. Size is in the pitch, as it is with **T**: a MIDI note keeps its name but goes to the octave of the doodle, so that middle C is the C nearest to where its own tune lies (`register 0` leaves notes in the octave you play). The ten keys are spread evenly over one, two or three octaves round that place (**-** and **+**), so most lie between the notes of a piano. They have no velocity: they are as loud as you are fast. The cauldron does not get the numbers while you ride.
 
 How well it follows is `friendship x (0.8 + 0.4 x loyalty)`, 1 at most:
 
@@ -104,7 +104,7 @@ How well it follows is `friendship x (0.8 + 0.4 x loyalty)`, 1 at most:
 | 0 | goes its own way | its own tune, up to two steps nearer to you | its own |
 | 0.3 | listens to you | the nearest note of its scale, late, sometimes the one beside it | partly yours |
 | 0.6 | sings with you | the nearest note of its scale, at once | mostly yours |
-| 0.85 | sings as you play | your note, whatever it is. The least loyal (under 13 of 99) never quite get there | yours |
+| 0.85 | sings as you play | your note, whatever it is, in its octave. The least loyal (under 13 of 99) never quite get there | yours |
 
 The harder you play, the more of it sounds. Two of its other layers can join the leading one, drawn by lot in the same way, each from a velocity of its own: the fierce are quick to stamp, the calm hold back. It takes friendship too: none below 0.3, one below 0.6, then both. On the number keys, riding faster is playing harder. The card names those that joined.
 

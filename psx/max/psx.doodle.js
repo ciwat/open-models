@@ -13,6 +13,7 @@
 //      detail 2..5              half the sides of a rib | fork 1.7 = how long a side shoot must be, against its width, to become a limb of its own
 //      savefile <name> | load <name>   doodle_<name>.json beside the patch: the lines you drew, not the mesh
 //      sketches [1|0] = your own doodles on the screen, kept in my_doodles.json | rename <name> = the chosen or nearest one | forget (twice) = the chosen one
+//      register 1|0 = MIDI notes go to the octave of its size, or stay where you play them
 //      befriend 0..1 = set how well the nearest knows you | octavespan 1|2|3
 //      note <pitch> <velocity> (notein): while you ride, it tries to sing it. 1 to 0 do the same, spread evenly over octaves 1|2|3 (- and +)
 //      talk [1|0] = whether they speak with each other of their own accord (J)
@@ -1177,7 +1178,7 @@ function dismiss(what) { if (what === "all") { herd.slice().forEach(send); say("
 function stay() { const b = nearest(); if (!b) return; if (!b.s.stride.speed) { say((b.s.name || "It") + " can't walk: give it legs or wheels"); return; } b.stay = !b.stay; fence(b); say((b.s.name || "It") + (b.stay ? " stays here" : " comes along")); }
 function bigger() { rung(1); }
 function smaller() { rung(-1); }
-function rung(by) { if (!inscene) { step(by); return; } const b = nearest(); if (b) { withdoodle(b, () => step(by)); resized(b.s); fence(b); if (b === ridden && b.s.size < SMALL) { getoff(); say("It is too small to ride now"); } } }
+function rung(by) { if (!inscene) { step(by); return; } const b = nearest(); if (b) { withdoodle(b, () => step(by)); resized(b.s); fence(b); if (b === ridden && duet) { silence(); warmup(b); } if (b === ridden && b.s.size < SMALL) { getoff(); say("It is too small to ride now"); } } }
 function easel(v) {                      // draw in the air, wherever you are
     if (!open() || !inscene || !!v === easeled) return;
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
@@ -1515,6 +1516,7 @@ function compose(turn = 0, said, only) {             // the doodle in hand, as a
     }
     const list = [...groups.values()].sort((a, b) => b.area - a.area), most = larger(...list.map((g) => g.area), 1e-3), led = list.some((g) => /string|pipe|drum|key|bell|reed/.test(g.as));
     const sings = list.find((g) => /string|pipe|drum|key|bell|reed/.test(g.as)) || list.find((g) => g.as === "voice") || list.find((g) => /chime|count/.test(g.as)) || list.find((g) => MODES[g.as]) || list[0];     // who has the tune
+    if (list.indexOf(sings) > 9) { list.splice(list.indexOf(sings), 1); list.splice(9, 0, sings); }       // ten layers sound, and the tune is always one
     list.slice(0, 10).forEach((g, order) => {
         const pitch = (long) => inscale(clampto(-9 * Math.log2(larger(long, 0.05) / extent / 0.6), -7, 26), scale), step = 0.115 * slow * (0.75 + 0.6 * roll()), start = g.as === "voice" ? 0.02 : (0.06 * order + 0.12 * roll()) * slow, lead = /string|pipe|drum|key|bell|reed|chime|count/.test(g.as), weight = clampto(pow(g.area / most, 0.35), lead ? 0.9 : 0.3, 1) * (led && !lead ? 0.45 : g !== sings && sings.as === "voice" ? 0.7 : 1);
         const high = pitch(g.long), deg = (d) => { const l = scale.length; return scale[(d % l + l) % l] + 12 * floor(d / l); };
@@ -1549,7 +1551,7 @@ function compose(turn = 0, said, only) {             // the doodle in hand, as a
             out.push({ of: g.key, t, as: g.as, f: root * semis((each1 ? 1.4 * pitch(each1[i][1]) + i * 0.01 : high) + deg(d)), a: weight * (0.75 + 0.25 * roll()) / sqrt(1 + 0.25 * hits), long: slow * (0.7 + 0.6 * weight), seed: floor(roll() * 1e6), i });
         }
     });
-    return { root, slow, list: only ? out.filter((e) => e.of === sings.key || only.includes(e.of)) : out, layers: list.slice(0, 10).map((g) => ({ key: g.key, as: g.as, lead: g === sings, name: g.as === "voice" ? "voice" : Object.keys(g.kinds).reduce((m, k) => g.kinds[k] > g.kinds[m] ? k : m), long: g.long })), says: list.map((g) => g.as), lead: sings.as, jaw: sings.kinds.jaw ? 1 : 0, neck: sings.kinds.neck ? 1 : 0, scale };
+    return { root, slow, list: only ? out.filter((e) => e.of === sings.key || only.includes(e.of)) : out, layers: list.slice(0, 10).map((g) => ({ key: g.key, as: g.as, lead: g === sings, name: g.as === "voice" ? "voice" : Object.keys(g.kinds).reduce((m, k) => g.kinds[k] > g.kinds[m] ? k : m), long: g.long })), says: list.map((g) => g.as), leadkey: sings.key, lead: sings.as, jaw: sings.kinds.jaw ? 1 : 0, neck: sings.kinds.neck ? 1 : 0, scale };
 }
 const VOICES = {
     voice(o, e, T, rnd) {                // a throat: a buzz through three hollows that open and close, one for every head
@@ -1815,6 +1817,10 @@ function attend(b, dt) {                 // turn to who is singing, or who is ab
 // A call is a finished recording, so for this it practises four notes, an octave apart, when you get on. They go round for as long as you hold.
 const NSLOT = floor(RATE * 2.2), NOTES = (SLOTS + 1) * SLOT, SPREAD = [0, 12, -12, 24], DIGITS = "1234567890", SHIFTED = "!@#$%^&*()";
 let octaves = 2, duet = null, savein = 40, tuneat = 0, noteid = 0;
+// Size is in the pitch, as in its own calls: middle C is the C nearest to where it sings when touched, and the ten keys lie round that too.
+let registers = 1;
+function register(v) { registers = v ? 1 : 0; say(v ? "Each sings in the octave of its size" : "All sing in the octave you play"); }
+const inits = (p) => registers ? p + 12 * Math.round((duet.home - 60) / 12) : p, lowest = () => duet.root + 12 * Math.round((duet.home - 6 * octaves - duet.root) / 12);
 const midi = (f) => 69 + 12 * Math.log2(f / 440), follows = (s) => clampto(s.player || 0, 0, 1) * min(1, 0.8 + 0.4 * s.nature.loyalty / 99);       // few are more loyal than 50
 const manner = (f) => f < 0.3 ? "goes its own way" : f < 0.6 ? "listens to you" : f < 0.85 ? "sings with you" : "sings as you play";
 function numberkey(code) { const c = String.fromCharCode(code), i = DIGITS.indexOf(c); return i >= 0 ? i : SHIFTED.indexOf(c); }        // shift is held at a gallop
@@ -1869,8 +1875,8 @@ function pitchof(o, f) {                 // what a string really gives: the dela
 function warmup(b) {                     // as soon as you are on
     rehearsing = rehearsing.filter((q) => !q.t.held);
     withdoodle(b, () => {
-        const root = compose(0).root;
-        duet = { root: midi(root), scale: scaleof(), tune: melody(0), reeds: SPREAD.map((d, i) => ({ held: true, i, work: holding(root * semis(d)) })), down: [], sung: null, due: null, t: 0, idle: -4, card: "", yours: "", its: "", later: [], rings: [] };
+        const song = compose(0), root = song.root, sung8 = song.list.filter((e) => e.of === song.leadkey).map((e) => midi(e.f)).sort((a, b) => a - b);
+        duet = { root: midi(root), home: sung8.length ? sung8[sung8.length >> 1] : midi(root), scale: scaleof(), tune: melody(0), reeds: SPREAD.map((d, i) => ({ held: true, i, work: holding(root * semis(d)) })), down: [], sung: null, due: null, t: 0, idle: -4, card: "", yours: "", its: "", later: [], rings: [] };
         duet.band = band().map((l, i) => Object.assign(l, { hits: [0, 1].map((k) => ({ held: true, at: EXTRA + (2 * i + k) * HALF, want: midi(root) + 12 * k, work: striking(l, root * semis(12 * k)) })) }));
     });
     for (const t of [...duet.reeds, ...duet.band.flatMap((l) => l.hits)]) rehearsing.push({ who: b.s, t });
@@ -1885,13 +1891,13 @@ function silence() {                     // off its back, or away
 }
 function note(p, v) {                    // from a MIDI keyboard
     if (!ridden || !duet) { if (v > 0 && inscene) say("It sings with you while you ride: R"); return; }
-    if (v > 0) press("m" + p, p, clampto(v / 127, 0, 1)); else lift("m" + p);
+    if (v > 0) press("m" + p, inits(p), clampto(v / 127, 0, 1), p); else lift("m" + p);
 }
 function number(i, on) {                 // ten notes, spread evenly: 1 is the lowest, 0 is one, two or three octaves above it
     if (!ridden || !duet) return;
     if (!on) { lift("k" + i); return; }
     const top = (3 + 0.35 * ridden.s.size) * 2.1;
-    press("k" + i, duet.root - (octaves > 2 ? 12 : 0) + i * 12 * octaves / 9, 0.5 + 0.5 * min(1, abs(ridden.v) / top));       // no velocity on these: as loud as you are fast
+    press("k" + i, lowest() + i * 12 * octaves / 9, 0.5 + 0.5 * min(1, abs(ridden.v) / top));       // no velocity on these: as loud as you are fast
 }
 function octave(by) { octaves = clampto(octaves + by, 1, 3); if (duet) duet.idle = 0; say("1 to 0 are ten notes over " + octaves + (octaves > 1 ? " octaves" : " octave")); }
 function octavespan(v) { octaves = clampto(Math.round(+v || 2), 1, 3); }
@@ -1900,9 +1906,9 @@ function befriend(v) {                   // to hear what each stage is like, wit
     b.s.player = clampto(v === undefined ? 1 : +v || 0, 0, 1); if (duet) duet.idle = 0;
     say((b.s.name || "It") + ": friendship " + Math.round(99 * b.s.player) + ", it " + manner(follows(b.s)));
 }
-function press(key, p, loud) {
+function press(key, p, loud, played = p) {
     if (duet.down.some((q) => q.key === key)) return;
-    const slur = duet.down.length > 0, q = { key, p, loud };
+    const slur = duet.down.length > 0, q = { key, p, loud, played };
     duet.down.push(q); withdoodle(ridden, () => { closer(ridden.s, 0.004); answerto(q, slur); });
 }
 function lift(key) {
@@ -1921,7 +1927,7 @@ function answerto(q, slur) {             // the doodle in hand makes up its mind
     else if (f < 0.6) { if (roll() < 1.3 * (0.6 - f)) near += roll() < 0.5 ? 1 : -1; p = d.root + height(near); wait = 0.7 * (0.6 - f) * roll(); }
     else p = f < 0.85 ? d.root + height(near) : q.p;
     const trust = clampto((f - 0.25) / 0.6, 0, 1), level = clampto(0.3 * pow(size / 1.7, 0.2) * (0.55 + scores.hp / 250 + scores.voice / 170), 0.1, 0.8);
-    d.idle = 0; d.yours = noted8(q.p);
+    d.idle = 0; d.yours = noted8(q.played);
     const hands = joined(q, q.loud);
     d.due = { p, hands, hard: q.loud, gain: level * (0.15 + 1.35 * mix(0.45, q.loud, trust)), at: d.t + wait, slur, short: false };
     if (wait < 0.02) sound8();
