@@ -644,7 +644,7 @@ function sendhooks(dt) {
             dt: dt,
             now: now, prev: old, cut: cutpending ? 1 : 0, turn: angle * inv,
             vel: [dot(step, now.right) * inv, dot(step, now.up) * inv, dot(step, now.fwd) * inv],
-            tan: Math.tan(rad(optics.lens) / 2)
+            tan: Math.tan(rad(shown(optics.lens)) / 2)
         };
         for (const h of hooks) outlet(2, h.target, "param", h.param, ...SIGNALS[h.signal](c));
     }
@@ -673,7 +673,10 @@ function focusdist(d) { focustarget = null; focusgoal = d; }
 function focuspoint(x, y, z) { focustarget = [x, y, z]; }
 
 function wind(x, y, z) { windvel = [x, y, z]; }
-function lens(v) { optics.lens = v; outlet(0, "lens_angle", v); }
+// A lens is given for a wide picture. A tall one needs a wider angle, or you would look through a slit: a compromise between the two.
+function shown(v) { const k = Math.pow(16 / 9 / optics.aspect, 0.4325); return Math.abs(k - 1) < 0.001 ? v : Math.min(2 * Math.atan(Math.tan(v * Math.PI / 360) * k) * 180 / Math.PI, 96); }
+function lens(v) { optics.lens = v; outlet(0, "lens_angle", shown(v)); }
+function framed(w, h) { viewsize(w, h); if (enabled) lens(optics.lens); }          // psx.screen.js: the picture has another shape
 function clip(n, f) { optics.near = n; optics.far = f; outlet(0, "near_clip", n); outlet(0, "far_clip", f); }
 function viewsize(w, h) { if (w > 0 && h > 0) optics.aspect = w / h; }
 

@@ -3,3 +3,4 @@ node_modules/
 *.part
 data/inbox/
 psx/max/my_doodles*.json
+psx/max/my_screen.json

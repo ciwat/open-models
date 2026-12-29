@@ -799,7 +799,7 @@ function brush(at, m, k) {               // the line being drawn, just in front 
 const DASHES = 14;
 function guide(at, m, k) {               // from the front and from above: the middle, where left meets right
     if (facing === "side") return;
-    const uv = swatch(8, 0.5, 0.5), w = 0.018, z = 0.88, c = m === ID ? (FAR - z) / FAR : 1 - z * k / HANG, long = facing === "top" ? SHEET * 16 / 9 : SHEET;
+    const uv = swatch(8, 0.5, 0.5), w = 0.018, z = 0.88, c = m === ID ? (FAR - z) / FAR : 1 - z * k / HANG, long = facing === "top" ? SHEET * W / H : SHEET;
     for (let i = 0; i < DASHES; i++) {
         const a = ((i + 0.25) / DASHES - 0.5) * long * c, b = a + long * c / DASHES / 2, q = (facing === "top" ? [[a, w], [a, -w], [b, -w], [b, w]] : [[-w, a], [w, a], [w, b], [-w, b]]).map((e) => apply3(m, [e[0] * k, e[1] * k, z * k]));
         for (const j of [0, 1, 2, 0, 2, 3]) corner(at[0] + q[j][0], at[1] + q[j][1], at[2] + q[j][2], uv, m[2], m[5], m[8], 0.4);
@@ -919,8 +919,9 @@ function told() {
     return q.recipe.kind.replace(".", " ") + (q.copies.length > 1 ? " x " + q.copies.length : "") + (q.host ? " on " + q.host.recipe.kind.split(".")[1] : "") + SAYS[q.view] + ". " + skin.f.length + " triangles, " + (bones.length - 1) + " bones, ink " + used.toFixed(1) + " of " + book.budget;
 }
 const onpaper = (x, y) => { const k = SHEET / H; return [(x - W / 2) * k, (H / 2 - y) * k]; };
-// The picture is always 16 to 9 and fills the window, whatever its size: the mouse is counted in the window, so it has to be told.
+// The picture fills the window, whatever its size: the mouse is counted in the window, so it has to be told.
 let windowed = [0, 0];
+function framed(w, h) { if (w > 0 && h > 0) { W = 4 * w; H = 4 * h; } }          // psx.screen.js: the picture has another shape
 function windowsize(w, h) { if (w > 0 && h > 0) windowed = [w, h]; }
 function mouse(x, y, down) {
     if (!book || inscene && !easeled) return;

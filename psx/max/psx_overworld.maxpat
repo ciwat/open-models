@@ -16,6 +16,14 @@
    900.0
   ],
   "boxes": [
+   {"box": {"id": "sc-t", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [3140, 1712, 330, 22], "text": "THE SHAPE OF THE PICTURE (key \\ turns it)"}},
+   {"box": {"id": "sc-lb", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [3140, 1742, 60, 22], "text": "loadbang", "outlettype": ["bang"]}},
+   {"box": {"id": "sc-p", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [3210, 1742, 56, 22], "text": "portrait", "outlettype": [""]}},
+   {"box": {"id": "sc-l", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [3274, 1742, 70, 22], "text": "landscape", "outlettype": [""]}},
+   {"box": {"id": "sc-w", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [3140, 1770, 150, 22], "text": "windowsize 1080 1920", "outlettype": [""]}},
+   {"box": {"id": "sc-w2", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [3298, 1770, 150, 22], "text": "windowsize 1920 1080", "outlettype": [""]}},
+   {"box": {"id": "sc-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 4, "patching_rect": [3140, 1802, 300, 22], "text": "v8 psx.screen.js", "outlettype": ["", "", "", ""]}},
+   {"box": {"id": "sc-c", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [3140, 1830, 330, 22], "text": "kept in my_screen.json, so there is no need to save the patch"}},
    {"box": {"id": "dd-ws", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2270, 2000, 120, 22], "outlettype": [""], "text": "prepend windowsize"}},
    {"box": {"id": "dd-ni", "maxclass": "newobj", "numinlets": 1, "numoutlets": 3, "patching_rect": [2400, 2030, 50, 22], "text": "notein", "outlettype": ["int", "int", "int"]}},
    {"box": {"id": "dd-np", "maxclass": "newobj", "numinlets": 2, "numoutlets": 1, "patching_rect": [2400, 2060, 60, 22], "text": "pack 0 0", "outlettype": [""]}},
@@ -1524,7 +1532,7 @@
       380.0,
       50.0
      ],
-     "text": "viewsize 1280 720, hook scn pos v_pos, hook scn right v_right, hook scn up v_up, hook scn fwd v_fwd, hook scn tanfov v_tanfov, hook scn lap v_lap, hook wld body w_pos",
+     "text": "hook scn pos v_pos, hook scn right v_right, hook scn up v_up, hook scn fwd v_fwd, hook scn tanfov v_tanfov, hook scn lap v_lap, hook wld body w_pos",
      "outlettype": [
       ""
      ]
@@ -3023,6 +3031,20 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["sc-lb", 0], "destination": ["sc-js", 0]}},
+   {"patchline": {"source": ["sc-p", 0], "destination": ["sc-js", 0]}},
+   {"patchline": {"source": ["sc-l", 0], "destination": ["sc-js", 0]}},
+   {"patchline": {"source": ["sc-w", 0], "destination": ["sc-js", 0]}},
+   {"patchline": {"source": ["sc-w2", 0], "destination": ["sc-js", 0]}},
+   {"patchline": {"source": ["wlk-pd", 0], "destination": ["sc-js", 0]}},
+   {"patchline": {"source": ["r0", 0], "destination": ["sc-js", 0]}},
+   {"patchline": {"source": ["r1", 0], "destination": ["sc-js", 0]}},
+   {"patchline": {"source": ["sc-js", 0], "destination": ["w", 0]}},
+   {"patchline": {"source": ["sc-js", 1], "destination": ["node", 0]}},
+   {"patchline": {"source": ["sc-js", 2], "destination": ["wlk-wk", 0]}},
+   {"patchline": {"source": ["sc-js", 2], "destination": ["dd-js", 0]}},
+   {"patchline": {"source": ["sc-js", 2], "destination": ["wk-js", 0]}},
+   {"patchline": {"source": ["sc-js", 3], "destination": ["js", 0]}},
    {"patchline": {"source": ["dd-r", 1], "destination": ["dd-ws", 0]}},
    {"patchline": {"source": ["dd-ws", 0], "destination": ["dd-js", 0]}},
    {"patchline": {"source": ["dd-js", 12], "destination": ["w", 0]}},
@@ -3351,18 +3373,6 @@
       0
      ],
      "destination": [
-      "node",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "r0",
-      0
-     ],
-     "destination": [
       "t0",
       0
      ]
@@ -3388,18 +3398,6 @@
      ],
      "destination": [
       "js",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "r1",
-      0
-     ],
-     "destination": [
-      "node",
       0
      ]
     }

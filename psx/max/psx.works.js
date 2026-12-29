@@ -46,6 +46,8 @@ function scene(s) {
 }
 
 // ---- input ----
+function framed(w, h) { if (w < h) { W = 360; H = 640; } else { W = 640; H = 360; } drawn = ""; }          // psx.screen.js: the picture has another shape
+function narrow() { return W < 480; }
 function size(w, h) { if (w > 0 && h > 0) win = [w, h]; }
 function at(x, y) { mouseat = [clamp(2 * x / win[0] - 1, -1, 1), clamp(1 - 2 * y / win[1], -1, 1)]; }
 function mouse() {                      // x y button command shift caps alt control left right middle
@@ -183,7 +185,7 @@ function view() {
     outlet(0, "param", "works", wires); outlet(0, "param", "works_pick", pick); outlet(0, "param", "works_focus", focus > DOODLE ? 0 : focus);
     outlet(6, "param", "works", wires); outlet(6, "param", "works_pick", focus > DOODLE ? pick : 0); outlet(6, "param", "works_focus", focus > DOODLE ? focus - DOODLE : 0);
     outlet(2, "param", "aim", (aim[0] + 1) * W / 2, (1 - aim[1]) * H / 2, open);
-    outlet(2, "param", "show", show, wires);
+    outlet(2, "param", "show", show, wires); outlet(2, "param", "screen", W, H);
     if (show > 0 && !sent) { outlet(1, "enable", 1); sent = 1; }
     if (show <= 0 && wires <= 0 && pick <= 0) { outlet(1, "enable", 0); sent = 0; drawn = ""; }
 }
@@ -242,21 +244,21 @@ function draw() {
     c = w ? COLOR[w.kind] : [0.8, 0.8, 0.85];
     if (w) {
         lines.push([KIND[w.kind], c]);
-        wrap(w.title, 46).slice(0, 3).forEach(function (l) { lines.push([l, [1, 1, 1]]); });
-        w.credit.forEach(function (l) { wrap(l, 46).slice(0, 2).forEach(function (m) { lines.push([m, [0.72, 0.72, 0.78]]); }); });
+        wrap(w.title, narrow() ? 40 : 46).slice(0, 3).forEach(function (l) { lines.push([l, [1, 1, 1]]); });
+        w.credit.forEach(function (l) { wrap(l, narrow() ? 40 : 46).slice(0, narrow() ? 3 : 2).forEach(function (m) { lines.push([m, [0.72, 0.72, 0.78]]); }); });
         outlet(4, "set", w.title + ".  " + w.credit.join(".  "));
     } else if (!data) lines = [["No credits for this scene yet.", [1, 1, 1]], ["Build it again to add them.", [0.72, 0.72, 0.78]]];
     else if (!held) {
-        var s = summary();
+        var s = summary(), cols = narrow() ? 40 : 74;
         lines.push(["IN THIS SCENE", c]);
-        s.list.forEach(function (l) { wrap(l[0] + ", " + l[1], 74).slice(0, 1).forEach(function (m) { lines.push([m, l[2]]); }); });
+        s.list.forEach(function (l) { wrap(l[0] + ", " + l[1], cols).slice(0, 1).forEach(function (m) { lines.push([m, l[2]]); }); });
         var out = [], k; for (k in doodled) out.push(doodled[k]);
         if (s.more) lines.push(["and " + s.more + " more", [0.72, 0.72, 0.78]]);
-        out.slice(0, 2).forEach(function (q) { lines.push([("Doodle: " + q.title + ", " + q.credit[0].charAt(0).toLowerCase() + q.credit[0].slice(1)).substr(0, 74), COLOR[4]]); });
+        out.slice(0, 2).forEach(function (q) { lines.push([("Doodle: " + q.title + ", " + q.credit[0].charAt(0).toLowerCase() + q.credit[0].slice(1)).substr(0, cols), COLOR[4]]); });
         if (out.length > 2) lines.push(["and " + (out.length - 2) + " more doodle" + (out.length > 3 ? "s" : ""), [0.72, 0.72, 0.78]]);
         if (s.ai) lines.push([s.ai + " AI-generated shapes and surfaces", COLOR[3]]);
         if (sounds) {
-            sounds.credits.slice(0, 4).forEach(function (l) { lines.push([("Sound: " + l).substr(0, 74), COLOR[2]]); });
+            sounds.credits.slice(0, 4).forEach(function (l) { lines.push([("Sound: " + l).substr(0, cols), COLOR[2]]); });
             if (sounds.credits.length > 4) lines.push(["and " + (sounds.credits.length - 4) + " more sounds", [0.72, 0.72, 0.78]]);
             if (sounds.generated) lines.push([sounds.generated + " AI-generated sound" + (sounds.generated > 1 ? "s" : ""), COLOR[3]]);
         }
@@ -272,8 +274,9 @@ function draw() {
     if (held) {
         var yours = data && data.split[2] > data.split[1];
         x = 18;
-        square(10, 8, (yours ? 382 : 316) + (drawn_n ? 72 : 0), 20, 1, [0.02, 0.02, 0.04], 0.6);
-        for (i = 0; i < 5; i++) { if (i == 2 && !yours || i == 4 && !drawn_n) continue; square(x, 13, 9, 9, 1, COLOR[i], 1); text(["Museum", "open-models", "Yours", "AI-generated", "Doodle"][i], x + 13, 10, [0.9, 0.9, 0.94]); x += [74, 114, 66, 122, 0][i]; }
+        square(10, 8, narrow() ? 330 : (yours ? 382 : 316) + (drawn_n ? 72 : 0), narrow() && (yours || drawn_n) ? 38 : 20, 1, [0.02, 0.02, 0.04], 0.6);
+        var low = 0, names = narrow() ? [0, 1, 3, 2, 4] : [0, 1, 2, 3, 4], j;
+        for (j = 0; j < 5; j++) { i = names[j]; if (i == 2 && !yours || i == 4 && !drawn_n) continue; if (narrow() && j > 2 && !low) { low = 18; x = 18; } square(x, 13 + low, 9, 9, 1, COLOR[i], 1); text(["Museum", "open-models", "Yours", "AI-generated", "Doodle"][i], x + 13, 10 + low, [0.9, 0.9, 0.94]); x += [74, 114, 66, 122, 0][i]; }
         // four corners that close in, and a dot
         [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) {
             square(q[0] * 11, q[1] * 11, 7, 2, 1, c, 1, [q[0] > 0 ? -7 : 0, q[1] > 0 ? -2 : 0]);
@@ -302,20 +305,20 @@ function card() {                       // the part and the ink you draw with, a
     put();
 }
 function rows() {                       // a list to choose from
-    var key = "list/" + menu.join("/"), n = (menu.length - 3) / 5, i, x = 18, high = 46 + n * 16, y = H - 16 - high, c, on;
+    var key = "list/" + menu.join("/"), n = (menu.length - 3) / 5, i, x = 18, slim = narrow(), hint = slim ? wrap(String(menu[1]).replace(/  +/g, " "), 38) : [String(menu[1])], high = 30 + n * 16 + hint.length * 16, y = H - 16 - high, c, on;
     if (key == drawn) return;
     drawn = key; cells = [];
-    square(x - 8, y - 5, 488, high + 10, 1, [0.02, 0.02, 0.04], 0.8);
+    square(x - 8, y - 5, slim ? 336 : 488, high + 10, 1, [0.02, 0.02, 0.04], 0.8);
     square(x - 8, y - 5, 3, high + 10, 1, COLOR[4], 1);
     text(String(menu[0]), x + 2, y, COLOR[4]);
     for (i = 0; i < n; i++) {
         c = menu.slice(3 + i * 5, 8 + i * 5); on = i == Number(menu[2]);
-        if (on) square(x - 3, y + 22 + i * 16, 481, 16, 1, [1, 1, 1], 0.2);
+        if (on) square(x - 3, y + 22 + i * 16, slim ? 329 : 481, 16, 1, [1, 1, 1], 0.2);
         square(x + 2, y + 25 + i * 16, 9, 9, 1, c.slice(2), 1);
         text(String(c[0]).substr(0, 26), x + 18, y + 22 + i * 16, on ? [1, 1, 1] : [0.8, 0.8, 0.85]);
-        text(String(c[1]).substr(0, 29), x + 238, y + 22 + i * 16, [0.72, 0.72, 0.78]);
+        text(slim ? String(c[1]).split(",")[0].substr(0, 10) : String(c[1]).substr(0, 29), x + 238, y + 22 + i * 16, [0.72, 0.72, 0.78]);
     }
-    text(String(menu[1]), x + 2, y + high - 16, [0.72, 0.72, 0.78]);
+    for (i = 0; i < hint.length; i++) text(hint[i], x + 2, y + high - 16 * (hint.length - i), [0.72, 0.72, 0.78]);
     put();
 }
 function song() {                       // you play, it sings

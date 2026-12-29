@@ -1,7 +1,8 @@
 <jittershader name="psx.label">
-  <description>Flat text and lines over the picture, for psx.works.js. Positions are in pixels of a 640 x 360 screen, whatever the window size.</description>
+  <description>Flat text and lines over the picture, for psx.works.js. Positions are in pixels of a 640 x 360 screen, or 360 x 640 when it is tall, whatever the window size.</description>
 
   <param name="aim" type="vec3" default="320. 180. 1."><description>Where the reticule is, x and y, and how wide open</description></param>
+  <param name="screen" type="vec2" default="640. 360."><description>Pixels across and down</description></param>
   <param name="show" type="vec2" default="1. 1."><description>Opacity of the text, opacity of the reticule</description></param>
   <param name="tex0" type="int" default="0" />
   <param name="jit_position" type="vec3" state="POSITION" />
@@ -12,6 +13,7 @@
   <language name="glsl" version="1.5">
     <bind param="aim" program="vp" />
     <bind param="show" program="vp" />
+    <bind param="screen" program="vp" />
     <bind param="jit_position" program="vp" />
     <bind param="jit_texcoord" program="vp" />
     <bind param="jit_normal" program="vp" />
@@ -27,6 +29,7 @@ in vec3 jit_normal;             // x = 1: moves with the reticule. y z = offset 
 in vec4 jit_color;
 uniform vec3 aim;
 uniform vec2 show;
+uniform vec2 screen;
 out jit_PerVertex {
     vec2 uv;
     vec4 color;
@@ -35,7 +38,7 @@ void main() {
     vec2 p = jit_position.xy;
     float a = show.x;
     if (jit_normal.x > 0.5) { p = floor(aim.xy + p*aim.z + 0.5) + jit_normal.yz; a = show.y; }
-    gl_Position = vec4(p.x/320.0 - 1.0, 1.0 - p.y/180.0, 0.0, 1.0);
+    gl_Position = vec4(2.0*p.x/screen.x - 1.0, 1.0 - 2.0*p.y/screen.y, 0.0, 1.0);
     jit_out.uv = jit_texcoord;
     jit_out.color = vec4(jit_color.rgb, jit_color.a*a);
 }

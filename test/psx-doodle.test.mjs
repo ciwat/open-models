@@ -508,3 +508,32 @@ test('size is in the pitch of what it sings with you, as in its calls', () => {
   const w = mounted(), home = w.in('duet.home'); for (let i = 0; i < 12; i++) w.tap(']'); w.step(60); assert.ok(w.in('duet.home') < home - 5, 'made bigger under you, it sings lower'); w.clean();
   const b = boot(); b.run('open()'); for (const n of b.run('book.called')) { b.run(`load("${n}")`); assert.ok(b.run('(() => { const c = compose(0); return c.layers.some((l) => l.lead) && c.list.some((e) => e.of === c.leadkey); })()'), `${n} has no tune`); }
 });
+test('the picture can stand on end: window, grid, lens, cards and pen turn together, and it is remembered', () => {
+  const files = new Map(), w = overworld(files), st = (id) => w.m.boxes.get(id).state, near = (a, b, e = 0.02) => assert.ok(Math.abs(a - b) < e, `${a} for ${b}`); w.go('mars'); w.step(30);
+  const shape = () => { const y = w.m.get('wk-js', 'cam'), r = Math.hypot(...y.right), u = Math.hypot(...y.up); return [r / u, u]; };
+  const look = () => JSON.stringify([st('w').size, st('node').dim, st('mat').param.snap, st('cam').lens_angle, w.m.get('wk-js', '[W, H]')]), wide = look();
+  assert.equal(st('w').size, undefined, 'nothing is touched while it is wide'); near(shape()[0], 16 / 9); assert.equal([...files.keys()].some((k) => /my_screen/.test(k)), false);
+  w.m.key('\\'); w.step(5); assert.deepEqual(st('w').size, [540, 960]); assert.deepEqual(st('node').dim, [180, 320]); assert.deepEqual(st('mat').param.snap, [180, 320]); assert.deepEqual([...w.m.get('wk-js', '[W, H]')], [360, 640]);
+  const [a, u] = shape(); near(a, 9 / 16); near(st('cam').lens_angle, Math.atan(u) * 360 / Math.PI, 0.1); assert.ok(st('cam').lens_angle > 70 && st('cam').lens_angle < 85, `${st('cam').lens_angle}`);
+  for (let i = 0; i < 20; i++) { w.m.key('\\'); w.step(3); } assert.deepEqual(st('node').dim, [180, 320], 'a held key turns it once');
+  w.m.send('r1', 'bang'); w.step(2); assert.deepEqual(st('node').dim, [360, 640]); assert.deepEqual(st('mat').param.snap, [360, 640]); w.m.send('r0', 'bang'); w.step(2);
+  // riding widens it further, never past what a lens can do
+  w.m.send('dd-js', 'call', 'ox'); w.step(5); w.tap('r'); w.step(120); near(shape()[0], 9 / 16); assert.ok(st('cam').lens_angle > 80 && st('cam').lens_angle <= 96, `${st('cam').lens_angle}`); near(st('cam').lens_angle, Math.atan(shape()[1]) * 360 / Math.PI, 0.1);
+  // the cards stay on the paper
+  const inside = (what) => { const m = w.m.matrices.get(st('wk-mesh').jit_matrix[0]).data; for (let i = 0; i < m.length; i += 12) if (!m[i + 5]) assert.ok(m[i] >= 0 && m[i] <= 360 && m[i + 1] >= 0 && m[i + 1] <= 640, `${what}: ${m[i]} ${m[i + 1]}`); };
+  w.m.send('dd-js', 'note', 60, 90); w.step(20); inside('singing'); w.m.send('dd-js', 'note', 60, 0); w.tap('r'); w.step(300);
+  w.tap('l'); w.step(20); assert.ok(w.m.get('wk-js', '!!menu')); inside('empty list'); w.m.send('wk-js', 'sketches', 'YOUR DOODLES  3 of 40', ', . choose  Enter call  Backspace forget  L close', 2, ...Array.from({ length: 12 }, () => ['W'.repeat(40), 'machine, ' + 'W'.repeat(30), 1, 0, 0]).flat()); w.step(20); inside('list'); w.tap('l'); w.step(20); w.tap('p'); w.step(20); assert.ok(w.m.get('wk-js', '!!paper')); inside('easel'); w.tap('p'); w.step(60);
+  // guided shots: the lens, the sky and the credits agree
+  w.m.send('js', 'walk', 0); w.step(5); near(shape()[0], 9 / 16); near(st('cam').lens_angle, Math.atan(shape()[1]) * 360 / Math.PI, 0.1); assert.ok(st('cam').lens_angle > 70); w.m.send('js', 'walk', 1); w.step(5);
+  // what was chosen outlives the patch
+  const again = overworld(files); again.go('mars'); again.step(5); assert.deepEqual(again.m.boxes.get('node').state.dim, [180, 320]); assert.deepEqual(again.m.boxes.get('w').state.size, [540, 960]);
+  again.m.send('sc-w', 'bang'); assert.deepEqual(again.m.boxes.get('w').state.size, [1080, 1920]);
+  w.m.send('sc-js', 'landscape'); w.step(120); assert.deepEqual(JSON.parse(look()).slice(1), [[320, 180], ...JSON.parse(wide).slice(2)]); near(shape()[0], 16 / 9); assert.deepEqual(st('w').size, [1280, 720]);
+  for (const bad of ['{', '{"portrait":1,"tall":[0,"x"]}']) { const d = new Map([['my_screen.json', bad]]), x = overworld(d); x.step(2); assert.ok(!x.m.boxes.get('w').state.size || x.m.boxes.get('w').state.size.join() === '540,960'); }
+  assert.deepEqual(w.m.log.filter((l) => /ERROR|screen/.test(l)), []);
+});
+test('a tall window draws where the mouse is', () => {
+  const drawn = (tall, win) => { const w = overworld(); w.go('mars'); if (tall) w.m.send('sc-js', 'portrait'); w.m.boxes.get('w').state.size8 = win; const [a, b] = win, r = 0.14 * b; w.tap('p');
+    for (let i = 0; i <= 40; i++) w.m.mouse(a / 2 + r * Math.cos(i / 40 * 6.283), b * 0.45 + r * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0); w.step(2); return w.in('recipe[0].line'); };
+  const plain = drawn(0, [1280, 720]); for (const win of [[540, 960], [1080, 1920]]) drawn(1, win).forEach((v, i) => assert.ok(Math.abs(v - plain[i]) <= 2, `${win}: ${v} for ${plain[i]}`));
+});

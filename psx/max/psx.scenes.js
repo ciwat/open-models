@@ -283,6 +283,7 @@ function stirred(name, v) {
 var swaying = 0;
 function send(o, name, v) {
     if (brewed) v = stirred(name, v);
+    if (name == "snap" && ASPECT < 1) v = [v[1], v[0]];             // the grid is given for a wide picture
     if (!known && (name == "memory" || name == "recall")) v = [0];                   // nothing to remember yet
     outlet.apply(this, [o, "param", name].concat(v));
     if (o == 0 && name.indexOf("scramble") == 0) outlet(12, [name].concat(v));       // the sound comes apart with the picture
@@ -314,11 +315,14 @@ function v_fwd(x, y, z) { view.fwd = [x, y, z]; }
 function v_tanfov(x, y) { view.tanfov = [x, y]; }
 function v_lap(n) { view.lap = n; }
 
+// A lens is given for a wide picture. A tall one needs a wider angle, or you would look through a slit: a compromise between the two.
+function shown(v) { var k = Math.pow(16 / 9 / ASPECT, 0.4325); return Math.abs(k - 1) < 0.001 ? v : Math.min(2 * Math.atan(Math.tan(v * Math.PI / 360) * k) * 180 / Math.PI, 96); }
+function framed(w, h) { ASPECT = w / h; if (!walking) outlet(2, "lens_angle", shown(FOV)); }          // psx.screen.js: the picture has another shape
 function walk(v) { walking = v ? 1 : 0; camera(); }
 function camera() {
     outlet(2, "locklook", walking ? 0 : 1);
     outlet(8, "walkscene", current, walking);
-    if (!walking) { outlet(2, "lens_angle", FOV); outlet(2, "near_clip", 0.2); outlet(2, "far_clip", SCENES[current].far || 150); }
+    if (!walking) { outlet(2, "lens_angle", shown(FOV)); outlet(2, "near_clip", 0.2); outlet(2, "far_clip", SCENES[current].far || 150); }
 }
 function scene(name) {
     if (BUILTIN.indexOf(name) < 0) {    // read again every time, so a rebuilt scene shows its changes
@@ -424,7 +428,7 @@ function frame(t) {
         watch(["view", 1].concat(view.pos, mul(view.right, view.tanfov[0]), mul(view.up, view.tanfov[1]), view.fwd, f.position), t);
         return;
     }
-    var h = Math.tan(FOV * Math.PI / 360);
+    var h = Math.tan(shown(FOV) * Math.PI / 360);
     var fwd = norm([e[3] - e[0], e[4] - e[1], e[5] - e[2]]), right = norm(cross(fwd, [0, 1, 0])), up = cross(right, fwd);
     send(1, "cam_fwd", fwd); send(1, "cam_right", mul(right, h * ASPECT)); send(1, "cam_up", mul(up, h));
     watch(["view", 0].concat(e.slice(0, 3), mul(right, h * ASPECT), mul(up, h), fwd, f.position), t);
