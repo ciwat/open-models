@@ -404,5 +404,61 @@ test('your own remember their friends', () => {
   w.m.send('dd-js', 'call', 'ox'); w.m.send('dd-js', 'talk', 0); w.step(60); for (let i = 0; i < 6; i++) { w.in('(withdoodle(herd[1], () => touch(herd[1])), 0)'); w.step(60 * 14); }
   const close = kept()[0].friends.ox; assert.ok(close > 0.5, `${close}`); assert.ok(kept()[0].picked.length > 0); assert.equal(disk.has('doodle_ox.json'), false);
   w = overworld(disk); w.go('mars'); w.m.send('dd-js', 'call', 'teal_creature'); w.m.send('dd-js', 'call', 'ox'); w.step(5); assert.equal(w.in('closeness(herd[1], herd[0])'), close, 'another day'); assert.deepEqual(w.in('herd[0].s.picked'), kept()[0].picked);
-  w.m.send('dd-js', 'dismiss', 'all'); w.m.send('dd-js', 'call', 'ox'); assert.ok(!w.in('herd[0].s.picked'), 'but not the next one in hand'); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+  w.m.send('dd-js', 'dismiss', 'all'); w.m.send('dd-js', 'call', 'ox'); assert.deepEqual(w.in('herd[0].s.picked') || null, (JSON.parse(disk.get('my_doodles.json')).ready_made.ox || {}).picked || null, 'the ready-made ones too'); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});
+const mounted = (disk, who = 'ox') => {
+  const w = overworld(disk); w.go('mars'); w.step(200); w.m.send('dd-js', 'call', who); w.step(5); w.m.send('dd-js', 'talk', 0); w.tap('r'); w.step(60); assert.ok(w.in('!!ridden'), w.said());
+  w.live = () => JSON.parse(w.m.get('snd-js', 'JSON.stringify(emitters.filter((e) => e.d.cry && e.id >= 1000000).map((e) => ({ id: e.id, sent: e.voice && e.voice.sent })))'));
+  w.sings = () => w.in('duet.sung && duet.sung.p'); w.friend = (v) => w.in(`(ridden.s.player = ${v}, 0)`); w.play = (p, v = 100, n = 40) => { w.m.send('dd-js', 'note', p, v); w.step(n); }; w.clean = () => assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works|cauldron/.test(l)), []);
+  return w;
+};
+test('you play, and the one you ride follows as well as it knows you', () => {
+  const w = mounted(); assert.equal(w.in('duet.reeds.filter((r) => r.work).length'), 0, 'practised by now');
+  const loyal = w.in('0.7 + 0.3 * ridden.s.nature.loyalty / 99'), at = (f) => w.friend(f / loyal), scale = w.in('duet.scale'), root = w.in('duet.root'), inscale = (p) => scale.some((s) => Math.abs((((p - root - s) % 12) + 12) % 12) < 1e-6 || Math.abs((((p - root - s) % 12) + 12) % 12 - 12) < 1e-6);
+  const tries = (n = 24) => { const out = []; for (let i = 0; i < n; i++) { const p = Math.round(root) + (i * 5) % 17; w.play(p, 100, 30); out.push([p, w.sings()]); w.play(p, 0, 20); assert.equal(w.live().length, 0, 'let go'); } return out; };
+  const off = (l) => l.reduce((n, [p, s]) => n + Math.abs(p - s), 0) / l.length;
+  at(0.05); const stranger = tries(); assert.ok(stranger.every(([, s]) => inscale(s))); at(0.45); const half = tries(); assert.ok(half.every(([, s]) => inscale(s))); at(0.7); const near = tries(); assert.ok(near.every(([, s]) => inscale(s)));
+  assert.ok(off(stranger) > off(half) && off(half) > off(near), [off(stranger), off(half), off(near)].join()); assert.ok(off(near) < 1.6);
+  if (loyal > 0.86) { at(0.86); assert.equal(off(tries()), 0, 'exactly what you play'); }
+  // loudness
+  const swing = () => { w.play(60, 20); const a = w.live()[0].sent.gain; w.play(60, 0, 20); w.play(60, 127); const b = w.live()[0].sent.gain; w.play(60, 0, 20); return b / a; };
+  at(0.05); const deaf = swing(); at(0.8); const keen = swing(); assert.ok(Math.abs(deaf - 1) < 0.1, `${deaf}`); assert.ok(keen > 2, `${keen}`);
+  // no wait when it knows you, and held as long as you hold
+  at(0.8); w.m.send('dd-js', 'note', 62, 90); assert.equal(w.live().length, 1, 'at once'); w.step(300); assert.equal(w.live().length, 1); const id = w.live()[0].id; w.m.send('dd-js', 'note', 64, 90); w.m.send('dd-js', 'note', 64, 0); w.step(30); assert.equal(w.live().length, 1); w.play(62, 0, 20); assert.equal(w.live().length, 0); assert.ok(id >= 1000000);
+  w.play(60, 90); w.tap('r'); w.step(5); assert.equal(w.live().length, 0, 'down again: quiet'); assert.equal(w.in('duet'), null); w.play(60, 90); assert.match(w.said(), /while you ride/); w.m.send('dd-js', 'befriend', 0.5); assert.match(w.said(), /friendship 50/); w.clean();
+});
+test('the sound has the pitch it should, and goes round without a seam', () => {
+  const b = boot(); b.run('open()'); const cents = (a, c) => 1200 * Math.log2(a / c);
+  const pitch = (s, f, back) => { let best = 0, m = -1; const from = back ? back : 1500, long = Math.min(6000, s.length - from - 900); for (let d = 22050 / f * 0.9; d < 22050 / f * 1.1; d += 0.02) { let x = 0, a = 0; const n = Math.floor(d), u = d - n; for (let i = from; i < from + long; i += 2) { const v = s[i + n] * (1 - u) + s[i + n + 1] * u; x += s[i] * v; a += v * v; } x /= Math.sqrt(a || 1); if (x > m) { m = x; best = d; } } return 22050 / best; };
+  for (const [n, kind] of [['ox', 'voice'], ['hare', 'voice'], ['harp', 'string'], ['octopus', 'voice'], ['whale', 'voice']]) {
+    if (!b.run('book.called').includes(n)) continue;
+    b.run(`load("${n}")`); const root = b.run('compose(0).root');
+    for (const k of [1, 2]) { const r = JSON.parse(b.run(`(() => { const g = holding(${root * k}); let r; do r = g.next(); while (!r.done); r = r.value; return JSON.stringify({ s: Array.from(r.samples), f: r.root, back: r.back, as: r.says[0] }); })()`));
+      assert.equal(r.as, kind, n); assert.ok(r.s.every(Number.isFinite)); const p = Math.max(...r.s.map(Math.abs)); assert.ok(p > 0.15 && p < 1, `${n} ${p}`); assert.ok(Math.abs(cents(r.f, Math.min(Math.max(root * k, 45), 1900))) < 70, `${n} ${r.f} ${root * k}`);
+      assert.ok(Math.abs(cents(pitch(r.s, r.f, r.back), r.f)) < 12, `${n} x${k}: ${pitch(r.s, r.f, r.back)} for ${r.f}`);
+      if (kind === 'voice') { assert.ok(r.back > 0); const step = Math.max(...r.s.slice(r.back).map((v, i, a) => i ? Math.abs(v - a[i - 1]) : 0)); assert.ok(Math.abs(r.s[r.s.length - 2] - r.s[r.back]) < step * 1.05 + 1e-3 && r.s[r.s.length - 1] === r.s[r.back], 'the seam'); }
+    }
+  }
+  const end = b.run('NOTES + 4 * NSLOT'); assert.ok(end < 40 * 44100);
+  for (const n of b.run('book.called')) { b.run(`load("${n}")`); const r = b.run('(() => { const g = holding(compose(0).root); let r; do r = g.next(); while (!r.done); r = r.value; let p = 0; for (const v of r.samples) p = Math.max(p, Math.abs(v)); return [p, r.root, r.samples.every(Number.isFinite)]; })()'); assert.ok(r[0] > 0.1 && r[0] < 1 && r[1] > 20 && r[2], `${n} ${r}`); }
+});
+test('1 to 0 are ten even notes over one to three octaves, and the cauldron keeps out of it', () => {
+  const w = mounted(); w.friend(1); w.in('(ridden.s.nature.loyalty = 99, 0)'); const root = w.in('duet.root'), ten = () => [...'1234567890'].map((c) => { w.m.key(c); w.step(20); const p = w.sings(); w.m.keyup(c); w.step(15); return p - root; });
+  const even = (n, low) => ten().forEach((p, i) => assert.ok(Math.abs(p - (low + i * 12 * n / 9)) < 1e-6, `${n}: ${i} ${p}`));
+  even(2, 0); w.tap('+'); even(3, -12); w.tap('+'); assert.equal(w.in('octaves'), 3); w.tap('-'); w.tap('-'); even(1, 0); w.tap('-'); assert.equal(w.in('octaves'), 1); w.tap('='); assert.equal(w.in('octaves'), 2);
+  w.m.key('!'); w.step(3); assert.equal(w.sings(), root, 'with shift too'); w.m.keyup('1'); w.step(20); assert.equal(w.in('duet.sung'), null);
+  assert.equal(w.m.get('cat-js', 'mounted'), 1); w.tap('r'); assert.equal(w.m.get('cat-js', 'mounted'), 0); w.tap('5'); assert.equal(w.in('duet'), null);
+  const card = () => w.m.get('wk-js', 'duo && duo.slice(0, 4).join()'); assert.equal(card(), null); w.clean();
+});
+test('friendship with you grows on the way, and everyone remembers it', () => {
+  const disk = new Map(); let w = mounted(disk); const f = () => w.in('herd[0].s.player || 0'), was = f(); w.m.key('w'); w.step(60 * 20); w.m.keyup('w'); const rode = f(); assert.ok(rode > was + 0.02, `${was} ${rode}`);
+  for (let i = 0; i < 5; i++) w.play(60, 90, 10), w.play(60, 0, 10); assert.ok(f() > rode); const top = f(); w.tap('t'); assert.ok(f() > top); const once = f(); w.tap('t'); assert.ok(f() - once < 0.002, 'not for hammering T');
+  assert.match(w.m.get('wk-js', 'duo && duo.join()') || '', /^ox,\d+,/); w.friend(0.62); w.tap('r'); const file = JSON.parse(disk.get('my_doodles.json')); assert.ok(Math.abs(file.ready_made.ox.player - 0.62) < 0.02); assert.deepEqual(file.doodles, []);
+  w = overworld(disk); w.go('mars'); w.step(100); w.m.send('dd-js', 'call', 'ox'); w.step(5); assert.ok(Math.abs(f() - 0.62) < 0.02, 'the next day'); w.m.send('dd-js', 'call', 'hare'); assert.equal(w.in('herd[1].s.player'), 0, 'the hare does not know you'); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+});
+test('the voice in gen~ goes round where it is told', () => {
+  const code = JSON.parse(fs.readFileSync(new URL('psx_voicedsp.gendsp', DIR), 'utf8')).patcher.boxes.map((b) => b.box.code).find(Boolean).replace(/\r/g, ''), a = code.indexOf('if (v_kind > 3.5) {'), part = code.slice(a, code.indexOf('else if (v_kind < 0.5)', a));
+  assert.match(code, /Param v_back\(0\);/); assert.match(part, /v_back/);
+  const run = (loop, n) => new Function('v_loop', 'N', `const v_kind = 4, v_len = 101, v_from = 1000, v_back = 41, samplerate = 44100, c_speed = 1.5, cries = 0, floor = Math.floor, peek = (b, i) => i; let c_on = 1, c_pos = 0, y = 0, n, f, i; const out = []; for (let t = 0; t < N; t++) { y = 0; ${part} out.push(y); } return out;`)(loop, n);
+  const held = run(1, 1000); assert.ok(held.every((v) => v >= 1000 && v <= 1100)); assert.ok(held.slice(200).every((v) => v >= 1040.9)); assert.equal(run(0, 1000).slice(300).every((v) => v === 0), true, 'and a call ends');
 });

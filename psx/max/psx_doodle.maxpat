@@ -878,7 +878,7 @@
      "id": "js",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 11,
+     "numoutlets": 12,
      "patching_rect": [
       20,
       370,
@@ -887,7 +887,7 @@
      ],
      "text": "v8 psx.doodle.js",
      "outlettype": [
-      "", "",
+      "", "", "",
       "",
       "",
       "",

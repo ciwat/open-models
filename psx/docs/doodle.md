@@ -85,7 +85,26 @@ Doodles with a head or a sense organ (anything that gives `sense`: eyes, ears, a
 | in its own words | otherwise | a variation of its own tune |
 | a goodbye | at the end | three notes, down to home |
 
-A conversation has 3 to 5 calls, and others within reach may join in. Each exchange makes two of them closer; friends answer sooner and echo more, and one who echoes keeps three notes of what it heard, which turn up in its second variation. Its theme stays its own. Your own doodles remember: when a conversation ends, their friends (by name) and the phrase they picked up are written to `my_doodles.json`. Ready-made ones forget when they go home, but a doodle of yours that knew one still does.
+A conversation has 3 to 5 calls, and others within reach may join in. Each exchange makes two of them closer; friends answer sooner and echo more, and one who echoes keeps three notes of what it heard, which turn up in its second variation. Its theme stays its own. Your own doodles remember: when a conversation ends, their friends (by name) and the phrase they picked up are written to `my_doodles.json`. Ready-made ones are kept there too, by name.
+
+## Singing with you
+
+![Riding an ox that sings what it is played](doodle-singing.png)
+
+While you ride, play a MIDI keyboard (`notein`, any port) or **1** to **0**, and your mount sings. The ten keys are spread evenly over one, two or three octaves up from its own pitch (**-** and **+**; with three, they begin an octave lower), so most lie between the notes of a piano. They have no velocity: they are as loud as you are fast. The cauldron does not get the numbers while you ride.
+
+How well it follows is `friendship x (0.7 + 0.3 x loyalty)`:
+
+| From | It | Pitch | Loudness |
+|---|---|---|---|
+| 0 | goes its own way | its own tune, up to two steps nearer to you | its own |
+| 0.3 | listens to you | the nearest note of its scale, late, sometimes the one beside it | partly yours |
+| 0.6 | sings with you | the nearest note of its scale, at once | mostly yours |
+| 0.85 | sings as you play | your note, whatever it is. Needs a loyalty over 50 | yours |
+
+Friendship grows with the way you go together (riding three times as fast as walking), with each note you play and with **T**, now and then; always by a share of what is missing, so it slows down. The loyal are quicker. It is kept in `my_doodles.json`: with each doodle of your own, and under `ready_made`, by name, for the others, along with their friends among each other. `befriend 0.7` sets it for the nearest, to try the stages.
+
+A call is a finished recording and cannot follow you, so when you get on it practises four notes, an octave apart. Voices, reeds and pipes go round in whole periods for as long as you hold, struck and plucked things ring out. The nearest of the four is bent to the pitch it chose. `psx.sound.js` has `sung`, `singing` and `unsung` for it, and the voice in `gen~` a `v_back`.
 
 ## Scramble
 

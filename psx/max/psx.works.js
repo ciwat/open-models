@@ -6,6 +6,7 @@
 //      doodles <count>, doodle <n> x y z rx ry rz <title> <lines ...>   what psx.doodle.js has out: centre and half size
 //      easel <family> <part> <ink> <number> <side> <shape> <growth> <14 x r g b>   what you are drawing in the air; easel 0 = done
 //      sketches <title> <hint> <row chosen> <name what r g b, for each row>   a list to choose from; sketches 0 = away
+//      duet <name> <friendship> <how it follows> <octaves> <your note> <its note>   shown while you play to it; duet 0 = away
 //      keydown / keyup <code> | seen 0|1 (psx.walk.js) | page = open the web page of the work that was shown last
 //      drift 0..1 = how strongly the reticule is pulled, 0 = it just follows the mouse | linger 6 = seconds a credit stays
 // out: 0 psx.material  1 label mesh  2 psx.label shader  3 psx.walk.js  4 text for the patch  5 jit.world  6 the doodles' own material
@@ -21,7 +22,7 @@ var name = "", data = null, sounds = null, moving = {}, win = [1280, 720], mouse
 var down = 0, since = 0, held = 0, last = 0, tick = 0, wires = 0, pick = 0, show = 0, open = 0, until = 0, sent = 0;
 var aim = [0, 0], speed = [0, 0], focus = 0, target = 0, near = [], drawn = "", seenflag = 1;
 var DOODLE = 100000, doodled = {}, drawn_n = 0;       // doodles are numbered from here, the scene's things from 1
-var paper = null, menu = null, papery = 0;           // what psx.doodle.js is drawing with
+var paper = null, menu = null, duo = null, papery = 0;           // what psx.doodle.js is drawing with
 var cam = null, matrix = new JitterMatrix(12, "float32", 6);
 
 function readjson(file) {
@@ -77,6 +78,7 @@ function doodle() {                     // they walk about, so this comes every 
     was.title = t; was.credit = a.slice(8).map(String); was.box = a.slice(1, 7);
 }
 function easel() { var a = arrayfromargs(arguments); paper = a.length > 6 ? a : null; }
+function duet() { var a = arrayfromargs(arguments); duo = a.length > 4 ? a : null; }
 function sketches() { var a = arrayfromargs(arguments); menu = a.length > 2 ? a : null; }
 function doodles(n) {
     for (var k = n + 1; k <= drawn_n; k++) delete doodled[k];
@@ -153,7 +155,7 @@ function view() {
     var a = arrayfromargs(arguments), now = Date.now(), dt = last ? Math.min((now - last) / 1000, 0.1) : 0, i;
     last = now;
     cam = { walking: a[0], eye: a.slice(1, 4), right: a.slice(4, 7), up: a.slice(7, 10), fwd: a.slice(10, 13), home: a.slice(13, 16) };
-    papery = (paper || menu) && !down && now > until ? 1 : 0;
+    papery = (paper || menu || duo) && !down && now > until ? 1 : 0;
     if (papery) focus = 0;
     if (!down && show <= 0 && !sent && now > until && !papery) return;
     if (down) {
@@ -231,7 +233,7 @@ function summary() {                    // nothing there: what the whole scene i
     return { list: out.slice(0, 7), more: Math.max(0, out.length - 7), ai: ai };
 }
 function draw() {
-    if (papery) { if (paper) card(); else rows(); return; }
+    if (papery) { if (paper) card(); else if (menu) rows(); else song(); return; }
     var w = work(focus), key = (data ? 1 : 0) + "/" + focus + (focus > DOODLE && w ? w.title + w.credit.join() : "") + "/" + drawn_n + "/" + held + "/" + (down ? 1 : 0), i, c, x = 18, y, lines = [];
     if (!w && !down && drawn) return;
     if (held && !w) key = "legend";
@@ -314,6 +316,20 @@ function rows() {                       // a list to choose from
         text(String(c[1]).substr(0, 29), x + 238, y + 22 + i * 16, [0.72, 0.72, 0.78]);
     }
     text(String(menu[1]), x + 2, y + high - 16, [0.72, 0.72, 0.78]);
+    put();
+}
+function song() {                       // you play, it sings
+    var key = "duet/" + duo.join("/"), x = 18, y = H - 88, dim = [0.72, 0.72, 0.78], i, n = Number(duo[1]);
+    if (key == drawn) return;
+    drawn = key; cells = [];
+    square(x - 8, y - 5, 330, 82, 1, [0.02, 0.02, 0.04], 0.72);
+    square(x - 8, y - 5, 3, 82, 1, COLOR[4], 1);
+    text(String(duo[0]).substr(0, 16) + " " + duo[2], x + 2, y, [1, 1, 1]);
+    text("friendship", x + 2, y + 18, dim); text(String(n), x + 290, y + 18, [1, 1, 1]);
+    square(x + 92, y + 23, 190, 7, 1, [0.25, 0.24, 0.32], 1);
+    if (n > 0) square(x + 92, y + 23, Math.max(2, 190 * n / 99), 7, 1, COLOR[4], 1);
+    text("you " + duo[4], x + 2, y + 36, dim); text("it " + duo[5], x + 140, y + 36, [1, 1, 1]);
+    text("1 to 0 = " + duo[3] + (Number(duo[3]) > 1 ? " octaves" : " octave") + "   - + changes", x + 2, y + 54, dim);
     put();
 }
 function put() {

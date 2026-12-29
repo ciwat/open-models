@@ -412,7 +412,10 @@ function pot(x, y, z, size) {
 function stir(how) { stirring = String(how); }
 function strength(v) { reachk = min(larger(v, 0), 1); }
 function carry(v) { keepbrew = v ? 1 : 0; }
+let mounted = 0;
+function riding(v) { if (v && holding) keyup(holding); mounted = v ? 1 : 0; }          // psx.doodle.js: the numbers are notes now
 function keydown(code) {
+    if (mounted && code >= 48 && code <= 57) return;
     if (code >= 48 && code <= 57) { if (holding == code) return; holding = code; if (vat) pour(code == 48 ? 10 : code - 48); return; }        // a held key repeats
     if (code == 98 || code == 66) { if (vat && eye && hypot(eye[0] - vat.x, eye[2] - vat.z) < 3.5 * vat.size) away(); else fetch(); }
     else if (code == 118 || code == 86) tip();
