@@ -494,3 +494,8 @@ test('a card shows friendship and what you hear, on foot and in the saddle; vari
   assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
   const b = boot(); b.run('open()'); for (const n of b.run('book.called')) { b.run(`load("${n}")`); const r = JSON.parse(b.run('JSON.stringify([compose(0).layers.length - 1, ...[1, 2, 3].map((t) => callmix(t).length)])')); if (r[0]) assert.ok(r.slice(1).every((k) => k < r[0]), `${n} ${r}`); }
 });
+test('a line lands under the mouse whatever the size of the window', () => {
+  const drawn = (win) => { const w = overworld(); w.go('mars'); if (win) w.m.boxes.get('w').state.size8 = win; const [a, b] = win || [1280, 720]; w.tap('p');
+    for (let i = 0; i <= 40; i++) w.m.mouse(a * (0.6 + 0.15 * Math.cos(i / 40 * 6.283)), b * (0.45 + 0.2 * Math.sin(i / 40 * 6.283)), 1); w.m.mouse(0, 0, 0); w.step(2); return w.in('recipe[0].line'); };
+  const plain = drawn(); for (const win of [[1920, 1080], [2560, 1440], [1280, 651], [900, 900]]) drawn(win).forEach((v, i) => assert.ok(Math.abs(v - plain[i]) <= 2, `${win}: ${v} for ${plain[i]}`));
+});

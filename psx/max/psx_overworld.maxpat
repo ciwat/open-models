@@ -16,6 +16,7 @@
    900.0
   ],
   "boxes": [
+   {"box": {"id": "dd-ws", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2270, 2000, 120, 22], "outlettype": [""], "text": "prepend windowsize"}},
    {"box": {"id": "dd-ni", "maxclass": "newobj", "numinlets": 1, "numoutlets": 3, "patching_rect": [2400, 2030, 50, 22], "text": "notein", "outlettype": ["int", "int", "int"]}},
    {"box": {"id": "dd-np", "maxclass": "newobj", "numinlets": 2, "numoutlets": 1, "patching_rect": [2400, 2060, 60, 22], "text": "pack 0 0", "outlettype": [""]}},
    {"box": {"id": "dd-nn", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2470, 2060, 85, 22], "text": "prepend note", "outlettype": [""]}},
@@ -54,12 +55,12 @@
    {"box": {"id": "dd-mi", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "patching_rect": [2290, 1785, 95, 22], "outlettype": ["", "", ""], "items": ["red", ",", "orange", ",", "yellow", ",", "pink", ",", "green", ",", "teal", ",", "blue", ",", "violet", ",", "white", ",", "gray", ",", "black", ",", "brown", ",", "sand", ",", "sky"], "parameter_enable": 0}},
    {"box": {"id": "dd-mip", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2290, 1812, 95, 22], "text": "prepend ink", "outlettype": [""]}},
    {"box": {"id": "dd-c2", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [2400, 1785, 520, 22], "text": "call one | what you draw next: part, form, growth, ink; and from which side (V while drawing). Click the render window again afterwards."}},
-   {"box": {"id": "dd-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 12, "patching_rect": [1760, 1850, 900, 22], "text": "v8 psx.doodle.js", "outlettype": ["", "", "", "", "", "", "", "", "", "", "", ""]}},
+   {"box": {"id": "dd-js", "maxclass": "newobj", "numinlets": 1, "numoutlets": 13, "patching_rect": [1760, 1850, 900, 22], "text": "v8 psx.doodle.js", "outlettype": ["", "", "", "", "", "", "", "", "", "", "", "", ""]}},
    {"box": {"id": "dd-txt", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1760, 1880, 900, 22], "text": "What the doodles are up to is shown here"}},
    {"box": {"id": "dd-mesh", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 1910, 700, 22], "text": "jit.gl.mesh psxnode @draw_mode triangles @shader psxdoodlemat @texture psxdoodle @depth_enable 1 @blend_enable 0 @cull_face 0 @enable 0", "outlettype": ["", ""]}},
    {"box": {"id": "dd-tex", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 1940, 400, 22], "text": "jit.gl.texture psxnode @name psxdoodle @rectangle 0 @filter nearest", "outlettype": ["", ""]}},
    {"box": {"id": "dd-mat", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [1760, 1970, 400, 22], "text": "jit.gl.shader psxnode @name psxdoodlemat @file psx.material.jxs", "outlettype": ["", ""]}},
-   {"box": {"id": "dd-r", "maxclass": "newobj", "numinlets": 1, "numoutlets": 2, "patching_rect": [2180, 1970, 80, 22], "text": "route mouse", "outlettype": ["", ""]}},
+   {"box": {"id": "dd-r", "maxclass": "newobj", "numinlets": 1, "numoutlets": 3, "patching_rect": [2180, 1970, 80, 22], "text": "route mouse size", "outlettype": ["", "", ""]}},
    {"box": {"id": "dd-rp", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2270, 1970, 95, 22], "text": "prepend mouse", "outlettype": [""]}},
    {"box": {"id": "dd-t1", "maxclass": "newobj", "numinlets": 1, "numoutlets": 3, "patching_rect": [2380, 1970, 105, 22], "text": "route tread reins", "outlettype": ["", "", ""]}},
    {"box": {"id": "dd-t3", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [2465, 2000, 90, 22], "text": "prepend reins", "outlettype": [""]}},
@@ -3022,6 +3023,9 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["dd-r", 1], "destination": ["dd-ws", 0]}},
+   {"patchline": {"source": ["dd-ws", 0], "destination": ["dd-js", 0]}},
+   {"patchline": {"source": ["dd-js", 12], "destination": ["w", 0]}},
    {"patchline": {"source": ["dd-ni", 0], "destination": ["dd-np", 0]}},
    {"patchline": {"source": ["dd-ni", 1], "destination": ["dd-np", 1]}},
    {"patchline": {"source": ["dd-np", 0], "destination": ["dd-nn", 0]}},

@@ -25,6 +25,7 @@ export function runPatch(patch, { read, compile, now, disk = new Map() }) {
     if (kind === 'message') { if (inlet || head === 'set') return; for (const part of box.text.split(',')) out(id, 0, ...part.trim().split(/\s+/).map(atom)); return; }
     if (kind === 'toggle' || kind === 'number' || kind === 'flonum') { if (head === 'set') { state.v = m[1]; return; } if (head !== 'bang') state.v = head; out(id, 0, state.v || 0); return; }
     if (kind === 'umenu') { if (head === 'clear') state.items = []; else if (head === 'append') (state.items = state.items || []).push(m[1]); else if (typeof head === 'number') { out(id, 1, state.items[head]); out(id, 0, head); } return; }
+    if (words[0] === 'jit.world' && head === 'getsize') { out(id, 2, 'size', ...(state.size8 || [1280, 720])); return; }
     if (kind === 'comment') { if (head === 'set') state.text = m.slice(1).join(' '); return; }
     if (kind !== 'newobj') return;
     const what = words[0], args = words.slice(1).map(atom);

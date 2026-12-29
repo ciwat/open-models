@@ -16,6 +16,7 @@
    760.0
   ],
   "boxes": [
+   {"box": {"id": "ws", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [690, 130, 125, 22], "outlettype": [""], "text": "prepend windowsize"}},
    {"box": {"id": "mm", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "patching_rect": [1400, 290, 150, 22], "outlettype": ["", "", ""], "items": [], "parameter_enable": 0}},
    {"box": {"id": "mc", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1400, 265, 260, 22], "text": "yours, drawn in the overworld"}},
    {"box": {"id": "sb", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1010, 195, 58, 22], "outlettype": [""], "text": "burst 1"}},
@@ -109,16 +110,16 @@
      "id": "rt",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 3,
+     "numoutlets": 4,
      "patching_rect": [
       440,
       100,
       170,
       22
      ],
-     "text": "route mouse mousewheel",
+     "text": "route mouse mousewheel size",
      "outlettype": [
-      "",
+      "", "",
       "",
       ""
      ]
@@ -878,7 +879,7 @@
      "id": "js",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 12,
+     "numoutlets": 13,
      "patching_rect": [
       20,
       370,
@@ -887,7 +888,7 @@
      ],
      "text": "v8 psx.doodle.js",
      "outlettype": [
-      "", "", "",
+      "", "", "", "",
       "",
       "",
       "",
@@ -1730,6 +1731,9 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["rt", 2], "destination": ["ws", 0]}},
+   {"patchline": {"source": ["ws", 0], "destination": ["js", 0]}},
+   {"patchline": {"source": ["js", 12], "destination": ["w", 0]}},
    {"patchline": {"source": ["js", 10], "destination": ["mm", 0]}},
    {"patchline": {"source": ["mm", 1], "destination": ["lp", 0]}},
    {"patchline": {"source": ["sb", 0], "destination": ["js", 0]}},

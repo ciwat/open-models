@@ -3,7 +3,7 @@
 // Where the skeleton forks there is a hub; every stretch between is covered with a few evenly spaced ribs. The ribs keep it
 // low-poly, and hubs and ribs together are already the rig: a hub is where chains of bones part, a rib belongs to one bone.
 // The form of a part says how it swells, its kind says what it is: joints, movement and what it is good for. Both are in anatomy.json.
-// in:  bang = every frame | mouse x y button ... from jit.world | mousewheel | viewsize 1280 720
+// in:  bang = every frame | mouse x y button ... from jit.world | mousewheel | viewsize 1280 720 | windowsize <w> <h> (jit.world answers getsize)
 //      draw 1|0                 1 = the mouse draws, 0 = it lives, and dragging looks round it
 //      kind creature.leg        what the next line will be | form auto|round|tube|fin|blade|shell|bowl|slab|block | ink 0..13 | pair auto|0|1
 //      from side|front|top      which side you draw from: what you see is what the line hangs on
@@ -25,10 +25,10 @@
 //                      while drawing: Z undo, V side, front, top, comma and full stop change the part
 // out: 0 mesh  1 its texture  2 jit.gl.camera  3 its own copy of psx.material  4 text for the patch  5 trait <name> <value>, type <name>, speed <v>, touch <kind>
 //      6 psx.walk.js  7 the material of the scene (a lit doodle is a lamp)  8 sound: cry ... for psx.sound.js, or in its own patch level <v> and play <from> <to> <ms> of buffer~ psxcries
-//      9 psx.works.js: what is where, and who drew it, and the cards on the screen  10 a umenu of your own doodles: clear, append <name>  11 psx.cauldron.js: riding 0|1
+//      9 psx.works.js: what is where, and who drew it, and the cards on the screen  10 a umenu of your own doodles: clear, append <name>  11 psx.cauldron.js: riding 0|1  12 jit.world: getsize
 autowatch = 1;
 inlets = 1;
-outlets = 12;
+outlets = 13;
 
 const PAGE = 128, CAP = 6000, ALL = 16000, FOV = 50, SHEET = 4.66, FAR = 18, INKLINE = 220;      // texture page, most triangles in one doodle and in all of them, lens, height of the drawing sheet and how far off it is, most pieces of a line being drawn
 const { min, max: larger, abs, sqrt, sin, cos, atan2, hypot, floor, pow, PI, exp, tan } = Math;
@@ -918,8 +918,13 @@ function told() {
     return q.recipe.kind.replace(".", " ") + (q.copies.length > 1 ? " x " + q.copies.length : "") + (q.host ? " on " + q.host.recipe.kind.split(".")[1] : "") + SAYS[q.view] + ". " + skin.f.length + " triangles, " + (bones.length - 1) + " bones, ink " + used.toFixed(1) + " of " + book.budget;
 }
 const onpaper = (x, y) => { const k = SHEET / H; return [(x - W / 2) * k, (H / 2 - y) * k]; };
+// The picture is always 16 to 9 and fills the window, whatever its size: the mouse is counted in the window, so it has to be told.
+let windowed = [0, 0];
+function windowsize(w, h) { if (w > 0 && h > 0) windowed = [w, h]; }
 function mouse(x, y, down) {
     if (!book || inscene && !easeled) return;
+    if (down && !stroke.length && !held) outlet(12, "getsize");
+    if (windowed[0]) { x *= W / windowed[0]; y *= H / windowed[1]; }
     if (drawing) {
         if (down) { const p = onpaper(x, y), q = stroke[stroke.length - 1]; if (!q || gap(p, q) > 0.012) stroke.push(p); }
         else if (stroke.length) ended();
@@ -1177,7 +1182,7 @@ function easel(v) {                      // draw in the air, wherever you are
     if (!open() || !inscene || !!v === easeled) return;
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
     if (v && listed >= 0) sketches(0);
-    easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0); outlet(6, "easelup", easeled ? 1 : 0);
+    easeled = !!v; drawing = 1; if (easeled) outlet(12, "getsize"); outlet(6, "aiming", easeled ? 1 : 0); outlet(6, "easelup", easeled ? 1 : 0);
     if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, F the shape, G the growth, V the side you draw from, Z undoes, P brings it to life"); return; }
     if (stroke.length) ended();
     if (!recipe.length) { say(""); return; }
