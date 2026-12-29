@@ -70,7 +70,7 @@ test('a foot on the ground stays where it is while the body moves on', () => {
 test('a doodle is saved as its lines and comes back the same', () => {
   const b = boot(), c = boot();
   for (const n of JSON.parse(fs.readFileSync(new URL('anatomy.json', DIR), 'utf8')).called) {
-    b.run(`load("${n}"); feel("curiosity", 5); save("copy")`); c.run('load("copy")');
+    b.run(`load("${n}"); feel("curiosity", 5); savefile("copy")`); c.run('load("copy")');
     const see = 'JSON.stringify([skin.v, skin.f, scores, nature, bones.length])';
     assert.equal(b.run(see), c.run(see), n); assert.ok(b.run('skin.f.length <= CAP'), `${n} is cut short`); assert.equal(b.run('size'), JSON.parse(fs.readFileSync(new URL(`doodle_${n}.json`, DIR), 'utf8')).size);
   }

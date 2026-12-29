@@ -11,7 +11,7 @@
 //      metres 5                 how tall it is, in metres: 0.1 to 60
 //      undo | redo | clear | go 0|1 = walk or stand | touch = pluck strings, press keys, open doors, and hear it
 //      detail 2..5              half the sides of a rib | fork 1.7 = how long a side shoot must be, against its width, to become a limb of its own
-//      save <name> | load <name>   doodle_<name>.json beside the patch: the lines you drew, not the mesh
+//      savefile <name> | load <name>   doodle_<name>.json beside the patch: the lines you drew, not the mesh
 //      sketches [1|0] = your own doodles on the screen, kept in my_doodles.json | rename <name> = the chosen or nearest one | forget (twice) = the chosen one
 //      befriend 0..1 = set how well the nearest knows you | octavespan 1|2|3
 //      note <pitch> <velocity> (notein): while you ride, it tries to sing it. 1 to 0 do the same, spread evenly over octaves 1|2|3 (- and +)
@@ -983,10 +983,10 @@ function unpack(d) {
     return true;
 }
 function load(n) { if (open() && !unpack(found(n))) say("There is no doodle called " + n); }
-function save(n) {                       // a file for this one alone
-    if (!recipe.length && herd.length) { const b = nearest(), own = b.s.name; keep(sheet); inhand(b.s); save(n); name = own; keep(b.s); inhand(sheet); return; }
+function savefile(n) {                   // a file for this one alone
+    if (!recipe.length && herd.length) { const b = nearest(), own = b.s.name; keep(sheet); inhand(b.s); savefile(n); name = own; keep(b.s); inhand(sheet); return; }
     if (!n) n = name;
-    if (!n || !recipe.length) { say("save needs a name, and something drawn"); return; }
+    if (!n || !recipe.length) { say("savefile needs a name, and something drawn"); return; }
     name = tidy(n);
     const text = JSON.stringify(pack());
     if (!write("doodle_" + name + ".json", text)) { say("Could not write doodle_" + name + ".json"); return; }
@@ -1177,7 +1177,7 @@ function easel(v) {                      // draw in the air, wherever you are
     if (!open() || !inscene || !!v === easeled) return;
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
     if (v && listed >= 0) sketches(0);
-    easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0); outlet(6, "sketch", easeled ? 1 : 0);
+    easeled = !!v; drawing = 1; outlet(6, "aiming", easeled ? 1 : 0); outlet(6, "easelup", easeled ? 1 : 0);
     if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, F the shape, G the growth, V the side you draw from, Z undoes, P brings it to life"); return; }
     if (stroke.length) ended();
     if (!recipe.length) { say(""); return; }

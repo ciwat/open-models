@@ -5,7 +5,7 @@
 //   walkscene <name> [0|1]   load psx_<name>_walk.json and go to its start; 0 = load but stay off
 //   jump, respawn, shift x y z (move the camera and its history: no cut, speed kept)
 //   gatespot [reach]         find a clear, reachable place about that far from the start (outlet 2: gate x y z yaw)
-//   sketch 0|1               psx.doodle.js is drawing: leave F to it
+//   easelup 0|1              psx.doodle.js is drawing: leave F to it
 //   aiming 0|1               the mouse is busy with psx.works.js: don't look around with it
 //   sight x y z  x y z reach  is anything in the way from one point to within reach of another? (outlet 2: seen 0|1)
 //   hear n  x y z  x y z reach  the same for psx.sound.js (outlet 2: heard n 0|1)
@@ -758,7 +758,7 @@ function mouseidle(...a) {
 
 let busy = 0;
 let sketching = 0;
-function sketch(v) { sketching = v ? 1 : 0; }          // psx.doodle.js is drawing: F is its key for the shape
+function easelup(v) { sketching = v ? 1 : 0; }         // psx.doodle.js is drawing: F is its key for the shape. (Not called sketch: Max has that name)
 function aiming(v) { busy = v ? 1 : 0; lastmouse = null; }
 
 function mouseidleout() { lastmouse = null; }
