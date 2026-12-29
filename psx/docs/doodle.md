@@ -85,7 +85,9 @@ Doodles with a head or a sense organ (anything that gives `sense`: eyes, ears, a
 | in its own words | otherwise | a variation of its own tune |
 | a goodbye | at the end | three notes, down to home |
 
-Every kind of part is a layer of the sound. A reply always has the leading one, usually the throat; which others join is drawn by lot. The lot is seeded by the drawing, so it is a habit and not a whim, and weighted twice: by the reply (an echo is nearly always the throat alone, a question takes bright layers such as eyes, ears and bells, an answer heavy ones such as legs and walls, a goodbye airy ones such as wings and tails, its own words most of them) and by the attributes (attack and guard for heavy, glide and agility for airy, magic, charm and sense for bright). The odds are `MIXES` in `psx.doodle.js`.
+Every kind of part is a layer of the sound. A reply always has the leading one, usually the throat; which others join is drawn by lot. The lot is seeded by the drawing, so it is a habit and not a whim, and weighted twice: by the reply (an echo is nearly always the throat alone, a question takes bright layers such as eyes, ears and bells, an answer heavy ones such as legs and walls, a goodbye airy ones such as wings and tails, its own words most of them) and by the attributes (attack and guard for heavy, glide and agility for airy, magic, charm and sense for bright). The odds are `MIXES` in `psx.doodle.js`. Its own calls (**T**) do the same: the theme has every layer, each of the three variations only some. A card on the screen says which, and how well it knows you.
+
+![The card after T: friendship, and the layers you hear](doodle-card.png)
 
 A conversation has 3 to 5 calls, and others within reach may join in. Each exchange makes two of them closer; friends answer sooner and echo more, and one who echoes keeps three notes of what it heard, which turn up in its second variation. Its theme stays its own. Your own doodles remember: when a conversation ends, their friends (by name) and the phrase they picked up are written to `my_doodles.json`. Ready-made ones are kept there too, by name.
 

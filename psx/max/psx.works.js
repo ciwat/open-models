@@ -324,10 +324,15 @@ function song() {                       // you play, it sings
     drawn = key; cells = [];
     square(x - 8, y - 5, 330, 82, 1, [0.02, 0.02, 0.04], 0.72);
     square(x - 8, y - 5, 3, 82, 1, COLOR[4], 1);
-    text(String(duo[0]).substr(0, 16) + " " + duo[2], x + 2, y, [1, 1, 1]);
+    text(String(duo[0]).substr(0, 16) + (Number(duo[3]) == 0 ? ": " : " ") + duo[2], x + 2, y, [1, 1, 1]);
     text("friendship", x + 2, y + 18, dim); text(String(n), x + 290, y + 18, [1, 1, 1]);
     square(x + 92, y + 23, 190, 7, 1, [0.25, 0.24, 0.32], 1);
     if (n > 0) square(x + 92, y + 23, Math.max(2, 190 * n / 99), 7, 1, COLOR[4], 1);
+    if (Number(duo[3]) == 0) {           // on foot: what of it you hear
+        var says = String(duo[5]), cut = says.length > 39 ? says.lastIndexOf(" + ", 39) : says.length;
+        text(says.substr(0, cut), x + 2, y + 36, [1, 1, 1]); text(says.substr(cut + 1, 39), x + 2, y + 54, [1, 1, 1]);
+        put(); return;
+    }
     text("you " + duo[4], x + 2, y + 36, dim); text(String("it " + duo[5]).substr(0, 25), x + 108, y + 36, [1, 1, 1]);
     text("1 to 0 = " + duo[3] + (Number(duo[3]) > 1 ? " octaves" : " octave") + "   - + changes", x + 2, y + 54, dim);
     put();

@@ -1206,7 +1206,7 @@ function keyup(code) { const n = numberkey(code); if (n >= 0) number(n, 0); if (
 function scene(n) {                      // those who walk come with you; what is planted stays, and is there when you are back
     if (easeled) easel(0);
     if (listed >= 0) sketches(0);
-    chat = null; quiet = 8; silence(); befriended(herd);
+    chat = null; quiet = 8; silence(); if (met) { met = null; metcard = ""; outlet(9, "duet", 0); } befriended(herd);
     inscene = true; place = String(n); again = ridden; if (ridden) ridden.stay = !ridden.s.stride.speed;
     ridden = null; reined = null;
     for (const b of herd) { if (!b.stay || b === again) { b.pos = null; b.scene = place; } outlet(6, "unwall", "doodle" + b.id); }
@@ -1234,7 +1234,7 @@ function roam(dt) {
     let lamp = null;
     keep(sheet);
     if (struck || storm > before + 1e-3) here.forEach((b) => { b.s.torn = larger(b.s.torn, storm * through(b.s.scores)); });
-    struck = false; before = storm; rehearse(); converse(here, dt);
+    struck = false; before = storm; rehearse(); converse(here, dt); meeting(dt);
     for (const b of herd) b.s.torn = larger(0, b.s.torn - dt / mending(b.s.scores));
     here.forEach((b, i) => {
         inhand(b.s);
@@ -1544,7 +1544,7 @@ function compose(turn = 0, said, only) {             // the doodle in hand, as a
             out.push({ of: g.key, t, as: g.as, f: root * semis((each1 ? 1.4 * pitch(each1[i][1]) + i * 0.01 : high) + deg(d)), a: weight * (0.75 + 0.25 * roll()) / sqrt(1 + 0.25 * hits), long: slow * (0.7 + 0.6 * weight), seed: floor(roll() * 1e6), i });
         }
     });
-    return { root, slow, list: only ? out.filter((e) => e.of === sings.key || only.includes(e.of)) : out, layers: list.slice(0, 10).map((g) => ({ key: g.key, as: g.as, lead: g === sings, name: Object.keys(g.kinds).reduce((m, k) => g.kinds[k] > g.kinds[m] ? k : m), long: g.long })), says: list.map((g) => g.as), lead: sings.as, jaw: sings.kinds.jaw ? 1 : 0, neck: sings.kinds.neck ? 1 : 0, scale };
+    return { root, slow, list: only ? out.filter((e) => e.of === sings.key || only.includes(e.of)) : out, layers: list.slice(0, 10).map((g) => ({ key: g.key, as: g.as, lead: g === sings, name: g.as === "voice" ? "voice" : Object.keys(g.kinds).reduce((m, k) => g.kinds[k] > g.kinds[m] ? k : m), long: g.long })), says: list.map((g) => g.as), lead: sings.as, jaw: sings.kinds.jaw ? 1 : 0, neck: sings.kinds.neck ? 1 : 0, scale };
 }
 const VOICES = {
     voice(o, e, T, rnd) {                // a throat: a buzz through three hollows that open and close, one for every head
@@ -1617,13 +1617,13 @@ function* singing(turn, said, only) {               // the whole of it, as sampl
     for (let i = 0; i < SLOT; i++) { const v = o[i] * up * drive; o[i] = 0.95 * v / sqrt(1 + v * v) / sqrt(drive) * (i > end ? (SLOT - 1 - i) / (SLOT - 1 - end) : 1); if (abs(o[i]) > 0.004) last = i; }
     const n = min(SLOT, last + 200);
     for (let i = 0; i < 200; i++) o[n - 1 - i] *= i / 200;
-    return { samples: o.slice(0, n), root: song.root, says: [...new Set(song.says)] };
+    return { samples: o.slice(0, n), root: song.root, says: song.layers.filter((l) => l.lead || !only || only.includes(l.key)).sort((a, b) => b.lead - a.lead).map((l) => spoken(l.name)) };
 }
 function tape(who) {                     // the one it plays next: worked out before, if there was time
     if (!parts.length || typeof Buffer === "undefined") return null;
     const key = likeness() + "/" + size + "/" + Object.values(scores).join() + (nature ? nature.curiosity : "") + (picked ? picked.map((e) => e.d).join() : ""), turn = who.turn || 0;
     let t = who.next;
-    if (!t || t.key !== key || t.turn !== turn) t = who.next = { key, turn, work: singing(turn) };
+    if (!t || t.key !== key || t.turn !== turn) t = who.next = { key, turn, work: singing(turn, undefined, callmix(turn)) };
     while (t.work) further(t);
     return t;
 }
@@ -1659,10 +1659,11 @@ function cry(b, line) {                  // b: which of those in the scene, or n
     if (!t) return;
     while (t.work) further(t);
     who.tape = t;
-    if (!line) { t.notes = melody(t.turn); who.turn = t.turn + 1; who.next = { key: t.key, turn: who.turn, work: singing(who.turn) }; rehearsing.push({ who, t: who.next }); }
+    if (!line) { t.notes = melody(t.turn); who.turn = t.turn + 1; who.next = { key: t.key, turn: who.turn, work: singing(who.turn, undefined, callmix(who.turn)) }; rehearsing.push({ who, t: who.next }); }
     const level = clampto(0.3 * pow(size / 1.7, 0.2) * (0.55 + scores.hp / 250 + scores.voice / 170), 0.1, 0.8), from = torn > 0.02 ? shuffled(t) : played(t);
     if (b) outlet(8, "cry", b.id, from, t.len, b.pos[0], b.y + size * 0.6, b.pos[2], level, 1.5 + size * 0.9, clampto((16 + 5 * size) * (0.7 + scores.voice / 150), 12, 220), b.s.name || "yours");
     else { outlet(8, "level", level); outlet(8, "play", from, from + t.len - 1, t.len / RATE * 1000); }
+    if (b && (!line || chat && chat.yours)) introduce(b, line ? chat.manner : t.turn % 4 ? "variation " + t.turn % 4 : "its theme", t);
     if (line) return;
     say((name || "It") + ": " + t.says.join(", ") + ", " + Math.round(t.root) + " Hz, " + (t.turn % 4 ? "variation " + t.turn % 4 : "its theme"));
 }
@@ -1688,6 +1689,12 @@ function band() {                        // the two that join when you play hard
     const by = (l) => pow(larger(lot("band/" + l.key), 1e-6), 1 / (0.15 + leaning[sortof(l.as)](T)));
     return rest.sort((a, b) => by(b) - by(a)).slice(0, 2).map((l, i) => Object.assign({ from: i ? clampto(first + 0.18 + 0.17 * lot("second"), 0.4, 0.92) : first, up: sortof(l.as) === "bright" ? [0, 7, 12][floor(3 * lot("up/" + l.key))] : 0, late: 0.05 * lot("late/" + l.key) }, l));
 }
+function callmix(turn) {                 // its own calls: the theme with all it has, each variation with some of it
+    if (turn % 4 === 0) return undefined;
+    const rest = compose(0).layers.filter((l) => !l.lead).map((l) => ({ key: l.key, by: 0.3 + 0.5 * leaning[sortof(l.as)](scores) - lot("call" + turn % 4 + "/" + l.key) })).sort((a, b) => b.by - a.by);
+    const some = rest.filter((r) => r.by > 0);
+    return (some.length === rest.length ? some.slice(0, -1) : some).map((r) => r.key);       // never all, or it would sound like the theme
+}
 const spoken = (n) => n === "voice" ? "voice" : n.replace(/_/g, " ");
 
 // ---------- 11a. they speak with each other ----------
@@ -1698,9 +1705,19 @@ const organ = (q) => q.kind.gives && q.kind.gives.sense || q.recipe.kind === "cr
 const apart = (a, b) => hypot(a.pos[0] - b.pos[0], a.pos[2] - b.pos[2]), known = (a, b) => { const v = (a.s.friends || {})[b.s.name]; return b.s.name && typeof v === "number" ? clampto(v, 0, 1) : 0; }, closeness = (a, b) => larger(known(a, b), known(b, a));      // by name: the ready-made ones forget, yours remember
 function hears(a, b) { return a !== b && a.pos && b.pos && a.scene === b.scene && aware(a) && apart(a, b) < 10 + 40 * a.s.scores.sense / 99 + 0.12 * b.s.scores.voice + 1.5 * (a.s.size + b.s.size); }
 function talk(v) { if (!inscene) return; talking = v === undefined ? 1 - talking : v ? 1 : 0; if (!talking) chat = null; quiet = 3; say(talking ? "They may speak with each other" : "They only answer when touched"); }
+// a card on the screen, on foot: who it is, how well it knows you, and what of it you hear
+let met = null, metcard = "";
+function introduce(b, what, t) { if (!ridden) met = { b, what, with: t.says.join(" + "), left: 4 + t.len / RATE }; }
+function meeting(dt) {
+    if (met && ((met.left -= dt) <= 0 || !herd.includes(met.b) || ridden || easeled)) met = null;
+    if (ridden) { metcard = ""; return; }
+    const seen = met ? [String(met.b.s.name || "It").replace(/_/g, " "), Math.round(99 * (met.b.s.player || 0)), met.what, 0, "", met.with] : [0], card = seen.join("/");
+    if (card === metcard || !met && !metcard) return;
+    metcard = met ? card : ""; outlet(9, "duet", ...seen);
+}
 function overheard(b) {                  // you touched one: the others may answer
     const t = b.s.tape; if (!t || !t.notes) return;
-    begun(b, t);
+    begun(b, t); chat.yours = true;
 }
 function begun(b, t) { chat = { by: b, last: null, heard: t.notes, left: 2 + floor(luck(++chats, b.id) * 3), wait: t.len / RATE, line: null, next: null }; prepare(); }
 function prepare() {                     // who answers, and what: worked out while the other still sings
@@ -1848,7 +1865,7 @@ function warmup(b) {                     // as soon as you are on
     rehearsing = rehearsing.filter((q) => !q.t.held);
     withdoodle(b, () => {
         const root = compose(0).root;
-        duet = { root: midi(root), scale: scaleof(), tune: melody(0), reeds: SPREAD.map((d, i) => ({ held: true, i, work: holding(root * semis(d)) })), down: [], sung: null, due: null, t: 0, idle: 99, card: "", yours: "", its: "", later: [], rings: [] };
+        duet = { root: midi(root), scale: scaleof(), tune: melody(0), reeds: SPREAD.map((d, i) => ({ held: true, i, work: holding(root * semis(d)) })), down: [], sung: null, due: null, t: 0, idle: -4, card: "", yours: "", its: "", later: [], rings: [] };
         duet.band = band().map((l, i) => Object.assign(l, { hits: [0, 1].map((k) => ({ held: true, at: EXTRA + (2 * i + k) * HALF, want: midi(root) + 12 * k, work: striking(l, root * semis(12 * k)) })) }));
     });
     for (const t of [...duet.reeds, ...duet.band.flatMap((l) => l.hits)]) rehearsing.push({ who: b.s, t });

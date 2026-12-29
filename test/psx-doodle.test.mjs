@@ -263,7 +263,7 @@ test('size, parts and attributes make the sound', () => {
 });
 test('T plays it where it stands, through the sound of the scene', () => {
   const w = overworld(); w.go('mars'); w.step(300);
-  w.m.send('dd-js', 'call', 'beast'); w.step(3); w.tap('t'); assert.match(w.said(), /^beast: .*voice.* Hz/);
+  w.m.send('dd-js', 'call', 'beast'); w.step(3); w.tap('t'); assert.match(w.said(), /^beast: voice.* Hz/);
   const snd = (c) => JSON.parse(w.m.get('snd-js', `JSON.stringify(${c})`)), one = () => snd('emitters.filter((e) => e.d.cry).map((e) => ({ v: e.voice && e.voice.sent, at: e.at, n: e.name, loud: e.loud }))');
   let e = one(); assert.equal(e.length, 1); assert.equal(e[0].v.kind, 4); assert.ok(e[0].v.gain > 0.05 && e[0].v.len > 9000, JSON.stringify(e)); assert.equal(e[0].n, 'beast');
   const tape = w.m.tapes.get('psxcries'); assert.ok(tape.slice(e[0].v.from, e[0].v.from + e[0].v.len).some((v) => Math.abs(v) > 0.3), 'its samples are where the voice reads');
@@ -483,4 +483,14 @@ test('the harder you play the more of it sounds, as far as it trusts you', () =>
   w.friend(1); const r = hit(127); assert.ok(r.every((s) => s.loop === 0 && s.gain > 0 && s.from >= w.in('EXTRA') && s.from + s.len <= w.in('EXTRA + 2 * NSLOT'))); assert.ok(w.in('(EXTRA + 2 * NSLOT)') < 40 * 44100);
   w.play(60, 127, 3); assert.match(w.in('duet.its'), /^C4( \+ \w+){2}$/); for (let i = 0; i < 12; i++) w.play(61 + i, 127, 3); assert.ok(rings().length <= 4); w.tap('r'); w.step(10); assert.equal(rings().length, 0); w.clean();
   const b = boot(); b.run('open()'); for (const who of b.run('book.called')) { b.run(`load("${who}")`); for (const l of b.run('band().length ? [0, 1].slice(0, band().length) : []')) { const p = b.run(`(() => { const g = striking(band()[${l}], compose(0).root); let r; do r = g.next(); while (!r.done); let p = 0; for (const v of r.value.samples) p = Math.max(p, Math.abs(v)); return p; })()`); assert.ok(p > 0.1 && p < 1, `${who} ${l} ${p}`); } }
+});
+test('a card shows friendship and what you hear, on foot and in the saddle; variations leave layers out', () => {
+  const w = overworld(); w.go('mars'); w.step(200); w.m.send('dd-js', 'call', 'ox'); w.step(5); w.m.send('dd-js', 'talk', 0); w.in('(herd[0].s.player = 0.5, 0)');
+  const card = () => w.m.get('wk-js', 'duo && duo.slice(0, 6).join("|")'), shown = () => w.m.boxes.get('wk-mesh').state.enable?.[0], heard = [];
+  for (let i = 0; i < 5; i++) { w.tap('t'); w.step(3); assert.match(card(), new RegExp(`^ox\\|5\\d\\|${i % 4 ? 'variation ' + i % 4 : 'its theme'}\\|0\\|\\|voice`), card()); assert.equal(shown(), 1); heard.push(card().split('|')[5].split(' + ')); w.step(60); }
+  assert.ok(heard.slice(1, 4).every((h) => h.length < heard[0].length && h.every((n) => heard[0].includes(n))), JSON.stringify(heard)); assert.deepEqual(heard[4], heard[0]); assert.ok(new Set(heard.map((h) => h.join())).size > 1);
+  w.step(600); assert.equal(card(), null, 'and it goes'); assert.equal(shown(), 0);
+  w.tap('r'); w.step(30); assert.match(card(), /^ox\|\d+\|/); assert.equal(card().split('|')[3], '2', 'as soon as you are on'); w.step(600); assert.equal(card(), null); w.m.send('dd-js', 'note', 60, 90); w.step(3); assert.match(card(), /C4/); w.tap('r'); w.step(5); assert.equal(card(), null);
+  assert.deepEqual(w.m.log.filter((l) => /doodle|walk|sound|works/.test(l)), []);
+  const b = boot(); b.run('open()'); for (const n of b.run('book.called')) { b.run(`load("${n}")`); const r = JSON.parse(b.run('JSON.stringify([compose(0).layers.length - 1, ...[1, 2, 3].map((t) => callmix(t).length)])')); if (r[0]) assert.ok(r.slice(1).every((k) => k < r[0]), `${n} ${r}`); }
 });
