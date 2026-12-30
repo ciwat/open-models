@@ -159,7 +159,7 @@ function facts(){
  $('type').textContent=s.kindof?cap(s.kindof==='guard'?'block':s.kindof)+' type, '+({walk:'walks',roll:'rolls',fly:'flies',swim:'swims',still:'stays put'})[s.stride.way]:'Nothing drawn yet';
  $('facts').textContent=`${s.skin.f.length} triangles, ${s.bones.length-1} bones. Ink ${s.used.toFixed(1)} of ${book.budget}.`;
  $('tall').textContent=s.size+' m';if(document.activeElement!==$('metres'))$('metres').value=Math.round((Math.log(s.size)-LO)/(HI-LO)*100);
- $('json').value=JSON.stringify(D.pack());$('undo').disabled=!s.parts.length;
+ $('json').value=JSON.stringify(D.pack());$('undo').disabled=!s.parts.length;if($('views').children.length!==(s.parts.length?4:3))controls();
  try{localStorage.setItem('doodle-draft',$('json').value)}catch(e){}
 }
 $('draw').onclick=()=>{live(1);controls()};$('alive').onclick=()=>{live(0);controls()};$('go').onclick=()=>{D.go(D.s.going?0:1);controls()};$('touch').onclick=()=>{live(0);D.touch();controls()};$('scramble').onclick=()=>{live(0);D.burst(1);controls()};$('bones').onclick=()=>{show=!show;controls()};
