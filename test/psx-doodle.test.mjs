@@ -221,9 +221,9 @@ test('from the front and from above a line lands where it was drawn, on what is 
 test('scribbles from any side never break it', () => {
   const b = boot(); let s = 99; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, kinds = b.run('Object.keys(KINDS)');
   b.run('book.budget = 1e9');
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 360; i++) {
     if (i % 6 === 0) b.run('clear(); draw(1)');
-    b.run(`from("${['side', 'front', 'top'][Math.floor(rnd() * 3)]}"); kind("${kinds[Math.floor(rnd() * kinds.length)]}"); grow("${rnd() < 0.1 ? 'whorl' : 'auto'}")`);
+    b.run(`from("${['side', 'front', 'top', 'quarter'][Math.floor(rnd() * 4)]}"); kind("${kinds[Math.floor(rnd() * kinds.length)]}"); grow("${rnd() < 0.1 ? 'whorl' : 'auto'}")`);
     const x = (rnd() - 0.5) * 2, y = (rnd() - 0.5) * 2, r = 0.2 + rnd() * 0.8, w = rnd() * 0.4, f = rnd() * 6;
     pen(b, ring(50, (t) => { const q = r * (1 + w * Math.sin(3 * t + f)); return [x + q * Math.cos(t), y + q * Math.sin(t) * (0.3 + w)]; }).concat(rnd() < 0.85 ? [[x + r * (1 + w * Math.sin(f)), y]] : []));
     b.run('draw(0); touch(); for (let i = 0; i < 3; i++) tick(0.13)');
@@ -565,4 +565,35 @@ test('U hides the cards and brings them back, and it is remembered; the list sti
   for (let i = 0; i < 20; i++) { w.m.key('u'); w.step(3); } w.step(60); w.m.keyup('u'); assert.equal(on(), 1, 'a held key counts once'); w.step(60); w.tap('u'); w.step(120); assert.equal(on(), 0); w.play(60, 0); w.tap('r'); w.step(30);
   w.tap('p'); w.step(60); assert.equal(on(), 0, 'nor while drawing'); w.tap('p'); w.step(30); w.tap('l'); w.step(60); assert.equal(on(), 1); w.step(400); assert.equal(on(), 0); w.m.key('c'); w.step(60); assert.equal(on(), 1, 'credits too'); w.m.keyup('c'); w.step(600);
   const x = mounted(files); x.play(60, 90, 60); assert.equal(x.m.boxes.get('wk-mesh').state.enable?.[0], 0, 'the next day'); assert.equal(x.m.boxes.get('w').state.size, undefined); x.tap('u'); x.step(60); assert.equal(x.m.boxes.get('wk-mesh').state.enable?.[0], 1); w.clean(); x.clean();
+});
+const rod = (...a) => { const o = []; for (let i = 1; i < a.length; i++) for (let j = 0; j < 12; j++) o.push([0, 1].map((k) => a[i - 1][k] + (a[i][k] - a[i - 1][k]) * j / 12)); o.push(a[a.length - 1]); return o; };
+test('from three quarters: on the skin, reaching out, or in the middle, and always under the line', () => {
+  const b = boot(), last = () => JSON.parse(b.run(`JSON.stringify((() => { const q = parts[parts.length - 1]; return { view: q.recipe.view, on: q.host && q.host.recipe.kind, c: q.copies.map((k) => skin.v.slice(k.v0, k.v1)) }; })())`));
+  const box = (l, i) => [Math.min(...l.map((v) => v[i])), Math.max(...l.map((v) => v[i]))], tip = (l, k = 1) => l.reduce((m, v) => k * v[0] > k * m[0] ? v : m), seen = (v) => JSON.parse(b.run(`JSON.stringify(onsheet("quarter", ${JSON.stringify(v)}))`));
+  const mirrored = ([p, q]) => p.every((v, i) => Math.hypot(v[0] - q[i][0], v[1] - q[i][1], v[2] + q[i][2]) < 1e-6);
+  b.run('clear(); draw(1); from("quarter")'); assert.equal(b.run('facing'), 'side', 'nothing to add to yet');
+  b.run('kind("creature.body")'); pen(b, oval(0, 0, 1, 0.5)); b.run('kind("creature.head")'); pen(b, oval(1.2, 0.6, 0.45, 0.4)); b.run('from("quarter")'); assert.equal(b.run('facing'), 'quarter');
+  b.run('kind("creature.eye")'); pen(b, oval(1.05, 0.35, 0.08)); let q = last(); assert.equal(q.on, 'creature.head'); assert.equal(q.c.length, 2); assert.ok(mirrored(q.c)); assert.ok(box(q.c[0], 2)[0] > 0, 'on the near side');
+  // an arm forward and out
+  b.run('kind("creature.arm")'); pen(b, rod([0.35, 0], [0.9, -0.35], [1.5, -0.45])); q = last(); assert.equal(q.on, 'creature.body'); assert.equal(q.c.length, 2); assert.ok(mirrored(q.c));
+  const hand = tip(q.c[0]), root = tip(q.c[0], -1), there = seen(hand); assert.ok(Math.hypot(there[0] - 1.5, there[1] + 0.45) < 0.12, `under the line: ${there}`); assert.ok(hand[0] - root[0] > 0.8 && hand[2] - root[2] > 0.25, `forward and out: ${root} ${hand}`); assert.ok(box(q.c[0], 2)[0] > 0 && box(q.c[1], 2)[1] < 0, 'clear of each other');
+  // legs stand
+  b.run('kind("creature.leg")'); pen(b, rod([-0.35, -0.35], [-0.35, -1.2])); q = last(); assert.equal(q.c.length, 2); const x = box(q.c[0], 0), y = box(q.c[0], 1); assert.ok((x[1] - x[0]) < 0.45 * (y[1] - y[0]));
+  // the rest is in the middle, and under the line as well
+  b.run('kind("creature.tail")'); pen(b, rod([-0.6, 0.05], [-1.1, 0.1], [-1.5, 0.5])); q = last(); assert.equal(q.c.length, 1); assert.equal(q.on, 'creature.body'); assert.equal(q.view, 'quarter'); let z = box(q.c[0], 2); assert.ok(Math.abs(z[0] + z[1]) < 0.01); const end = seen(tip(q.c[0], -1)); assert.ok(Math.hypot(end[0] + 1.5, end[1] - 0.5) < 0.15, `${end}`);
+  // T: one ear, on the side it was begun; from the side one arm over the body is on the side you see, a horn that sticks out is in the middle
+  b.run('kind("creature.ear"); twins()'); assert.equal(b.run('twinsnow()'), 'single'); pen(b, rod([0.65, 0.25], [0.4, 0.7], [0.2, 1])); q = last(); assert.equal(q.c.length, 1); assert.ok(box(q.c[0], 2)[0] > 0); b.run('undo()');
+  pen(b, rod([0.75, 0.6], [0.7, 1], [0.7, 1.4])); q = last(); assert.equal(q.c.length, 1); z = box(q.c[0], 2); assert.ok(Math.abs(z[0] + z[1]) < 0.01, 'begun on top, it stands in the middle');
+  b.run('kind("creature.eye")'); assert.equal(b.run('twinsnow()'), 'pair', 'the next part has its own habit'); b.run('twins(); twins()'); assert.equal(b.run('twinsnow()'), 'pair');
+  b.run('from("side"); kind("creature.arm"); twins()'); pen(b, rod([-0.2, 0.2], [0, 0], [0.2, -0.25])); q = last(); assert.equal(q.c.length, 1); z = box(q.c[0], 2); assert.ok(z[0] + z[1] > 0.4, `${z}`);
+  b.run('kind("creature.horn"); twins()'); assert.equal(b.run('twinsnow()'), 'pair'); pen(b, rod([1.2, 0.9], [1.3, 1.5])); assert.equal(last().c.length, 2);
+  // it survives being written down
+  const was = b.run('JSON.stringify(skin.v)'); b.c.t = b.run('JSON.stringify(pack())'); b.run('clear(); unpack(JSON.parse(t))'); const back = JSON.parse(b.run('JSON.stringify(skin.v)')), old = JSON.parse(was); assert.equal(back.length, old.length); assert.ok(back.every((v, i) => Math.hypot(...v.map((e, k) => e - old[i][k])) < 0.04));
+  b.run('from("quarter"); while (recipe.length) undo()'); assert.equal(b.run('facing'), 'side');
+});
+test('V goes on to three quarters and T makes it one or two, in the overworld', () => {
+  const w = overworld(); w.go('mars'); w.tap('p'); const round = () => { const o = []; for (let i = 0; i < 4; i++) { w.tap('v'); w.step(3); o.push(w.in('facing')); } return o; };
+  assert.deepEqual(round(), ['front', 'top', 'side', 'front']); w.m.send('dd-js', 'from', 'side'); for (let i = 0; i <= 40; i++) w.m.mouse(640 + 150 * Math.cos(i / 40 * 6.283), 360 + 80 * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0); w.step(3);
+  assert.deepEqual(round(), ['front', 'top', 'quarter', 'side']); w.m.send('dd-js', 'from', 'quarter'); w.step(3); assert.equal(w.m.get('wk-js', 'paper[4]'), '3/4'); assert.ok(w.in('seamed.lines.length') > 10);
+  w.m.send('dd-js', 'kind', 'creature.eye'); w.step(3); assert.equal(w.m.get('wk-js', 'paper[7]'), 'pair'); w.tap('t'); w.step(3); assert.equal(w.m.get('wk-js', 'paper[7]'), 'single'); assert.equal(w.m.get('wk-js', 'paper.length'), 8 + 14 * 3); w.tap('p'); w.step(30); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|works/.test(l)), []);
 });

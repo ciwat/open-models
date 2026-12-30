@@ -58,12 +58,28 @@ You sit on the first part drawn, or on whatever lies still on top of it. Big one
 
 ![The same creature on the easel, from the front and from above](doodle-views.png)
 
-`from side`, `from front` or `from top` turns what you have, and the next line is drawn from there. From the front it looks at you; from above it faces right. The dashed line is its middle.
+`from side`, `from front` or `from top` (**V**) turns what you have, and the next line is drawn from there. From the front it looks at you; from above it faces right. The dashed line is its middle.
 
 - A line hangs on the part you see under it. Mostly over that part, it sits on its skin, like an eye; mostly beyond, it goes through its middle, like a tail or a wing.
 - Pairs are mirrored across the dashed line. Draw across it and you get one, since it has both sides already.
 - Rotors, propellers, saws and sails turn about the way you looked at them.
 - Good from the front: faces, ears, antlers, propellers. From above: wings, tails, fins, rotors. Draw legs from the side, where front and back ones differ.
+
+### Three quarters
+
+![A creature drawn on from three quarters, and seen from the side, the front and above](doodle-quarter.png)
+
+`from quarter` (**V** once more, when there is something to add to) looks at it from half in front and a little above. The dashed line runs over the body, where left meets right. One line cannot say how deep it goes, so the part you draw decides:
+
+- Mostly over a part, it sits on the skin you see: eyes on the corner of a head, windows round a tower.
+- A limb with a twin (arm, leg, wing, ear, tentacle, stilt) starts on the skin where you began it and reaches out, clear of its twin. Drawn towards the front it is longer than it looks, as things are that come towards you. Legs stand rather than reach.
+- Everything else, such as a tail, a neck, a horn or a second head, lies in the middle, where the dashed line is.
+
+From the side it lands exactly where that says, so turn it (**V**) to check, and **Z** if it guessed wrong. Bodies are better drawn from the side.
+
+### One or a pair
+
+**T** on the easel (`pair 1`, `pair 0`) switches between a pair and a single one, for the part you draw with now; the next part has its own habit again. A single one mostly over the body sits on the side you see, one that sticks out from the side view goes in the middle. From three quarters a single limb stays on the side you began it, unless that is near the middle.
 
 Each part keeps its side in the file as `"view"`; without it, it was drawn from the side.
 

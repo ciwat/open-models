@@ -290,18 +290,19 @@ function draw() {
     put();
 }
 function card() {                       // the part and the ink you draw with, and all the inks in a row
-    var key = "easel/" + paper.slice(0, 7).join(), i, x = 18, y = H - 104, n = Number(paper[3]), wide = 330, c = paper.slice(7 + n * 3, 10 + n * 3), dim = [0.72, 0.72, 0.78];
+    var key = "easel/" + paper.slice(0, 8).join(), i, x = 18, y = H - 120, n = Number(paper[3]), wide = 330, c = paper.slice(8 + n * 3, 11 + n * 3), dim = [0.72, 0.72, 0.78];
     if (key == drawn) return;
     drawn = key; cells = [];
-    square(x - 8, y - 5, wide, 98, 1, [0.02, 0.02, 0.04], 0.72);
-    square(x - 8, y - 5, 3, 98, 1, c, 1);
+    square(x - 8, y - 5, wide, 114, 1, [0.02, 0.02, 0.04], 0.72);
+    square(x - 8, y - 5, 3, 114, 1, c, 1);
     text(paper[1] + ", " + paper[2], x + 2, y, [1, 1, 1]);
-    text(paper[0] + ", from the " + paper[4], x + 2, y + 16, dim);
+    text(paper[0] + (paper[4] == "3/4" ? ", 3/4 view" : ", from the " + paper[4]), x + 2, y + 16, dim);
     text("F shape", x + 2, y + 32, dim); text(String(paper[5]), x + 82, y + 32, [1, 1, 1]);
     text("G growth", x + 2, y + 48, dim); text(String(paper[6]), x + 82, y + 48, [1, 1, 1]);
+    text("T one/two", x + 2, y + 64, dim); text(String(paper[7]), x + 82, y + 64, [1, 1, 1]);
     for (i = 0; i < 14; i++) {
-        if (i == n) square(x + i * 15, y + 66, 15, 15, 1, [1, 1, 1], 1);
-        square(x + 2 + i * 15, y + 68, 11, 11, 1, paper.slice(7 + i * 3, 10 + i * 3), 1);
+        if (i == n) square(x + i * 15, y + 82, 15, 15, 1, [1, 1, 1], 1);
+        square(x + 2 + i * 15, y + 84, 11, 11, 1, paper.slice(8 + i * 3, 11 + i * 3), 1);
     }
     text(", . part   I ink", x + 182, y, dim); text("V side", x + 254, y + 16, dim);
     put();

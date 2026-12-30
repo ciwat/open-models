@@ -436,10 +436,15 @@ function assemble() {                    // from the lines to everything else. A
         if (!kind || !r.shape) continue;
         const fm = formof(r), rule = RULES[r.grow || kind.grow] ? r.grow || kind.grow : "";
         coarse = !!rule;
-        const made = solid(r.shape, fm, rule ? 2 : sidesn, forkn), part = { rule, recipe: r, kind, made, form: fm, copies: [], shadows: {}, index: parts.length, turn: 0 };
+        let made = solid(r.shape, fm, rule ? 2 : sidesn, forkn); const part = { rule, recipe: r, kind, made, form: fm, copies: [], shadows: {}, index: parts.length, turn: 0 };
         // what does it hang on? The part it lies over the most, or else the nearest; and by the place that reaches furthest in
         let host = null, root = 0, best = -1e9;
-        const from = VIEWS[r.view] ? r.view : "side", seen = from !== "side" ? sighted(made, from) : null;
+        const both = r.pair === undefined || r.pair === "auto" ? !!kind.pair : !!r.pair;
+        let from = VIEWS[r.view] ? r.view : "side", seen = from !== "side" ? sighted(made, from) : null, limb = false;
+        if (from === "quarter") {
+            limb = !!seen.host && slanted(part, seen, both);
+            if (!limb && !(seen.host && seen.within)) { part.made = made = solid(inthemiddle(r.shape), fm, rule ? 2 : sidesn, forkn); from = "side"; seen = null; }
+        }
         if (seen) { host = seen.host; root = seen.root; }
         for (const o of seen ? [] : parts) {
             if (o.kind.leaf) continue;
@@ -453,12 +458,13 @@ function assemble() {                    // from the lines to everything else. A
             const middle = made.st.reduce((m, q, i) => gap(q.at, c) < gap(made.st[m].at, c) ? i : m, 0);
             if (kind.at === "centre" || from === "top") root = middle; else root = made.st.reduce((m, q, i) => q.at[1] < made.st[m].at[1] ? i : m, 0);      // the first thing stands on its lowest end
         }
-        const pivot = kind.at === "centre" && kind.bones < 2 && made.shape ? centre(made.shape) : made.st[root].at, both = r.pair === undefined || r.pair === "auto" ? !!kind.pair : !!r.pair;
-        const lift = host && (both || kind.front) ? surface(host.made, pivot[0], pivot[1]) * (kind.seat === undefined ? 0.7 : kind.seat) : host || !both ? 0 : 0.3;
+        const pivot = kind.at === "centre" && kind.bones < 2 && made.shape ? centre(made.shape) : made.st[root].at;
+        const over = host && !both && kind.pair && !seen && made.st.reduce((n, q) => n + (hold(host.made, q.at[0], q.at[1]) < 0 ? 1 : 0), 0) > 0.6 * made.st.length;      // one arm drawn over the body is on the side you see
+        const lift = host && (both || kind.front || over) ? surface(host.made, pivot[0], pivot[1]) * (kind.seat === undefined ? 0.7 : kind.seat) : host || !both ? 0 : 0.3;
         const far = made.st.reduce((m, q) => gap(q.at, pivot) > gap(m.at, pivot) ? q : m, made.st[root]), lean = both && kind.splay && from === "side" ? kind.splay * PI / 180 * (far.at[1] < pivot[1] ? -1 : 1) : 0;
         if (rule) { const v = made.v.map((q) => q[0]), w = made.v.map((q) => q[1]), z = made.v.map((q) => q[2]); part.lo = [min(...v), min(...w), min(...z)]; part.hi = [larger(...v), larger(...w), larger(...z)]; }
         part.root = root; part.pivot = pivot; part.host = host; part.lean = lean; part.lift = lift; part.reach = gap(far.at, pivot); part.view = from;
-        const twins = seen || host && host.seen ? lodge(part, seen, both) : both;
+        const twins = seen || host && host.seen ? lodge(part, seen, both, limb && far.at) : both;
         if (kind.motor === "walk") part.turn = (legs++ % 2) * 0.5;
         part.clones = grown(part);
         if (part.seen) { hang(part, part.on, 1); const other = host && host.copies.find((h) => h !== part.on); if (other || twins) hang(part, other || part.on, -1); }
@@ -476,7 +482,8 @@ function centre(p) { let x = 0, y = 0, a = 0; for (let i = 0, j = p.length - 1; 
 // ---------- 4a. drawn from the front or from above ----------
 // A part remembers which side you drew it from. Its drawing is then turned to face that way, and hangs on what you saw under the
 // line, as deep in the picture as that is. The rows of a view say where right, up and towards you on the sheet lie on the body.
-const VIEWS = { side: [1, 0, 0, 0, 1, 0, 0, 0, 1], front: [0, 0, 1, 0, 1, 0, -1, 0, 0], top: [1, 0, 0, 0, 0, 1, 0, -1, 0] };
+const VIEWS = { side: [1, 0, 0, 0, 1, 0, 0, 0, 1], front: [0, 0, 1, 0, 1, 0, -1, 0, 0], top: [1, 0, 0, 0, 0, 1, 0, -1, 0], quarter: slanting(40, 24) };
+function slanting(a, e) { a *= PI / 180; e *= PI / 180; return [cos(a), -sin(a) * sin(e), sin(a) * cos(e), 0, cos(e), sin(e), -sin(a), -cos(a) * sin(e), cos(a) * cos(e)]; }
 const across = (m) => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]], onsheet = (v, p) => apply3(across(VIEWS[v]), p);
 function shadow(o, copy, v) {            // a finished part as it is seen from there: its triangles, and the edges round it
     const key = v + o.copies.indexOf(copy);
@@ -515,13 +522,38 @@ function sighted(made, v) {              // the part you see under most of the l
     const best = all.reduce((m, q) => !m || q.over > m.over || q.over === m.over && q.deep < m.deep ? q : m, null);
     return { host: best && best.o, on: best && best.c, root: best ? best.root : 0, within: within > 0.6 * whole };
 }
-function lodge(part, seen, both) {       // how deep it lies, and whether it has a twin on the other side
+// Three quarters: a line there could lie at any depth, so what it is decides. Mostly over a part, it sits on the skin you see, as from the
+// other sides. A limb that has a twin starts on that skin and reaches out, away from the twin. The rest, such as a tail or a head, belongs in the middle.
+function slanted(part, seen, both) {     // does it reach out from the side you see?
+    const { made, kind } = part, a = kind.pair && kind.at !== "centre" && !kind.front, on = seen.on;
+    let lo = 1e9, hi = -1e9;
+    for (let i = on.v0; i < on.v1; i++) { lo = min(lo, skin.v[i][2]); hi = larger(hi, skin.v[i][2]); }
+    if (!made.shape) { const ends = [0, made.st.length - 1].filter((i) => sound(shadow(seen.host, on, "quarter"), ...made.st[i].at).d < 0); if (ends.length) seen.root = ends[0]; }       // it starts where you began it
+    if (lo >= 0 || hi <= 0) return a || !seen.within;                        // on something that is itself to one side
+    if (both) return a || !seen.within;
+    if (!a) return false;
+    const p = made.st[seen.root].at, e = sound(shadow(seen.host, on, "quarter"), p[0], p[1]);
+    return seen.within || abs(apply3(VIEWS.quarter, [p[0], p[1], e.near])[2]) > 0.35 * larger(hi, -lo);           // a single one: near the middle it is in the middle
+}
+function inthemiddle(shape) {            // the same line as from the side, in the plane where left meets right. A solid keeps its size, a rod gets its true length
+    const m = VIEWS.quarter, at = (p) => { const z = -(m[6] * p[0] + m[7] * p[1]) / m[8]; return [m[0] * p[0] + m[1] * p[1] + m[2] * z, m[3] * p[0] + m[4] * p[1] + m[5] * z]; };
+    if (shape.wire) return Object.assign({}, shape, { wire: shape.wire.map(at) });
+    const c = centre(shape.p), d = at(c); return Object.assign({}, shape, { p: shape.p.map((p) => [p[0] + d[0] - c[0], p[1] + d[1] - c[1]]) });
+}
+function outward(part, far) {            // how steeply a limb comes towards you: as little as keeps it clear of its twin
+    const m = VIEWS[part.view], x = far[0] - part.pivot[0], y = far[1] - part.pivot[1], l = hypot(x, y) || 1, d = [x / l, y / l], z = m[6] * d[0] + m[7] * d[1];
+    let t = 0;
+    if (part.kind.motor === "walk") t = -0.55 * (m[0] * d[0] + m[1] * d[1]) / m[2];                             // legs stand, rather than reach forward
+    while (abs(t) < 1.8 && part.hand * (z + t * m[8]) < 0.3 * hypot(1, t)) t += 0.05 * part.hand;
+    return { d, t: clampto(t, -1.8, 1.8), thick: hypot(1, t) };
+}
+function lodge(part, seen, both, limb) {       // how deep it lies, and whether it has a twin on the other side
     const { host, kind, pivot, view, made } = part;
     let on = seen && seen.on, near = -1e9;
     part.seen = true; part.lift = 0;
     if (host) {
         if (!on) for (const c of host.copies) { const e = sound(shadow(host, c, view), pivot[0], pivot[1]); if (e.near > near) { near = e.near; on = c; } }
-        const e = sound(shadow(host, on, view), pivot[0], pivot[1]), out = kind.front || (seen ? seen.within : both), m = (e.near + e.far) / 2;
+        const e = sound(shadow(host, on, view), pivot[0], pivot[1]), out = kind.front || limb || (seen ? seen.within : both), m = (e.near + e.far) / 2;
         part.lift = m + (out ? (e.near - m) * (kind.seat === undefined ? 0.7 : kind.seat) : 0);        // on the skin if it lies over it, through the middle if it sticks out
     }
     part.on = on || null;
@@ -529,14 +561,19 @@ function lodge(part, seen, both) {       // how deep it lies, and whether it has
     for (const v of made.v) { const z = apply3(VIEWS[view], [v[0], v[1], v[2] + part.lift])[2]; lo = min(lo, z); hi = larger(hi, z); }
     part.hand = lo + hi < 0 ? -1 : 1;
     if (on) for (let i = on.v0; i < on.v1; i++) { a = min(a, skin.v[i][2]); b = larger(b, skin.v[i][2]); }
+    if (limb) {
+        const q = VIEWS[view], z = apply3(q, [pivot[0], pivot[1], part.lift])[2], way = q[6] * (limb[0] - pivot[0]) + q[7] * (limb[1] - pivot[1]);
+        part.hand = (abs(z) < 0.3 * larger(b, -a) && a < 0 && b > 0 ? way : z) < 0 ? -1 : 1;            // begun near the middle, it goes to the side it is drawn to
+        if (kind.pair || !made.shape) part.tilt = outward(part, limb);
+    }
     if (host && part.rule === "whorl") part.spots = host.made.st.map((s) => { const q = onsheet(view, on.place([s.at[0], s.at[1], 0])); return [q[0], q[1], q[2] - part.lift]; });
-    if (kind.motor === "spin" && view !== "side") part.axis = view === "front" ? "x" : "y";       // it turns about the way you looked at it
+    if (kind.motor === "spin" && view !== "side") part.axis = view === "top" ? "y" : "x";       // it turns about the way you looked at it
     if (kind.motor === "touch" && view === "front") part.axis = "z";
-    return both && (view === "side" || abs(lo + hi) > 0.3 * (hi - lo)) && (!on || a < 0 && b > 0);     // drawn across the middle it already has both sides
+    return both && (view === "side" || limb || abs(lo + hi) > 0.3 * (hi - lo)) && (!on || a < 0 && b > 0);     // drawn across the middle it already has both sides
 }
 function hang(part, h, s) {
-    const { made, kind, pivot, lean, lift } = part, c = cos(lean), n = sin(lean);
-    const own = (v) => { const y = v[1] - pivot[1], z = v[2], q = [v[0], pivot[1] + y * c - z * n, (y * n + z * c + lift) * (part.seen ? 1 : s)]; if (!part.seen) return h ? h.place(q) : q; const p = apply3(VIEWS[part.view], q); p[2] *= s; return p; };
+    const { made, kind, pivot, lean, lift, tilt } = part, c = cos(lean), n = sin(lean);
+    const own = (v) => { const y = v[1] - pivot[1], z = v[2], q = [v[0], pivot[1] + y * c - z * n, (y * n + z * c + lift) * (part.seen ? 1 : s)]; if (!part.seen) return h ? h.place(q) : q; if (tilt) q[2] = lift + z * tilt.thick + tilt.t * ((v[0] - pivot[0]) * tilt.d[0] + (v[1] - pivot[1]) * tilt.d[1]); const p = apply3(VIEWS[part.view], q); p[2] *= s; return p; };
     const side = s * (part.seen ? part.hand : h ? h.side : 1), copy = { place: own, side, flip: part.seen ? s : side, bone: made.st.map(() => 0), root: bones.length, v0: skin.v.length, f0: skin.f.length };
     part.copies.push(copy);
     // the bone it hangs on is that of the nearest station of the other part
@@ -799,9 +836,29 @@ function brush(at, m, k) {               // the line being drawn, just in front 
 const DASHES = 14;
 function guide(at, m, k) {               // from the front and from above: the middle, where left meets right
     if (facing === "side") return;
+    if (facing === "quarter") { seam(at, m, k); return; }
     const uv = swatch(8, 0.5, 0.5), w = 0.018, z = 0.88, c = m === ID ? (FAR - z) / FAR : 1 - z * k / HANG, long = facing === "top" ? SHEET * W / H : SHEET;
     for (let i = 0; i < DASHES; i++) {
         const a = ((i + 0.25) / DASHES - 0.5) * long * c, b = a + long * c / DASHES / 2, q = (facing === "top" ? [[a, w], [a, -w], [b, -w], [b, w]] : [[-w, a], [w, a], [w, b], [-w, b]]).map((e) => apply3(m, [e[0] * k, e[1] * k, z * k]));
+        for (const j of [0, 1, 2, 0, 2, 3]) corner(at[0] + q[j][0], at[1] + q[j][1], at[2] + q[j][2], uv, m[2], m[5], m[8], 0.4);
+    }
+}
+const SEAM = 220;
+let seamed = null;
+function seam(at, m, k) {                // from three quarters the middle runs over the body, so it is drawn there
+    if (!seamed || seamed.of !== skin) {
+        const out = [], z0 = 0.003, all = skin.f.length;
+        for (let i = 0; i < all && out.length < 4000; i++) {
+            const t = skin.f[i].map((j) => skin.v[j]), hit = [];
+            for (let j = 0; j < 3; j++) { const a = t[j], b = t[(j + 1) % 3]; if (a[2] < z0 !== b[2] < z0) { const u = (z0 - a[2]) / (b[2] - a[2]); hit.push([mix(a[0], b[0], u), mix(a[1], b[1], u), 0]); } }
+            if (hit.length < 2) continue;
+            const p = t.map((v) => onsheet("quarter", v)); if ((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]) > 0) out.push(hit.map((v) => onsheet("quarter", v)));
+        }
+        seamed = { of: skin, lines: out.length > SEAM ? out.filter((q, i) => i % Math.ceil(out.length / SEAM) === 0) : out };
+    }
+    const uv = swatch(8, 0.5, 0.5), w = 0.014, z = 0.88, c = m === ID ? (FAR - z) / FAR : 1 - z * k / HANG;
+    for (const [a, b] of seamed.lines) {
+        const l = gap(a, b) || 1, x = -(b[1] - a[1]) / l * w, y = (b[0] - a[0]) / l * w, q = [[a[0] * c + x, a[1] * c + y], [b[0] * c + x, b[1] * c + y], [b[0] * c - x, b[1] * c - y], [a[0] * c - x, a[1] * c - y]].map((e) => apply3(m, [e[0] * k, e[1] * k, z * k]));
         for (const j of [0, 1, 2, 0, 2, 3]) corner(at[0] + q[j][0], at[1] + q[j][1], at[2] + q[j][2], uv, m[2], m[5], m[8], 0.4);
     }
 }
@@ -817,7 +874,7 @@ function flattened() {                   // turned to be drawn on, and pressed f
 function build() {                       // by itself, in its own patch: on a floor of tiles
     still = drawing; posed = pose(still);
     const up = drawing ? 0 : hover() - posed.low, floors = flooring && !drawing;
-    begin(min(skin.f.length, CAP) + (floors ? 2 * 14 * 10 + 24 : 0) + 2 * min(stroke.length, INKLINE) + 2 * DASHES);
+    begin(min(skin.f.length, CAP) + (floors ? 2 * 14 * 10 + 24 : 0) + 2 * min(stroke.length, INKLINE) + 2 * SEAM);
     lifted = up;
     const flat = drawing ? flattened() : { m: ID, z: 0 };
     rip = drawing ? 0 : Math.round(torn * 64); emit([0, up, flat.z], flat.m, 1, 0); rip = 0;
@@ -911,12 +968,12 @@ function ended() {                       // the hand is lifted
     gone = []; if (maker === "AI") maker = "";
     if (skin.f.length > CAP) say("More than " + CAP + " triangles: some are left out"); else say(told());
 }
-const SAYS = { side: "", front: ", from the front", top: ", from above" };
-function from(v) { if (Object.keys(VIEWS).includes(v)) { if (stroke.length) ended(); facing = v; if (drawing) say("Draw: " + chosen.replace(".", " ") + (SAYS[v] || ", from the side")); } }
+const SAYS = { side: "", front: ", from the front", top: ", from above", quarter: ", from three quarters" };
+function from(v) { if (Object.keys(VIEWS).includes(v)) { if (stroke.length) ended(); if (v === "quarter" && !parts.length) { say("Three quarters is for adding to something: draw a body first"); return; } facing = v; if (drawing) say("Draw: " + chosen.replace(".", " ") + (SAYS[v] || ", from the side")); } }
 function told() {
     const q = parts[parts.length - 1];
     if (!q) return "Draw a body";
-    return q.recipe.kind.replace(".", " ") + (q.copies.length > 1 ? " x " + q.copies.length : "") + (q.host ? " on " + q.host.recipe.kind.split(".")[1] : "") + SAYS[q.view] + ". " + skin.f.length + " triangles, " + (bones.length - 1) + " bones, ink " + used.toFixed(1) + " of " + book.budget;
+    return q.recipe.kind.replace(".", " ") + (q.copies.length > 1 ? " x " + q.copies.length : "") + (q.host ? " on " + q.host.recipe.kind.split(".")[1] : "") + (SAYS[q.recipe.view] || "") + ". " + skin.f.length + " triangles, " + (bones.length - 1) + " bones, ink " + used.toFixed(1) + " of " + book.budget;
 }
 const onpaper = (x, y) => { const k = SHEET / H; return [(x - W / 2) * k, (H / 2 - y) * k]; };
 // The picture fills the window, whatever its size: the mouse is counted in the window, so it has to be told.
@@ -939,7 +996,7 @@ function mouse(x, y, down) {
 function mousewheel(...a) { if (a.length && !drawing) zoom = clampto(zoom * exp(-clampto(a[a.length - 1], -5, 5) * 0.08), 0.4, 3); }
 function viewsize(w, h) { if (w > 0 && h > 0) { W = w; H = h; } }
 function draw(v) { if (stroke.length) ended(); drawing = v ? 1 : 0; held = null; if (v) say("Draw: " + chosen.replace(".", " ")); }
-function kind(k) { if (open() && KINDS[k]) { chosen = k; say("Draw: " + k.replace(".", " ") + ". Close the line for a solid, leave it open for a rod"); } else if (book) post("psx.doodle: no kind called " + k + ". There are: " + Object.keys(KINDS).join(", ") + "\n"); }
+function kind(k) { if (open() && KINDS[k]) { if (k !== chosen && flipped) { flipped = false; paired = "auto"; } chosen = k; say("Draw: " + k.replace(".", " ") + ". Close the line for a solid, leave it open for a rod"); } else if (book) post("psx.doodle: no kind called " + k + ". There are: " + Object.keys(KINDS).join(", ") + "\n"); }
 function anatomy(a, k) { kind(a + "." + k); }
 function form(f) { formed = f; }
 function grow(how, order) { growing = how === "auto" || how === "none" || RULES[how] ? how : "auto"; orders = order > 0 ? clampto(floor(order), 1, 5) : 0; }
@@ -947,14 +1004,17 @@ function order(v) { orders = v > 0 ? clampto(floor(v), 1, 5) : 0; }
 function modulo(v) { moduli = v > 1 ? clampto(floor(v), 2, 7) : 0; }
 function ink(v) { inkno = clampto(floor(v), 0, 13); }
 function ground(v) { flooring = v ? 1 : 0; }
-function pair(v) { paired = v === "auto" ? "auto" : v ? 1 : 0; }
+let flipped = false;                     // T: only for the part you draw with now. The next one has its own habit again
+const twinsnow = () => (paired === "auto" ? KINDS[chosen].pair : paired) ? "pair" : "single";
+function twins() { if (!open()) return; paired = twinsnow() === "pair" ? 0 : 1; flipped = true; say("Draw: " + chosen.replace(".", " ") + (paired ? ", with a twin on the other side" : ", just the one")); }
+function pair(v) { flipped = false; paired = v === "auto" ? "auto" : v ? 1 : 0; }
 function anotherink(by) { if (!open()) return; ink((inkno + by + 14) % 14); say("Ink: " + book.inks[inkno].name); }
 function anothershape(by) { const l = ["auto", ...Object.keys(book.forms)]; form(l[(larger(l.indexOf(formed), 0) + by + l.length) % l.length]); say("Shape: " + shapenow()); }
 function anothergrowth(by) { const l = ["auto", "none", ...Object.keys(RULES)]; grow(l[(larger(l.indexOf(growing), 0) + by + l.length) % l.length], orders); say("Growth: " + growthnow()); }
 const shapenow = () => formed === "auto" ? "auto (" + KINDS[chosen].form + ")" : formed, growthnow = () => growing === "auto" ? "auto (" + (KINDS[chosen].grow || "none") + ")" : growing;
 function anotherpart(by) { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + by + l.length) % l.length]); }
 function family(by) { const l = Object.keys(book.anatomies), a = l[(l.indexOf(chosen.split(".")[0]) + by + l.length) % l.length]; kind(a + "." + Object.keys(book.anatomies[a])[0]); }
-function undo() { if (recipe.length) { gone.push(recipe.pop()); if (!recipe.length) nature = null; assemble(); say(told()); } }
+function undo() { if (recipe.length) { gone.push(recipe.pop()); if (!recipe.length) { nature = null; if (facing === "quarter") facing = "side"; } assemble(); say(told()); } }
 function redo() { if (gone.length) { recipe.push(gone.pop()); assemble(); say(told()); } }
 function clear() { recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; stroke = []; facing = "side"; if (open()) assemble(); travel = torn = 0; picked = null; say("Draw a body"); }
 function go(v) { going = v ? 1 : 0; }
@@ -979,7 +1039,7 @@ function unpack(d) {
     recipe = []; gone = []; travel = torn = 0; picked = null; facing = "side"; name = String(d.name || ""); maker = String(d.by || "").slice(0, 60); ofsize(d.size); nature = d.nature ? { curiosity: +d.nature.curiosity || 0, calm: +d.nature.calm || 0, loyalty: +d.nature.loyalty || 0 } : null;
     for (const q of d.parts.slice(0, 64)) if (KINDS[q.kind] && Array.isArray(q.line) && q.line.length <= 400 && q.line.every(Number.isFinite)) {
         const e = { kind: q.kind, ink: clampto(floor(+q.ink || 0), 0, 13), line: q.line.map((v) => clampto(v, -900, 900)) };
-        if (q.view === "front" || q.view === "top") e.view = q.view;
+        if (q.view !== "side" && Object.keys(VIEWS).includes(q.view)) e.view = q.view;
         if (book.forms[q.form]) e.form = q.form;
         if (q.grow === "none" || RULES[q.grow]) e.grow = q.grow;
         if (q.order > 0) e.order = clampto(floor(q.order), 1, 5);
@@ -1186,7 +1246,7 @@ function easel(v) {                      // draw in the air, wherever you are
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
     if (v && listed >= 0) sketches(0);
     easeled = !!v; drawing = 1; if (easeled) outlet(12, "getsize"); outlet(6, "aiming", easeled ? 1 : 0); outlet(6, "easelup", easeled ? 1 : 0);
-    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, F the shape, G the growth, V the side you draw from, Z undoes, P brings it to life"); return; }
+    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, F the shape, G the growth, V the side you draw from, T one or a pair, Z undoes, P brings it to life"); return; }
     if (stroke.length) ended();
     if (!recipe.length) { say(""); return; }
     const kept = remember(), s = keep({}); s.clock = s.gait = s.travel = s.pace = 0;
@@ -1200,7 +1260,7 @@ function keydown(code) {
     const c = String.fromCharCode(code).toLowerCase();
     if (ridden && !easeled) { const n = numberkey(code); if (n >= 0) { number(n, 1); return; } if (/[-_=+]/.test(c)) { octave(/[=+]/.test(c) ? 1 : -1); return; } }
     if (c === "p") { easel(easeled ? 0 : 1); return; }
-    if (easeled) { if (c === "z") undo(); else if (c === "v") { const l = Object.keys(VIEWS); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "i") anotherink(code === 73 ? -1 : 1); else if (c === "f") anothershape(code === 70 ? -1 : 1); else if (c === "g") anothergrowth(code === 71 ? -1 : 1); else if (c === "," || c === ".") anotherpart(c === "." ? 1 : -1); else if (c === "<" || c === ">") family(c === ">" ? 1 : -1); return; }
+    if (easeled) { if (c === "z") undo(); else if (c === "t") twins(); else if (c === "v") { const l = Object.keys(VIEWS).filter((v) => v !== "quarter" || parts.length); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "i") anotherink(code === 73 ? -1 : 1); else if (c === "f") anothershape(code === 70 ? -1 : 1); else if (c === "g") anothergrowth(code === 71 ? -1 : 1); else if (c === "," || c === ".") anotherpart(c === "." ? 1 : -1); else if (c === "<" || c === ">") family(c === ">" ? 1 : -1); return; }
     if (c === "l") { sketches(); return; }
     if (listed >= 0) {
         if (c === "," || c === ".") { choose(c === "." ? 1 : -1); return; }
@@ -1238,7 +1298,7 @@ function roam(dt) {
     const here = present();
     if (refence) { here.forEach(fence); refence = false; }
     for (const b of here) if (!b.pos) settle(b);
-    begin(here.reduce((n, b) => n + min(b.s.skin.f.length, CAP), 0) + (easeled ? min(skin.f.length, CAP) + 2 * min(stroke.length, INKLINE) + 2 * DASHES : 0) + (ridden ? 72 : 0));
+    begin(here.reduce((n, b) => n + min(b.s.skin.f.length, CAP), 0) + (easeled ? min(skin.f.length, CAP) + 2 * min(stroke.length, INKLINE) + 2 * SEAM : 0) + (ridden ? 72 : 0));
     let lamp = null;
     keep(sheet);
     if (struck || storm > before + 1e-3) here.forEach((b) => { b.s.torn = larger(b.s.torn, storm * through(b.s.scores)); });
@@ -1272,7 +1332,7 @@ function roam(dt) {
         const at = you.eye.map((v, i) => v + F[i] * HANG), m = [R[0], U[0], -F[0], R[1], U[1], -F[1], R[2], U[2], -F[2]];
         const flat = flattened(); emit(at.map((v, i) => v + m[i * 3 + 2] * flat.z * k), times(m, flat.m), k, 0.1); guide(at, m, k); brush(at, m, k);
     }
-    const card = easeled ? [chosen, inkno, facing, shapenow(), growthnow()].join() : "";
+    const card = easeled ? [chosen, inkno, facing === "quarter" ? "3/4" : facing, shapenow(), growthnow(), twinsnow()].join() : "";
     if (card !== shown) { shown = card; if (easeled) outlet(9, "easel", ...chosen.split("."), book.inks[inkno].name, inkno, ...card.split(",").slice(2), ...book.inks.flatMap((q) => q.rgb.map((v) => v / 255))); else outlet(9, "easel", 0); }
     if (lamp) for (const o of [3, 7]) { outlet(o, "param", "l3_pos", lamp.b.pos[0], lamp.y, lamp.b.pos[2], lamp.r); outlet(o, "param", "l3_color", 1.1 * lamp.v, 0.85 * lamp.v, 0.45 * lamp.v); }
     const on = here.length > 0 || easeled;

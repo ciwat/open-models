@@ -33,7 +33,7 @@ main{display:grid;gap:14px}
 <div id="stage"><canvas id="gl" width="320" height="180"></canvas><canvas id="over" aria-label="Drawing stage: drag to draw a part, or to turn the finished thing"></canvas><div id="say" role="status"></div></div>
 <div class="row" style="margin-top:12px">
 <button id="draw">Draw</button><div class="row" id="views" role="group" aria-label="Draw from"></div><button id="alive">Bring to life</button><button id="go">Walk</button><button id="touch">Touch it</button><button id="scramble">Scramble it</button><button id="bones">Show skeleton</button><label class="row">Height <input id="metres" type="range" min="0" max="100" style="width:130px;accent-color:var(--on)"><b id="tall" style="min-width:62px"></b></label></div>
-<p style="margin-top:12px;max-width:66ch">Pick a part below, then drag its outline on the stage, overlapping what it should hang on. A closed line becomes a solid, a line left open becomes a rod. Draw from the side, the front or the top: a line hangs on what you see under it, and the dashed line is the middle, where left meets right. Yellow marks a hub, where the outline forks; white lines are ribs. <b>Touch it</b> (or press T) to hear it: its parts, size and attributes make its sound. <b>Scramble it</b> (or press X) to see how much its scramble resistance lets through and how fast scramble heal puts it back. The blue post is as tall as you are.</p>
+<p style="margin-top:12px;max-width:66ch">Pick a part below, then drag its outline on the stage, overlapping what it should hang on. A closed line becomes a solid, a line left open becomes a rod. Draw from the side, the front or the top: a line hangs on what you see under it, and the dashed line is the middle, where left meets right. In 3/4, limbs reach out from the side you see, and tails, necks and horns stay in the middle. Yellow marks a hub, where the outline forks; white lines are ribs. <b>Touch it</b> (or press T) to hear it: its parts, size and attributes make its sound. <b>Scramble it</b> (or press X) to see how much its scramble resistance lets through and how fast scramble heal puts it back. The blue post is as tall as you are.</p>
 </div>
 <style>
 #side{display:grid;gap:8px;align-content:start}#type{font-size:20px;font-weight:700;color:var(--red)}
@@ -147,7 +147,7 @@ function controls(){
  $('rule').textContent=TELL[rule];$('modbox').style.display=rule==='pascal'?'':'none';
  chips('pairs',[['auto','Auto ('+(book.anatomies[anatomy][kindnow].pair?'pair':'single')+')'],['1','Pair'],['0','Single']],()=>pairnow,k=>{pairnow=k;D.pair(k==='auto'?k:+k)});
  chips('inks',book.inks.map((q,i)=>[String(i),q.name+', leans to '+q.leans,`rgb(${q.rgb})`]),()=>s.inkno,k=>D.ink(+k));
- chips('views',[['side','Side'],['front','Front'],['top','Top']],()=>s.drawing?s.facing:'',k=>{live(1);D.from(k)});
+ chips('views',[['side','Side'],['front','Front'],['top','Top'],...(s.parts.length?[['quarter','3/4']]:[])],()=>s.drawing?s.facing:'',k=>{live(1);D.from(k)});
  $('draw').setAttribute('aria-pressed',!!s.drawing);$('alive').setAttribute('aria-pressed',!s.drawing);$('go').setAttribute('aria-pressed',!!s.going);$('bones').setAttribute('aria-pressed',show);over.style.cursor=s.drawing?'crosshair':'grab';
  if(f&&$(f)&&document.activeElement.id!==f)$(f).focus();
 }

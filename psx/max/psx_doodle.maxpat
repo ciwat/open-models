@@ -16,6 +16,7 @@
    760.0
   ],
   "boxes": [
+   {"box": {"id": "v3", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "patching_rect": [1370, 195, 85, 22], "text": "from quarter", "outlettype": [""]}},
    {"box": {"id": "ws", "maxclass": "newobj", "numinlets": 1, "numoutlets": 1, "patching_rect": [690, 130, 125, 22], "outlettype": [""], "text": "prepend windowsize"}},
    {"box": {"id": "mm", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "patching_rect": [1400, 290, 150, 22], "outlettype": ["", "", ""], "items": [], "parameter_enable": 0}},
    {"box": {"id": "mc", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [1400, 265, 260, 22], "text": "yours, drawn in the overworld"}},
@@ -1731,6 +1732,7 @@
    }
   ],
   "lines": [
+   {"patchline": {"source": ["v3", 0], "destination": ["js", 0]}},
    {"patchline": {"source": ["rt", 2], "destination": ["ws", 0]}},
    {"patchline": {"source": ["ws", 0], "destination": ["js", 0]}},
    {"patchline": {"source": ["js", 12], "destination": ["w", 0]}},
