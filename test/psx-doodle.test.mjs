@@ -597,3 +597,9 @@ test('V goes on to three quarters and T makes it one or two, in the overworld', 
   assert.deepEqual(round(), ['front', 'top', 'quarter', 'side']); w.m.send('dd-js', 'from', 'quarter'); w.step(3); assert.equal(w.m.get('wk-js', 'paper[4]'), '3/4'); assert.ok(w.in('seamed.lines.length') > 10);
   w.m.send('dd-js', 'kind', 'creature.eye'); w.step(3); assert.equal(w.m.get('wk-js', 'paper[7]'), 'pair'); w.tap('t'); w.step(3); assert.equal(w.m.get('wk-js', 'paper[7]'), 'single'); assert.equal(w.m.get('wk-js', 'paper.length'), 8 + 14 * 3); w.tap('p'); w.step(30); assert.deepEqual(w.m.log.filter((l) => /doodle|walk|works/.test(l)), []);
 });
+test('Z takes a line back and Y or shift Z brings it back, until something new is drawn', () => {
+  const w = overworld(); w.go('mars'); w.tap('p'); const n = () => w.in('recipe.length'), draw = (x, r) => { for (let i = 0; i <= 40; i++) w.m.mouse(x + r * Math.cos(i / 40 * 6.283), 360 + r * 0.6 * Math.sin(i / 40 * 6.283), 1); w.m.mouse(0, 0, 0); w.step(3); };
+  draw(640, 150); draw(760, 60); const two = w.in('JSON.stringify(skin.v)'); w.tap('z'); w.tap('z'); assert.equal(n(), 0); w.tap('y'); assert.equal(n(), 1); w.tap('Z'); assert.equal(n(), 2); assert.equal(w.in('JSON.stringify(skin.v)'), two);
+  w.tap('y'); assert.equal(n(), 2); assert.match(w.said(), /Nothing to bring back/); w.tap('z'); draw(560, 60); w.tap('y'); assert.equal(n(), 2, 'a new line takes its place');
+  const m = w.m.matrices.get(w.m.boxes.get('wk-mesh').state.jit_matrix[0]).data; for (let i = 0; i < m.length; i += 12) if (!m[i + 5]) assert.ok(m[i] <= 341, 'on the card');
+});

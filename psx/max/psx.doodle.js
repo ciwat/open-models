@@ -1015,7 +1015,7 @@ const shapenow = () => formed === "auto" ? "auto (" + KINDS[chosen].form + ")" :
 function anotherpart(by) { const l = Object.keys(KINDS); kind(l[(l.indexOf(chosen) + by + l.length) % l.length]); }
 function family(by) { const l = Object.keys(book.anatomies), a = l[(l.indexOf(chosen.split(".")[0]) + by + l.length) % l.length]; kind(a + "." + Object.keys(book.anatomies[a])[0]); }
 function undo() { if (recipe.length) { gone.push(recipe.pop()); if (!recipe.length) { nature = null; if (facing === "quarter") facing = "side"; } assemble(); say(told()); } }
-function redo() { if (gone.length) { recipe.push(gone.pop()); assemble(); say(told()); } }
+function redo() { if (gone.length) { recipe.push(gone.pop()); assemble(); say(told()); } else say("Nothing to bring back"); }
 function clear() { recipe = []; gone = []; nature = null; name = maker = ""; size = 1.7; stroke = []; facing = "side"; if (open()) assemble(); travel = torn = 0; picked = null; say("Draw a body"); }
 function go(v) { going = v ? 1 : 0; }
 function touch(b) {                      // it answers with a sound of its own, and what can move on it does
@@ -1246,7 +1246,7 @@ function easel(v) {                      // draw in the air, wherever you are
     if (v && !(you && you.walking)) { say("Drawing here needs you on foot: turn on walk first"); return; }
     if (v && listed >= 0) sketches(0);
     easeled = !!v; drawing = 1; if (easeled) outlet(12, "getsize"); outlet(6, "aiming", easeled ? 1 : 0); outlet(6, "easelup", easeled ? 1 : 0);
-    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, F the shape, G the growth, V the side you draw from, T one or a pair, Z undoes, P brings it to life"); return; }
+    if (easeled) { say("Drag to draw: " + chosen.replace(".", " ") + ". Comma and full stop change the part, I the ink, F the shape, G the growth, V the side you draw from, T one or a pair, Z undoes, Y or shift Z brings it back, P brings it to life"); return; }
     if (stroke.length) ended();
     if (!recipe.length) { say(""); return; }
     const kept = remember(), s = keep({}); s.clock = s.gait = s.travel = s.pace = 0;
@@ -1260,7 +1260,7 @@ function keydown(code) {
     const c = String.fromCharCode(code).toLowerCase();
     if (ridden && !easeled) { const n = numberkey(code); if (n >= 0) { number(n, 1); return; } if (/[-_=+]/.test(c)) { octave(/[=+]/.test(c) ? 1 : -1); return; } }
     if (c === "p") { easel(easeled ? 0 : 1); return; }
-    if (easeled) { if (c === "z") undo(); else if (c === "t") twins(); else if (c === "v") { const l = Object.keys(VIEWS).filter((v) => v !== "quarter" || parts.length); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "i") anotherink(code === 73 ? -1 : 1); else if (c === "f") anothershape(code === 70 ? -1 : 1); else if (c === "g") anothergrowth(code === 71 ? -1 : 1); else if (c === "," || c === ".") anotherpart(c === "." ? 1 : -1); else if (c === "<" || c === ">") family(c === ">" ? 1 : -1); return; }
+    if (easeled) { if (code === 90 || c === "y") redo(); else if (c === "z") undo(); else if (c === "t") twins(); else if (c === "v") { const l = Object.keys(VIEWS).filter((v) => v !== "quarter" || parts.length); from(l[(l.indexOf(facing) + 1) % l.length]); } else if (c === "i") anotherink(code === 73 ? -1 : 1); else if (c === "f") anothershape(code === 70 ? -1 : 1); else if (c === "g") anothergrowth(code === 71 ? -1 : 1); else if (c === "," || c === ".") anotherpart(c === "." ? 1 : -1); else if (c === "<" || c === ">") family(c === ">" ? 1 : -1); return; }
     if (c === "l") { sketches(); return; }
     if (listed >= 0) {
         if (c === "," || c === ".") { choose(c === "." ? 1 : -1); return; }

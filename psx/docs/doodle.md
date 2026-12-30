@@ -75,7 +75,7 @@ You sit on the first part drawn, or on whatever lies still on top of it. Big one
 - A limb with a twin (arm, leg, wing, ear, tentacle, stilt) starts on the skin where you began it and reaches out, clear of its twin. Drawn towards the front it is longer than it looks, as things are that come towards you. Legs stand rather than reach.
 - Everything else, such as a tail, a neck, a horn or a second head, lies in the middle, where the dashed line is.
 
-From the side it lands exactly where that says, so turn it (**V**) to check, and **Z** if it guessed wrong. Bodies are better drawn from the side.
+From the side it lands exactly where that says, so turn it (**V**) to check, and **Z** if it guessed wrong (**Y** or **shift Z** brings the line back, until you draw another). Bodies are better drawn from the side.
 
 ### One or a pair
 

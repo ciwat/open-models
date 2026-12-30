@@ -304,7 +304,7 @@ function card() {                       // the part and the ink you draw with, a
         if (i == n) square(x + i * 15, y + 82, 15, 15, 1, [1, 1, 1], 1);
         square(x + 2 + i * 15, y + 84, 11, 11, 1, paper.slice(8 + i * 3, 11 + i * 3), 1);
     }
-    text(", . part   I ink", x + 182, y, dim); text("V side", x + 254, y + 16, dim);
+    text(", . part   I ink", x + 182, y, dim); text("V side", x + 254, y + 16, dim); text("Z undo  Y redo", x + 190, y + 64, dim);
     put();
 }
 function rows() {                       // a list to choose from
