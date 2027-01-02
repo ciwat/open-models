@@ -82,7 +82,7 @@ let things = [], place = "", sceneform = "own", chosen = "pull", chunkof = "same
 let eye = [0, 1.65, 0], ahead = [0, 0, -1], rightward = [1, 0, 0], aimed = -1, aimat = [0, 0, 0], clock = 0, last = 0, seed = 7;
 let queue = [], dust = 0, builds = 0, headcount = 0, fallbuilds = 0, hushes = 0, voicesent = [], fallsent = {}, streetsent = {};
 let shapebuf = null, state = null, dropbuf = null, fallbuf = null, sheet = null, geo = null, fallen = null, rubble = [], sparks = [], alive = new Map();
-let lamps = [], exit = null, armed = 0, fade = null, level = 1, hud = null, drawn = "", hint = 9, hands = {}, flash = 0, lastpos = null, moved = 0, dirtyshape = 0;
+let lamps = [], stale = 0, newest = 0, exit = null, armed = 0, fade = null, level = 1, hud = null, drawn = "", hint = 9, hands = {}, flash = 0, lastpos = null, moved = 0, dirtyshape = 0;
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 function chance() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -310,7 +310,8 @@ function failed(n, gen, top) {
 
 // ---------- scenes ----------
 function scene(name) {
-    place = name; letgo(); hushall(); things = []; queue = []; rubble = []; sparks = []; alive.clear(); dust = 0; aimed = -1; exit = null; armed = 0; drawn = ""; hint = 9;
+    place = name; letgo(); hushall(); things = []; queue = []; rubble = []; sparks = []; alive.clear(); dust = 0;
+    stale = clock; newest = Math.max(0, ...(fallbuf ? fallbuf.peek(1, 0, 768).filter((v, i) => i % 8 === 0) : []));        // chunks numbered up to here fell in the scene before, and gen~ has yet to clear them aimed = -1; exit = null; armed = 0; drawn = ""; hint = 9;
     outlet(7, "clearwalls"); outlet(12, "enable", 0);
     const s = readjson("psx_" + name + "_scene.json"), r = s && s.ruin;
     if (!r) { model(); say("Nothing to pull here. Pick one of the ruin scenes."); return; }
@@ -491,6 +492,7 @@ function upload() {                                               // 32 x 16 x 4
         for (let i = 0; i < 16; i++) a[o + 20 + i] = q ? q[8 + i] : 1;
         for (let i = 0; i < 84; i++) a[o + 36 + i] = q ? Math.min(1, q[24 + i] * 2.5) : 0;
     });
+    for (let i = 0; i < a.length; i += 4) { const w = a[i + 3]; a[i + 3] = a[i + 2]; a[i + 2] = a[i + 1]; a[i + 1] = a[i]; a[i] = w; }       // a matrix is ARGB, and the shader reads RGBA
     sheet.copyarraytomatrix(a); outlet(6, "jit_matrix", sheet.name); outlet(3, "param", "ruin_time", clock % 1000); outlet(3, "param", "dust", Math.min(dust, 1));
 }
 const LIT = { fog_color: 1, fog_range: 1, fog_amount: 1, fog_radial: 1, ambient: 1, sun_dir: 1, sun_color: 1, snap: 1, bits: 1, dither: 1, silhouette: 1, scramble: 1, scramble_seed: 1,
@@ -513,9 +515,10 @@ function spark(t, k, big) {
 function falling(dt) {
     if (!fallbuf) fallbuf = new Buffer("ruinchunks");
     const a = fallbuf.peek(1, 0, 768), now = new Map(), out = [];
-    if (a && a.length >= 768) for (let i = 0; i < 96; i++) { const o = i * 8, id = a[o]; if (id > 0) now.set(id, { q: [a[o + 1], a[o + 2], a[o + 3]], d: a[o + 4], k: a[o + 5], f: a[o + 6], up: a[o + 7], spin: (alive.get(id) || { spin: id * 1.7 }).spin + (a[o + 7] > 0.01 ? dt * 7 : 0) }); }
+    if (a && a.length >= 768) for (let i = 0; i < 96; i++) { const o = i * 8, id = a[o]; if (id > newest) now.set(id, { q: [a[o + 1], a[o + 2], a[o + 3]], d: a[o + 4], k: a[o + 5], f: a[o + 6], up: a[o + 7], spin: (alive.get(id) || { spin: id * 1.7 }).spin + (a[o + 7] > 0.01 ? dt * 7 : 0) }); }
     for (const [id, c] of alive) if (!now.has(id) && c.up < 0.4 && ground !== "puddle") { c.left = 14 + (id % 9); c.q[1] -= c.up; c.up = 0; rubble.push(c); }
     if (rubble.length > 160) rubble.splice(0, rubble.length - 160);
+    if (newest && clock > stale + 1) newest = 0;
     alive = now; rubble = rubble.filter((c) => (c.left -= dt) > 0);
     sparks = sparks.filter((s) => { s.v[1] -= 9.8 * dt; for (let i = 0; i < 3; i++) s.q[i] += s.v[i] * dt; if (s.q[1] < s.floor) { s.q[1] = s.floor; s.v[1] *= -0.3; } return (s.left -= dt) > 0; });
     const f = 1 / bigness();

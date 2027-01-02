@@ -50,6 +50,17 @@ test('the patch plays every scene: look, hold E, and it is pulled', () => {
   }
   assert.deepEqual(s.log.filter((l) => /ERROR|no control|understand/.test(l)), []);
 });
+test('the shader finds every object where the scene puts it, through a texture that Jitter fills as ARGB', () => {
+  const s = open({ sound: false }); s.run(0.2);
+  for (const name of s.js('rn', 'SERIES')) {
+    s.boxes.get('js').script('scene', ['scene', name]); s.run(0.1); const d = s.matrices.get(s.boxes.get('rt').state.jit_matrix[0]).data, texel = (row, i) => { const k = (row * 32 + i) * 4; return [d[k + 1], d[k + 2], d[k + 3], d[k]]; };
+    s.js('rn', 'things').forEach((t, n) => { assert.equal(texel(n, 1)[0], n + 1); assert.ok(Math.hypot(...texel(n, 2).slice(0, 3).map((v, k) => v - t.pos[k])) < 1e-4, `${name} ${n}`); assert.ok(Math.abs(texel(n, 3)[1] - t.height) < 1e-4); });
+  }
+});
+test('debris stays behind in the scene it fell in, and the next scene has its own', () => {
+  const s = open(); s.run(0.2); s.boxes.get('rn').script('drop', ['drop']); s.run(0.5); assert.ok(s.js('rn', 'alive.size') > 3);
+  s.key('n'); s.run(1.6); assert.equal(s.js('rn', 'place'), 'ruin-bridge'); assert.equal(s.js('rn', 'alive.size + rubble.length'), 0); s.run(1); s.boxes.get('rn').script('drop', ['drop']); s.run(0.3); assert.ok(s.js('rn', 'alive.size') > 3);
+});
 test('N leads on and the pedal, the mod wheel and the sliders arrive', () => {
   const s = open({ sound: false }); s.run(0.2); s.key('n'); s.run(1.5); assert.equal(s.js('rn', 'place'), 'ruin-bridge');
   s.out('f-stiff', 0, 0.9); assert.equal(s.js('rn', 'p.stiff'), 0.9); s.out('c3', 0, 'load', 0.25); assert.equal(s.js('rn', 'p.load'), 0.25); s.out('nn', 0, 'note', 36, 0.9); s.run(0.05); assert.equal(s.js('rn', 'things.filter((t) => t.gate).length'), 1); s.out('nn', 0, 'note', 36, 0); assert.equal(s.js('rn', 'things.filter((t) => t.gate).length'), 0);

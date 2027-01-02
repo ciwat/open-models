@@ -91,9 +91,9 @@ ruin('ruin-linen', 'Ripping linen', 'hold E and back away slowly', N4, floor(12,
 # 5 --- a street being taken apart
 I, L = [], []
 for k, z in enumerate((-20, -12, -4, 4, 12)):
-    I += [obj(C + 'road-straight', 0, .01, z, 4, 90)]
+    I += [obj(C + 'road-straight', 0, -.27, z, 4)]              # the tarmac is .28 above the foot of the model
     I += [obj(C + 'building-%s' % 'abcdefgh'[(k*2 + s) % 8], (-1)**s*9.5, 0, z, 4.6, 90 if s == 0 else -90) for s in (0, 1)]
-I += [obj(C + 'car-taxi', 2.6, 0, -9, 2.6, 22), obj(C + 'car-sedan', -2.7, 0, -15, 2.6, 200), obj(C + 'dumpster', 4.6, 0, 3.4, 2.6, 95), obj(C + 'streetlight', -5, 0, 1, 3, 90), obj(C + 'streetlight', 5, 0, -13, 3, -90), obj(C + 'trafficlight-a', 5, 0, 8, 3, 180), obj(C + 'watertower', -11, 9, -22, 4)]
+I += [obj(C + 'car-taxi', 2.3, .17, -9, 2.6, 22), obj(C + 'car-sedan', -2.5, .17, -15, 2.6, 200), obj(C + 'dumpster', 4.6, 0, 3.4, 2.6, 95), obj(C + 'streetlight', -5, 0, 1, 3, 90), obj(C + 'streetlight', 5, 0, -13, 3, -90), obj(C + 'trafficlight-a', 5, 0, 8, 3, 180), obj(C + 'watertower', -11, 9, -22, 4)]
 rubble(I, -5, 5, -18, 4, 52, [pale, (.5, .5, .48), (.62, .32, .24)], .8)
 I += [sh('box', -4.3, 2.75, -6, (.3, .3, 9.4), steel), sh('box', 4.3, 2.75, -6, (.3, .3, 9.4), steel)] + [sh('box', s*4.3, 0, z, (.3, 2.75, .3), steel) for s in (-1, 1) for z in (-10.6, -1.4)]
 L += [lamp(-4.4, 4.2, 1, (1., .72, .4), 11), lamp(4.4, 4.2, -13, (1., .72, .4), 11), lamp(0, 2.2, -6, (1., .3, .15), 8, True), lamp(0, 3.4, -18, (.4, .6, 1.), 10)]
