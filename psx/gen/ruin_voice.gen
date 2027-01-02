@@ -98,7 +98,7 @@ if (tick <= 0) {
     total = (load + shock) * (1 + shake); if (held > 0.5) { total = total + shake * 0.5; }
     if (total > 0.02 && alive > 0) {
         @rnd(x);
-        if (x < (0.03 + 0.4 * p_brittle * p_brittle) * m_rip) {       // does the weakest strand hold?
+        if (x < (0.03 + 0.4 * p_brittle * p_brittle) * m_rip * dt * 1500) {       // does the weakest strand hold? (1500: the same at every sample rate)
             a = -1; y = 1000;
             for (i = 0; i < strands; i += 1) { z = peek(th, i); if (z > 0 && z < y) { y = z; a = i; } }
             if (a >= 0 && y <= total * strands / alive) {

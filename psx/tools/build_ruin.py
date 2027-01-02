@@ -34,7 +34,8 @@ CONTROLS = [('STRUCTURE: 0.5 is the real material', ['stiff Stiffness', 'dens De
             ('BEHAVIOUR', ['load Load', 'brittle Brittleness', 'repair Repair', 'tuning Key tracking', 'scale Scale', 'unreal Unreality', 'coupling Coupling', 'tremor Tremor']),
             ('DEBRIS AND PLACE', ['debris Amount', 'size Largest chunk', 'height Fall height', 'gravity Gravity', 'crumble Crumble', 'bounce Bounce', 'street Street', 'volume Volume'])]
 
-def main():
+def main(hulk=False):
+    """psx_ruin.maxpat, or psx_hulk.maxpat: the same patch with twice the voices and the creature's script in front of Ruin's."""
     with open(os.path.join(MAX, 'psx.ruin.js'), encoding='utf-8') as f: js = f.read()
     presets = re.findall(r'^    "([^"]+)": \{ a:', js, re.M); series = json.loads(re.search(r'const SERIES = (\[[^\]]*\])', js)[1])
     p = Patch([40, 60, 1420, 980]); T = 'triangles'
@@ -44,7 +45,7 @@ def main():
     p.add('tog', '', 20, 66, 24, 'toggle', outs=1, types=['int'], h=24, parameter_enable=0); p.add('en', 'prepend enable', 54, 67); p.wire('tog', 0, 'en'); p.say('c-on', 'start', 20, 92)
     p.add('w', 'jit.world psx @fps 60 @size 1280 720', 170, 67, 240, outs=3, types=['jit_matrix', 'bang', '']); p.wire('en', 0, 'w')
     p.add('tb', 't b b b b', 250, 100, 110, outs=4, types=['bang']*4)
-    p.add('js', 'js psx.scenes.js', 250, 190, 420, outs=13); p.add('wk', 'v8 psx.walk.js', 690, 190, 150, outs=3); p.add('rn', 'v8 psx.ruin.js', 250, 420, 560, outs=14); p.add('wo', 'js psx.works.js', 900, 190, 200, outs=7)
+    p.add('js', 'js psx.scenes.js', 250, 190, 420, outs=13); p.add('wk', 'v8 psx.walk.js', 690, 190, 150, outs=3); p.add('rn', 'v8 psx.ruin.js', 250, 420, 560, outs=15); p.add('wo', 'js psx.works.js', 900, 190, 200, outs=7)
     p.wire('w', 1, 'tb'); p.wire('tb', 3, 'wk'); p.wire('tb', 2, 'js'); p.wire('tb', 1, 'rn'); p.wire('tb', 0, 'wo')
     p.boxes.pop([b['box']['id'] for b in p.boxes].index('tb')); p.lines = [l for l in p.lines if 'tb' not in (l['patchline']['source'][0], l['patchline']['destination'][0])]
     p.add('tb', 't b b b', 250, 100, 90, outs=3, types=['bang']*3); p.wire('w', 1, 'tb'); p.wire('tb', 2, 'wk'); p.wire('tb', 1, 'js'); p.wire('tb', 0, 'rn')
@@ -89,7 +90,7 @@ def main():
     p.wire('rn', 0, 'po'); p.wire('rn', 1, 'fa'); p.wire('rn', 2, 'st')
     for k in range(4): p.wire('po', k, 'st', k); p.wire('fa', k, 'st', k)
     for k in range(2): p.wire('st', k, 'da', k)
-    for k, (n, s) in enumerate((('ruinform', 36000), ('ruinstate', 2100), ('ruindrop', 1600), ('ruinchunks', 800))): p.add('b%d' % k, 'buffer~ %s @samps %d' % (n, s), 580 + 190*(k % 2), y + 26 + 26*(k//2), 182, outs=2, types=['float', 'bang'])
+    for k, (n, s) in enumerate((('ruinform', 70000), ('ruinstate', 4200), ('ruindrop', 1600), ('ruinchunks', 800))): p.add('b%d' % k, 'buffer~ %s @samps %d' % (n, s), 580 + 190*(k % 2), y + 26 + 26*(k//2), 182, outs=2, types=['float', 'bang'])
     p.add('au', '', 100, y + 98, 24, 'toggle', outs=1, types=['int'], h=24, parameter_enable=0); p.say('c-au', 'audio', 126, y + 99); p.wire('au', 0, 'da'); p.add('a1', '1', 180, y + 98, None, 'message', 2, 1); p.wire('df', 0, 'a1'); p.wire('a1', 0, 'au')
     p.add('ds', 'dspstate~', 230, y + 98, outs=5, types=['int', 'float', 'int', 'int', 'int']); p.add('dr', 'prepend rate', 320, y + 98); p.wire('ds', 1, 'dr'); p.wire('dr', 0, 'rn'); p.wire('df', 0, 'ds')
     p.add('sc', '', 980, y + 4, 400, 'spectroscope~', ins=2, outs=1, h=120); p.wire('st', 0, 'sc')
@@ -113,16 +114,37 @@ def main():
             n, label = c.split(' ', 1); cx, cy = gx + 112*(i % 4), y + 282 + 78*(i//4); p.say('k-' + n, label, cx, cy, 104)
             p.add('f-' + n, '', cx, cy + 20, 60, 'flonum', outs=2, types=['', 'bang'], format=6, minimum=0., maximum=1., parameter_enable=0); p.add('p-' + n, 'prepend ' + n, cx, cy + 44, 96); p.add('s-' + n, 'prepend set', cx + 62, cy + 20, 44, fontsize=8.)
             p.wire('rc', k, 's-' + n); p.wire('s-' + n, 0, 'f-' + n); p.wire('f-' + n, 0, 'p-' + n); p.wire('p-' + n, 0, 'rn'); k += 1
-    p.save('psx_ruin.maxpat')
+    if hulk: creature(p)
+    p.save('psx_hulk.maxpat' if hulk else 'psx_ruin.maxpat')
+
+def creature(p):
+    box = {b['box']['id']: b['box'] for b in p.boxes}
+    def drop(*ids): p.boxes = [b for b in p.boxes if b['box']['id'] not in ids]; p.lines = [l for l in p.lines if l['patchline']['source'][0] not in ids and l['patchline']['destination'][0] not in ids]
+    def cut(a, b): p.lines = [l for l in p.lines if (l['patchline']['source'][0], l['patchline']['destination'][0]) != (a, b)]
+    box['t0']['text'] = 'COLOSSUS: a creature of concrete, rebar, glass and crystal walks through a city. Click the toggle, then click the render window. Headphones, and not too loud.'
+    box['t1']['text'] = 'Hunt it: WASD walk, shift run, space jump over its shock waves, hold E pull, R strike, G saw when you are close.   Z changes sides.   Be it: WASD walk, E slam, R glass volley, G grab and throw, Q crystals.   T starts again, X tears the picture.'
+    box['rn']['text'] = 'v8 psx.ruin.js 32'; box['po']['text'] = 'poly~ psx_ruinvoice 32 @parallel 1'; box['first']['text'] = 'scene hulk-city, walk 1'; box['txt']['text'] = 'What happens is shown here'
+    drop('um', 'us', 'c-sc'); cut('pd', 'rn'); cut('pu', 'rn'); cut('tb', 'wk'); cut('tb', 'js'); cut('tb', 'rn'); cut('rn', 'txt')
+    drop('tb'); p.add('tb', 't b b b b', 250, 100, 110, outs=4, types=['bang']*4); p.wire('w', 1, 'tb')
+    p.add('hu', 'v8 psx.hulk.js', 820, 420, 300, outs=5)
+    for k, to in enumerate(('rn', 'hu', 'js', 'wk')): p.wire('tb', k, to)
+    for a in ('pd', 'pu'): p.wire(a, 0, 'hu')
+    p.wire('js', 11, 'hu'); p.wire('rn', 14, 'hu'); p.wire('hu', 0, 'rn'); p.wire('hu', 1, 'wk'); p.wire('hu', 4, 'txt')
+    p.add('re', 'route reins', 1060, 176, outs=2); p.add('ri', 'prepend steer', 1140, 176); p.wire('wk', 1, 're'); p.wire('re', 0, 'ri'); p.wire('ri', 0, 'hu')
+    mesh = ' @draw_mode triangles @depth_enable 1 @blend_enable 0 @cull_face 0'
+    p.add('h1', 'jit.gl.mesh psxnode @shader psxruinmat @texture ruinstatepage' + mesh, 820, 448, 560, ins=9, outs=2); p.wire('hu', 2, 'h1')
+    p.add('h2', 'jit.gl.mesh psx @draw_mode triangles @shader psxruinhud @texture psxfont @depth_enable 0 @blend_enable 1 @blend_mode 6 7 @cull_face 0 @layer 18', 1120, 474, 290, ins=9, outs=2); p.wire('hu', 3, 'h2')
+    p.say('c-side', 'Side', 20, 762)
+    for i, (t, m) in enumerate((('hunt it', 'side_to hunter'), ('be it', 'side_to hulk'), ('again', 'again'))): p.button('hs%d' % i, m, 70 + 92*i, 762, 'hu')
 
 if __name__ == '__main__':
     want = sys.argv[1:]; library = None
     if '--library' in want: i = want.index('--library'); library = want[i + 1]; del want[i:i + 2]
-    ruin_gen.write(MAX); voice(); main(); print('psx_ruin.maxpat and three gen~ devices')
+    ruin_gen.write(MAX); voice(); main(); main(True); print('psx_ruin.maxpat, psx_hulk.maxpat and three gen~ devices')
     if want != ['patch']:
         import build_scene
         folder = os.path.join(HERE, '..', 'editor', 'templates'); lib = build_scene.Library(library)
         for f in sorted(os.listdir(folder)):
-            if f.startswith('ruin-') and (not want or f[:-5] in want):
+            if f.startswith(('ruin-', 'hulk-')) and (not want or f[:-5] in want):
                 with open(os.path.join(folder, f)) as h: r = build_scene.build(json.load(h), lib, MAX)
                 print('%-20s %6d triangles %s' % (r['name'], r['triangles'], '; '.join(r['warnings'])))

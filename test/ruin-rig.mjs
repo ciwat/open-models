@@ -5,7 +5,7 @@ import { gen } from './gen-sim.mjs';
 const MAX = new URL('../psx/max/', import.meta.url).pathname;
 export function rig({ files = {}, samplerate = 48000, mute = false } = {}) {
   const buffers = {}, log = [], out = [], voices = []; let now = 1e6;
-  const tape = (n) => buffers[n] || (buffers[n] = { len: 65536, ch: 1, v: new Float32Array(65536) });
+  const tape = (n) => buffers[n] || (buffers[n] = { len: 131072, ch: 1, v: new Float32Array(131072) });
   class Buffer { constructor(n) { this.t = tape(n); } poke(c, at, a) { [].concat(a).forEach((x, i) => { if (!Number.isFinite(x)) throw Error('a buffer is given ' + x); this.t.v[at + i] = x; }); } peek(c, at, n) { return Array.from(this.t.v.subarray(at, at + n)); } }
   class File { constructor(n) { this.t = files[n] ?? (fs.existsSync(MAX + n) ? fs.readFileSync(MAX + n, 'utf8') : undefined); this.isopen = typeof this.t === 'string'; this.eof = this.isopen ? this.t.length : 0; this.position = 0; } readstring(k) { const s = this.t.slice(this.position, this.position + k); this.position += k; return s; } close() {} }
   const matrices = new Map(); let serial = 0;

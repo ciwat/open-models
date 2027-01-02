@@ -41,7 +41,7 @@ export function runPatch(patch, { read, compile, now, disk = new Map() }) {
     else if (what.startsWith('jit.')) { if (head === 'param') (state.param = state.param || {})[m[1]] = m.slice(2); else state[head] = m.slice(1); }
   }
   for (const [id, o] of boxes) if (/^(js|v8)$/.test(o.words[0])) {
-    const run = compile(read(o.words[1], 'text'), { outlet: (n, ...m) => { m = m.flat(); out(id, n, ...m); }, File, JitterMatrix, Buffer, post: (...a) => log.push(a.join(' ').trim()), error: (...a) => log.push('ERROR ' + a.join(' ').trim()), arrayfromargs: (a) => Array.from(a) }, o.words[1]);
+    const run = compile(read(o.words[1], 'text'), { outlet: (n, ...m) => { m = m.flat(); out(id, n, ...m); }, File, JitterMatrix, Buffer, post: (...a) => log.push(a.join(' ').trim()), error: (...a) => log.push('ERROR ' + a.join(' ').trim()), arrayfromargs: (a) => Array.from(a), jsarguments: o.words.slice(1).map(atom) }, o.words[1]);
     o.script = (head, m) => { const f = run.find(typeof head === 'number' ? 'msg_float' : head); if (f) f(...(typeof head === 'number' ? m : m.slice(1))); else { const any = run.find('anything'); if (any) any(...m.slice(1)); } };
     o.run = run;
   }

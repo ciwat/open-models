@@ -14,3 +14,4 @@ models/*
 /doodle-playground.html
 # the ruin scenes are small, and psx_ruin.maxpat should open without building anything
 !/max/psx_ruin-*
+!/max/psx_hulk-*

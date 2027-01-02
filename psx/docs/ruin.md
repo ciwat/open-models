@@ -38,7 +38,7 @@ From outside: MIDI notes play the object of that pitch, or the nearest in anothe
 }
 ```
 
-- `notes`: up to 16. `pos` is the foot of its middle, `turn` the way it faces, `floor` where its debris lands, `form` overrides the shape.
+- `notes`: up to 16, or as many as `psx.ruin.js` is given as its argument, up to 32. `depth` makes a plate into a block, `scale` and `big` are for sound and picture of very large things. `pos` is the foot of its middle, `turn` the way it faces, `floor` where its debris lands, `form` overrides the shape.
 - `exit`: x, z and the turn of the gate to the next scene. The order is `SERIES` in `psx.ruin.js`.
 - `p`: any control. What is left out is at its usual setting.
 
@@ -56,7 +56,7 @@ After a change: `python tools/make_ruin_scenes.py`, then `python tools/build_rui
 
 `psx.ruin.js` builds each structure from real stiffness, density, thickness and tension, writes it to the buffer `ruinform`, and passes a failing object's load to its neighbours. `gen~` writes what happens to `ruinstate` and `ruinchunks`.
 
-**The picture** comes from the same numbers. Each frame the script puts them in a 32 x 16 float texture, one row for each object, and `psx.ruin.jxs` reads it at every vertex: how far it is pulled and towards whom, how much each mass vibrates, which sixteenth of it is cracked, and how long ago it fell. Strands recoil from where they broke, panes tilt out of the frame, stones tumble. The surfaces are drawn by the shader, with no texture page.
+**The picture** comes from the same numbers. Each frame the script puts them in a 32 x 32 float texture, one row for each object, and `psx.ruin.jxs` reads it at every vertex: how far it is pulled and towards whom, how much each mass vibrates, which sixteenth of it is cracked, and how long ago it fell. Strands recoil from where they broke, panes tilt out of the frame, stones tumble. The surfaces are drawn by the shader, with no texture page.
 
 ## What differs from the browser version
 

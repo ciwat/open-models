@@ -4,15 +4,15 @@ import vm from 'node:vm';
 import { runPatch } from './max-sim.mjs';
 import { gen } from './gen-sim.mjs';
 const MAX = new URL('../psx/max/', import.meta.url).pathname;
-export function open({ samplerate = 48000, sound = true } = {}) {
-  let now = 1e6; const buffers = {}, heard = [], tape = (n) => buffers[n] || (buffers[n] = { len: 65536, ch: 1, v: new Float32Array(65536) });
+export function open({ samplerate = 48000, sound = true, patch = 'psx_ruin.maxpat', count = 16 } = {}) {
+  let now = 1e6; const buffers = {}, heard = [], tape = (n) => buffers[n] || (buffers[n] = { len: 131072, ch: 1, v: new Float32Array(131072) });
   class Buffer { constructor(n) { this.t = tape(n); } poke(c, at, a) { [].concat(a).forEach((x, i) => { this.t.v[at + i] = x; }); } peek(c, at, n) { return Array.from(this.t.v.subarray(at, at + n)); } }
   const compile = (code, env, name) => {
     const context = vm.createContext({ ...env, Buffer, Date: { now: () => now }, messagename: '' }); vm.runInContext(code, context, { filename: name });
     return { context, find(head) { if (head !== 'anything') context.messagename = head; try { const f = vm.runInContext(/^[\w$]+$/.test(head) ? `typeof ${head} === 'function' ? ${head} : undefined` : head, context); return f; } catch { return undefined; } }, read: (q) => vm.runInContext(q, context) };
   };
-  const sim = runPatch(JSON.parse(fs.readFileSync(MAX + 'psx_ruin.maxpat', 'utf8')), { now: () => now, compile, read: (n) => { try { return fs.readFileSync(MAX + n, 'utf8'); } catch { return undefined; } } });
-  const voices = Array.from({ length: 16 }, () => gen(MAX + 'psx_ruinvoicedsp.gendsp', { samplerate, buffers })), fall = gen(MAX + 'psx_ruinfalldsp.gendsp', { samplerate, buffers }), street = gen(MAX + 'psx_ruinstreetdsp.gendsp', { samplerate, buffers });
+  const sim = runPatch(JSON.parse(fs.readFileSync(MAX + patch, 'utf8')), { now: () => now, compile, read: (n) => { try { return fs.readFileSync(MAX + n, 'utf8'); } catch { return undefined; } } });
+  const voices = Array.from({ length: count }, () => gen(MAX + 'psx_ruinvoicedsp.gendsp', { samplerate, buffers })), fall = gen(MAX + 'psx_ruinfalldsp.gendsp', { samplerate, buffers }), street = gen(MAX + 'psx_ruinstreetdsp.gendsp', { samplerate, buffers });
   sim.boxes.get('po').script = (head, m) => voices[m[1] - 1].set(m[2], m[3]); sim.boxes.get('fa').script = (head, m) => fall.set(m[0], m[1]); sim.boxes.get('st').script = (head, m) => street.set(m[0], m[1]);
   const js = (id, q) => sim.boxes.get(id).run.read(q);
   sim.start();

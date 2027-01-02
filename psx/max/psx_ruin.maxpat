@@ -173,7 +173,7 @@
      "id": "rn",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 14,
+     "numoutlets": 15,
      "patching_rect": [
       250,
       420,
@@ -181,6 +181,7 @@
       22
      ],
      "outlettype": [
+      "",
       "",
       "",
       "",
@@ -1181,7 +1182,7 @@
       "float",
       "bang"
      ],
-     "text": "buffer~ ruinform @samps 36000"
+     "text": "buffer~ ruinform @samps 70000"
     }
    },
    {
@@ -1200,7 +1201,7 @@
       "float",
       "bang"
      ],
-     "text": "buffer~ ruinstate @samps 2100"
+     "text": "buffer~ ruinstate @samps 4200"
     }
    },
    {

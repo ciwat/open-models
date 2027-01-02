@@ -1,0 +1,11 @@
+building A: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+building B: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+building C: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+building D: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+building E: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+building F: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+building G: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+building H: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+bush: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+dumpster: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+streetlight: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0

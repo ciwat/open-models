@@ -14,13 +14,18 @@
 //      next | previous | go <n> = scenes | look <n> = face the nth object
 //      set <load|brittle|repair|...> <0..1> : every name in `p` below, as in the browser version
 //      rate <samplerate>
+//      for psx.hulk.js, whose parts are objects that move:
+//      pose <n> x y z  qx qy qz qw = foot of its middle and which way it is turned | shock <n> <load> = something hit it | nudge <n> <load> = the same, softly and only for the ear
+//      heal <n> <0..1> = its own Repair | guard <n> 0|1 = out of reach | charge <0..1> = Unreality of the crystals | hurl <stuff> <size> x y z vx vy vz [hidden]
+//      arm <metres> = how far you reach | handsoff 0|1
 // out: 0 poly~ psx_ruinvoice  1 gen~ psx_ruinfalldsp  2 gen~ psx_ruinstreetdsp  3 psx.ruin shader  4 mesh of the objects  5 mesh of the debris
 //      6 state texture  7 psx.walk.js  8 psx.scenes.js  9 label mesh (HUD)  10 text for the patch  11 controls, as <name> <value>  12 gate mesh  13 jit.gl.layer
+//      14 what happens: part <n> <health> <load> | fell <n> | touch <n> pull|strike|grind|none x y z | ready <scene>
 autowatch = 1;
 inlets = 1;
-outlets = 14;
+outlets = 15;
 
-const SLOTS = 16, SHAPE = 2100, STATE = 128;                  // objects at once; numbers for each in ruinform and ruinstate
+const SLOTS = 32, VOICES = typeof jsarguments !== "undefined" && jsarguments.length > 1 ? Number(jsarguments[1]) || 16 : 16, SHAPE = 2100, STATE = 128;                  // objects at once; numbers for each in ruinform and ruinstate
 const SERIES = ["ruin-party-wall", "ruin-bridge", "ruin-greenhouse", "ruin-linen", "ruin-city-block", "ruin-gravel-organ", "ruin-ship", "ruin-net"];
 const ACTIONS = ["pull", "strike", "grind"], FORMS = ["line", "ring", "grid", "web", "grain"];
 const KEYS = { 101: "pull", 114: "strike", 103: "grind" };     // E R G
@@ -35,6 +40,7 @@ const STUFF = {
     glass: { E: 70e9, rho: 2500, eta: 0.0016, e: 0.5, crack: 2.2, form: 2, ring: 2.6, color: [0.62, 0.9, 0.92] },
     ice: { E: 9e9, rho: 917, eta: 0.006, e: 0.35, crack: 4, form: 0, ring: 1.5, color: [0.85, 0.94, 1] },
     rubber: { E: 2e7, rho: 1100, eta: 0.12, e: 0.84, crack: 1e9, form: 0, ring: 1, color: [0.14, 0.14, 0.16] },
+    crystal: { E: 85e9, rho: 2600, eta: 0.00012, e: 0.7, crack: 3, form: 1, ring: 2.4, color: [0.74, 0.5, 1] },
     cloth: { E: 4e7, rho: 350, eta: 0.3, e: 0.05, crack: 1e9, form: 2, ring: 1, air: 1.6, color: [0.86, 0.82, 0.9] }
 };
 const STUFFS = Object.keys(STUFF);
@@ -45,7 +51,8 @@ const MATERIALS = {
     slab: { stuff: "concrete", form: "grid", L: 0.62, h: 0.06, pull: 1e-3, irr: 0.15, out: 1.8, n: 28, nz: 1.5, nf: 700, nd: 0.022, rip: 1, creak: 0.7, thump: 1 },
     timber: { stuff: "timber", form: "line", L: 0.7, h: 0.03, pull: 1e-3, irr: 0.3, out: 1.7, n: 32, nz: 1.1, nf: 1500, nd: 0.009, rip: 0.9, creak: 1.5, thump: 0.5 },
     glass: { stuff: "glass", form: "grid", L: 0.2, h: 0.005, pull: 4e-4, out: 1, n: 13, nz: 0.8, nf: 6500, nd: 0.006, rip: 2.5, creak: 0.15, thump: 0.1 },
-    sheet: { stuff: "cloth", form: "web", L: 0.35, h: 0.0006, sigma: 1.5e6, pull: 0, loose: 0.3, out: 1, n: 64, nz: 2, nf: 3600, nd: 0.005, rip: 1.6, creak: 0.3, thump: 0.1 }
+    sheet: { stuff: "cloth", form: "web", L: 0.35, h: 0.0006, sigma: 1.5e6, pull: 0, loose: 0.3, out: 1, n: 64, nz: 2, nf: 3600, nd: 0.005, rip: 1.6, creak: 0.3, thump: 0.1 },
+    crystal: { stuff: "crystal", form: "line", L: 0.4, h: 0.02, pull: 1e-3, irr: 0.05, out: 0.9, n: 11, nz: 0.7, nf: 7800, nd: 0.012, rip: 1.4, creak: 0.6, thump: 0.2, odd: 0.45 }       // loses almost nothing, and gives some back
 };
 const MATS = Object.keys(MATERIALS);
 // E stiffness where it is hit, e bounce, grit roughness (m), g how loudly it answers; the rest is the piece of ground that sounds
@@ -82,12 +89,16 @@ let things = [], place = "", sceneform = "own", chosen = "pull", chunkof = "same
 let eye = [0, 1.65, 0], ahead = [0, 0, -1], rightward = [1, 0, 0], aimed = -1, aimat = [0, 0, 0], clock = 0, last = 0, seed = 7;
 let queue = [], dust = 0, builds = 0, headcount = 0, fallbuilds = 0, hushes = 0, voicesent = [], fallsent = {}, streetsent = {};
 let shapebuf = null, state = null, dropbuf = null, fallbuf = null, sheet = null, geo = null, fallen = null, rubble = [], sparks = [], alive = new Map();
-let lamps = [], stale = 0, newest = 0, exit = null, armed = 0, fade = null, level = 1, hud = null, drawn = "", hint = 9, hands = {}, flash = 0, lastpos = null, moved = 0, dirtyshape = 0;
+let arm = 4.2, off = false, lamps = [], stale = 0, newest = 0, exit = null, armed = 0, fade = null, level = 1, hud = null, drawn = "", hint = 9, hands = {}, flash = 0, lastpos = null, moved = 0, dirtyshape = 0;
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 function chance() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
 const times = (v, base) => Math.pow(base, (v - 0.5) * 2);
 const bigness = () => Math.pow(4, (p.scale - 0.5) * 2);           // 1/4 .. 4
+const scaleof = (t) => bigness() * (t.scale || 1);
+function spin(q, v) { const [x, y, z, w] = q, a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return [v[0] + w * a + y * c - z * b, v[1] + w * b + z * a - x * c, v[2] + w * c + x * b - y * a]; }
+const unspin = (q, v) => spin([-q[0], -q[1], -q[2], q[3]], v), upright = (turn) => [0, Math.sin(turn * Math.PI / 360), 0, Math.cos(turn * Math.PI / 360)];
+const inside = (t, at) => unspin(t.q, [at[0] - t.pos[0], at[1] - t.pos[1], at[2] - t.pos[2]]), outside = (t, v) => spin(t.q, v).map((a, i) => a + t.pos[i]);       // a point in the object's own space, and back
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function readjson(name) {
     const f = new File(name, "read"); let text = "";
@@ -169,7 +180,7 @@ function writeshape(slot, s) {
 }
 function formof(t) { return sceneform !== "own" ? sceneform : t.form && t.form !== "own" ? t.form : MATERIALS[t.material].form; }
 function spec(t) {                                                // the object in real units, then your distortions
-    const m = MATERIALS[t.material], st = STUFF[m.stuff], f = bigness(), oct = (t.note - 60) / 12 * p.tuning, E = st.E * times(p.stiff, 60), rho = st.rho * times(p.dens, 12);
+    const m = MATERIALS[t.material], st = STUFF[m.stuff], f = scaleof(t), oct = (t.note - 60) / 12 * p.tuning, E = st.E * times(p.stiff, 60), rho = st.rho * times(p.dens, 12);
     return { form: formof(t), E, rho, h: m.h * f * times(p.thick, 5), L: m.L * f * Math.pow(2, -oct * (m.sigma ? 1 : 0.5)), sigma: (m.sigma || E * 2e-5) * times(p.tens, 25), pull: m.pull * st.E,
         eta: Math.min(2, st.eta * times(p.fric, 40)), fixed: m.sigma ? 1 : 0, irr: Math.min(1, p.irr + (m.irr || 0)), loose: Math.min(1, p.loose + (m.loose || 0)), nl: Math.min(1, p.nl + 0.5 * p.unreal), grip: times(p.tens, 25) };
 }
@@ -191,7 +202,7 @@ function tune() {                                                 // the sliders
     things.forEach((t, n) => {
         const q = spec(t), b = bodyparams(q, t.body); b.b_length *= 1 + Math.min(1, 0.14 * Math.max(t.fails, 0)) * 0.12 * Math.sin((t.note - 24) * 12.9);       // scars
         for (const k in b) tell(n, k, b[k]);
-        const c = { p_load: p.load, p_brittle: p.brittle, p_repair: p.repair, p_unreal: p.unreal, p_tremor: p.tremor, p_size: bigness(), p_debris: p.debris };
+        const c = { p_load: p.load * (t.soft || 1), p_brittle: p.brittle, p_repair: t.repair === undefined ? p.repair : t.repair, p_unreal: Math.min(1, p.unreal + (MATERIALS[t.material].odd || 0) + (t.charge || 0)), p_tremor: p.tremor, p_size: scaleof(t), p_debris: p.debris };
         for (const k in c) tell(n, k, c[k]);
     });
     tellfall("p_gravity", 9.81 * times(p.gravity, 8)); tellfall("p_crumble", p.crumble); tellfall("p_bounce", p.bounce); tellfall("p_size", bigness());
@@ -247,17 +258,19 @@ function keyup(code) { const c = code >= 65 && code <= 90 ? code + 32 : code; if
 function touch(how, on) {
     if (on) {
         if (hands[how] !== undefined) return;                     // a held key repeats
-        if (aimed < 0) { hands[how] = -1; return; }
+        if (aimed < 0 || off || how === "grind" && Math.hypot(...aimat.map((v, i) => v - eye[i])) > Math.max(4.6, arm * 0.25)) { hands[how] = -1; return; }       // a saw has no long arm
         // running at it, or moving the camera quickly, makes a harder blow
         hands[how] = aimed; hint = 0; press(aimed, how, clamp(0.72 + moved * 0.05, 0.3, 1), aimat); flash = how === "strike" ? 1 : 0;
     } else if (hands[how] !== undefined) { const n = hands[how]; delete hands[how]; if (n >= 0 && !held) release(n); }
 }
 function press(n, how, vel, at) {
     const t = things[n]; if (!t) return;
-    t.gate = 1; t.how = how; t.at = at || null; t.hit = clock;
+    if (t.tough && how !== "strike") vel /= t.tough;
+    else if (t.tough) { t.worn = (t.worn || 0) * Math.exp(-(clock - t.hit) / 20); vel *= 1.9 / Math.sqrt(t.tough) * (1 + t.worn); t.worn += 0.1; }       // blows add up
+    t.gate = 1; t.how = how; t.at = at ? at.slice() : null; t.local = at ? inside(t, at) : null; t.hit = clock; outlet(14, "touch", n, how, ...(at || t.pos));
     tell(n, "v_vel", vel); tell(n, "v_action", ACTIONS.indexOf(how)); tell(n, "v_node", nodeat(t, at)); tell(n, "v_gate", 1); tell(n, "v_go", ++builds);
 }
-function release(n) { const t = things[n]; if (t && t.gate) { t.gate = 0; tell(n, "v_gate", 0); } }
+function release(n) { const t = things[n]; if (t && t.gate) { t.gate = 0; outlet(14, "touch", n, "none", 0, 0, 0); tell(n, "v_gate", 0); } }
 function letgo() { things.forEach((t, n) => release(n)); hands = {}; }
 function nodeat(t, at) {                                          // the mass nearest to where you touch it
     const s = t.body, uv = at ? across(t, at) : [0.15, 0.4]; let best = 1, d = 9;
@@ -279,30 +292,32 @@ function hush() { letgo(); queue = []; hushes++; things.forEach((t, n) => tell(n
 function pour(t, count, hard, y) {                                // chunks with a weight, a size and a shape, for gen~ to let fall
     if (p.debris < 0.01 || count < 1) return;
     if (!dropbuf) dropbuf = new Buffer("ruindrop");
-    const name = chunkof === "same" ? STUFF_OF(t) : chunkof, s = STUFF[name], f = bigness(), top = 0.01 * Math.pow(60, p.size) * f, c = Math.sqrt(s.E / s.rho), high = Math.pow(12, (p.height - 0.5) * 2);
+    const name = chunkof === "same" ? STUFF_OF(t) : chunkof, s = STUFF[name], f = bigness(), top = 0.01 * Math.pow(60, p.size) * f * Math.pow(t.scale || 1, 0.7), c = Math.sqrt(s.E / s.rho), high = Math.pow(12, (p.height - 0.5) * 2);
     for (let k = 0; k < count; k++) {
         const d = top * Math.pow(0.07, Math.pow(chance(), hard ? 0.65 : 0.3)); let h = d, m, pitch;       // many crumbs, few boulders
         if (s.form === 1) { const L = d * 2.6; h = d * (0.2 + 0.16 * chance()) * (s.thin || 1); m = s.rho * L * h * h; pitch = 1.028 * c * h / (L * L); }
         else if (s.form === 2) { h = Math.min(d * 0.3, 0.006 * f * (0.7 + 0.6 * chance())); m = s.rho * d * d * h; pitch = 0.65 * c * h / (d * d); }
         else { m = s.rho * d * d * d * 0.7; pitch = 0.45 * c / d; }
-        const spread = (chance() - 0.5) * t.width, a = t.turn * Math.PI / 180, drop = Math.max(0.1, (y === undefined ? 0.35 + 0.6 * chance() : y) * t.height + t.pos[1] - t.floor) * high, fling = () => (chance() - 0.5) * 1.6 * Math.sqrt(f);
+        const at = outside(t, [(chance() - 0.5) * t.width, (y === undefined ? 0.35 + 0.6 * chance() : y) * t.height, 0]), drop = Math.max(0.1, at[1] - t.floor) * high, fling = () => (chance() - 0.5) * 1.6 * Math.sqrt(f);
         dropbuf.poke(1, (headcount % 64) * 24, [0, s.E, s.rho, s.eta, s.e, s.crack, s.form, s.ring, s.air || 0, d, m, pitch * (0.94 + 0.12 * chance()), h * (0.05 + 0.4 * chance()),
-            t.pos[0] + Math.cos(a) * spread, t.floor, t.pos[2] - Math.sin(a) * spread, fling(), fling(), drop, (chance() - 0.6) * 0.8, STUFFS.indexOf(name), 0, 0, 0]);
+            at[0], t.floor, at[2], fling(), fling(), drop, (chance() - 0.6) * 0.8, STUFFS.indexOf(name), 0, 0, 0]);
         headcount++;
     }
     tellfall("f_head", headcount);
 }
 function STUFF_OF(t) { return MATERIALS[t.material].stuff; }
 function drop() {
-    const at = [eye[0] + ahead[0] * 3, 0, eye[2] + ahead[2] * 3], floor = things.length ? things[0].floor : 0, t = aimed >= 0 ? things[aimed] : { material: things.length ? things[0].material : "slab", pos: [at[0], floor, at[2]], floor, height: 2.4, width: 1, turn: 0 };
+    const at = [eye[0] + ahead[0] * 3, 0, eye[2] + ahead[2] * 3], floor = things.length ? things[0].floor : 0, t = aimed >= 0 ? things[aimed] : { material: things.length ? things[0].material : "slab", pos: [at[0], floor, at[2]], floor, height: 2.4, width: 1, turn: 0, q: [0, 0, 0, 1] };
     pour(t, Math.round(4 + 16 * p.debris), true, 1);
 }
 function failed(n, gen, top) {
     const t = things[n], m = MATERIALS[t.material];
-    dust = Math.min(1.5, dust + 0.16 * m.thump + 0.05); t.fell = clock; release(n);
+    dust = Math.min(1.5, dust + 0.16 * m.thump + 0.05); t.fell = clock; t.worn = 0; release(n); outlet(14, "fell", n); if (t.stays) outlet(7, "unwall", "ruin" + n);
     pour(t, Math.round(3 + 20 * p.debris), true);
     const carried = top * top * Math.pow(0.93, gen), c = p.coupling;
-    if (c > 0.01) things.forEach((o, k) => {                      // its load goes to whatever stands nearest, like to like in a row
+    if (t.links) { for (const k of t.links) queue.push({ at: clock + 0.15 + 0.25 * Math.random(), n: k, a: 2.6 / Math.pow(Math.max(things[k].health, 0.3), 2), gen: 9 }); return; }       // what hangs on it comes down with it
+    if (c > 0.01 && !t.part) things.forEach((o, k) => {
+        if (o.part) return;                      // its load goes to whatever stands nearest, like to like in a row
         const d = Math.hypot(o.pos[0] - t.pos[0], o.pos[2] - t.pos[2]) / t.reach;
         if (k !== n && d < 3.2) queue.push({ at: clock + (0.03 + 0.09 * Math.random()) * Math.sqrt(Math.max(d, 1) * bigness()), n: k, a: carried * c * 1.5 * Math.pow(0.6, Math.max(d, 1) - 1) * (0.7 + 0.6 * Math.random()), gen: gen + 1 });
     });
@@ -311,29 +326,30 @@ function failed(n, gen, top) {
 // ---------- scenes ----------
 function scene(name) {
     place = name; letgo(); hushall(); things = []; queue = []; rubble = []; sparks = []; alive.clear(); dust = 0;
-    stale = clock; newest = Math.max(0, ...(fallbuf ? fallbuf.peek(1, 0, 768).filter((v, i) => i % 8 === 0) : []));        // chunks numbered up to here fell in the scene before, and gen~ has yet to clear them aimed = -1; exit = null; armed = 0; drawn = ""; hint = 9;
+    stale = clock; newest = Math.max(0, ...(fallbuf ? fallbuf.peek(1, 0, 768).filter((v, i) => i % 8 === 0) : []));        // chunks numbered up to here fell in the scene before, and gen~ has yet to clear them
+    aimed = -1; exit = null; armed = 0; drawn = ""; hint = 9; arm = 4.2; off = false;
     outlet(7, "clearwalls"); outlet(12, "enable", 0);
     const s = readjson("psx_" + name + "_scene.json"), r = s && s.ruin;
     if (!r) { model(); say("Nothing to pull here. Pick one of the ruin scenes."); return; }
-    things = r.notes.slice(0, SLOTS).map((t) => Object.assign({ width: 0.5, height: 2.4, turn: 0, floor: 0, gate: 0, health: 1, load: 0, hum: 0, fell: -9, hit: -9, gen: 0, top: 1, scars: 0 }, t, { first: t.material }));
-    if (r.notes.length > SLOTS) error("psx.ruin: only the first " + SLOTS + " of " + r.notes.length + " notes are used\n");
+    things = r.notes.slice(0, VOICES).map((t) => Object.assign({ width: 0.5, height: 2.4, turn: 0, floor: 0, gate: 0, health: 1, load: 0, hum: 0, fell: -9, hit: -9, gen: 0, top: 1, scars: 0, told: -1, toldload: 0 }, t, { first: t.material, q: t.q || upright(t.turn || 0) }));
+    if (r.notes.length > VOICES) error("psx.ruin: only the first " + VOICES + " of " + r.notes.length + " notes are used\n");
     for (const t of things) { let d = 99; for (const o of things) if (o !== t) d = Math.min(d, Math.hypot(o.pos[0] - t.pos[0], o.pos[2] - t.pos[2])); t.reach = clamp(d, 0.4, 6); }
     things.forEach((t, n) => {                                    // solid, as far as your feet are concerned
-        const a = t.turn * Math.PI / 180, x = Math.abs(Math.cos(a)) * t.width / 2 + 0.08, z = Math.abs(Math.sin(a)) * t.width / 2 + 0.08;
-        if (t.pos[1] - t.floor < 1.6) outlet(7, "wall", "ruin" + n, t.pos[0] - x, t.pos[2] - z, t.pos[0] + x, t.pos[2] + z);
+        const a = t.turn * Math.PI / 180, c = Math.abs(Math.cos(a)), e = Math.abs(Math.sin(a)), deep = (t.depth || 0) / 2, x = c * t.width / 2 + e * deep + 0.08, z = e * t.width / 2 + c * deep + 0.08;
+        if (t.pos[1] - t.floor < 1.6 && !t.part) outlet(7, "wall", "ruin" + n, t.pos[0] - x, t.pos[2] - z, t.pos[0] + x, t.pos[2] + z);
     });
-    for (let n = things.length; n < SLOTS; n++) tell(n, "v_gain", 0);
+    for (let n = things.length; n < VOICES; n++) tell(n, "v_gain", 0);
     lamps = (s.lights || []).map((l) => ({ q: l.pos, r: l.radius, c: l.color.map((v) => v * (l.strength === undefined ? 1 : l.strength)), flicker: !!l.flicker }));
     exit = r.exit || null;
     if (exit) { outlet(12, "position", exit[0], exit[3] || 0, exit[1]); outlet(12, "rotatexyz", 0, exit[2] || 0, 0); outlet(12, "enable", 1); }
     Object.assign(p, REAL, COMMON, r.p || {}); chosen = r.action || "pull"; ground = SURFACES[r.surface] ? r.surface : "concrete"; chunkof = r.chunks || "same"; sceneform = "own";
-    reshape(); show(); say((r.title || name) + ": " + (r.hint || ""));
+    reshape(); show(); say((r.title || name) + ": " + (r.hint || "")); outlet(14, "ready", name);
 }
-function hushall() { hushes++; for (let n = 0; n < SLOTS; n++) { tell(n, "v_gate", 0); tell(n, "v_hush", hushes); } tellfall("f_hush", hushes); }
+function hushall() { hushes++; for (let n = 0; n < VOICES; n++) { tell(n, "v_gate", 0); tell(n, "v_hush", hushes); } tellfall("f_hush", hushes); }
 function start() { go(0); }
 function go(n) { if (!fade || fade.stage === "in") fade = { stage: "out", t: 1 - level, name: SERIES[((n % SERIES.length) + SERIES.length) % SERIES.length] }; }
-function next() { go(SERIES.indexOf(place) + 1); }
-function previous() { go(SERIES.indexOf(place) - 1); }
+function next() { if (SERIES.includes(place)) go(SERIES.indexOf(place) + 1); }
+function previous() { if (SERIES.includes(place)) go(SERIES.indexOf(place) - 1); }
 function look(n) { const t = things[n]; if (!t) return; const a = t.turn * Math.PI / 180; outlet(7, "teleport", t.pos[0] + Math.sin(a) * 2.6, t.floor + 1.65, t.pos[2] + Math.cos(a) * 2.6, t.turn, 0); }
 function crossing(dt) {
     if (!fade) return;
@@ -351,19 +367,19 @@ function view(walking, px, py, pz, rx, ry, rz, ux, uy, uz, fx, fy, fz) {
 }
 // where a point lies on an object: along its length (0 foot, 1 head for upright things) and across its width, 0 to 1
 function across(t, at) {
-    const a = t.turn * Math.PI / 180, x = (at[0] - t.pos[0]) * Math.cos(a) - (at[2] - t.pos[2]) * Math.sin(a);
-    return [clamp((at[1] - t.pos[1]) / t.height, 0, 1), clamp(x / t.width + 0.5, 0, 1)].map((v, i) => tall(t) ? [clamp(x / t.width + 0.5, 0, 1), clamp((at[1] - t.pos[1]) / t.height, 0, 1)][i] : v);
+    const l = inside(t, at), over = clamp(l[0] / t.width + 0.5, 0, 1), up = clamp(l[1] / t.height, 0, 1);
+    return tall(t) ? [over, up] : [up, over];
 }
 function tall(t) { const f = formof(t); return f === "line" || f === "grain"; }          // what these are made of runs upwards; in plates, rings and nets it runs across
 function aim() {
-    let best = -1, near = 4.2, at = null;
-    things.forEach((t, n) => {                                    // an upright panel, as thick as an arm
-        const a = t.turn * Math.PI / 180, out = [Math.sin(a), 0, Math.cos(a)], side = [Math.cos(a), 0, -Math.sin(a)], rel = [t.pos[0] - eye[0], t.pos[1] - eye[1], t.pos[2] - eye[2]];
-        const slope = dot(ahead, out); let d = Math.abs(slope) > 0.25 ? dot(rel, out) / slope : dot([rel[0], 0, rel[2]], ahead) / Math.max(ahead[0] * ahead[0] + ahead[2] * ahead[2], 0.05);
-        if (d < 0.15 || d > near) return;
-        const q = [eye[0] + ahead[0] * d, eye[1] + ahead[1] * d, eye[2] + ahead[2] * d], w = dot([q[0] - t.pos[0], 0, q[2] - t.pos[2]], side), h = q[1] - t.pos[1];
-        const off = Math.abs(dot([q[0] - t.pos[0], 0, q[2] - t.pos[2]], out));             // seen edge-on, you have to look right at it
-        if (off < 0.35 && Math.abs(w) < t.width / 2 + 0.12 && h > -0.1 && h < t.height + 0.1) { near = d; best = n; at = q; }
+    let best = -1, near = arm, at = null;
+    if (off) { aimed = -1; return; }
+    things.forEach((t, n) => {                                    // a box round each, a little larger than it is
+        if (t.guard) return;
+        const o = inside(t, eye), d = unspin(t.q, ahead), half = [t.width / 2 + 0.12, t.height / 2 + 0.1, (t.depth || 0.1) / 2 + 0.12], mid = [0, t.height / 2, 0]; let a = 0.15, b = near;
+        for (let i = 0; i < 3; i++) { const e = o[i] - mid[i]; if (Math.abs(d[i]) < 1e-6) { if (Math.abs(e) > half[i]) return; } else { const u = (-half[i] - e) / d[i], v = (half[i] - e) / d[i]; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } }
+        if (a > b || a >= near) return;
+        near = a; best = n; at = ahead.map((v, i) => eye[i] + v * a);
     });
     aimed = best; if (at) aimat = at;
 }
@@ -374,7 +390,7 @@ function bang() {
     last = now; clock += dt; crossing(dt);
     const step = lastpos ? Math.hypot(eye[0] - lastpos[0], eye[2] - lastpos[2]) : 0; lastpos = eye.slice(); moved += ((dt > 0 && step < 2 ? step / dt : 0) - moved) * 0.2;
     if (!things.length) { heads(); return; }
-    aim();
+    aim(); for (const how in hands) { const t = things[hands[how]]; if (t && Math.hypot(...outside(t, [0, t.height / 2, 0]).map((v, i) => v - eye[i])) > arm * 1.35 + t.height) { release(hands[how]); hands[how] = -1; } }       // the line has run out
     if (dirtyshape && ++dirtyshape > 20) { dirtyshape = 0; remesh(); }
     dust *= Math.exp(-dt / 5); flash = Math.max(0, flash - dt * 4); hint += dt;
     for (let i = queue.length - 1; i >= 0; i--) if (queue[i].at <= clock) { const q = queue.splice(i, 1)[0], t = things[q.n]; if (t && t.health > 0) { t.gen = q.gen; tell(q.n, "v_shock", q.a); tell(q.n, "v_shocks", ++builds); } }
@@ -394,15 +410,16 @@ function listen() {                                               // what gen~ s
         t.seen = a; t.load = a[1]; t.hum = a[2];
         if (was >= 0 && a[4] > was) { const k = Math.min(a[4] - was, 6); t.snap = clock; if (Math.random() < 0.25 * p.debris * k) pour(t, 1, false); for (let i = 0; i < k; i++) spark(t, MATERIALS[t.material].stuff === "steel" || MATERIALS[t.material].stuff === "wire" ? 3 : 1, 1); }
         if (t.fails >= 0 && a[3] > t.fails) { failed(n, t.gen, t.top); t.gen = 0; t.top = 0; t.scars++; } else t.top = a[0] > t.health ? Math.max(t.top, a[0]) : Math.max(t.top, a[0]);
+        if (Math.abs(a[0] - t.told) > 0.004 || Math.abs(a[1] - t.toldload) > 0.05) { t.told = a[0]; t.toldload = a[1]; outlet(14, "part", n, a[0], a[1]); }
         t.health = a[0]; t.snaps = a[4]; if (a[3] !== t.fails) { t.fails = a[3]; tune(); }
         if (t.gate && t.how === "grind" && t.health > 0 && Math.random() < 0.5) spark(t, 1, 0.5);
     });
 }
 function whereabouts() {                                               // and where you hear it from
     things.forEach((t, n) => {
-        const d = [t.pos[0] - eye[0], t.pos[1] + t.height / 2 - eye[1], t.pos[2] - eye[2]], far = Math.hypot(...d), r2 = (v) => Math.round(v * 200) / 200;
+        const d = outside(t, [0, t.height / 2, 0]).map((v, i) => v - eye[i]), far = Math.hypot(...d), r2 = (v) => Math.round(v * 200) / 200;
         tell(n, "v_side", r2(clamp((d[0] * rightward[0] + d[2] * rightward[2]) / Math.max(far, 0.6), -1, 1)));
-        tell(n, "v_gain", r2(1.5 / (1.5 + 0.22 * Math.max(0, far - 1)))); tell(n, "v_room", r2(1 / (1 + 0.05 * far))); tell(n, "v_cut", Math.round(18000 * Math.exp(-far / 45) / 100) * 100);
+        tell(n, "v_gain", r2((t.loud || 1) * 1.5 / (1.5 + 0.22 * Math.max(0, far - 1)))); tell(n, "v_room", r2((t.loud || 1) / (1 + 0.05 * far))); tell(n, "v_cut", Math.round(18000 * Math.exp(-far / 45) / 100) * 100);
     });
     const r1 = (v) => Math.round(v * 20) / 20;
     tellfall("l_x", r1(eye[0])); tellfall("l_y", r1(eye[1])); tellfall("l_z", r1(eye[2])); tellfall("l_rx", Math.round(rightward[0] * 50) / 50); tellfall("l_rz", Math.round(rightward[2] * 50) / 50);
@@ -415,9 +432,10 @@ let shapeout = [];
 function corner(q, n, uv, a, b, k) { shapeout.push(q[0], q[1], q[2], uv[0], uv[1], n[0], n[1], n[2], shapeslot / 255, a / 255, b / 255, k); }
 let shapeslot = 0;
 // one strand: a bar with four sides along a path. at(s) -> centre, size(s) -> half width and half depth, mass(s) -> [a, b, between]
-function strand(at, side, out, half, steps, id, order, mass, u) {
+function strand(at, side, out, half, steps, id, order, mass, u, ends) {
     const pts = [];
     for (let i = 0; i <= steps; i++) { const s = i / steps, c = at(s), h = half(s), S = side(s), O = out(s); pts.push([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => c.map((v, k) => v + S[k] * x * h[0] + O[k] * z * h[1]))); }
+    if (ends) for (const i of [0, steps]) { const s = i / steps, e = at(Math.min(1, s + 0.01)).map((v, k) => v - at(Math.max(0, s - 0.01))[k]), l = (Math.hypot(...e) || 1) * (i ? 1 : -1), n = e.map((v) => v / l), m = mass(s), q = pts[i]; for (const k of [0, 1, 2, 0, 2, 3]) corner(q[k], n, [u ? u(s) : s, id + order * 0.98 + 0.01], m[0], m[1], m[2]); }
     for (let i = 0; i < steps; i++) for (let f = 0; f < 4; f++) {
         const g = (f + 1) % 4, s0 = i / steps, s1 = (i + 1) / steps, sm = (s0 + s1) / 2, S = side(sm), O = out(sm), n = f === 0 ? O.map((v) => -v) : f === 1 ? S : f === 2 ? O : S.map((v) => -v), v = id + order * 0.98 + 0.01;
         const A = [pts[i][f], s0], B = [pts[i][g], s0], C = [pts[i + 1][g], s1], D = [pts[i + 1][f], s1];
@@ -436,8 +454,14 @@ function build(t) {
     const s = t.body, W = t.width, H = t.height, f = formof(t), m = t.material, rnd = ((k) => () => { k = (k * 16807) % 2147483647; return k / 2147483647; })(t.note * 7919 + 13);
     const X = () => [1, 0, 0], Z = () => [0, 0, 1], between = (v) => { const q = clamp(v, 0, 1) * (s.n - 1), a = Math.min(s.n - 2, Math.floor(q)); return [a, a + 1, q - a]; };
     const order = (k) => { const a = []; for (let i = 0; i < k; i++) a.push((i + 0.5) / k); for (let i = k - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    if (f === "line") {
-        const count = { cable: 12, rebar: 5, timber: 9, glass: 6, sheet: 11, slab: 6 }[m], o = order(count), twist = m === "cable" ? 9 : m === "rebar" ? 0.6 : 0;
+    if (m === "crystal" && f !== "grid" && f !== "web") {        // a cluster of spikes that grow from one root
+        const count = 7, o = order(count);
+        for (let i = 0; i < count; i++) {
+            const a0 = i * 2.4 + t.note, lean = i ? 0.1 + 0.22 * rnd() : 0, tall_ = i ? H * (0.4 + 0.4 * rnd()) : H, w = W * (i ? 0.1 + 0.08 * rnd() : 0.2), c = [Math.cos(a0), Math.sin(a0)], turn = rnd() * 3;
+            strand((v) => [c[0] * (W * 0.12 * (i ? 1 : 0) + lean * v * tall_), v * tall_, c[1] * (W * 0.12 * (i ? 1 : 0) + lean * v * tall_)], () => [Math.cos(turn), 0, Math.sin(turn)], () => [-Math.sin(turn), 0, Math.cos(turn)], (v) => { const k = v < 0.15 ? 0.7 + v * 2 : v < 0.7 ? 1 : Math.max(0.02, (1 - v) / 0.3); return [w * k, w * k]; }, 8, i, o[i], between);
+        }
+    } else if (f === "line") {
+        const count = t.rods || { cable: 12, rebar: 5, timber: 9, glass: 6, sheet: 11, slab: 6 }[m] || 6, o = order(count), twist = m === "cable" ? 9 : m === "rebar" ? 0.6 : 0;
         for (let i = 0; i < count; i++) {
             const a0 = i / count * 2 * Math.PI, r = W * (m === "timber" || m === "sheet" ? 0.5 : 0.3), flat = m === "timber" || m === "sheet" || m === "slab" || m === "glass";
             const at = flat ? (v) => [((i + 0.5) / count - 0.5) * W, v * H, 0] : (v) => [Math.cos(a0 + v * twist) * r, v * H, Math.sin(a0 + v * twist) * r];
@@ -468,27 +492,28 @@ function build(t) {
             for (let b = 0.2; b < 0.95; b += 0.3) { const e = rnd() * 3; strand((v) => a.map((q, k) => q + d[k] * b + (v - 0.5) * 0.17 * (D[k] * Math.cos(e) + (k === 2 ? Math.sin(e) : 0))), () => [d[0] / len, d[1] / len, 0], Z, (v) => [0.011 * (1.2 - Math.abs(2 * v - 1)), 0.011], 2, i, o[i], () => [l[0], l[1], b], u); }        // barbs
         });
     } else {                                                      // a plate: panes that part along the cracks
-        const nx = 12, ny = 9, cells = nx * ny, o = order(cells), d = m === "glass" ? 0.012 : m === "sheet" ? 0.006 : m === "slab" ? 0.07 : 0.025;
+        const nx = 12, ny = 9, cells = nx * ny, o = order(cells), d = t.depth ? t.depth / 2 : m === "glass" ? 0.012 : m === "sheet" ? 0.006 : m === "slab" ? 0.07 : 0.025;
         const mass = (x, y) => { const gx = clamp(x, 0, 1) * (s.nx - 1), gy = Math.round(clamp(y, 0, 1) * (s.ny - 1)), a = Math.min(s.nx - 2, Math.floor(gx)); return [gy * s.nx + a, gy * s.nx + a + 1, gx - a]; };
         for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
             const k = j * nx + i, x0 = i / nx, x1 = (i + 1) / nx, y = (j + 0.5) / ny;
-            strand((v) => [(x0 + (x1 - x0) * v - 0.5) * W, y * H, 0], () => [0, -1, 0], Z, () => [H / ny / 2, d], 1, k, o[k], (v) => mass(x0 + (x1 - x0) * v, y), (v) => x0 + (x1 - x0) * v);
+            strand((v) => [(x0 + (x1 - x0) * v - 0.5) * W, y * H, 0], () => [0, -1, 0], Z, () => [H / ny / 2, d], 1, k, o[k], (v) => mass(x0 + (x1 - x0) * v, y), (v) => x0 + (x1 - x0) * v, !!t.depth);
         }
     }
 }
-function upload() {                                               // 32 x 16 x 4 numbers: one row for each object
+function upload() {                                               // 32 x 32 x 4 numbers: one row for each object
     if (!sheet) sheet = new JitterMatrix(4, "float32", 32, SLOTS);
     const a = new Float32Array(32 * SLOTS * 4);
     things.forEach((t, n) => {
         const o = n * 128, q = t.seen, hot = aimed === n ? 1 : 0, r = t.turn * Math.PI / 180;
         let pull = 0, px = 0, pz = 1;
-        if (t.gate && t.how === "pull") { pull = Math.min(1, t.load); const d = [eye[0] - t.pos[0], eye[2] - t.pos[2]], l = Math.hypot(d[0], d[1]) || 1; px = (d[0] * Math.cos(r) - d[1] * Math.sin(r)) / l; pz = (d[0] * Math.sin(r) + d[1] * Math.cos(r)) / l; }
+        if (t.gate && t.how === "pull") { pull = Math.min(1, t.load); const d = inside(t, eye), l = Math.hypot(...d) || 1; px = d[0] / l; pz = d[2] / l; }
         const at = t.at ? across(t, t.at)[tall(t) ? 1 : 1] : 0.5;
         a.set([t.health, t.load, Math.min(1, t.hum * 6), clock - t.fell], o);
         a.set([n + 1, MATS.indexOf(t.material), FORMS.indexOf(formof(t)), hot + (clock - t.hit < 0.12 ? 2 : 0)], o + 4);
         a.set([t.pos[0], t.pos[1], t.pos[2], r], o + 8);
         a.set([t.width, t.height, t.pos[1] - t.floor, Math.min(t.scars, 7)], o + 12);
         a.set([pull * px, pull * pz, at, t.body.n], o + 16);
+        a.set(t.q, o + 120); a.set([t.big || 1, t.glow || 0, 0, 0], o + 124);
         for (let i = 0; i < 16; i++) a[o + 20 + i] = q ? q[8 + i] : 1;
         for (let i = 0; i < 84; i++) a[o + 36 + i] = q ? Math.min(1, q[24 + i] * 2.5) : 0;
     });
@@ -508,9 +533,9 @@ function lighting() {                                             // lamps are b
 
 // ---------- what has fallen ----------
 function spark(t, k, big) {
-    const a = t.turn * Math.PI / 180, at = t.at && t.gate ? t.at : [t.pos[0] + (Math.random() - 0.5) * t.width * Math.cos(a), t.pos[1] + Math.random() * t.height, t.pos[2] - (Math.random() - 0.5) * t.width * Math.sin(a)];
+    const at = t.at && t.gate ? t.at : outside(t, [(Math.random() - 0.5) * t.width, Math.random() * t.height, 0]);
     const metal = t.material === "rebar" || t.material === "cable", c = metal ? [1, 0.75, 0.3] : STUFF[MATERIALS[t.material].stuff].color;
-    for (let i = 0; i < k && sparks.length < 90; i++) sparks.push({ q: at.slice(), v: [(Math.random() - 0.5) * 3, Math.random() * 2.4, (Math.random() - 0.5) * 3], left: 0.3 + Math.random() * 0.5, s: (metal ? 0.012 : 0.02) * (0.6 + big), c, glow: metal ? 1 : 0, floor: t.floor });
+    for (let i = 0; i < k && sparks.length < 90; i++) sparks.push({ q: at.slice(), v: [(Math.random() - 0.5) * 3, Math.random() * 2.4, (Math.random() - 0.5) * 3], left: 0.3 + Math.random() * 0.5, s: (metal ? 0.012 : 0.02) * (0.6 + big) * (t.big || 1), c, glow: metal ? 1 : 0, floor: t.floor });
 }
 function falling(dt) {
     if (!fallbuf) fallbuf = new Buffer("ruinchunks");
@@ -530,6 +555,7 @@ function falling(dt) {
     const all = new Float32Array(size * 12); all.set(out); fallen.copyarraytomatrix(all); outlet(5, "jit_matrix", fallen.name);
 }
 function lump(out, c, f, k) {
+    if (c.k < 0) return;                                          // heard, not seen: a footfall
     const s = STUFF[STUFFS[c.k]] || STUFF.concrete, d = clamp(c.d * (f > 1 ? 1 : f) * 1.3, 0.02, 0.9) * k, h = c.f === 1 ? [d * 1.3, d * 0.16, d * 0.16] : c.f === 2 ? [d * 0.5, 0.008, d * 0.42] : [d * 0.5, d * 0.4, d * 0.44];
     cuboid(out, [c.q[0], c.q[1] + h[1], c.q[2]], h, c.spin, s.color, 0);
 }
@@ -551,24 +577,43 @@ function square(x, y, w, h, g, c, a, tag) {
 function words(s, x, y, c, a) { for (let i = 0; i < s.length; i++) if (s[i] !== " ") square(x + i * 8, y, 8, 16, glyph(s[i]), c, a === undefined ? 1 : a); }
 const PITCH = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 function heads() {
+    if (off) { if (drawn !== "off") { drawn = "off"; outlet(9, "enable", 0); } return; }
     const t = things[aimed], on = t && t.gate, key = [place, aimed, t ? t.material + formof(t) + Math.ceil(t.health * 20) + (on ? t.how : "") + (t.health <= 0) : "", hint > 7 ? 1 : 0, Object.keys(hands).join()].join("/");
     if (key === drawn) return;
     drawn = key; cells = [];
     const dim = [0.75, 0.75, 0.8], red = [1, 0.35, 0.22], c = on ? red : t ? [1, 1, 1] : [0.6, 0.6, 0.66], g = t ? 7 : 4;
     if (t) square(320 - 62, 201, 124, 30, 1, [0.02, 0.02, 0.04], 0.5);
-    if (hint > 7 && !on) square(320 - 152, 329, 304, 22, 1, [0.02, 0.02, 0.04], 0.45);
+    if (hint > 7 && !on && SERIES.includes(place)) square(320 - 152, 329, 304, 22, 1, [0.02, 0.02, 0.04], 0.45);
     for (const [x, y, w, h] of [[-g - 4, -1, 5, 2], [g, -1, 5, 2], [-1, -g - 4, 2, 5], [-1, g, 2, 5]]) square(320 + x, 180 + y, w, h, 1, c, 0.9);
     if (t) {
-        const name = t.material.toUpperCase() + "  " + PITCH[t.note % 12] + (Math.floor(t.note / 12) - 1), x = 320 - name.length * 4, n = 18;
+        const name = t.name ? t.name.toUpperCase() : t.material.toUpperCase() + "  " + PITCH[t.note % 12] + (Math.floor(t.note / 12) - 1), x = 320 - name.length * 4, n = 18;
         words(name, x, 204, c);
         for (let i = 0; i < n; i++) square(320 - n * 3 + i * 6, 224, 5, 4, 1, i < Math.ceil(t.health * n) ? c : [0.3, 0.3, 0.34], i < Math.ceil(t.health * n) ? 1 : 0.7);
     }
-    if (hint > 7 && !on) { const s = "E pull   R strike   G grind   N next"; words(s, 320 - s.length * 4, 332, dim, 0.9); }
+    if (hint > 7 && !on) { const s = "E pull   R strike   G grind   N next"; if (SERIES.includes(place)) words(s, 320 - s.length * 4, 332, dim, 0.9); }
     const old = hud; hud = new JitterMatrix(12, "float32", cells.length); cells.forEach((v, i) => hud.setcell1d(i, ...v)); outlet(9, "jit_matrix", hud.name); outlet(9, "enable", 1); if (old) old.freepeer();
+}
+
+// ---------- for psx.hulk.js ----------
+function pose(n, x, y, z, a, b, c, d) { const t = things[n]; if (!t) return; t.pos = [x, y, z]; t.q = [a, b, c, d]; if (t.gate && t.local) t.at = outside(t, t.local); }
+function shock(n, v) { const t = things[n]; if (t && !t.guard) queue.push({ at: clock, n, a: v, gen: 9 }); }
+function nudge(n, v) { const t = things[n]; if (t && t.health > 0) { tell(n, "v_shock", Math.min(v, 0.25)); tell(n, "v_shocks", ++builds); } }
+function heal(n, v) { const t = things[n]; if (t && t.repair !== v) { t.repair = v; tell(n, "p_repair", v); } }
+function guard(n, v) { const t = things[n]; if (t) t.guard = !!v; }
+function charge(v) { things.forEach((t, n) => { if (t.part && t.material === "crystal") { t.charge = v; t.glow = v; tell(n, "p_unreal", Math.min(1, p.unreal + MATERIALS.crystal.odd + v)); } }); }
+function handsoff(v) { off = !!v; if (off) letgo(); drawn = ""; }
+function setarm(v) { arm = Math.max(1, v || 4.2); }
+function hurl(name, d, x, y, z, vx, vy, vz, hidden) {             // one chunk, thrown
+    const s = STUFF[name]; if (!s) return; if (!dropbuf) dropbuf = new Buffer("ruindrop");
+    const c = Math.sqrt(s.E / s.rho), h = s.form === 1 ? d * 0.28 : s.form === 2 ? Math.min(d * 0.3, 0.02) : d, m = s.form === 1 ? s.rho * d * 2.6 * h * h : s.form === 2 ? s.rho * d * d * h : s.rho * d * d * d * 0.7;
+    const pitch = s.form === 1 ? 1.028 * c * h / (d * d * 6.76) : s.form === 2 ? 0.65 * c * h / (d * d) : 0.45 * c / d;
+    dropbuf.poke(1, (headcount % 64) * 24, [0, s.E, s.rho, s.eta, hidden ? 0.05 : s.e, hidden ? 1e9 : s.crack, s.form, hidden ? 0.4 : s.ring, 0, d, m, pitch, h * 0.2, x, 0, z, vx || 0, vz || 0, Math.max(0.02, y), vy || 0, hidden ? -1 : STUFFS.indexOf(name), 0, 0, 0]);
+    headcount++; tellfall("f_head", headcount);
 }
 
 // any control by its own name, such as "load 0.5"
 function anything(...v) {
-    if (messagename in p) set(messagename, v[0]);
+    if (messagename === "arm") setarm(v[0]);
+    else if (messagename in p) set(messagename, v[0]);
     else error("psx.ruin: doesn't understand " + messagename + "\n");
 }

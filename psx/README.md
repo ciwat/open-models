@@ -1,6 +1,6 @@
 # psxkit
 
-> **Slim branch.** Open `max/psx_ruin.maxpat`. The demo scenes, the overworld and the templates that use scans need the full library: for those, use `gely-overworld`.
+> **Slim branch.** Open `max/psx_ruin.maxpat` or `max/psx_hulk.maxpat`. The demo scenes, the overworld and the templates that use scans need the full library: for those, use `gely-overworld`.
 
 > This folder is part of open-models. Run the commands below from inside `psx/`. The library one level up is found by itself, so `--library` is not needed.
 
@@ -53,6 +53,10 @@ The key `\` stands the picture on end and lays it down again; so do **portrait**
 ![Things that come apart](docs/ruin.png)
 
 `max/psx_ruin.maxpat` is eight scenes of cables, slabs, glass and cloth to pull, strike and grind until they come apart. Each is a note of a physical model that runs in `gen~`, and a shader bends and tears it from the same numbers. Ready to open: nothing to build. See [docs/ruin.md](docs/ruin.md).
+
+![A creature made of Ruin's materials, in a city](docs/hulk.png)
+
+`max/psx_hulk.maxpat` puts those materials into a game: a creature of concrete, rebar, glass and crystal wrecks a city, and loses speed and powers as its parts break. Hunt it, or be it. Ready to open. See [docs/hulk.md](docs/hulk.md).
 
 ## Make your own scenes
 
