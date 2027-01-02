@@ -52,7 +52,7 @@ def main():
     p.add('lb', 'loadbang', 430, 67); p.add('df', 'deferlow', 500, 67); p.wire('lb', 0, 'df')
     p.add('sw', 'sendwindow idlemouse 1, sendwindow mousewheel 1', 560, 67, 300, 'message', 2, 1); p.wire('df', 0, 'sw'); p.wire('sw', 0, 'w')
     p.add('hk', 'viewsize 1280 720, hook scn pos v_pos, hook scn right v_right, hook scn up v_up, hook scn fwd v_fwd, hook scn tanfov v_tanfov, hook scn lap v_lap', 690, 150, 700, 'message', 2, 1); p.wire('df', 0, 'hk'); p.wire('hk', 0, 'wk')
-    p.add('first', 'walk 1, scene %s' % series[0], 250, 150, 210, 'message', 2, 1); p.wire('df', 0, 'first'); p.wire('first', 0, 'js')
+    p.add('first', 'scene %s, walk 1' % series[0], 250, 150, 210, 'message', 2, 1); p.wire('df', 0, 'first'); p.wire('first', 0, 'js')
     p.add('kd', 'key', 900, 67, outs=4, types=['int']*4, ins=0); p.add('ku', 'keyup', 1010, 67, outs=4, types=['int']*4, ins=0); p.add('md', 'modifiers 20', 1120, 67, outs=5, types=['int']*5)
     p.add('pd', 'prepend keydown', 900, 97); p.add('pu', 'prepend keyup', 1010, 97); p.add('ch', 'change', 1120, 97, outs=3); p.add('ps', 'prepend sprint', 1180, 97)
     for a, b in (('kd', 'pd'), ('ku', 'pu'), ('md', 'ch'), ('ch', 'ps'), ('ps', 'wk')): p.wire(a, 0, b)

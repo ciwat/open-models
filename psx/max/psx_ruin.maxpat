@@ -330,7 +330,7 @@
      "outlettype": [
       ""
      ],
-     "text": "walk 1, scene ruin-party-wall"
+     "text": "scene ruin-party-wall, walk 1"
     }
    },
    {

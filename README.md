@@ -1,5 +1,7 @@
 # Low-poly library
 
+> **This is the slim `ruin-psx` branch.** It keeps the KayKit models (736) and the ruin scenes. The scans from the Smithsonian, NASA, museums, Khronos and Poly Haven, and the nine older demo scenes, are in `gely-overworld` and `main`. Do not merge this branch into those: it would remove them there too.
+
 1,084 models for art education, each under 18,000 triangles with textures no larger than 1024 px, plus the scraper that builds them.
 
 Open `index.html` to browse. Models are in `assets/<source>/<id>/model.glb`, and `manifest.jsonl` records source, license and every change made.

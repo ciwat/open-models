@@ -1,5 +1,7 @@
 # psxkit
 
+> **Slim branch.** Open `max/psx_ruin.maxpat`. The demo scenes, the overworld and the templates that use scans need the full library: for those, use `gely-overworld`.
+
 > This folder is part of open-models. Run the commands below from inside `psx/`. The library one level up is found by itself, so `--library` is not needed.
 
 A PlayStation 1 look for real-time 3D in Max 9 / Jitter: a reusable material, a converter that turns GLB models into PSX-style geometry, and nine demo scenes.
