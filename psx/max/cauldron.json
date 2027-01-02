@@ -21,6 +21,7 @@
  "ingredients": [
   {
    "name": "slime green",
+   "hulk": {"pace": 0.55, "says": "sticks to its feet: it is slow", "as_it": "sticks to their feet: the hunters are slow"},
    "tau_y": 0.35,
    "K": 0.9,
    "n": 0.75,
@@ -46,6 +47,7 @@
   },
   {
    "name": "violet goo",
+   "hulk": {"says": "nothing weighs much, you least of all"},
    "tau_y": 0.9,
    "K": 2.0,
    "n": 0.5,
@@ -70,6 +72,7 @@
   },
   {
    "name": "ember",
+   "hulk": {"hits": 1.9, "heal": 0.6, "says": "heat: blows do nearly twice as much, to everything"},
    "tau_y": 0.5,
    "K": 1.5,
    "n": 0.8,
@@ -95,6 +98,7 @@
   },
   {
    "name": "pearl",
+   "hulk": {"bare": 1, "says": "clear: its shoulder glass shields nothing", "as_it": "clear: your shoulder glass shields nothing"},
    "tau_y": 0.0,
    "K": 0.05,
    "n": 1.0,
@@ -119,6 +123,7 @@
   },
   {
    "name": "chocolate",
+   "hulk": {"pace": 0.7, "hits": 1.15, "says": "heavy: it is slow, and what falls falls hard", "as_it": "heavy: the hunters are slow, and what falls falls hard"},
    "tau_y": 1.2,
    "K": 0.6,
    "n": 0.6,
@@ -144,6 +149,7 @@
   },
   {
    "name": "ganache",
+   "hulk": {"sight": 0.2, "says": "dark: it cannot see you from afar", "as_it": "dark: the hunters must come close"},
    "tau_y": 0.6,
    "K": 0.4,
    "n": 0.7,
@@ -168,6 +174,7 @@
   },
   {
    "name": "caramel",
+   "hulk": {"time": 0.4, "says": "slow time: for it, for cars, for glass", "as_it": "slow time, for the hunters"},
    "tau_y": 0.05,
    "K": 8.0,
    "n": 0.95,
@@ -192,6 +199,7 @@
   },
   {
    "name": "milk",
+   "hulk": {"sight": 0.15, "says": "fog: it loses you a few steps away", "as_it": "fog: the hunters must come close"},
    "tau_y": 0.0,
    "K": 0.02,
    "n": 1.0,
@@ -216,6 +224,7 @@
   },
   {
    "name": "nougat",
+   "hulk": {"time": 0.18, "says": "time all but stops, except for you", "as_it": "time all but stops, for the hunters"},
    "tau_y": 2.0,
    "K": 1.5,
    "n": 0.4,
@@ -240,6 +249,7 @@
   },
   {
    "name": "milk chocolate",
+   "hulk": {"heal": 0.12, "says": "old: it hardly mends", "as_it": "old: you hardly mend"},
    "tau_y": 0.9,
    "K": 0.5,
    "n": 0.65,

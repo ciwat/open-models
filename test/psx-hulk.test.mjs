@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { open } from './ruin-patch.mjs';
 import { measure } from './ruin-rig.mjs';
-const game = (samplerate = 8000) => { const s = open({ patch: 'psx_hulk.maxpat', count: 32, samplerate }), J = (q) => s.js('hu', q); s.run(0.5); const tap = (k) => { s.key(k); s.run(0.05); s.keyup(k); };
+const game = (samplerate = 8000) => { const s = open({ patch: 'psx_hulk.maxpat', count: 64, samplerate }), J = (q) => s.js('hu', q); s.run(0.5); const tap = (k) => { s.key(k); s.run(0.05); s.keyup(k); };
   return Object.assign(s, { J, tap, smash(...names) { for (const n of names) s.boxes.get('hu').script('smash', ['smash', n]); s.run(1.2); }, still() { J('params.speed = 0; params.turn = 0; params.temper = 0; params.hunters = 0; 0'); } }); };
 const clean = (s) => assert.deepEqual(s.log.filter((l) => /ERROR|no control|understand/.test(l)), []);
 
@@ -67,3 +67,26 @@ test('it cries: louder than it walks, lower at the end of its life, and hurt mat
   assert.ok([...Object.values(s.hulk.data)].every((d) => d.v.every(Number.isFinite))); assert.equal(s.hulk.beyond, 0); clean(s);
 });
 test('V is its voice', () => { const s = game(); s.tap('z'); s.run(0.5); s.J('cried.until = -9; 0'); const n = s.hulk.params.c_go; s.tap('v'); assert.ok(s.hulk.params.c_go > n); clean(s); });
+// ---------- the testing ground, and the cauldron ----------
+const ground = (samplerate) => { const s = game(samplerate); s.tap('n'); s.run(3); s.still(); return s; };
+test('N goes to the testing ground and back: the same creature, more to wreck', () => {
+  const s = game(); assert.equal(s.J('city.length'), 16); s.tap('n'); s.run(3); assert.equal(s.js('rn', 'place'), 'hulk-ground'); assert.ok(s.J('city.length') > 40 && s.J('cars.length') > 20); assert.equal(s.J('parts.length'), 16); assert.ok(s.J('notes.length') <= 64);
+  s.still(); for (const z of s.J('Object.keys(map.zones)')) { s.boxes.get('hu').script('visit', ['visit', z]); s.run(0.3); const at = s.J('map.zones')[z]; assert.ok(Math.hypot(s.js('rn', 'eye[0]') - at[0], s.js('rn', 'eye[2]') - at[1]) < 2, z); assert.ok(Math.hypot(s.J('h.pos[0]') - at[3], s.J('h.pos[2]') - at[4]) < 3, z + ' creature'); }
+  s.tap('n'); s.run(3); assert.equal(s.J('city.length'), 16); clean(s);
+});
+test('every building of both maps can be walked to, and nothing stands in something else', () => {
+  const s = game(); for (let m = 0; m < 2; m++) { for (const n of s.J('city.filter((t) => t.pos[1] < 1).map((t) => t.n)')) { assert.ok(s.J(`map.streets.some((x) => map.streets.some((z) => clear([x, 0, z], city[${n} - BONES].pos, 2)))`), `${n} ${s.J(`city[${n} - BONES].name`)}`); assert.ok(s.J(`map.blocks.every((k) => { const t = city[${n} - BONES], x = Math.max(k[0], Math.min(k[2], t.pos[0])), z = Math.max(k[1], Math.min(k[3], t.pos[2])); return gap(t, [x, 0, z]) > 0.3; })`), String(n)); } s.tap('n'); s.run(3); }
+});
+test('the cauldron: what is in it changes the creature, and tipping it out ends that', () => {
+  const s = ground(); s.J('calm = 1; 0'); s.tap('b'); s.run(0.3); assert.ok(s.J('!!vat')); const pour = (k, t = 2.5) => { s.key(k); s.run(t); s.keyup(k); s.run(3); }, tip = () => { s.tap('v'); s.run(5); };
+  const gravity = s.fall.params.p_gravity; pour('2'); assert.ok(s.J('B.g') < 0.6 && s.fall.params.p_gravity < gravity * 0.8, 'goo'); tip(); assert.ok(Math.abs(s.J('B.g') - 1) < 0.02);
+  const load = s.js('rn', 'p.load'); pour('3'); assert.ok(s.J('B.hits') > 1.4 && s.js('rn', 'p.load') > load * 1.3, 'ember'); tip(); assert.ok(Math.abs(s.js('rn', 'p.load') - load) < 0.01);
+  pour('9'); assert.ok(s.J('B.time') < 0.4, 'nougat'); tip(); assert.equal(s.js('rn', 'things[13].guard'), true); pour('4', 4); assert.equal(s.js('rn', 'things[13].guard'), false, 'pearl'); tip(); assert.equal(s.js('rn', 'things[13].guard'), true); clean(s);
+});
+test('it comes for the pot and kicks it over; put away, the brew boils off', () => {
+  const s = ground(); s.boxes.get('hu').script('visit', ['visit', 'yard']); s.J('params.speed = 6; params.turn = 90; immune = 1; 0'); s.run(0.3); s.tap('b'); s.key('5'); s.run(3); s.keyup('5'); assert.ok(s.J('B.strength') > 0.5); for (let i = 0; i < 40 && s.J('!!vat'); i++) s.run(1); assert.ok(s.J('vat === null'), 'kicked'); s.run(5); assert.ok(s.J('B.strength') < 0.05);
+  s.J('calm = 1; h.pos = [-17, 0, 0]; 0'); s.tap('b'); s.key('5'); s.run(3); s.keyup('5'); s.run(1); s.tap('b'); s.run(3); assert.ok(s.J('vat === null') && s.J('B.strength') > 0.4, 'still in force'); s.run(34); assert.ok(s.J('B.strength') < 0.05, 'gone'); clean(s);
+});
+test('as the creature you have a pot of your own size', () => {
+  const s = ground(); s.boxes.get('hu').script('visit', ['visit', 'yard']); s.tap('z'); s.run(0.5); s.tap('b'); s.run(0.3); assert.equal(s.J('vat.size'), 4.5); s.key('1'); s.run(2.5); s.keyup('1'); s.run(2); assert.ok(s.J('B.pace') < 0.8); s.J('params.speed = 4.4; 0'); s.key('w'); s.run(2); s.keyup('w'); assert.ok(s.J('h.v') > 3.5, 'your own brew does not slow you'); s.tap(' '); s.run(5); assert.ok(s.J('vat === null') && s.J('B.pace') > 0.97); clean(s);
+});

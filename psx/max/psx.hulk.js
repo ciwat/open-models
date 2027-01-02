@@ -4,12 +4,14 @@
 //
 // in:  bang (each frame, before psx.ruin.js), view ... (psx.scenes.js), keydown / keyup, steer f r up run saddle (psx.walk.js: reins),
 //      part / fell / touch / ready (psx.ruin.js outlet 14)
-//      side_to hunter|hulk, swap, again, power slam|volley|grab|warp, smash <part>, goto x z
+//      side_to hunter|hulk, swap, again, power slam|volley|grab|warp, smash <part>
+//      visit town|yard|works|park, freeze 0|1, safe 0|1, stats: for trying things out
+//      from psx.cauldron.js: brewed <gravity> <pace>, beast ..., pot x y z | off, cue ..., potsays ...
 //      cry call|roar|pain|death|grunt = its voice, set drone|scrape|cryvolume 0..1
-// out: 0 psx.ruin.js   1 psx.walk.js   2 mesh: cars, shards, hunters   3 mesh: the display   4 text   5 gen~ psx_hulkdsp: what its joints do to each other, and its cry
+// out: 0 psx.ruin.js   1 psx.walk.js   2 mesh: cars, shards, hunters   3 mesh: the display   4 text   5 gen~ psx_hulkdsp: what its joints do to each other, and its cry   6 psx.cauldron.js
 autowatch = 1;
 inlets = 1;
-outlets = 6;
+outlets = 7;
 
 // ---------- the numbers to play with ----------
 const params = {
@@ -75,11 +77,49 @@ function able() {                                                 // what is lef
     return { legs, arms, pace, height: legs === 2 ? 4.6 : legs === 1 ? 3.7 : 1.5, slam: arms, volley: GLASS.filter((i) => good(i) > 0.25).length, grab: [0, 1].filter((s) => good(s ? "armR" : "armL") > 0).length, warp: hearts() };
 }
 
+// ---------- the cauldron ----------
+// What is in the pot changes this world too. Yours stands at knee height and the creature wants it gone; when you are the creature, your pot is your size.
+const PLAIN = { g: 1, walk: 1, pace: 1, time: 1, hits: 1, heal: 1, sight: 1, bare: 0, streaks: 0, strength: 0 }, INGREDIENTS = [];
+let B = Object.assign({}, PLAIN), vat = null, fading = 0, pottext = "", potleft = 0, aired = {}, pouring = -1, calm = 0, immune = 0;
+function brewed(g, p) { B.g = g; B.walk = p; }
+function beast(...v) { ["pace", "time", "hits", "heal", "sight", "bare", "streaks", "strength"].forEach((k, i) => { B[k] = v[i]; }); }
+function cue() {}
+function potsays(...v) { let s = v.join(" "); if (side === "hulk") s = s.replace("V tips it out", "Space kicks it over"); if (s !== pottext) { pottext = s; drawn = ""; } potleft = 5; }
+function pot(x, y, z) {
+    if (typeof x !== "number") { if (vat && B.strength > 0.02) fading = 1; vat = null; drawn = ""; return; }
+    vat = { pos: [x, 0, z], size: vatsize }; if (fading) { fading = 0; outlet(6, "strength", 1); } drawn = "";
+}
+let vatsize = 1;
+function cauldronkey(k, c) {
+    if (k === "b") {
+        if (side === "hunter") { vatsize = 1; outlet(6, "keydown", c); return; }
+        if (vat && vat.size > 2) { outlet(6, "away"); return; } if (vat) outlet(6, "away");
+        for (const turn of [-42, 42, -70, 70, 0, 110, -110, 180]) { const a = (h.yaw + turn) * PI / 180, q = [h.pos[0] - Math.sin(a) * 8, 0, h.pos[2] - Math.cos(a) * 8]; if (clear(h.pos, q, 2.3) && Math.abs(q[0]) < map.edge && Math.abs(q[2]) < map.edge && city.every((t) => t.down || gap(t, q) > 2.4)) { vatsize = 4.5; outlet(6, "pot", q[0], 0, q[2], vatsize); return; } }
+        say("No room for the cauldron here."); return;
+    }
+    if (vat) { const m = INGREDIENTS[(Number(k) + 9) % 10]; pouring = (Number(k) + 9) % 10; if (m && m.hulk) say(m.name[0].toUpperCase() + m.name.slice(1) + ". " + ((w) => w[0].toUpperCase() + w.slice(1))(side === "hulk" && m.hulk.as_it || m.hulk.says) + "."); }
+    outlet(6, "keydown", c);
+}
+function spill(how) {                                             // the brew goes with it
+    if (!vat) return; const q = vat.pos.slice(), big = vat.size, k = INGREDIENTS[pouring] || { color: [0.5, 0.4, 0.3] }; q[1] = 0.5 * big;
+    burst(q, 16, k.color, 3 + big); outlet(0, "hurl", "steel", 0.35 * Math.min(big, 2), q[0], q[1], q[2], 1, 2, 1); outlet(6, "tip"); outlet(6, "away"); fading = 0; outlet(6, "strength", 1); vat = null; say(how);
+}
+function airs(dt) {                                               // gravity and pace, from the pot and from the crystals together
+    const near = side === "hunter" && h.warp > 0 && flat(eye, h.pos) < WARPED, send = (k, o, v, ...m) => { v = Math.round(v * 200) / 200; if (aired[k] !== v) { aired[k] = v; outlet(o, ...m, v); } };
+    const g = B.g * (near ? 0.22 : 1), p = B.walk * (near ? 0.45 : 1), key = g.toFixed(2) + " " + p.toFixed(2); if (aired.walk !== key) { aired.walk = key; outlet(1, "brew", g, p); }
+    send("g", 0, clamp(0.5 + Math.log(B.g * (h.warp > 0 ? 0.17 : 1)) / Math.log(64), 0, 1), "gravity"); send("load", 0, clamp((map.load || 0.34) * B.hits, 0, 1), "load");
+    if (potleft > 0) { potleft -= dt; if (potleft <= 0) { pottext = ""; drawn = ""; } }
+    if (fading > 0) { fading = Math.max(0, fading - dt / 30); send("strength", 6, fading, "strength"); if (fading === 0) { outlet(6, "tip"); outlet(6, "strength", 1); } } else delete aired.strength;       // with no pot to feed it, it boils off
+    if (vat && vat.size < 2 && side === "hunter" && !done && !calm && able().legs && flat(vat.pos, h.pos) < 2.6) spill("It kicks your cauldron over.");
+}
+
 // ---------- beginning ----------
 function readjson(name) { const f = new File(name, "read"); let text = ""; if (!f.isopen) return null; while (f.position < f.eof) { const part = f.readstring(16384); if (!part) break; text += part; } f.close(); return JSON.parse(text); }
 function ready(name) {
     const s = readjson("psx_" + name + "_scene.json");
-    map = s && s.ruin && s.ruin.hulk ? s.ruin.hulk : null; notes = map ? s.ruin.notes : []; if (!map) return;
+    map = s && s.ruin && s.ruin.hulk ? s.ruin.hulk : null; if (map && s.ruin.p) map.load = s.ruin.p.load;
+    if (!INGREDIENTS.length) { const c = readjson("cauldron.json"); if (c) INGREDIENTS.push(...c.ingredients); } vat = null; B = Object.assign({}, PLAIN); aired = {}; fading = 0; if (side === "hulk") { side = "hunter"; outlet(0, "handsoff", 0); }
+    notes = map ? s.ruin.notes : []; if (!map) return;
     again(1);
 }
 function again(quiet) {                                           // everything whole, everyone back where they started
@@ -90,7 +130,7 @@ function again(quiet) {                                           // everything 
     fresh(); healed = {}; done = ""; rings = []; shots = []; crew = []; lines = []; doom = []; clawed = {};
     city = notes.slice(BONES).map((t, i) => ({ n: BONES + i, name: t.name, pos: t.pos, turn: t.turn * PI / 180, w: t.width, h: t.height, d: Math.max(t.depth || 0, t.material === "rebar" || t.material === "timber" ? t.width : 0.3), health: 1, down: false, hit: 0 }));
     cars = map.cars.map((c, i) => ({ q: [c[0], 0, c[1]], r: about([0, 1, 0], c[2] * PI / 180), v: [0, 0, 0], w: [0, 0, 0], how: "parked", flat: 1, big: 1, c: [[0.72, 0.24, 0.18], [0.2, 0.42, 0.5], [0.82, 0.76, 0.6], [0.3, 0.34, 0.3], [0.78, 0.6, 0.2]][i % 5] }));
-    outlet(1, "brew", 1, 1); outlet(0, "charge", 0); outlet(0, "gravity", 0.5); outlet(0, "arm", params.reach);
+    outlet(6, "tip"); outlet(6, "away"); fading = 0; outlet(6, "strength", 1); aired = {}; outlet(0, "charge", 0); outlet(0, "arm", params.reach);
     if (!quiet) outlet(1, "respawn"); me = { pips: 5, hurt: 0, back: 0, safe: 4, ready: 0 };
     take(side);
 }
@@ -190,13 +230,13 @@ function anything() {}                                            // the walking
 // ---------- hitting things ----------
 function hit(n, v) {                                              // blows add up: what has been beaten already gives way sooner. Left alone, a part forgets it
     const p = n < BONES ? parts[n] : city[n - BONES]; if (!p || (n < BONES ? p.off : p.down)) return;
-    p.wear = (p.wear || 0) + v * 0.14; outlet(0, "shock", n, 0.36 * v * (1 + p.wear) / Math.pow(Math.max(p.health, 0.3), 1.6));
+    p.wear = (p.wear || 0) + v * 0.14; outlet(0, "shock", n, 0.36 * v * B.hits * (1 + p.wear) / Math.pow(Math.max(p.health, 0.3), 1.6));
 }
 function thud(q, d, v) { outlet(0, "hurl", "concrete", d, q[0], 0.3, q[2], 0, -(v || 4), 0, 1); }
 const local = (t, q) => { const c = Math.cos(t.turn), s = Math.sin(t.turn), x = q[0] - t.pos[0], z = q[2] - t.pos[2]; return [x * c - z * s, q[1] - t.pos[1], x * s + z * c]; };
 function gap(t, q, high) { const l = local(t, q); return Math.hypot(Math.max(0, Math.abs(l[0]) - t.w / 2), high ? Math.max(0, -l[1], l[1] - t.h) : 0, Math.max(0, Math.abs(l[2]) - t.d / 2)); }       // how far q is from it
 function hurt(n, from) {
-    if (side !== "hunter" || me.back > 0 || me.safe > 0 || done) return;
+    if (side !== "hunter" || immune || me.back > 0 || me.safe > 0 || done) return;
     me.pips -= n; me.hurt = 1; me.safe = 1.1; drawn = "";
     if (me.pips <= 0) { me.pips = 0; me.back = 2.5; say("It got you. Another hunter comes up the street."); }
 }
@@ -232,10 +272,10 @@ function grab() {                                                 // rebar: pull
 function letfall() { if (h.load) { Object.assign(h.load.car, { how: "fly", v: [0, 0, 0], w: [1, 0, 2], mine: 1 }); h.load = null; } }
 function launch(at) {
     if (!h.load) return; const c = h.load.car, d = sub(at, c.q), far = Math.hypot(d[0], d[2]), t = clamp(far / 24, 0.35, 1.8);
-    Object.assign(c, { how: "fly", v: [d[0] / t, d[1] / t + 4.9 * t, d[2] / t], w: [3 + Math.random() * 3, 1, 2], mine: 0, left: 6 }); h.load = null; hit(at_[good("armR") >= good("armL") ? "armR" : "armL"], 0.12);
+    Object.assign(c, { how: "fly", v: [d[0] / t, d[1] / t + 4.9 * B.g * t, d[2] / t], w: [3 + Math.random() * 3, 1, 2], mine: 0, left: 6 }); h.load = null; hit(at_[good("armR") >= good("armL") ? "armR" : "armL"], 0.12);
 }
 function warp(on) {                                               // crystal: for a while, weight, size and time around it are not what they were
-    h.warp = on ? 5 + 1.4 * hearts() : 0; drawn = ""; outlet(0, "charge", on ? 0.8 : 0); outlet(0, "gravity", on ? 0.08 : 0.5); if (!on) outlet(1, "brew", 1, 1); me.slow = -1;
+    h.warp = on ? 5 + 1.4 * hearts() : 0; drawn = ""; outlet(0, "charge", on ? 0.8 : 0);
     if (on) for (const i of CRYSTALS) if (good(i) > 0) outlet(0, "nudge", i, 0.2);
 }
 const WARPED = 19;
@@ -251,8 +291,6 @@ function powers(dt) {
         if (a.t >= over) { if (WAIT[a.what === "throw" ? "grab" : a.what]) h.wait[a.what === "throw" ? "grab" : a.what] = WAIT[a.what === "throw" ? "grab" : a.what] * (a.what === "grab" ? 0 : 1); h.act = null; drawn = ""; }
     }
     if (h.warp > 0) { h.warp -= dt * (hearts() ? 1 : 9); if (h.warp <= 0) warp(false); }
-    const inside_ = side === "hunter" && h.warp > 0 && flat(eye, h.pos) < WARPED ? 1 : 0;
-    if (me.slow !== inside_) { if (me.slow !== undefined || inside_) outlet(1, "brew", inside_ ? 0.22 : 1, inside_ ? 0.45 : 1); me.slow = inside_; }
 }
 
 // ---------- where it goes ----------
@@ -264,32 +302,32 @@ function way(to) {                                                // straight th
     if (clear(h.pos, to, 2.2)) return to;
     const S = map.streets, P = []; for (const x of S) for (const z of S) P.push([x, 0, z]);
     const cost = P.map((p) => clear(p, to, 2) ? flat(p, to) : 1e6), prev = P.map(() => -1), m = S.length;
-    for (let k = 0; k < 8; k++) P.forEach((p, i) => { const x = Math.floor(i / m), z = i % m; for (const [a, b] of [[x - 1, z], [x + 1, z], [x, z - 1], [x, z + 1]]) if (a >= 0 && b >= 0 && a < m && b < m) { const j = a * m + b, c = cost[j] + flat(p, P[j]); if (c < cost[i]) { cost[i] = c; prev[i] = j; } } });
+    for (let k = 0; k < 2 * m; k++) P.forEach((p, i) => { const x = Math.floor(i / m), z = i % m; for (const [a, b] of [[x - 1, z], [x + 1, z], [x, z - 1], [x, z + 1]]) if (a >= 0 && b >= 0 && a < m && b < m) { const j = a * m + b, c = cost[j] + flat(p, P[j]); if (c < cost[i]) { cost[i] = c; prev[i] = j; } } });
     let best = -1, d = 1e9; P.forEach((p, i) => { if (!clear(h.pos, p, 2)) return; const c = cost[i] + flat(h.pos, p); if (c < d) { d = c; best = i; } });
     if (best < 0) return S.reduce((b, x) => S.reduce((c, z) => flat(h.pos, [x, 0, z]) < flat(h.pos, c) ? [x, 0, z] : c, b), [S[0], 0, S[0]]);
     return flat(h.pos, P[best]) < 2.5 && prev[best] >= 0 ? P[prev[best]] : P[best];
 }
 function mind(dt) {                                               // nobody rides it: it wrecks the city, and turns on whoever hurts it
     h.anger = Math.max(0, h.anger - dt * 0.05); h.think -= dt;
-    const a = able(), d = flat(eye, h.pos), see = me.back <= 0 && me.safe <= 0 && d < 46, angry = see && (h.anger > 0.25 || d < 12);
+    const a = able(), d = flat(eye, h.pos), see = me.back <= 0 && (me.safe <= 0 || immune) && d < 46 * B.sight, angry = see && (h.anger > 0.25 || d < 12), bait = vat && vat.size < 2 && B.strength > 0.3 && flat(vat.pos, h.pos) < 80;
     if (h.think <= 0) {
         h.think = 0.45 + Math.random() * 0.3;
         if (!h.goal || h.goal.down) h.goal = city.filter((t) => !t.down && t.pos[1] < 1).sort((p, q) => flat(p.pos, h.pos) - flat(q.pos, h.pos))[0] || null;
-        if (angry && !h.act && !done && Math.random() < 0.55 * params.temper + 0.25 * h.anger) {
+        if (angry && !calm && !h.act && !done && Math.random() < 0.55 * params.temper + 0.25 * h.anger) {
             const fit = [], turned = Math.abs(wrap(heading(eye) - h.yaw));
             if (h.load && d > 6 && turned < 40) fit.push("grab", "grab"); if (a.warp && parts.some((p, i) => CRYSTALS.includes(i) && p.hit > clock - 4)) fit.push("warp", "warp");
             if (d < 13 && turned < 75) fit.push("slam", "slam"); if (d > 7 && d < 38 && turned < 60 && clear(h.pos, eye, 0.2)) fit.push("volley"); if (!h.load && d > 9) fit.push("grab");
             const open = fit.filter((k) => a[k] && h.wait[k] <= 0); if (open.length) { const k = open[Math.floor(Math.random() * open.length)]; power(k, k === "slam" || k === "warp" ? undefined : add(eye, [0, -0.6, 0])); }
         }
-        const to = angry ? eye.slice() : h.goal ? h.goal.pos.slice() : map.start ? [map.start[0], 0, map.start[1]] : h.pos; to[1] = 0; h.route = way(to); h.near = angry ? 7 : 1;
+        const to = bait && h.anger < 0.8 ? vat.pos.slice() : angry ? eye.slice() : h.goal ? h.goal.pos.slice() : map.start ? [map.start[0], 0, map.start[1]] : h.pos; to[1] = 0; h.route = way(to); h.near = bait && h.anger < 0.8 ? 0.5 : angry ? 7 : 1;
     }
-    if (!h.route || done) return { f: 0, r: 0, run: 0 };
-    const off = wrap(heading(h.route) - h.yaw), far = flat(h.route, h.pos);
+    if (!h.route || done || calm) return { f: 0, r: 0, run: 0 };
+    const off = wrap(heading(h.route) - h.yaw + 75 * B.streaks * Math.sin(clock * 1.1)), far = flat(h.route, h.pos);
     return { f: far < h.near ? 0 : Math.abs(off) < 50 ? (angry ? 1 : 0.7) : 0.15, r: clamp(-off / 18, -1, 1), run: angry && h.anger > 0.8 ? 1 : 0 };
 }
 const heading = (q) => Math.atan2(-(q[0] - h.pos[0]), -(q[2] - h.pos[2])) * 180 / PI;
 function walk(dt, want) {
-    const a = able(), busy = h.act && h.act.what !== "punch" && h.act.what !== "grab" ? 0.25 : 1, top = done ? 0 : params.speed * a.pace * busy * (want.run && a.legs === 2 ? 1.55 : 1) * (h.warp > 0 ? 1.25 : 1);
+    const a = able(), busy = h.act && h.act.what !== "punch" && h.act.what !== "grab" ? 0.25 : 1, top = done ? 0 : params.speed * a.pace * busy * (want.run && a.legs === 2 ? 1.55 : 1) * (h.warp > 0 ? 1.25 : 1) * (side === "hulk" ? 1 : B.pace);
     h.v += (top * (want.f < 0 ? 0.5 * want.f : want.f) - h.v) * ease(0.5, dt); h.w += (-want.r * params.turn * clamp(a.pace * 1.4, 0, 1) * (done ? 0 : 1) - h.w) * ease(0.25, dt);
     h.yaw += h.w * dt; h.pos = add(h.pos, ahead(), h.v * dt);
     for (const k of map.blocks) { const x = clamp(h.pos[0], k[0], k[2]), z = clamp(h.pos[2], k[1], k[3]), dx = h.pos[0] - x, dz = h.pos[2] - z, l = Math.hypot(dx, dz), r = 2.3;       // solid buildings push it back
@@ -301,6 +339,7 @@ function walk(dt, want) {
         h.pos[0] += (x * c + z * s) / k * push; h.v = Math.min(h.v, 1); h.pos[2] += (-x * s + z * c) / k * push;
         if (want.f > 0 && !h.act && h.punch <= 0) { h.punch = side === "hulk" || h.anger > 0.5 ? 1 : 2.1; h.arm = hand(1 - h.arm) > 0 ? 1 - h.arm : h.arm; h.act = { what: "punch", t: 0, n: t.n, s: h.arm }; }
     } }
+    if (vat && vat.size > 2) { const d = flat(vat.pos, h.pos) || 1, r = 4.4; if (d < r) for (const i of [0, 2]) h.pos[i] += (h.pos[i] - vat.pos[i]) / d * (r - d); }
     for (const c of cars) if (c.how === "parked" && !c.rock && a.legs && flat(c.q, h.pos) < 2.2 && Math.abs(h.v) > 1) wreckcar(c, 0.5);
 }
 
@@ -350,7 +389,7 @@ function skeleton(dt) {
     parts.forEach((p, i) => {
         const [pos, r] = T[i];
         if (p.off) {                                              // broken: it lies where it fell, until enough of it has grown back
-            if (p.pos[1] > 0) { p.vy -= 9.8 * dt; p.pos[1] += p.vy * dt; if (p.pos[1] <= 0) { p.pos[1] = 0; thud(p.pos, 0.6, 5); } p.q = nlerp(p.q, standing([0, 1, 0], ahead()), ease(0.25, dt)); }
+            if (p.pos[1] > 0) { p.vy -= 9.8 * B.g * dt; p.pos[1] += p.vy * dt; if (p.pos[1] <= 0) { p.pos[1] = 0; thud(p.pos, 0.6, 5); } p.q = nlerp(p.q, standing([0, 1, 0], ahead()), ease(0.25, dt)); }
             if (p.health >= 0.55 && !done) { p.off = false; p.on = 0; p.from = [p.pos.slice(), p.q.slice()]; }
         } else if (p.on < 1) {                                    // and then it is drawn back to its place, whatever weight it has
             p.on = Math.min(1, p.on + dt / 1.8); const k = smooth(p.on); p.pos = blend(p.from[0], pos, k); p.pos[1] += Math.sin(k * PI) * 1.2; p.q = nlerp(p.from[1], r, k); if (p.on >= 1) { drawn = ""; outlet(0, "nudge", i, 0.2); }
@@ -362,9 +401,9 @@ function mending() {                                              // the crystal
     const alive = hearts();
     parts.forEach((p, i) => {
         p.wear = p.off ? 0 : Math.max(0, (p.wear || 0) - h.dt * 0.03);
-        const v = done ? 0 : CRYSTALS.includes(i) ? (p.off ? 0 : params.crystalheal) : alive ? params.heal * (0.3 + 0.7 * alive / 3) : 0;
+        const v = done ? 0 : CRYSTALS.includes(i) ? (p.off ? 0 : params.crystalheal) : alive ? Math.round(params.heal * (0.3 + 0.7 * alive / 3) * B.heal * (side === "hulk" ? 1 : B.time) * 200) / 200 : 0;
         if (healed[i] !== v) { healed[i] = v; outlet(0, "heal", i, v); }
-        const g = i === 13 ? (good(10) > 0 ? 1 : 0) : i === 14 ? (good(11) > 0 ? 1 : 0) : 0, k = "g" + i; if (healed[k] !== g) { healed[k] = g; outlet(0, "guard", i, g); }
+        const g = B.bare > 0.5 ? 0 : i === 13 ? (good(10) > 0 ? 1 : 0) : i === 14 ? (good(11) > 0 ? 1 : 0) : 0, k = "g" + i; if (healed[k] !== g) { healed[k] = g; outlet(0, "guard", i, g); }
     });
 }
 
@@ -388,7 +427,7 @@ function flying(dt) {
             const d = sub(c.q, h.pos), l = Math.hypot(d[0], d[2]) || 1; c.q = add(c.q, [-d[2] / l * 2.2 * dt, (3.5 + l * 0.2 - c.q[1]) * 0.7 * dt, d[0] / l * 2.2 * dt]); c.r = nlerp(c.r, qmul(about(c.w, dt), c.r), 1);
         } else if (c.how === "pulled") { const p = parts[at_[h.load && h.load.s ? "fistR" : "fistL"]], arm = parts[at_[h.load && h.load.s ? "armR" : "armL"]], to = h.load ? add(hand(h.load.s) > 0 ? p.pos : arm.pos, [0, 0.3, 0]) : c.q; c.t += dt; c.q = blend(c.q, to, c.t < 0.4 ? smooth(c.t / 0.4) * 0.3 : Math.min(1, c.t * 1.2)); c.r = nlerp(c.r, standing(add([0, 1, 0], ahead(), 0.4), leftward()), 0.1); }
         else if (c.how === "fly") {
-            c.v[1] -= 9.8 * dt; c.q = add(c.q, c.v, dt); c.r = nlerp(c.r, qmul(about(c.w, Math.hypot(...c.w) * dt), c.r), 1);
+            c.v[1] -= 9.8 * B.g * dt; c.q = add(c.q, c.v, dt); c.r = nlerp(c.r, qmul(about(c.w, Math.hypot(...c.w) * dt), c.r), 1);
             let n = -1; if (!c.mine) for (const t of city) if (!t.down && gap(t, c.q, 1) < 1.2) n = t.n;
             const block = map.blocks.some((k) => c.q[0] > k[0] && c.q[0] < k[2] && c.q[2] > k[1] && c.q[2] < k[3] && c.q[1] < 9), me_ = !c.mine && side === "hunter" && Math.hypot(...sub(c.q, eye)) < 2.2;
             if (n >= 0 || block || me_ || c.q[1] <= 0) { impact(c, n); if (c.q[1] > 0.2) { c.v = [-c.v[0] * 0.15, 0, -c.v[2] * 0.15]; c.mine = 1; if (block) c.q = add(c.q, c.v, 0.5); } else { c.q[1] = 0; c.how = "parked"; c.v = [0, 0, 0]; c.r = nlerp(c.r, standing(Math.random() < 0.4 ? [0, -1, 0] : [0, 1, 0], spin(c.r, [0, 0, 1])), 1); if (spin(c.r, [0, 1, 0])[1] < 0) c.q[1] = 1.5 * c.flat; } }
@@ -396,7 +435,7 @@ function flying(dt) {
     }
     cars = cars.filter((c) => !c.gone);
     shots = shots.filter((s) => {
-        const k = h.warp > 0 && flat(s.q, h.pos) < WARPED ? 0.5 : 1, was = s.q; s.v[1] -= (s.kind === "shard" ? 3 : 9.8 * k) * dt; s.q = add(s.q, s.v, dt); s.left -= dt;
+        const k = h.warp > 0 && flat(s.q, h.pos) < WARPED ? 0.5 : 1, was = s.q; s.v[1] -= (s.kind === "shard" ? 3 : 9.8 * k) * B.g * dt; s.q = add(s.q, s.v, dt); s.left -= dt;
         if (s.kind === "bit") { if (s.q[1] < 0.02) { s.q[1] = 0.02; s.v = [s.v[0] * 0.5, Math.abs(s.v[1]) * 0.3, s.v[2] * 0.5]; } return s.left > 0; }
         let stop = s.q[1] <= 0 || map.blocks.some((b) => s.q[0] > b[0] && s.q[0] < b[2] && s.q[2] > b[1] && s.q[2] < b[3] && s.q[1] < 9);
         for (const t of city) if (!stop && !t.down && gap(t, s.q, 1) < 0.3) { hit(t.n, 0.6); stop = true; }
@@ -409,6 +448,7 @@ function flying(dt) {
         r.r += 15 * dt; const fade = clamp(1.15 - r.r / r.far, 0, 1);
         for (const t of city) if (!t.down && !r.hit[t.n] && t.pos[1] < 1 && gap(t, r.q) < r.r) { r.hit[t.n] = 1; hit(t.n, 2.3 * r.power * fade + 0.15); }
         for (const c of cars) if (!r.hit["c" + cars.indexOf(c)] && c.how === "parked" && flat(c.q, r.q) < r.r) { r.hit["c" + cars.indexOf(c)] = 1; if (r.r < 7) Object.assign(c, { how: "fly", v: [(c.q[0] - r.q[0]) * 0.5, 6 * fade, (c.q[2] - r.q[2]) * 0.5], w: [1, 0, 1], mine: 1 }); }
+        if (vat && vat.size < 2 && !r.hit.pot && flat(vat.pos, r.q) < r.r) { r.hit.pot = 1; if (fade > 0.35) spill("The shock wave throws your cauldron over."); }
         if (side === "hunter" && !r.hit.me && Math.abs(flat(eye, r.q) - r.r) < 0.9 && r.r < r.far) { if (eye[1] - 1.65 < 0.45) hurt(r.r < 6 ? 2 : 1); r.hit.me = 1; }          // jump over it
         for (const c of crew) if (!(c.out > 0) && Math.abs(flat(c.q, r.q) - r.r) < 0.8 && Math.random() < 0.3) crush(c.q, 0.3);
         return r.r < r.far;
@@ -423,12 +463,12 @@ function posse(dt) {
     const want = params.hunters + Math.floor(city.filter((t) => t.down).length / 3); while (crew.length < want) enlist(3);
     for (const c of crew) {
         if (c.out > 0) { c.out -= dt; if (c.out <= 0) { const S = map.streets, far = S.flatMap((x) => S.map((z) => [x, 0, z])).filter((p) => flat(p, h.pos) > 30); c.q = far[Math.floor(Math.random() * far.length)].slice(); } continue; }
-        const slow = h.warp > 0 && flat(c.q, h.pos) < WARPED ? 0.35 : 1, d = flat(c.q, h.pos), keep = 9 + (crew.indexOf(c) % 3) * 2, to = unit([h.pos[0] - c.q[0], 0, h.pos[2] - c.q[2]]), free = clear(c.q, h.pos, 0.4), go = free ? (d > keep + 1.5 ? 1 : d < keep - 2 ? -1 : 0) : 1;
+        const slow = h.warp > 0 && flat(c.q, h.pos) < WARPED ? 0.35 : 1, d = flat(c.q, h.pos), keep = (B.sight < 0.6 ? 6 : 9) + (crew.indexOf(c) % 3) * 2, to = unit([h.pos[0] - c.q[0], 0, h.pos[2] - c.q[2]]), free = clear(c.q, h.pos, 0.4), go = free ? (d > keep + 1.5 ? 1 : d < keep - 2 ? -1 : 0) : 1;
         let dir = to; if (!free) { const keep_ = h.pos; h.pos = c.q; const w = way(keep_); h.pos = keep_; dir = unit([w[0] - c.q[0], 0, w[2] - c.q[2]]); }
-        const side_ = [to[2], 0, -to[0]], m = add(dir.map((v) => v * go), side_, go ? 0.2 : 0.5 * Math.sin(clock * 0.7 + crew.indexOf(c) * 2)); c.q = add(c.q, m, 4.6 * slow * dt); c.run = Math.hypot(...m) > 0.3; c.face = Math.atan2(to[0], to[2]);
+        const side_ = [to[2], 0, -to[0]], m = add(dir.map((v) => v * go), side_, go ? 0.2 : 0.5 * Math.sin(clock * 0.7 + crew.indexOf(c) * 2)); c.q = add(c.q, m, 4.6 * slow * B.walk * B.pace * B.time * dt); c.run = Math.hypot(...m) > 0.3; c.face = Math.atan2(to[0], to[2]);
         for (const k of map.blocks) { const r = 0.4; if (c.q[0] > k[0] - r && c.q[0] < k[2] + r && c.q[2] > k[1] - r && c.q[2] < k[3] + r) { const e = [[c.q[0] - k[0], 0, -1], [k[2] - c.q[0], 0, 1], [c.q[2] - k[1], 2, -1], [k[3] - c.q[2], 2, 1]].sort((p, q) => p[0] - q[0])[0]; c.q[e[1]] += e[2] * (e[0] + r); } }
         c.line = Math.max(0, c.line - dt);
-        if (free && d < 16) { c.aim -= dt * slow; if (c.aim <= 0) {                            // a harpoon: into the crystals if they can be got at, or else whatever is lowest
+        if (free && d < Math.max(8, 16 * B.sight)) { c.aim -= dt * slow * B.time; if (c.aim <= 0) {                            // a harpoon: into the crystals if they can be got at, or else whatever is lowest
             const open = parts.map((p, i) => i).filter((i) => !parts[i].off && parts[i].on >= 1 && !healed["g" + i]), w = open.flatMap((i) => Array(CRYSTALS.includes(i) ? 3 : i < 4 ? 3 : GLASS.includes(i) ? 2 : 1).fill(i));
             c.aim = 1.7 + Math.random() * 1.5; if (w.length) { c.part = w[Math.floor(Math.random() * w.length)]; c.line = 0.5; hit(c.part, 1.35); }
         } }
@@ -436,7 +476,7 @@ function posse(dt) {
 }
 
 // ---------- the picture: everything here is made of boxes, for the same shader as the debris ----------
-const ROOM = 400 * 36; let verts = new Float32Array(ROOM * 12), count = 0;
+const ROOM = 560 * 36; let verts = new Float32Array(ROOM * 12), count = 0;
 function cube(q, half, r, c, glow) {
     if (count + 36 > ROOM) return;
     const X = spin(r, [1, 0, 0]), Y = spin(r, [0, 1, 0]), Z = spin(r, [0, 0, 1]), A = [X, Y, Z];
@@ -454,7 +494,7 @@ function car(c) {
 }
 function draw() {
     const was = count; count = 0;
-    for (const c of cars) car(c);
+    for (const c of cars) if (flat(c.q, eye) < 125) car(c);
     for (const s of shots) { const r = standing(s.v, [0, 1, 0.2]); cube(s.q, s.kind === "shard" ? [s.s * 0.35, s.s * 1.5, 0.02] : [s.s, s.s, s.s], r, s.c, s.kind === "shard" ? 1 : 0); }
     for (const r of rings) for (let i = 0; i < 40; i++) { const a = i * PI / 20, k = clamp(1.2 - r.r / r.far, 0, 1), y = (0.35 + 0.4 * ((i * 7) % 5) / 5) * k + 0.05; cube([r.q[0] + Math.sin(a) * r.r, y, r.q[2] + Math.cos(a) * r.r], [0.09 * r.r, y, 0.28], about([0, 1, 0], a), [0.62, 0.6, 0.55]); }
     if (h.warp > 0) for (let i = 0; i < 26; i++) { const a = i * 2.4 + clock * (0.3 + 0.02 * i), r = 4 + (i * 1.9) % 14, y = 1 + ((i * 2.7 + clock * 0.8) % 9); cube([h.pos[0] + Math.sin(a) * r, y, h.pos[2] + Math.cos(a) * r], [0.07, 0.3 + 0.2 * (i % 3), 0.07], about([1, 0.4, i % 3], clock + i), [0.55 + 0.4 * Math.sin(i), 0.45, 0.95], 1); }
@@ -475,7 +515,7 @@ function display(dt) {
     if (newsleft > 0) { newsleft -= dt; if (newsleft <= 0 && !done) { news = ""; drawn = ""; } }
     me.hurt = Math.max(0, me.hurt - dt * 1.6); hudat -= dt; if (hudat > 0) return; hudat = 0.08;
     const a = able(), P = [["E", "slam", "fists"], ["R", "volley", "glass"], ["G", "grab", "rebar"], ["Q", "warp", "crystals"]];
-    const key = [side, me.pips, Math.ceil(me.hurt * 6), news, h.load ? 1 : 0, ...parts.map((p) => Math.ceil(p.health * 8) + (p.off ? "x" : "") + (p.on < 1 ? "<" : "") + (clock - (p.hit || -9) < 0.15 ? "!" : "")), ...P.map((q) => a[q[1]] ? Math.ceil(h.wait[q[1]] * 2) : "n"), city.filter((t) => t.down).length].join();
+    const key = [side, vat ? 1 : 0, pottext, me.pips, Math.ceil(me.hurt * 6), news, h.load ? 1 : 0, ...parts.map((p) => Math.ceil(p.health * 8) + (p.off ? "x" : "") + (p.on < 1 ? "<" : "") + (clock - (p.hit || -9) < 0.15 ? "!" : "")), ...P.map((q) => a[q[1]] ? Math.ceil(h.wait[q[1]] * 2) : "n"), city.filter((t) => t.down).length].join();
     if (key === drawn) return; drawn = key; cells = [];
     const dim = [0.62, 0.62, 0.66], white_ = [1, 1, 1], red = [1, 0.35, 0.22];
     if (me.hurt > 0) square(0, 0, 640, 360, [0.7, 0.05, 0.02], me.hurt * 0.35); if (me.back > 0) square(0, 0, 640, 360, [0, 0, 0], 0.6);
@@ -486,8 +526,10 @@ function display(dt) {
     const left = city.filter((t) => !t.down).length, top = "CITY " + left + "/" + city.length; square(640 - 10 - top.length * 8, 6, top.length * 8 + 6, 18, [0.02, 0.02, 0.04], 0.5); words(top, 640 - 8 - top.length * 8, 7, white_);
     if (side === "hunter") { for (let i = 0; i < 5; i++) square(520 + i * 22, 338, 18, 10, i < me.pips ? red : [0.2, 0.2, 0.22], 0.9); }
     else { for (const [x, y, w, t] of [[314, 179, 5, 2], [321, 179, 5, 2], [319, 174, 2, 5], [319, 181, 2, 5]]) square(x, y, w, t, white_, 0.7); }
-    const help = side === "hunter" ? "E pull  R strike  G saw  Z be the creature" : "WASD walk  Shift run  V cry  Z get off"; square(640 - 10 - help.length * 8, 316, help.length * 8 + 6, 18, [0.02, 0.02, 0.04], 0.4); words(help, 640 - 8 - help.length * 8, 317, dim);
-    if (news) { const rows = [""]; for (const w of news.split(" ")) if ((rows[rows.length - 1] + w).length > 62) rows.push(w + " "); else rows[rows.length - 1] += w + " "; rows.forEach((s, i) => { s = s.trim(); square(320 - s.length * 4 - 4, 34 + i * 18, s.length * 8 + 8, 18, [0.02, 0.02, 0.04], 0.55); words(s, 320 - s.length * 4, 35 + i * 18, done ? [1, 0.85, 0.5] : white_); }); }
+    const help = side === "hunter" ? "E pull  R strike  G saw  B cauldron  Z be it" : "WASD walk  V cry  B cauldron  Z get off"; square(640 - 10 - help.length * 8, 316, help.length * 8 + 6, 18, [0.02, 0.02, 0.04], 0.4); words(help, 640 - 8 - help.length * 8, 317, dim);
+    if (vat) { square(8, 6, 228, 34, [0.02, 0.02, 0.04], 0.55); INGREDIENTS.forEach((m, i) => { square(12 + i * 22, 9, 18, 9, m.color.map((v) => Math.min(1, v * 1.15 + 0.06))); words(String((i + 1) % 10), 17 + i * 22, 21, white_); }); }
+    if (pottext) { const s = pottext.slice(0, 60); square(8, 42, s.length * 8 + 8, 18, [0.02, 0.02, 0.04], 0.5); words(s, 12, 43, dim); }
+    if (news) { const rows = [""]; for (const w of news.split(" ")) if ((rows[rows.length - 1] + w).length > 60) rows.push(w + " "); else rows[rows.length - 1] += w + " "; rows.forEach((s, i) => { s = s.trim(); square(320 - s.length * 4 - 4, 62 + i * 18, s.length * 8 + 8, 18, [0.02, 0.02, 0.04], 0.55); words(s, 320 - s.length * 4, 63 + i * 18, done ? [1, 0.85, 0.5] : white_); }); }
     const old = pane; pane = new JitterMatrix(12, "float32", cells.length); cells.forEach((v, i) => pane.setcell1d(i, ...v)); outlet(3, "jit_matrix", pane.name); outlet(3, "enable", 1); if (old) old.freepeer();
 }
 
@@ -496,18 +538,28 @@ function view(walking, ...v) { if (v.length < 12) return; eye = v.slice(0, 3); r
 function steer(f, r, up, run) { if (f === "off") reins = { f: 0, r: 0, run: 0 }; else reins = { f, r, run }; }
 function keydown(code) {
     const c = code >= 65 && code <= 90 ? code + 32 : code, k = String.fromCharCode(c); if (!map || held[k]) return; held[k] = 1;
-    if (k === "z") swap(); else if (k === "t") again();
+    if (k === "z") swap(); else if (k === "t") again(); else if (k === "n") outlet(0, "travel", map.next || "hulk-city"); else if (k === "b" || k >= "0" && k <= "9") cauldronkey(k, c);
+    else if (side === "hunter" && k === "v") outlet(6, "keydown", c); else if (side === "hulk" && c === 32) { if (vat) spill("You kick the cauldron over."); }
     else if (side === "hunter") { if (k === "r") { if (clock < me.ready) return; me.ready = clock + params.reload; } if ("erg".includes(k) && me.back <= 0) outlet(0, "keydown", c); }
     else if (k === "e") power("slam"); else if (k === "r") power("volley"); else if (k === "g") power("grab"); else if (k === "q") power("warp"); else if (k === "v") cry(Math.abs(h.v) > 3 || crew.some((c) => !(c.out > 0) && flat(c.q, h.pos) < 22) ? "roar" : "call");
 }
-function keyup(code) { const c = code >= 65 && code <= 90 ? code + 32 : code, k = String.fromCharCode(c); delete held[k]; if ("erg".includes(k)) outlet(0, "keyup", c); }
+function keyup(code) { const c = code >= 65 && code <= 90 ? code + 32 : code, k = String.fromCharCode(c); delete held[k]; if (k >= "0" && k <= "9") outlet(6, "keyup", c); if ("erg".includes(k)) outlet(0, "keyup", c); }
+// ---------- for trying things out ----------
+function visit(name) {
+    const z = map && (map.zones || {})[name]; if (!z) { if (map) say("This map has no place called " + name + "."); return; }
+    if (side === "hunter") { outlet(1, "teleport", z[0], 1.65, z[1], z[2] || 0, 0); me.safe = 4; } h.pos = [z[3], 0, z[4]]; h.hard = 1; h.goal = null; h.route = null; for (const s of [0, 1]) h.feet[s] = { at: add(h.pos, leftward(), s ? -1.1 : 1.1), from: null, to: null, k: 1 }; bent = {};
+}
+function freeze(v) { calm = v ? 1 : 0; say(calm ? "It stands still." : "It moves again."); }
+function safe(v) { immune = v ? 1 : 0; say(immune ? "Nothing hurts you." : "You can be hurt."); }
+let spent = 0;
+function stats() { const s = "frame " + spent.toFixed(2) + " ms here, " + city.filter((t) => !t.down).length + " of " + city.length + " standing, " + cars.length + " cars, speed " + Math.abs(h.v).toFixed(1) + " m/s, brew " + Math.round(B.strength * 100) + "%"; post("psx.hulk: " + s + "\n"); say(s); return s; }
 function smash(name) { const i = at_[name]; if (i !== undefined && !parts[i].off) doom.push({ n: i, at: clock }); }
 function set(k, v) { if (k in params) params[k] = v; }
 function bang() {
     const now = Date.now(), dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0; last = now; if (!map || !h) return; clock += dt;
     me.safe = Math.max(0, me.safe - dt); if (side === "hunter" && !(me.hurt > 0) && me.pips > 0 && me.pips < 5) { me.rest = (me.rest || 0) + dt; if (me.rest > 11) { me.rest = 0; me.pips++; } }
     if (me.back > 0) { me.back -= dt; if (me.back <= 0) { me.pips = 5; me.safe = 4; outlet(1, "respawn"); } }
-    powers(dt); walk(dt, side === "hulk" ? reins : mind(dt)); skeleton(dt); grinding(dt); moods(dt); mending(); flying(dt); posse(dt);
+    const t = side === "hulk" ? dt : dt * B.time; airs(dt); powers(t); walk(t, side === "hulk" ? reins : mind(t)); skeleton(t); grinding(dt); moods(dt); mending(); flying(t); posse(dt);       // a brew can slow the other side down, and you not
     if (side === "hulk") { const q = add(h.pos, [0, h.hip + 2.4, 0]); outlet(1, "ride", q[0], q[1], q[2], 0, h.yaw, 8.5, h.v, h.beat, h.hard, 0); h.hard = 0; }
-    draw(); display(dt);
+    draw(); display(dt); spent += (Date.now() - now - spent) * 0.03;
 }

@@ -5,7 +5,7 @@ import { runPatch } from './max-sim.mjs';
 import { gen } from './gen-sim.mjs';
 const MAX = new URL('../psx/max/', import.meta.url).pathname;
 export function open({ samplerate = 48000, sound = true, patch = 'psx_ruin.maxpat', count = 16 } = {}) {
-  let now = 1e6; const buffers = {}, heard = [], tape = (n) => buffers[n] || (buffers[n] = { len: 131072, ch: 1, v: new Float32Array(131072) });
+  let now = 1e6; const buffers = {}, heard = [], tape = (n) => buffers[n] || (buffers[n] = { len: 262144, ch: 1, v: new Float32Array(262144) });
   class Buffer { constructor(n) { this.t = tape(n); } poke(c, at, a) { [].concat(a).forEach((x, i) => { this.t.v[at + i] = x; }); } peek(c, at, n) { return Array.from(this.t.v.subarray(at, at + n)); } }
   const compile = (code, env, name) => {
     const context = vm.createContext({ ...env, Buffer, Date: { now: () => now }, messagename: '' }); vm.runInContext(code, context, { filename: name });

@@ -90,7 +90,7 @@ def main(hulk=False):
     p.wire('rn', 0, 'po'); p.wire('rn', 1, 'fa'); p.wire('rn', 2, 'st')
     for k in range(4): p.wire('po', k, 'st', k); p.wire('fa', k, 'st', k)
     for k in range(2): p.wire('st', k, 'da', k)
-    for k, (n, s) in enumerate((('ruinform', 72000), ('ruinstate', 4200), ('ruindrop', 1600), ('ruinchunks', 800))): p.add('b%d' % k, 'buffer~ %s @samps %d' % (n, s), 580 + 190*(k % 2), y + 26 + 26*(k//2), 182, outs=2, types=['float', 'bang'])
+    for k, (n, s) in enumerate((('ruinform', 139000), ('ruinstate', 8200), ('ruindrop', 1600), ('ruinchunks', 800))): p.add('b%d' % k, 'buffer~ %s @samps %d' % (n, s), 580 + 190*(k % 2), y + 26 + 26*(k//2), 182, outs=2, types=['float', 'bang'])
     p.add('au', '', 100, y + 98, 24, 'toggle', outs=1, types=['int'], h=24, parameter_enable=0); p.say('c-au', 'audio', 126, y + 99); p.wire('au', 0, 'da'); p.add('a1', '1', 180, y + 98, None, 'message', 2, 1); p.wire('df', 0, 'a1'); p.wire('a1', 0, 'au')
     p.add('ds', 'dspstate~', 230, y + 98, outs=5, types=['int', 'float', 'int', 'int', 'int']); p.add('dr', 'prepend rate', 320, y + 98); p.wire('ds', 1, 'dr'); p.wire('dr', 0, 'rn'); p.wire('df', 0, 'ds')
     p.add('sc', '', 980, y + 4, 400, 'spectroscope~', ins=2, outs=1, h=120); p.wire('st', 0, 'sc')
@@ -122,21 +122,34 @@ def creature(p):
     def drop(*ids): p.boxes = [b for b in p.boxes if b['box']['id'] not in ids]; p.lines = [l for l in p.lines if l['patchline']['source'][0] not in ids and l['patchline']['destination'][0] not in ids]
     def cut(a, b): p.lines = [l for l in p.lines if (l['patchline']['source'][0], l['patchline']['destination'][0]) != (a, b)]
     box['t0']['text'] = 'COLOSSUS: a creature of concrete, rebar, glass and crystal walks through a city. Click the toggle, then click the render window. Headphones, and not too loud.'
-    box['t1']['text'] = 'Hunt it: WASD walk, shift run, space jump over its shock waves, hold E pull, R strike, G saw when you are close.   Z changes sides.   Be it: WASD walk, E slam, R glass volley, G grab and throw, Q crystals, V cry.   T starts again, X tears the picture.'
-    box['rn']['text'] = 'v8 psx.ruin.js 32'; box['po']['text'] = 'poly~ psx_ruinvoice 32 @parallel 1'; box['first']['text'] = 'scene hulk-city, walk 1'; box['txt']['text'] = 'What happens is shown here'
+    box['t1']['text'] = 'Hunt it: WASD walk, shift run, space jump over its shock waves, hold E pull, R strike, G saw when you are close, B cauldron, 1 to 0 pour, V tip it out.   Z changes sides.   Be it: WASD walk, E slam, R glass volley, G grab and throw, Q crystals, V cry, B a cauldron your size, space kicks it over.   N goes to the next map, T starts again, X tears the picture.'
+    box['rn']['text'] = 'v8 psx.ruin.js 64'; box['po']['text'] = 'poly~ psx_ruinvoice 64 @parallel 1'; box['first']['text'] = 'scene hulk-city, walk 1'; box['txt']['text'] = 'What happens is shown here'
     drop('um', 'us', 'c-sc'); cut('pd', 'rn'); cut('pu', 'rn'); cut('tb', 'wk'); cut('tb', 'js'); cut('tb', 'rn'); cut('rn', 'txt')
     drop('tb'); p.add('tb', 't b b b b', 250, 100, 110, outs=4, types=['bang']*4); p.wire('w', 1, 'tb')
-    p.add('hu', 'v8 psx.hulk.js', 820, 420, 300, outs=6)
+    p.add('hu', 'v8 psx.hulk.js', 820, 420, 300, outs=7)
     p.add('hg', 'gen~ psx_hulkdsp', 20, 626 + 62 - 88, 200, outs=4, types=['signal']*4); p.wire('hu', 5, 'hg')        # its stone joints, and its cry
     for k in range(4): p.wire('hg', k, 'st', k)
     for i, (t, m) in enumerate((('cry', 'cry call'), ('roar', 'cry roar'), ('pain', 'cry pain'), ('death', 'cry death'))): p.button('hc%d' % i, m, 380 + 74*i, 762 - 26, 'hu')
     for k, to in enumerate(('rn', 'hu', 'js', 'wk')): p.wire('tb', k, to)
     for a in ('pd', 'pu'): p.wire(a, 0, 'hu')
     p.wire('js', 11, 'hu'); p.wire('rn', 14, 'hu'); p.wire('hu', 0, 'rn'); p.wire('hu', 1, 'wk'); p.wire('hu', 4, 'txt')
-    p.add('re', 'route reins', 1060, 176, outs=2); p.add('ri', 'prepend steer', 1140, 176); p.wire('wk', 1, 're'); p.wire('re', 0, 'ri'); p.wire('ri', 0, 'hu')
+    p.add('re', 'route reins pot', 1060, 176, outs=3); p.add('ri', 'prepend steer', 1140, 176); p.wire('wk', 1, 're'); p.wire('re', 0, 'ri'); p.wire('ri', 0, 'hu')
     mesh = ' @draw_mode triangles @depth_enable 1 @blend_enable 0 @cull_face 0'
     p.add('h1', 'jit.gl.mesh psxnode @shader psxruinmat @texture ruinstatepage' + mesh, 820, 448, 560, ins=9, outs=2); p.wire('hu', 2, 'h1')
     p.add('h2', 'jit.gl.mesh psx @draw_mode triangles @shader psxruinhud @texture psxfont @depth_enable 0 @blend_enable 1 @blend_mode 6 7 @cull_face 0 @layer 18', 1120, 474, 290, ins=9, outs=2); p.wire('hu', 3, 'h2')
+    # the cauldron of the other psx patches: its script, its pot, and here its say over the creature
+    p.add('pot-cj', 'v8 psx.cauldron.js', 820, 500, 300, outs=9); p.add('pot-cp', 'prepend pot', 1060, 202); p.wire('re', 1, 'pot-cp'); p.wire('pot-cp', 0, 'pot-cj'); p.wire('js', 11, 'pot-cj'); p.wire('hu', 6, 'pot-cj')
+    p.add('pot-c1', 'jit.gl.mesh psxnode @shader psxpotmat @texture psxpot' + mesh + ' @enable 0', 820, 526, 560, ins=9, outs=2); p.add('pot-c2', 'jit.gl.texture psxnode @name psxpot @rectangle 0 @filter nearest', 820, 552, 380, outs=2)
+    p.add('pot-c3', 'jit.gl.shader psxnode @name psxpotmat @file psx.material.jxs', 820, 578, 360, outs=2); p.wire('js', 0, 'pot-c3'); p.add('pot-cd', 'deferlow', 1200, 552)
+    p.add('pot-cb', 'route brew', 1130, 500, outs=2); p.add('pot-cw', 'prepend brewed', 1210, 500); p.add('pot-cs', 'route set', 1130, 526 - 52, outs=2); p.add('pot-cq', 'prepend potsays', 1210, 526 - 52)
+    for a, o, b in (('pot-cj', 0, 'pot-c1'), ('pot-cj', 1, 'pot-c2'), ('pot-cj', 2, 'pot-cd'), ('pot-cd', 0, 'js'), ('pot-cj', 3, 'pot-cb'), ('pot-cb', 0, 'pot-cw'), ('pot-cw', 0, 'hu'), ('pot-cb', 1, 'wk'), ('pot-cj', 4, 'hu'), ('pot-cj', 5, 'pot-cs'), ('pot-cs', 0, 'pot-cq'), ('pot-cq', 0, 'hu'), ('pot-cj', 6, 'pot-c3'), ('pot-cj', 8, 'hu')): p.wire(a, o, b)
+    p.say('c-pot', 'Cauldron', 20, 818)
+    for i, (t, m, w) in enumerate((('bring', 'fetch', 60), ('tip', 'tip', 50), ('away', 'away', 60), ('stir', 'stir auto', 70), ('look', 'stir look', 70))): p.button('pot-k%d' % i, m, 90 + 84*i, 818, 'pot-cj')
+    for i, t in enumerate(('slime_green', 'violet_goo', 'ember', 'pearl', 'chocolate', 'ganache', 'caramel', 'milk', 'nougat', 'milk_chocolate')): p.button('pot-p%d' % i, 'pour %s 2' % t, 90 + 150*(i % 5), 844 + 24*(i//5), 'pot-cj')
+    p.say('c-test', 'Testing', 20, 898)
+    for i, m in enumerate(('scene hulk-ground', 'scene hulk-city')): p.button('test-c%d' % i, m, 90 + 130*i, 898, 'js')
+    for i, m in enumerate(('visit town', 'visit yard', 'visit works', 'visit park', 'freeze 1', 'freeze 0', 'safe 1', 'safe 0', 'stats')): p.button('test-a%d' % i, m, 360 + 84*i, 898, 'hu')
+    for i, m in enumerate(('smash shinL', 'smash armR', 'smash chest', 'smash crown', 'set speed 9', 'set speed 4.4')): p.button('test-b%d' % i, m, 90 + 110*i, 924, 'hu')
     p.say('c-side', 'Side', 20, 762)
     for i, (t, m) in enumerate((('hunt it', 'side_to hunter'), ('be it', 'side_to hulk'), ('again', 'again'))): p.button('hs%d' % i, m, 70 + 92*i, 762, 'hu')
 

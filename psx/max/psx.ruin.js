@@ -25,7 +25,7 @@ autowatch = 1;
 inlets = 1;
 outlets = 15;
 
-const SLOTS = 32, VOICES = typeof jsarguments !== "undefined" && jsarguments.length > 1 ? Number(jsarguments[1]) || 16 : 16, SHAPE = 2100, STATE = 128;                  // objects at once; numbers for each in ruinform and ruinstate
+const SLOTS = 64, VOICES = typeof jsarguments !== "undefined" && jsarguments.length > 1 ? Number(jsarguments[1]) || 16 : 16, SHAPE = 2100, STATE = 128;                  // objects at once; numbers for each in ruinform and ruinstate
 const SERIES = ["ruin-party-wall", "ruin-bridge", "ruin-greenhouse", "ruin-linen", "ruin-city-block", "ruin-gravel-organ", "ruin-ship", "ruin-net"];
 const ACTIONS = ["pull", "strike", "grind"], FORMS = ["line", "ring", "grid", "web", "grain"];
 const KEYS = { 101: "pull", 114: "strike", 103: "grind" };     // E R G
@@ -351,6 +351,7 @@ function scene(name) {
 }
 function hushall() { hushes++; for (let n = 0; n < VOICES; n++) { tell(n, "v_gate", 0); tell(n, "v_hush", hushes); } tellfall("f_hush", hushes); }
 function start() { go(0); }
+function travel(name) { if (!fade || fade.stage === "in") fade = { stage: "out", t: 1 - level, name }; }       // to any scene, by its name
 function go(n) { if (!fade || fade.stage === "in") fade = { stage: "out", t: 1 - level, name: SERIES[((n % SERIES.length) + SERIES.length) % SERIES.length] }; }
 function next() { if (SERIES.includes(place)) go(SERIES.indexOf(place) + 1); }
 function previous() { if (SERIES.includes(place)) go(SERIES.indexOf(place) - 1); }
@@ -504,7 +505,7 @@ function build(t) {
         }
     }
 }
-function upload() {                                               // 32 x 32 x 4 numbers: one row for each object
+function upload() {                                               // 32 x 64 x 4 numbers: one row for each object
     if (!sheet) sheet = new JitterMatrix(4, "float32", 32, SLOTS);
     const a = new Float32Array(32 * SLOTS * 4);
     things.forEach((t, n) => {

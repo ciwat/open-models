@@ -7,7 +7,7 @@ export function gen(file, { samplerate = 48000, buffers = {} } = {}) {
   const body = text.replace(/\b(Param|Data|Buffer|History)\s+(\w+)\(([^)]*)\);/g, (_, kind, n, a) => {
     if (kind === 'Param') params[n] = Number(a); else if (kind === 'History') history[n] = Number(a);
     else if (kind === 'Data') { const [len, ch = 1] = a.split(',').map(Number); data[n] = { len, ch, v: new Float64Array(len * ch) }; }
-    else { const name = a.replace(/["\s]/g, ''); data[n] = buffers[name] || (buffers[name] = { len: 131072, ch: 1, v: new Float32Array(131072) }); }
+    else { const name = a.replace(/["\s]/g, ''); data[n] = buffers[name] || (buffers[name] = { len: 262144, ch: 1, v: new Float32Array(262144) }); }
     return '';
   });
   // gen~ compiles a peek only as the whole right side of an assignment: not in a condition, in a sum or in another call

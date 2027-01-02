@@ -75,7 +75,7 @@ in vec2 jit_texcoord;           // u = along the structure, v = number of the st
 in vec3 jit_normal;
 in vec4 jit_color;              // object, mass, next mass (all / 255), how far between the two. For debris its colour
 
-uniform sampler2D tex0;         // 32 x 32 numbers from psx.ruin.js, one row for each object
+uniform sampler2D tex0;         // 32 x 64 numbers from psx.ruin.js, one row for each object
 uniform mat4 mvp;
 uniform mat4 world;
 uniform mat4 modelview;

@@ -1182,7 +1182,7 @@
       "float",
       "bang"
      ],
-     "text": "buffer~ ruinform @samps 72000"
+     "text": "buffer~ ruinform @samps 139000"
     }
    },
    {
@@ -1201,7 +1201,7 @@
       "float",
       "bang"
      ],
-     "text": "buffer~ ruinstate @samps 4200"
+     "text": "buffer~ ruinstate @samps 8200"
     }
    },
    {

@@ -9,10 +9,11 @@
 //      report                      what is in it, and what the solver costs
 //      scene <name>, view ...      from psx.scenes.js | pot x y z size | pot none   from psx.walk.js
 // out: 0 mesh  1 its texture  2 psx.scenes.js  3 psx.walk.js  4 psx.sound.js  5 text for the patch  6 its own copy of psx.material  7 psx.fluid.js: brew ...
+//      8 psx.hulk.js: beast pace time hits heal sight bare streaks strength, from the "hulk" entries in cauldron.json
 // The ingredients, and what each does to a scene, are in cauldron.json.
 autowatch = 1;
 inlets = 1;
-outlets = 8;
+outlets = 9;
 
 const N = 64, PAGE = 128, POT = 0.46;           // cells across, texture page, radius of the pot as a share of the grid
 const VISCOUS = 5, PRESSURE = 10, BASE = 0.25, SLOSH = 0.3, CEILING = 1;
@@ -345,6 +346,17 @@ function recipe() {                      // what the scene should become
     out.scramble += (cabinet.unmixed === undefined ? 0.45 : cabinet.unmixed) * uneven * amount;       // a brew that has not come together: neither has the scene
     return out;
 }
+// what the brew does to the creature of psx_hulk.maxpat: products like TIMES above, but "bare" adds up
+const BEAST = ["pace", "time", "hits", "heal", "sight"];
+let beastly = { pace: 1, time: 1, hits: 1, heal: 1, sight: 1, bare: 0, streaks: 0, strength: 0 }, sentbeast = "";
+function tobeast(ease) {
+    const all = shares(), sum = all.reduce((t, q) => t + q.v, 0), amount = sum ? reachk * (1 - exp(-sum / 0.22)) : 0, to = { bare: 0, streaks: uneven * amount, strength: amount };
+    for (const k of BEAST) to[k] = exp(all.reduce((t, q) => t + q.v / sum * amount * log((q.m.hulk || {})[k] || 1), 0));
+    for (const q of all) to.bare += q.v / sum * amount * ((q.m.hulk || {}).bare || 0);
+    for (const k in to) { beastly[k] += (to[k] - beastly[k]) * ease; if (abs(beastly[k] - to[k]) < 2e-3) beastly[k] = to[k]; }
+    const list = [...BEAST, "bare", "streaks", "strength"].map((k) => round(beastly[k])), text = list.join(" ");
+    if (text !== sentbeast) { sentbeast = text; outlet(8, "beast", ...list); }
+}
 const round = (v) => floor(v * 1000 + 0.5) / 1000;
 function change(dt) {                    // the scene follows the pot, a little behind
     const to = recipe(), ease = 1 - exp(-dt / 0.9), first = mood.tint < 0.004;
@@ -354,7 +366,7 @@ function change(dt) {                    // the scene follows the pot, a little 
     }
     const off = mood.tint == 0 && TIMES.every((k) => mood[k] == 1) && PLUS.every((k) => mood[k] == 0);
     const list = off ? ["off"] : [mood.r, mood.g, mood.b, mood.tint, mood.fog, mood.light, mood.lamps, mood.snap, mood.flicker, mood.stars, mood.silhouette, mood.scramble, mood.sway, mood.coarse, mood.smooth, mood.time].map(round);
-    topool();
+    topool(); tobeast(ease);
     const text = list.join(" ") + "/" + round(mood.gravity) + " " + round(mood.pace);
     if (text == sentmood) return;
     sentmood = text;
@@ -401,6 +413,7 @@ function fetch() {
 function away() { if (!vat) return; vat = null; pouring = null; outlet(0, "enable", 0); outlet(3, "unwall", "cauldron"); outlet(4, "pot", "off"); for (const w in sentcue) cue(w, 0); }
 function pot(x, y, z, size) {
     asked = 0;
+    if (!open()) return;
     if (typeof x != "number") { say("No level ground for the cauldron here: try a few steps away"); return; }
     vat = { x, y, z, size: size || 1 };
     const w = 0.45 * vat.size;
@@ -424,7 +437,7 @@ function keyup(code) { if (code == holding) { holding = 0; if (!until) pouring =
 function scene(name) {
     scenename = name; away(); holding = 0; asked = 0;
     if (!keepbrew && fluid) { tip(); calm(); }
-    sentmood = ""; sentpool = "";
+    sentmood = ""; sentpool = ""; sentbeast = "";
     if (fluid) change(0);
 }
 function anything() {}

@@ -24,7 +24,7 @@ if (tick <= 0) {
     tick = 32; dt = 32 / samplerate; now = now + dt; clock = clock + 1;
     if (seed < 2) { seed = 90001; }
     if (f_build != wasbuild) {
-        wasbuild = f_build; where = 32;                       // after the 32 objects
+        wasbuild = f_build; where = 64;                       // after the 64 objects
         @include ruin_bodyload
     }
     if (f_hush != washush) {
