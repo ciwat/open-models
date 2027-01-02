@@ -46,6 +46,12 @@ The key `\` stands the picture on end and lays it down again; so do **portrait**
 - Your choice is kept in `my_screen.json` beside the patch. Git ignores it, so there is no need to save the patch. Delete it to start wide again.
 - The demo scenes in `psx_scenes.maxpat` stay wide.
 
+## Ruin
+
+![Things that come apart](docs/ruin.png)
+
+`max/psx_ruin.maxpat` is eight scenes of cables, slabs, glass and cloth to pull, strike and grind until they come apart. Each is a note of a physical model that runs in `gen~`, and a shader bends and tears it from the same numbers. Ready to open: nothing to build. See [docs/ruin.md](docs/ruin.md).
+
 ## Make your own scenes
 
 ```sh

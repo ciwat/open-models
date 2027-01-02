@@ -1,0 +1,25 @@
+// Real properties -> the numbers the simulation runs on. Needs: b_tension b_bend b_frame b_length b_div b_two b_mesh b_loss b_grip etc.
+q = b_div / (max(b_length, 0.001) * samplerate);
+c2 = ten; s2 = ben;
+if (b_mesh > 0.5) { c2 = c2 + fra; s2 = 0; }
+kl = c2 * q * q; kb = s2 * q * q * q * q * samplerate * samplerate;
+x = 4 * b_two; if (b_mesh > 0.5) { x = 9; }
+x = x * kl + 16 * b_two * kb;
+if (x > 1.25) { kl = kl * 1.25 / x; kb = kb * 1.25 / x; }             // as stiff as one sample can carry
+y = kl + 4 * kb; unit = 1 / sqrt(y + 0.000000001);
+pitch1 = sqrt(c2 / (4 * b_length * b_length) + (3.56 / b_two) * (3.56 / b_two) * s2 / (b_length * b_length * b_length * b_length));
+rub = min(0.15, los / 0.131);
+keep = 1 - (0.45 + pi * los * clip(pitch1, 25, 3000) * 1.15) / samplerate;
+stiffen = b_stretch * b_stretch * 400 * y;
+grip = 1000000000; if (b_grain > 0.5) { grip = 0.03 * unit * pow(max(b_grip, 0.0001), 0.7); }
+gap = 0.01 * unit;
+if (adrift > 0.5) { x = twopi * 0.4 * pitch1 / samplerate; ground = min(0.02, x * x); }       // loose things rest on soft supports
+else { ground = 0.000004; if (b_mesh > 0.5) { ground = 0.000024; } }
+thin = 1 - exp(0 - twopi * clip(pitch1 * 0.45, 28, 1500) / samplerate);
+if (reshape > 0.5) {
+    x = max(0.02, b_uneven);
+    for (i = 0; i < nodes; i += 1) { y = peek(bq, i); if (y < 0) { poke(bm, 0, i); } else { poke(bm, 1 - x * 0.92 * y, i); } }
+    for (i = 0; i < links; i += 1) { poke(lk, (1 - x * 0.85 * peek(lr, i)) / max(0.6, peek(ll, i)), i); poke(ls, b_loose * b_loose * 0.08 * peek(lq, i), i); }
+    for (i = 0; i < hinges; i += 1) { poke(hs, peek(ls, peek(h1, i)), i); }
+    reshape = 0;
+}

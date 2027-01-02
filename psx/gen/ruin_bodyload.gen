@@ -1,0 +1,17 @@
+// A new shape was written to the shared buffer by psx.ruin.js: 2100 numbers for each object.
+n = where * 2100;
+nodes = peek(form, n); links = peek(form, n + 1); hinges = peek(form, n + 2);
+p1 = peek(form, n + 3); p2 = peek(form, n + 4); p3 = peek(form, n + 5); adrift = peek(form, n + 6);
+for (i = 0; i < nodes; i += 1) { poke(bq, peek(form, n + 16 + i), i); poke(bu, 0, i); poke(bv, 0, i); }
+for (i = 0; i < links; i += 1) {
+    a = n + 200 + i * 6;
+    poke(la, peek(form, a), i); poke(lb, peek(form, a + 1), i); poke(ll, peek(form, a + 2), i);
+    poke(lr, peek(form, a + 3), i); poke(lq, peek(form, a + 4), i); poke(lz, peek(form, a + 5), i); poke(lw, 1, i);
+}
+for (i = 0; i < hinges; i += 1) {
+    a = n + 1220 + i * 5;
+    poke(ha, peek(form, a), i); poke(hb, peek(form, a + 1), i); poke(hc, peek(form, a + 2), i);
+    poke(h1, peek(form, a + 3), i); poke(h2, peek(form, a + 4), i); poke(hw, 1, i);
+}
+for (i = 0; i < 24; i += 1) { poke(mn, 0, i); }
+x1 = 0; x2 = 0; x3 = 0; x4 = 0; dv = 0; du = 0; energy = 0; bowing = 0; reshape = 1;

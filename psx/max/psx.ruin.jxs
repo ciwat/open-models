@@ -1,0 +1,287 @@
+<jittershader name="psx.ruin">
+  <description>Objects that bend, tear and come apart, for psx.ruin.js. Every strand, pane and stone reads what has happened to it from a small texture of numbers: how hard it is pulled, how it vibrates, where it is cracked. Surfaces are drawn by the shader, in big texels, and finished as in psx.material: vertex snap, 15-bit colour, dither, fog.</description>
+
+  <param name="ruin_time" type="float" default="0."><description>Seconds</description></param>
+  <param name="dust" type="float" default="0."><description>Dust in the air after something has come down, 0 to 1</description></param>
+  <param name="snap"   type="vec2"  default="320. 180." />
+  <param name="bits"   type="float" default="5." />
+  <param name="dither" type="float" default="1." />
+  <param name="silhouette" type="float" default="0." />
+  <param name="scramble" type="float" default="0." />
+  <param name="scramble_seed" type="float" default="0." />
+  <param name="fog_color" type="vec3" default="0.05 0.04 0.09" />
+  <param name="fog_range" type="vec2" default="6. 34." />
+  <param name="fog_amount" type="float" default="1." />
+  <param name="fog_radial" type="float" default="0." />
+  <param name="ambient"   type="vec3" default="0.35 0.35 0.4" />
+  <param name="sun_dir"   type="vec3" default="0.4 0.8 0.4" />
+  <param name="sun_color" type="vec3" default="0.5 0.5 0.5" />
+  <param name="l0_pos" type="vec4" default="0. 0. 0. 1." />
+  <param name="l1_pos" type="vec4" default="0. 0. 0. 1." />
+  <param name="l2_pos" type="vec4" default="0. 0. 0. 1." />
+  <param name="l3_pos" type="vec4" default="0. 0. 0. 1." />
+  <param name="l0_color" type="vec3" default="0. 0. 0." />
+  <param name="l1_color" type="vec3" default="0. 0. 0." />
+  <param name="l2_color" type="vec3" default="0. 0. 0." />
+  <param name="l3_color" type="vec3" default="0. 0. 0." />
+
+  <param name="tex0" type="int" default="0" />
+  <param name="mvp"   type="mat4" state="MODELVIEW_PROJECTION_MATRIX" />
+  <param name="world" type="mat4" state="WORLD_MATRIX" />
+  <param name="modelview" type="mat4" state="MODELVIEW_MATRIX" />
+  <param name="jit_position" type="vec3" state="POSITION" />
+  <param name="jit_texcoord" type="vec2" state="TEXCOORD" />
+  <param name="jit_normal"   type="vec3" state="NORMAL" />
+  <param name="jit_color"    type="vec4" state="COLOR" />
+
+  <language name="glsl" version="1.5">
+    <bind param="ruin_time" program="vp" />
+    <bind param="snap" program="vp" />
+    <bind param="fog_range" program="vp" />
+    <bind param="fog_amount" program="vp" />
+    <bind param="fog_radial" program="vp" />
+    <bind param="ambient" program="vp" />
+    <bind param="sun_dir" program="vp" />
+    <bind param="sun_color" program="vp" />
+    <bind param="l0_pos" program="vp" />
+    <bind param="l1_pos" program="vp" />
+    <bind param="l2_pos" program="vp" />
+    <bind param="l3_pos" program="vp" />
+    <bind param="l0_color" program="vp" />
+    <bind param="l1_color" program="vp" />
+    <bind param="l2_color" program="vp" />
+    <bind param="l3_color" program="vp" />
+    <bind param="tex0" program="vp" />
+    <bind param="mvp" program="vp" />
+    <bind param="world" program="vp" />
+    <bind param="modelview" program="vp" />
+    <bind param="jit_position" program="vp" />
+    <bind param="jit_texcoord" program="vp" />
+    <bind param="jit_normal" program="vp" />
+    <bind param="jit_color" program="vp" />
+    <bind param="dust" program="fp" />
+    <bind param="silhouette" program="fp" />
+    <bind param="scramble" program="fp" />
+    <bind param="scramble_seed" program="fp" />
+    <bind param="bits" program="fp" />
+    <bind param="dither" program="fp" />
+    <bind param="fog_color" program="fp" />
+
+    <program name="vp" type="vertex">
+<![CDATA[
+#version 330 core
+in vec3 jit_position;           // on the object: across, up, outwards, in metres
+in vec2 jit_texcoord;           // u = along the structure, v = number of the strand + how soon it snaps. v = -1: debris, already in the world
+in vec3 jit_normal;
+in vec4 jit_color;              // object, mass, next mass (all / 255), how far between the two. For debris its colour
+
+uniform sampler2D tex0;         // 32 x 16 numbers from psx.ruin.js, one row for each object
+uniform mat4 mvp;
+uniform mat4 world;
+uniform mat4 modelview;
+uniform float ruin_time;
+uniform vec2 snap;
+uniform vec2 fog_range;
+uniform float fog_amount;
+uniform float fog_radial;
+uniform vec3 ambient;
+uniform vec3 sun_dir;
+uniform vec3 sun_color;
+uniform vec4 l0_pos;
+uniform vec4 l1_pos;
+uniform vec4 l2_pos;
+uniform vec4 l3_pos;
+uniform vec3 l0_color;
+uniform vec3 l1_color;
+uniform vec3 l2_color;
+uniform vec3 l3_color;
+
+out jit_PerVertex {
+    vec3 on;                    // place on the object, before it was bent
+    vec3 n;                     // its own normal there, to choose the faces by
+    vec4 light;                 // rgb, fog
+    vec4 what;                  // material (-1 debris, -2 a spark), strand, health, crack at this place
+    vec4 how;                   // load, glow of being looked at, hum, time since it fell
+    vec3 tint;                  // colour of debris; for an object x = its form
+    vec3 look;                  // from the eye, in the object's own axes: for glass
+} jit_out;
+
+int row;
+vec4 tell(int i) { return texelFetch(tex0, ivec2(i, row), 0); }
+float one(int from, int k) { return tell(from + k/4)[k & 3]; }
+float rnd(float a, float b) { return fract(sin(a*127.1 + b*311.7)*43758.5453); }
+vec3 point(vec4 l, vec3 col, vec3 p, vec3 n) {
+    vec3 d = l.xyz - p;
+    float dist = length(d);
+    float att = clamp(1.0 - dist/max(l.w, 0.001), 0.0, 1.0);
+    return col*att*att*(0.25 + 0.75*max(dot(n, d/max(dist, 0.001)), 0.0))*2.0;
+}
+
+void main() {
+    vec3 p = jit_position, n = jit_normal;
+    jit_out.on = p; jit_out.n = n; jit_out.tint = jit_color.rgb; jit_out.look = vec3(0.0);
+    jit_out.what = vec4(jit_texcoord.x > 0.5 ? -2.0 : -1.0, 0.0, 1.0, 0.0); jit_out.how = vec4(0.0);
+    if (jit_texcoord.y > -0.5) {
+        int slot = int(jit_color.r*255.0 + 0.5);
+        row = slot;
+        if (abs(tell(1).x - float(slot + 1)) > 0.5) row = textureSize(tex0, 0).y - 1 - slot;        // the texture was loaded the other way up
+        vec4 a = tell(0), b = tell(1), where_ = tell(2), size = tell(3), hand = tell(4);
+        float health = a.x, load = a.y, hum = a.z, fell = a.w, mat = b.y, form = b.z;
+        float u = clamp(jit_texcoord.x, 0.0, 1.0), strand = floor(jit_texcoord.y), order = fract(jit_texcoord.y);
+        bool upright = form < 0.5 || form > 3.5, plate = form > 1.5 && form < 2.5;
+        int zone = clamp(int(u*16.0), 0, 15);
+        float whole = one(5, zone), crack = 1.0 - whole;
+
+        // the vibration itself, as the sound engine reports it for this mass and the next
+        float amp = mix(one(9, int(jit_color.g*255.0 + 0.5)), one(9, int(jit_color.b*255.0 + 0.5)), jit_color.a);
+        float beat = sin(ruin_time*(61.0 + 7.0*strand) + u*9.0) + 0.5*sin(ruin_time*97.0 + strand*2.1 - u*17.0);
+        vec3 shake = vec3(upright ? 0.7 : 0.15, upright ? 0.0 : 0.25, 1.0)*beat*amp*0.05*(form > 3.5 ? 0.5 : 1.0);
+
+        // bent towards the hand that pulls it, most where it is held
+        float v = clamp(p.y/max(size.y, 0.01), 0.0, 1.0), grip = clamp(hand.z, 0.1, 0.9);
+        float bow = v < grip ? v/grip : (1.0 - v)/(1.0 - grip);
+        bow = sin(clamp(bow, 0.0, 1.0)*1.5708);
+        float give = mat < 0.5 ? 0.42 : mat < 1.5 ? 0.2 : mat < 2.5 ? 0.1 : mat < 3.5 ? 0.26 : mat < 4.5 ? 0.07 : 0.6;
+        p.xz += hand.xy*bow*give*(0.6 + 0.4*rnd(strand, 5.0));
+        shake += vec3(0.0, 0.0, 1.0)*(rnd(strand, floor(ruin_time*24.0)) - 0.5)*0.018*min(load, 1.5)*(health > 0.0 ? 1.0 : 0.0);        // it trembles as it is about to go
+
+        // a strand that has let go: its two halves recoil from the break, curl, and hang or stand
+        float gone = health >= 0.999 ? 0.0 : step(health, order*0.96 + 0.02);
+        if (gone > 0.5) {
+            float when = clamp(fell, 0.0, 9.0), down = health <= 0.0 ? 1.0 : 0.0;
+            if (plate) {                                // panes part, tilt and drop out of the frame
+                float k = smoothstep(0.0, 0.5 + 0.5*order, down > 0.5 ? when : 1.0);
+                vec2 dir = vec2(rnd(strand, 1.0) - 0.5, rnd(strand, 2.0) - 0.5);
+                float drop = down*min(p.y*0.97, 4.9*when*when*(0.3 + rnd(strand, 3.0)));
+                p.y -= drop; p.xz += vec2(dir.x*0.3, (rnd(strand, 4.0) - 0.5)*0.7)*k*(0.25 + down);
+                p.z += (jit_position.y - floor(jit_position.y*9.0/size.y)*size.y/9.0)*dir.y*k*1.4;
+            } else if (form > 3.5) {                    // stones tumble off the column
+                float fall = down*min(jit_position.y*0.92, 4.9*when*when);
+                p.y = p.y - fall; p.xz += (vec2(rnd(strand, 1.0), rnd(strand, 2.0)) - 0.5)*(0.12 + 1.1*down*clamp(when*1.6, 0.0, 1.0));
+            } else {
+                float cut = 0.3 + 0.4*rnd(strand, 3.0), side = u < cut ? -1.0 : 1.0, away = abs(u - cut);
+                float curl = (1.0 - smoothstep(0.0, 0.34, away)), spin = rnd(strand, 7.0)*6.28;
+                float soft = mat < 0.5 ? 1.0 : mat < 1.5 ? 0.45 : mat < 3.5 && mat > 2.5 ? 0.25 : mat > 4.5 ? 0.9 : 0.15;
+                p.xz += vec2(cos(spin), sin(spin))*curl*curl*soft*0.42*(1.0 + 0.12*sin(ruin_time*2.1 + strand));
+                if (upright) {
+                    p.y += side*curl*(0.05 + 0.1*soft)*size.y;
+                    if (side < 0.0) p.y -= curl*curl*soft*0.16*size.y;                      // the lower half droops
+                    if (down > 0.5 && side > 0.0 && size.z < 0.5) { float d2 = min(4.9*when*when, size.y*0.97); p.y = mix(p.y, max(0.03, p.y - d2), 1.0); p.xz += vec2(cos(spin), sin(spin))*clamp(when, 0.0, 1.0)*0.4*(u - cut); }
+                } else p.y -= curl*(0.1 + 0.25*down)*size.y*soft;
+            }
+        } else if (crack > 0.0) {                       // what still holds is opened at the crack
+            p.x += (rnd(strand, float(zone)) - 0.5)*crack*(plate ? 0.06 : 0.05);
+            p.z += (rnd(strand, 9.0 + float(zone)) - 0.5)*crack*0.08;
+        }
+        p += shake;
+        p.xz += vec2(sin(size.w*2.3 + p.y*3.0), cos(size.w*1.7 + p.y*2.0))*0.012*size.w*v*(1.0 - v)*4.0;       // scars stay crooked
+
+        float s = sin(where_.w), c = cos(where_.w);
+        mat3 turn = mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c);
+        vec3 eye = (modelview*vec4(turn*p + where_.xyz, 1.0)).xyz;
+        jit_out.look = transpose(turn)*(transpose(mat3(modelview))*normalize(eye));
+        p = turn*p + where_.xyz; n = turn*n;
+        jit_out.what = vec4(mat, strand, health, crack);
+        jit_out.tint = vec3(form, 0.0, 0.0);
+        jit_out.how = vec4(load, b.w, hum, fell);
+    }
+    vec4 wp = world*vec4(p, 1.0);
+    n = normalize(mat3(world)*n + vec3(0.0, 1e-6, 0.0));
+    vec4 q = mvp*vec4(p, 1.0);
+    float depth = q.w;
+    if (snap.x > 0.5 && q.w > 0.0) { vec2 g = snap*0.5; q.xy = floor(q.xy/q.w*g + 0.5)/g*q.w; }
+    gl_Position = q;
+    vec3 light = ambient + sun_color*max(dot(n, normalize(sun_dir)), 0.0) + point(l0_pos, l0_color, wp.xyz, n) + point(l1_pos, l1_color, wp.xyz, n) + point(l2_pos, l2_color, wp.xyz, n) + point(l3_pos, l3_color, wp.xyz, n);
+    float away2 = fog_radial > 0.5 ? length((modelview*vec4(p, 1.0)).xyz) : depth;
+    jit_out.light = vec4(min(light, vec3(1.3)), clamp((away2 - fog_range.x)/max(fog_range.y - fog_range.x, 0.001), 0.0, 1.0)*fog_amount);
+}
+]]>
+    </program>
+    <program name="fp" type="fragment">
+<![CDATA[
+#version 330 core
+in jit_PerVertex {
+    vec3 on;
+    vec3 n;
+    vec4 light;
+    vec4 what;
+    vec4 how;
+    vec3 tint;
+    vec3 look;
+} jit_in;
+layout (location = 0) out vec4 outColor;
+uniform float dust;
+uniform float silhouette;
+uniform float scramble;
+uniform float scramble_seed;
+uniform float bits;
+uniform float dither;
+uniform vec3 fog_color;
+
+const float DITHER[16] = float[16](
+    -4.0,  0.0, -3.0,  1.0,
+     2.0, -2.0,  3.0, -1.0,
+    -3.0,  1.0, -4.0,  0.0,
+     3.0, -1.0,  2.0, -2.0);
+int cell() { ivec2 i = ivec2(gl_FragCoord.xy) & 3; return i.y*4 + i.x; }
+vec3 quantize(vec3 c) {
+    float levels = exp2(floor(bits + 0.5));
+    float stepsize = 256.0/levels;
+    c = c*255.0 + DITHER[cell()]*stepsize/8.0*dither;
+    return floor(clamp(c, 0.0, 255.0)/stepsize)/(levels - 1.0);
+}
+float rnd(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+float value(vec2 p) { vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(rnd(i), rnd(i + vec2(1, 0)), f.x), mix(rnd(i + vec2(0, 1)), rnd(i + vec2(1, 1)), f.x), f.y); }
+
+// Each material is drawn in texels of about 1.5 cm, so it looks like a small texture page without needing one.
+vec3 cable(vec2 t, float s) { float w = fract(t.y*9.0 + t.x*6.0); return mix(vec3(0.24, 0.27, 0.3), vec3(0.74, 0.79, 0.82), smoothstep(0.15, 0.75, w)*(0.75 + 0.25*rnd(vec2(s, 1.0)))); }
+vec3 rebar(vec2 t, float s) { float rib = step(0.68, fract(t.y*14.0 + t.x*5.0)), rust = value(t*vec2(21.0, 9.0) + s*7.0); return mix(vec3(0.3, 0.27, 0.27), vec3(0.62, 0.29, 0.13), rust)*(0.72 + 0.5*rib); }
+vec3 slab(vec2 t, float s) { float g = value(t*26.0), stone = step(0.8, rnd(floor(t*17.0))); return vec3(0.6, 0.61, 0.58)*(0.68 + 0.45*g) + stone*vec3(0.11, 0.09, 0.06); }
+vec3 timber(vec2 t, float s) { float ring = fract(value(vec2(t.x*16.0 + s*3.1, t.y*1.3))*5.0 + t.x*7.0), knot = smoothstep(0.1, 0.0, length(fract(vec2(t.x*2.3 + s*0.37, t.y*0.9 + s*0.21)) - 0.5) - 0.03); return mix(vec3(0.44, 0.27, 0.12), vec3(0.82, 0.59, 0.33), ring)*(1.0 - 0.6*knot); }
+vec3 sheet(vec2 t, float s) { vec2 w = step(0.5, fract(t*vec2(32.0, 32.0))); float stripe = step(0.82, fract(t.x*3.1 + 0.07)); return mix(vec3(0.9, 0.88, 0.94), vec3(0.42, 0.52, 0.78), stripe)*(0.86 + 0.14*abs(w.x - w.y)); }
+
+void main() {
+    vec4 what = jit_in.what, how = jit_in.how;
+    vec3 c, light = jit_in.light.rgb;
+    float fog = clamp(jit_in.light.a, 0.0, 1.0), own = 0.0;
+    if (what.x < -1.5) { c = jit_in.tint; own = 1.0; }                                  // a spark
+    else if (what.x < -0.5) c = jit_in.tint*(0.75 + 0.4*rnd(floor(jit_in.on.xz*40.0) + floor(jit_in.on.y*40.0)*3.0));
+    else {
+        vec3 a = abs(jit_in.n);
+        vec2 t = a.z >= a.x && a.z >= a.y ? jit_in.on.xy : a.x >= a.y ? jit_in.on.zy : jit_in.on.xz;
+        t = (floor(t*64.0) + 0.5)/64.0;
+        float s = floor(what.y + 0.5), mat = floor(what.x + 0.5);
+        if (scramble > 0.0) { vec2 k = floor(t*4.0); if (rnd(k + scramble_seed*3.7) < scramble) { t += vec2(rnd(k + 9.0), rnd(k + 4.0))*3.0; mat = mod(mat + floor(rnd(k + scramble_seed)*6.0), 6.0); } }
+        if (mat < 0.5) c = cable(t, s); else if (mat < 1.5) c = rebar(t, s); else if (mat < 2.5) c = slab(t, s); else if (mat < 3.5) c = timber(t, s);
+        else if (mat < 4.5) {                                                           // glass: see through by the dots, bright at the edges and where the sky slides over it
+            vec3 e = normalize(jit_in.look + vec3(0.0, 0.0, 1e-5));
+            float rim = 1.0 - abs(dot(e, jit_in.n)), slide = value(t*2.5 + e.xy*3.0 + e.z);
+            c = mix(vec3(0.34, 0.62, 0.62), vec3(0.93, 1.0, 1.0), clamp(rim*rim*0.9 + smoothstep(0.55, 0.75, slide)*0.55, 0.0, 1.0));
+            float solid = 0.34 + 0.6*rim*rim + 0.3*smoothstep(0.55, 0.75, slide) + what.w*0.5 + (a.z < 0.5 ? 0.6 : 0.0);
+            if (solid < (DITHER[cell()] + 4.5)/8.0) discard;
+            light = mix(light, vec3(1.0), 0.3);
+        } else c = sheet(t, s);
+        if (jit_in.tint.x > 3.5) { vec3 stone = mix(slab(t, s), slab(t*0.37 + s, s), 0.5)*mix(vec3(1.05, 0.9, 0.78), vec3(0.86, 0.9, 0.98), rnd(vec2(s, 3.0))); c = mix(stone, c, 0.18); }      // grains are stones, tinted by the material
+        // cracks: a jagged dark line with a pale broken edge, wider as the strands there give way
+        if (what.w > 0.01 && mat > 1.5) {
+            vec2 k = t*vec2(5.0, 3.6) + s*0.13 + 0.35*vec2(value(t*13.0), value(t*13.0 + 7.0));
+            float d = min(abs(value(k) - 0.5), abs(value(k*1.9 + 4.0) - 0.5) + 0.02), wide = 0.012 + 0.032*what.w;
+            if (d < wide) c *= 0.25; else if (d < wide*1.8) c = mix(c, vec3(0.95), 0.3);
+        }
+        // strain: metal heats to a dull red, everything else whitens before it breaks
+        float strain = clamp(how.x/max(what.z, 0.15) - 0.25, 0.0, 1.2);
+        if (mat < 1.5) { c = mix(c, vec3(0.95, 0.28, 0.1), strain*0.55); own = strain*0.35; } else c = mix(c, vec3(1.0, 0.96, 0.9), strain*0.28);
+        c *= 1.0 + how.z*0.25;
+        float chosen = mod(how.y, 2.0), struck = step(1.5, how.y);
+        if (chosen > 0.5) c += vec3(0.07, 0.065, 0.05)*(0.7 + 0.3*DITHER[cell()]/4.0);
+        c += struck*0.35;
+    }
+    c = clamp(c*mix(light, vec3(1.25), own), 0.0, 1.0)*(1.0 - clamp(silhouette, 0.0, 1.0));
+    c = mix(c, mix(fog_color, vec3(0.62, 0.59, 0.54)*(0.4 + 0.6*clamp(length(light)*0.8, 0.0, 1.0)), 0.5), clamp(dust, 0.0, 1.0)*0.35);      // dust hangs in front of everything
+    c = mix(c, fog_color, fog);
+    outColor = vec4(quantize(c), 1.0);
+}
+]]>
+    </program>
+  </language>
+</jittershader>

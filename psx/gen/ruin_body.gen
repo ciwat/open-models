@@ -1,0 +1,45 @@
+// One sample of a structure: masses joined by links (stretch) and hinges (bending), up to 84 of them.
+// Shared by ruin_voice.gen and ruin_fall.gen. Nothing in here is tuned: pitch comes out of size, stiffness and weight.
+for (i = 0; i < nodes; i += 1) { poke(bf, 0 - ground * peek(bu, i), i); }
+for (i = 0; i < links; i += 1) {
+    a = peek(la, i); b = peek(lb, i); w = peek(lw, i);
+    x = peek(bu, b) - peek(bu, a); z = peek(ls, i) * unit;
+    d = x; if (d > z) { d = d - z; } else if (d < 0 - z) { d = d + z; } else { d = 0; }        // play in the joint
+    d = min(d, grip);                                                 // grains push but cannot pull
+    y = kl * peek(lk, i) * w;
+    y = y * (1 + min(stiffen * d * d, 0.5)) * d + y * rub * (peek(bv, b) - peek(bv, a));
+    if (w < 0.5 && 0 - x > gap) { y = y + (kl + kb) * 0.7 * (x + gap); }        // the faces of a crack clap together
+    poke(bf, peek(bf, a) + y, a); poke(bf, peek(bf, b) - y, b);
+}
+for (i = 0; i < hinges; i += 1) {
+    w = peek(hw, i);
+    if (w > 0.01) {
+        a = peek(ha, i); b = peek(hb, i); c = peek(hc, i); z = peek(hs, i) * unit;
+        d = peek(bu, a) - 2 * peek(bu, b) + peek(bu, c);
+        if (d > z) { d = d - z; } else if (d < 0 - z) { d = d + z; } else { d = 0; }
+        y = w * kb * ((1 + min(stiffen * d * d, 0.5)) * d + rub * (peek(bv, a) - 2 * peek(bv, b) + peek(bv, c)));
+        poke(bf, peek(bf, a) - y, a); poke(bf, peek(bf, b) + 2 * y, b); poke(bf, peek(bf, c) - y, c);
+    }
+}
+for (i = 0; i < 24; i += 1) {                                         // blows still landing
+    n = peek(mn, i);
+    if (n > 0) {
+        x = peek(mk, i); a = peek(mi_, i);
+        poke(bf, peek(bf, a) + peek(ma, i) * sin(pi * (x + 0.5) / n), a);
+        x = x + 1; poke(mk, x, i); if (x >= n) { poke(mn, 0, i); }
+    }
+}
+if (bowing > 0.5) {                                                   // friction: grips when slow, slips when fast
+    @rnd(x);
+    z = (bowv - peek(bv, bowat)) * bowa;
+    poke(bf, peek(bf, bowat) + bowp * z * exp(0.5 - 0.5 * z * z) * (0.5 + x), bowat);
+}
+for (i = 0; i < nodes; i += 1) {
+    y = clip((peek(bv, i) + peek(bf, i) * peek(bm, i)) * keep - dv, -3, 3);
+    poke(bv, y, i); poke(bu, peek(bu, i) + y - du, i);
+}
+a = peek(bv, p1); c = peek(bv, p2); b = peek(bv, p3) * 0.7;
+l = a + b + c * 0.35; r = c + b + a * 0.35;
+// small things cannot radiate low notes: a highpass set by size
+x1 = x1 + thin * (l - x1); x2 = x2 + thin * (r - x2); l = l - x1; r = r - x2;
+x3 = x3 + thin * (l - x3); x4 = x4 + thin * (r - x4); l = l - x3; r = r - x4;

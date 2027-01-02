@@ -1,0 +1,5 @@
+// When does chunk "fresh" land next? Projectile motion; only cloth is slowed by the air.
+t = (peek(ch, fresh, 19) + sqrt(peek(ch, fresh, 19) * peek(ch, fresh, 19) + 2 * p_gravity * peek(ch, fresh, 18))) / p_gravity;
+y = sqrt(peek(ch, fresh, 19) * peek(ch, fresh, 19) + 2 * p_gravity * peek(ch, fresh, 18)); z = p_gravity; x = peek(ch, fresh, 8) * sqrt(p_size);
+if (x > 0 && y > x) { t = max(t, peek(ch, fresh, 18) / x); y = x; z = 2 * (peek(ch, fresh, 18) + peek(ch, fresh, 19) * t) / (t * t); }
+poke(ch, now, fresh, 20); poke(ch, max(t, 0.0005), fresh, 21); poke(ch, y, fresh, 22); poke(ch, z, fresh, 23);

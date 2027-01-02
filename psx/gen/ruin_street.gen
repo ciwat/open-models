@@ -1,0 +1,28 @@
+// The place round the ruin: six facades that pass the sound along, dust that muffles it, and a limiter that bleeds off what runs away.
+// in1 in2 = dry, in3 in4 = what goes to the walls.
+Data r1(9600); Data r2(9600); Data r3(9600); Data r4(9600); Data r5(9600); Data r6(9600);
+Param s_street(0.4); Param s_dust(0); Param s_tremor(0); Param s_volume(0.8);
+state w = 0; state d1 = 0; state d2 = 0; state d3 = 0; state d4 = 0; state d5 = 0; state d6 = 0; state seed = 1;
+state lpl = 0; state lpr = 0; state dcl = 0; state dcr = 0; state env = 0; state dust = 0; state vol = 0; state quake = 0; state quakelow = 0;
+if (seed < 2) { seed = 31337; }
+dust = dust + (s_dust - dust) * 0.0005; vol = vol + (s_volume * s_volume * 1.5 - vol) * 0.001;
+@rnd(x); quake = quake + (2 * x - 1) * 0.0144 - quake * 0.0000625; quakelow = quakelow + (quake - quakelow) * 0.0006;
+@rnd(y); y = s_tremor * quakelow * 0.05 * (y - 0.5);
+l = in1 + y; r = in2 + y;
+k = 0.55 - 0.3 * min(1, dust); z = samplerate / 1000; w = w + 1; if (w >= 9600) { w = 0; }
+a = w - floor(31.7 * z); if (a < 0) { a = a + 9600; } d1 = d1 + (peek(r1, a) - d1) * k;
+a = w - floor(43.3 * z); if (a < 0) { a = a + 9600; } d2 = d2 + (peek(r2, a) - d2) * k;
+a = w - floor(57.1 * z); if (a < 0) { a = a + 9600; } d3 = d3 + (peek(r3, a) - d3) * k;
+a = w - floor(min(73.9 * z, 9500)); if (a < 0) { a = a + 9600; } d4 = d4 + (peek(r4, a) - d4) * k;
+a = w - floor(min(97.3 * z, 9550)); if (a < 0) { a = a + 9600; } d5 = d5 + (peek(r5, a) - d5) * k;
+a = w - floor(min(121.9 * z, 9590)); if (a < 0) { a = a + 9600; } d6 = d6 + (peek(r6, a) - d6) * k;
+s = (d1 + d2 + d3 + d4 + d5 + d6) / 3; g = 0.55 + 0.36 * sqrt(s_street);
+poke(r1, (d1 - s) * g + in3 * 0.4, w); poke(r2, (d2 - s) * g + in4 * 0.4, w); poke(r3, (d3 - s) * g + in3 * 0.4, w);
+poke(r4, (d4 - s) * g + in4 * 0.4, w); poke(r5, (d5 - s) * g + in3 * 0.4, w); poke(r6, (d6 - s) * g + in4 * 0.4, w);
+l = l + s_street * 0.55 * (d1 + d3 - d5); r = r + s_street * 0.55 * (d2 + d4 - d6);
+c = 1 - exp(0 - twopi * 17000 * exp(0 - 2.6 * dust * (0.3 + s_street)) / samplerate);
+lpl = lpl + (l - lpl) * c; lpr = lpr + (r - lpr) * c;
+dcl = dcl + (lpl - dcl) * 0.002; dcr = dcr + (lpr - dcr) * 0.002; l = lpl - dcl; r = lpr - dcr;
+p = max(abs(l), abs(r)); if (p > env) { env = env + (p - env) * 0.05; } else { env = env * 0.99993; }
+g = vol / max(1, env / 0.7);
+out1 = tanh(l * g); out2 = tanh(r * g);

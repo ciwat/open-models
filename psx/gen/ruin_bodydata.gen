@@ -1,0 +1,8 @@
+Data bu(84); Data bv(84); Data bf(84); Data bm(84); Data bq(84);      // place, speed, force, lightness, its unevenness (-1 = fixed)
+Data la(170); Data lb(170); Data ll(170); Data lr(170); Data lq(170); Data lz(170); Data lk(170); Data ls(170); Data lw(170);
+Data ha(170); Data hb(170); Data hc(170); Data h1(170); Data h2(170); Data hw(170); Data hs(170);
+Data mi_(24); Data ma(24); Data mk(24); Data mn(24);                  // blows: node, strength, age and length in samples
+state nodes = 0; state links = 0; state hinges = 0; state p1 = 0; state p2 = 0; state p3 = 0; state adrift = 0; state reshape = 0;
+state kl = 0; state kb = 0; state unit = 1; state pitch1 = 100; state rub = 0; state keep = 1; state stiffen = 0; state grip = 1000000000; state gap = 1;
+state ground = 0; state thin = 0.1; state x1 = 0; state x2 = 0; state x3 = 0; state x4 = 0; state dv = 0; state du = 0; state energy = 0;
+state bowing = 0; state bowat = 0; state bowv = 0; state bowp = 0; state bowa = 11; state blow = 0; state seed = 1;

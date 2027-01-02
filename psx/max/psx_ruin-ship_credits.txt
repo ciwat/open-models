@@ -1,0 +1,4 @@
+barrel large: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+barrel large decorated: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+barrel small stack: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+crates stacked: Kay Lousberg, CC0-1.0, https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0

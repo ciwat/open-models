@@ -12,3 +12,5 @@ models/*
 /max/psx_*_credits.txt
 /max/psx_performance.csv
 /doodle-playground.html
+# the ruin scenes are small, and psx_ruin.maxpat should open without building anything
+!/max/psx_ruin-*

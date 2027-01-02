@@ -1,0 +1,165 @@
+// Everything that falls in psx_ruin.maxpat: chunks with a weight, a size and a shape of their own, and the surface they land on.
+// psx.ruin.js writes new chunks to the buffer ruindrop, 24 numbers each, and counts f_head up. Where they are is read back from ruinchunks.
+Buffer form("ruinform");
+Buffer drop("ruindrop");
+Buffer shown("ruinchunks");
+@include ruin_bodydata
+Data ch(96, 28);        // see the list below
+Data ht(28, 24);        // contacts that still sound
+Data bb(14, 7);         // bubbles
+Param f_head(0); Param f_build(0); Param f_hush(0);
+Param b_tension(80); Param b_bend(100); Param b_frame(0); Param b_length(1); Param b_div(8); Param b_two(2); Param b_mesh(0); Param b_grain(0);
+Param b_loss(0.05); Param b_uneven(0.1); Param b_loose(0); Param b_stretch(0); Param b_grip(1);
+Param g_hard(3000000000); Param g_bounce(1); Param g_grit(0.01); Param g_loud(0.7); Param g_wet(0); Param g_loose(0);
+Param p_gravity(9.81); Param p_crumble(0.5); Param p_bounce(0.5); Param p_size(1);
+Param l_x(0); Param l_y(0); Param l_z(0); Param l_rx(1); Param l_rz(0);          // where you are, and your right hand
+// chunk: 0 on 1 stiffness 2 density 3 loss 4 bounce 5 crack 6 form (0 block 1 rod 2 plate) 7 ring 8 air 9 size 10 mass 11 pitch 12 corner
+//        13 x 14 floor 15 z 16 vx 17 vz 18 height it left 19 speed it left with 20 when 21 how long 22 speed of landing 23 pull on it 24 landings 25 rolling 26 number 27 stuff
+state tick = 0; state head = 0; state wasbuild = 0; state washush = 0; state now = 0; state serial = 0; state hitat = 0; state bubat = 0;
+state splash = 0; state s1 = 0; state s2 = 0; state clock = 0;
+
+l = 0; r = 0; wl = 0; wr = 0;
+tick = tick - 1;
+if (tick <= 0) {
+    tick = 32; dt = 32 / samplerate; now = now + dt; clock = clock + 1;
+    if (seed < 2) { seed = 90001; }
+    if (f_build != wasbuild) {
+        wasbuild = f_build; where = 16;
+        @include ruin_bodyload
+    }
+    if (f_hush != washush) {
+        washush = f_hush; head = f_head; splash = 0;
+        for (i = 0; i < 96; i += 1) { poke(ch, 0, i, 0); } for (i = 0; i < 28; i += 1) { poke(ht, 0, i, 0); } for (i = 0; i < 14; i += 1) { poke(bb, 0, i, 0); }
+        for (i = 0; i < nodes; i += 1) { poke(bu, 0, i); poke(bv, 0, i); } for (i = 0; i < 24; i += 1) { poke(mn, 0, i); }
+    }
+    if (f_head - head > 64) { head = f_head - 64; }
+    for (c = 0; c < 24 && head < f_head; c += 1) {         // new ones
+        a = -1; for (i = 0; i < 96; i += 1) { if (peek(ch, i, 0) < 0.5) { a = i; } }
+        if (a >= 0) {
+            b = (head % 64) * 24;
+            for (i = 1; i < 20; i += 1) { poke(ch, peek(drop, b + i), a, i); }
+            poke(ch, peek(drop, b + 20), a, 27);
+            poke(ch, 0, a, 24); poke(ch, 0, a, 25); serial = serial + 1; poke(ch, serial, a, 26);
+            fresh = a; @include ruin_aim
+            poke(ch, 1, a, 0);
+        }
+        head = head + 1;
+    }
+    ten = b_tension; ben = b_bend; fra = b_frame; los = b_loss;
+    if (clock % 64 == 0) { reshape = 1; }
+    @include ruin_bodyset
+    for (j = 0; j < 96; j += 1) {
+        if (peek(ch, j, 0) > 0.5 && now >= peek(ch, j, 20) + peek(ch, j, 21)) {
+            gone = 0; kick = 0; size = peek(ch, j, 9); vx = peek(ch, j, 16); vz = peek(ch, j, 17); q = sqrt(vx * vx + vz * vz);
+            if (peek(ch, j, 25) > 0.5) {                   // rolling: a train of tiny contacts, one for each bump of the ground
+                @rnd(x); kick = (0.03 + 0.22 * q * x) * sqrt(g_grit / 0.012);
+                poke(ch, peek(ch, j, 13) + vx * peek(ch, j, 21), j, 13); poke(ch, peek(ch, j, 15) + vz * peek(ch, j, 21), j, 15);
+                poke(ch, vx * 0.93, j, 16); poke(ch, vz * 0.93, j, 17); @rnd(x);
+                poke(ch, now, j, 20); poke(ch, max(0.006, (g_grit * p_size + size * 0.12) / max(q, 0.01)) * (0.6 + 0.8 * x), j, 21);
+                if (q * 0.93 < 0.14 * sqrt(p_size)) { gone = 1; }
+            } else {
+                t = peek(ch, j, 21); kick = peek(ch, j, 22);
+                poke(ch, peek(ch, j, 13) + vx * t, j, 13); poke(ch, peek(ch, j, 15) + vz * t, j, 15); poke(ch, peek(ch, j, 24) + 1, j, 24);
+                hurt = 0.5 * kick * kick * pow(size / (0.1 * p_size), 0.4) / p_size; need = peek(ch, j, 5) * pow(30, (0.5 - p_crumble) * 2);
+                back = pow(min(0.97, max(peek(ch, j, 4) * g_bounce, 0.0001)), 2 * (1 - p_bounce));
+                room = 0; for (i = 0; i < 96; i += 1) { if (peek(ch, i, 0) < 0.5) { room = room + 1; } }
+                if (g_wet > 0.5) { gone = 1; }
+                else if (hurt > need && size > 0.01 * p_size && room > 6) {          // it splits; the pieces share its mass
+                    @rnd(x); parts = 2 + floor(x * 3.99); gone = 1; sum = 0; part = 0;
+                    for (i = 0; i < 6; i += 1) { @rnd(x); if (i < parts) { poke(ht, 0.1 + x, i, 23); sum = sum + 0.1 + x; } }
+                    for (k = 0; k < 96; k += 1) {
+                        if (part < parts && k != j && peek(ch, k, 0) < 0.5) {
+                            s = pow(peek(ht, part, 23) / sum, 0.3333); part = part + 1;
+                            for (i = 1; i < 28; i += 1) { poke(ch, peek(ch, j, i), k, i); }
+                            poke(ch, size * s, k, 9);
+                            if (peek(ch, j, 6) == 2) { poke(ch, peek(ch, j, 10) * s * s, k, 10); poke(ch, peek(ch, j, 11) / (s * s), k, 11); }
+                            else { poke(ch, peek(ch, j, 10) * s * s * s, k, 10); poke(ch, peek(ch, j, 11) / s, k, 11); poke(ch, peek(ch, j, 12) * s, k, 12); }
+                            @rnd(x); poke(ch, vx * 0.6 + (x - 0.5) * kick * 0.5, k, 16); @rnd(x); poke(ch, vz * 0.6 + (x - 0.5) * kick * 0.5, k, 17);
+                            @rnd(x); poke(ch, kick * back * (0.4 + 0.7 * x), k, 19); poke(ch, 0.001, k, 18); poke(ch, 0, k, 24);
+                            serial = serial + 1; poke(ch, serial, k, 26); fresh = k; @include ruin_aim
+                            poke(ch, 1, k, 0);
+                        }
+                    }
+                } else {
+                    @rnd(x); y = kick * back * (0.75 + 0.25 * pow(max(x, 0.0001), 1 - min(0.95, p_bounce)));
+                    poke(ch, 0, j, 18); poke(ch, y, j, 19); poke(ch, vx * 0.8, j, 16); poke(ch, vz * 0.8, j, 17); q = q * 0.8;
+                    if (peek(ch, j, 24) > 70) { gone = 1; }
+                    else if (y < 0.1 * sqrt(p_gravity / 9.81 * p_size)) {
+                        if (peek(ch, j, 6) != 2 && q > 0.25 && size > 0.015 * p_size) { poke(ch, 1, j, 25); poke(ch, now, j, 20); poke(ch, 0.02, j, 21); } else { gone = 1; }
+                    } else { fresh = j; @include ruin_aim }
+                }
+            }
+            // ---- the contact: Hertz gives how long it lasts, momentum how hard it is ----
+            m = peek(ch, j, 10); dens = peek(ch, j, 2); y = 1 / (1 / peek(ch, j, 1) + 1 / g_hard);
+            t = 2.87 * pow(m * m / (peek(ch, j, 12) * y * y * max(0.02, kick)), 0.2); if (g_wet > 0.5) { t = t * 1.6; } t = min(0.03, t);
+            push = m * kick * 1.4;
+            click = min(0.9, pow(push * 1.57 / t / (dens * t), 0.42) * 0.006); if (g_wet > 0.5) { click = click * 0.25; }
+            hard = pow(push, 0.36);
+            x = peek(ch, j, 13) - l_x; y = peek(ch, j, 14) - l_y; z = peek(ch, j, 15) - l_z; d = sqrt(x * x + y * y + z * z);
+            near = 1.4 / (1.4 + 0.22 * d); pan = clip((x * l_rx + z * l_rz) / max(d, 0.5), -1, 1);
+            gl = near * sqrt(0.5 * (1 - 0.86 * pan)); gr = near * sqrt(0.5 * (1 + 0.86 * pan));
+            a = hitat; hitat = hitat + 1; if (hitat >= 28) { hitat = 0; }
+            poke(ht, 1, a, 0); poke(ht, 0, a, 1); poke(ht, max(2, t * samplerate), a, 2); poke(ht, click, a, 3); poke(ht, gl, a, 4); poke(ht, gr, a, 5);
+            ring = min(1, 0.2 * pow(push, 0.25) * peek(ch, j, 7)); if (g_wet > 0.5) { ring = ring * 0.3; }
+            for (i = 0; i < 4; i += 1) {                   // the lowest ways a free block, bar or plate can bend
+                y = 1 + i * 0.37 - i * i * 0.005; if (peek(ch, j, 6) == 1) { y = 1 + i * 1.3 + i * i * 0.45; } else if (peek(ch, j, 6) == 2) { y = 1 + i * 0.5 + i * i * 0.2; }
+                @rnd(x); f = peek(ch, j, 11) * y * (1 + 0.03 * (x - 0.5)); z = 0; w = 0; s = 0;
+                if (f < samplerate * 0.42 && f > 20) { z = exp(-1 / (min(1.2, 1 / (pi * f * (peek(ch, j, 3) + 0.0006))) * samplerate)); w = cos(twopi * f / samplerate); s = sin(twopi * f / samplerate); }
+                @rnd(x); poke(ht, 0, a, 6 + i); poke(ht, 0, a, 10 + i); poke(ht, w * z, a, 14 + i); poke(ht, s * z, a, 18 + i);
+                if (i == 0) { poke(ht, ring * (0.3 + x), a, 22); }
+            }
+            if (nodes > 1) {                               // and the ground answers, where it was struck
+                x = abs(peek(ch, j, 13) * 0.37 + peek(ch, j, 15) * 0.23); x = x - floor(x); b = min(nodes - 1, floor((0.02 + 0.96 * x) * nodes)); if (peek(bm, b) <= 0) { b = min(nodes - 2, b + 1); }
+                n = max(3, t * samplerate); poke(mi_, b, blow); poke(ma, min(2.2, 0.55 * hard) * g_loud * near * 1.57 / n, blow); poke(mk, 0, blow); poke(mn, n, blow); blow = blow + 1; if (blow >= 24) { blow = 0; }
+            }
+            if (g_wet > 0.5) {
+                splash = min(1, splash + 0.05 * hard * min(3, kick) * near); n = 1 + min(5, floor(size / p_size * 25));
+                for (i = 0; i < n; i += 1) {               // a trapped bubble of radius r sings at 3.26 / r, rising as it surfaces
+                    @rnd(x); y = min(9000, 3.26 / max(0.0004, min(0.02, 0.0006 + 0.05 * size * x)) / sqrt(p_size)); @rnd(x);
+                    poke(bb, 0.1 * min(1, hard) * (0.4 + x), bubat, 0); poke(bb, 0, bubat, 1); poke(bb, twopi * y / samplerate, bubat, 2); poke(bb, exp(0 - (6 + y * 0.022) / samplerate), bubat, 3);
+                    @rnd(x); poke(bb, 1 + (1.5 + 5 * x) / samplerate, bubat, 4); poke(bb, gl, bubat, 5); poke(bb, gr, bubat, 6); bubat = bubat + 1; if (bubat >= 14) { bubat = 0; }
+                }
+            }
+            if (gone > 0.5) { poke(ch, 0, j, 0); }
+        }
+    }
+    a = 0; for (i = 0; i < nodes; i += 1) { x = peek(bv, i); a = a + x * x; } energy = a / max(nodes, 1);
+    if (energy > 1000) { for (i = 0; i < nodes; i += 1) { poke(bu, 0, i); poke(bv, 0, i); } }
+    if (clock % 8 == 0) {
+        for (j = 0; j < 96; j += 1) {
+            n = j * 8; poke(shown, peek(ch, j, 0) * peek(ch, j, 26), n);
+            if (peek(ch, j, 0) > 0.5) {
+                t = clip(now - peek(ch, j, 20), 0, peek(ch, j, 21)); y = 0; if (peek(ch, j, 25) < 0.5) { y = max(0, peek(ch, j, 18) + peek(ch, j, 19) * t - 0.5 * peek(ch, j, 23) * t * t); }
+                poke(shown, peek(ch, j, 13) + peek(ch, j, 16) * t, n + 1); poke(shown, peek(ch, j, 14) + y, n + 2); poke(shown, peek(ch, j, 15) + peek(ch, j, 17) * t, n + 3);
+                poke(shown, peek(ch, j, 9), n + 4); poke(shown, peek(ch, j, 27), n + 5); poke(shown, peek(ch, j, 6), n + 6); poke(shown, y, n + 7);
+            }
+        }
+    }
+}
+busy = 0; for (i = 0; i < 24; i += 1) { busy = busy + peek(mn, i); }
+if (nodes > 1 && (busy > 0 || energy > 0.00000000001)) {
+    @include ruin_body
+    wl = l; wr = r;
+}
+for (j = 0; j < 28; j += 1) {
+    if (peek(ht, j, 0) > 0.5) {
+        y = 0; f = 0; x = peek(ht, j, 1); n = peek(ht, j, 2);
+        if (x < n) { z = pi * x / n; f = sin(z) / n; y = peek(ht, j, 3) * cos(z); poke(ht, x + 1, j, 1); }
+        d = 0;
+        for (i = 0; i < 4; i += 1) {
+            a = peek(ht, j, 6 + i) + f * peek(ht, j, 22) * 2.5 / (1 + i * 0.6); b = peek(ht, j, 10 + i); w = peek(ht, j, 14 + i); s = peek(ht, j, 18 + i);
+            c = a * w - b * s; b = a * s + b * w; poke(ht, c, j, 6 + i); poke(ht, b, j, 10 + i); y = y + b; d = d + c * c + b * b;
+        }
+        if (x >= n && d < 0.000000001) { poke(ht, 0, j, 0); }
+        wl = wl + y * peek(ht, j, 4) * 1.4; wr = wr + y * peek(ht, j, 5) * 1.4;
+    }
+}
+for (i = 0; i < 14; i += 1) {
+    a = peek(bb, i, 0);
+    if (a > 0.00001) {
+        x = peek(bb, i, 1) + peek(bb, i, 2); poke(bb, x, i, 1); poke(bb, min(1.5, peek(bb, i, 2) * peek(bb, i, 4)), i, 2); a = a * peek(bb, i, 3); poke(bb, a, i, 0);
+        y = sin(x) * a; wl = wl + y * peek(bb, i, 5); wr = wr + y * peek(bb, i, 6);
+    }
+}
+if (splash > 0.00001) { splash = splash * 0.99955; @rnd(x); s1 = s1 + 0.32 * ((2 * x - 1) * splash - s1 * 0.8 - s2); s2 = s2 + 0.32 * s1; wl = wl + s1 * 0.35; wr = wr + s1 * 0.35; }
+out1 = wl; out2 = wr; out3 = wl; out4 = wr;

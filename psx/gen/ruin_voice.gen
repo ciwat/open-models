@@ -1,0 +1,195 @@
+// One note object of psx_ruin.maxpat: a bundle of strands round a simulated structure. Voice of psx_ruinvoice.maxpat.
+// Load is shared by the strands that are left, so every snap overloads the rest: that makes the avalanches.
+// psx.ruin.js sets every param. What the shader shows is read back from the buffer ruinstate. See docs/ruin.md.
+Buffer form("ruinform");
+Buffer seen("ruinstate");
+@include ruin_bodydata
+Data th(64); Data dmg(16); Data loud(84);
+Param v_id(0);          // which object, from 0
+Param v_build(0);       // counts up: a new shape is in ruinform
+Param v_gate(0);        // 1 = it is being touched
+Param v_go(0);          // counts up with every touch
+Param v_vel(0.8);
+Param v_action(0);      // 0 pull, 1 strike, 2 grind
+Param v_node(3);        // the mass that is touched
+Param v_mend(0);        // counts up: whole again at once
+Param v_hush(0);        // counts up: silence
+Param v_shock(0);       // load dropped on it by a neighbour that failed
+Param v_shocks(0);      // counts up with every such shock
+// the material and the piece made of it, in real units
+Param b_tension(1);     // tension / density
+Param b_pull(0);        // how much of that a full load adds
+Param b_bend(1);        // stiffness * thickness squared / (12 * density)
+Param b_frame(0);       // the same for nets and grains
+Param b_length(1); Param b_div(20); Param b_two(1); Param b_mesh(0); Param b_grain(0);
+Param b_loss(0.002); Param b_uneven(0.1); Param b_loose(0); Param b_stretch(0.3); Param b_grip(1);
+Param b_warp(0);        // what its scars do to its length
+Param m_strands(19); Param m_rip(1); Param m_creak(0.5); Param m_noise(0.5); Param m_color(3000); Param m_burst(0.004); Param m_thump(0.3); Param m_out(1);
+Param p_load(0.5); Param p_brittle(0.45); Param p_repair(0.55); Param p_unreal(0.2); Param p_tremor(0); Param p_size(1); Param p_debris(0.6);
+// where it is from where you stand
+Param v_side(0); Param v_gain(1); Param v_room(0.5); Param v_cut(16000);
+
+state tick = 0; state clock = 0; state held = 0; state vel = 0; state load = 0; state shock = 0; state alive = 0; state strands = 0;
+state crack = 0; state mending = 0; state rest = 0; state scar = 0; state hiss = 0; state hissk = 0.99; state f1 = 0; state f2 = 0; state fc = 0.3;
+state slip = 0; state wander = 0; state feed = 0; state feedat = 0; state fails = 0; state snaps = 0; state active = 0; state patches = 0;
+state wasbuild = 0; state wasgo = 0; state wasgate = 0; state wasmend = 0; state washush = 0; state wasshock = 0;
+state boomx = 0; state boomy = 0; state boomf = 45; state quake = 0; state quakelow = 0;
+state gside = 0; state ggain = 0; state groom = 0; state gcut = 16000; state lowl = 0; state lowr = 0;
+
+l = 0; r = 0;
+tick = tick - 1;
+if (tick <= 0) {
+    tick = 32; dt = 32 / samplerate; clock = clock + 1; blown = 0; blowhard = 1; torn = 0; puff = 0;
+    if (seed < 2) { seed = 1 + floor(v_id + 1) * 7919; for (i = 0; i < 40; i += 1) { @rnd(x); } @rnd(wander); }
+    if (v_build != wasbuild) {
+        wasbuild = v_build; where = v_id;
+        @include ruin_bodyload
+        for (i = 0; i < links; i += 1) { poke(lw, peek(dmg, peek(lz, i)), i); }
+        for (i = 0; i < 84; i += 1) { poke(loud, 0, i); }
+        held = 0; load = 0; shock = 0;
+    }
+    if (v_mend != wasmend || strands != m_strands) {       // wound afresh
+        wasmend = v_mend; strands = m_strands; alive = strands; scar = 0; shock = 0; rest = 0; crack = 0; patches = 1;
+        x = 0.04 + 0.9 * (1 - p_brittle);
+        for (i = 0; i < 64; i += 1) { if (i < strands) { @rnd(y); @rnd(z); poke(th, max(0.08, 1 + x * (y + z - 1)), i); } else { poke(th, 0, i); } }
+        for (i = 0; i < 16; i += 1) { poke(dmg, 1, i); }
+    }
+    health = alive / max(strands, 1);
+    if (v_hush != washush) {
+        washush = v_hush; held = 0; load = 0; shock = 0; hiss = 0; boomx = 0; boomy = 0; bowing = 0; energy = 0;
+        for (i = 0; i < nodes; i += 1) { poke(bu, 0, i); poke(bv, 0, i); } for (i = 0; i < 24; i += 1) { poke(mn, 0, i); }
+    }
+    if (v_shocks != wasshock) {                            // a neighbour came down on it; what is cracked already takes little
+        wasshock = v_shocks;
+        if (alive > 0) { x = v_shock * health * health; shock = max(shock, x); blown = 0.1 * x; }
+    }
+    if (v_go != wasgo) {
+        wasgo = v_go; held = 1; vel = v_vel; slip = 0; bowing = 0; active = 1;
+        if (alive <= 0) { blown = 0.2 * vel; blowhard = 0.5; puff = 0.3 * vel; }
+        else if (v_action == 1) { load = vel * (0.3 + 1.5 * p_load); blown = 0.9 * vel; blowhard = 3 * vel; puff = 0.2 * vel; }
+        else {
+            bowing = 1; bowat = min(nodes - 2, max(1, 1 + floor(nodes * 0.15)));
+            if (adrift > 0.5) { bowat = 0; } else if (peek(bm, bowat) <= 0) { bowat = bowat + 1; }
+            bowp = 0; load = 0.1 * vel; bowv = 0.012; bowa = 45; blown = 0.22 * vel; blowhard = vel;
+            if (v_action == 2) { load = 0.15 * vel; bowv = 0.05 + 0.16 * vel; bowa = 11; blown = 0.05 * vel; }
+        }
+    }
+    if (v_gate < 0.5 && held > 0.5) {
+        held = 0; mending = 0; bowing = 0; feed = 0;
+        if (v_action != 1 && alive > 0) { blown = 0.8 * min(1, load); blowhard = 2; }          // stored tension lets go as a pluck
+    }
+    // ---- load ----
+    @rnd(x); quake = quake + dt * 36 * (2 * x - 1) - quake * dt * 3; quakelow = quakelow + (quake - quakelow) * 0.02;
+    shake = p_tremor * abs(quakelow) * 1.6;
+    if (held > 0.5 && alive > 0) {
+        if (v_action == 1) { load = load * exp(0 - dt / 0.07); }
+        else {
+            x = 1; if (v_action == 2) { x = 0.35; }
+            load = min(3, load + 0.09 * pow(45, p_load) * (0.35 + 0.9 * vel) * x * dt);
+            y = min(1, load);
+            if (v_action == 2) { bowp = 0.03 + 0.05 * vel; }
+            else {
+                bowp = 0.01 * m_creak * y; bowv = 0.008 + 0.03 * y * y; slip = slip - 32;
+                if (slip <= 0) { @rnd(x); slip = samplerate * (0.004 + 0.09 * (1 - y) * x) * sqrt(p_size); @rnd(x); blown = blown + 0.032 * m_creak * y * x; blowhard = 2; }
+            }
+        }
+    } else { load = load * exp(0 - dt / 0.03); }
+    shock = shock * exp(0 - dt / 0.22);
+    total = (load + shock) * (1 + shake); if (held > 0.5) { total = total + shake * 0.5; }
+    if (total > 0.02 && alive > 0) {
+        @rnd(x);
+        if (x < (0.03 + 0.4 * p_brittle * p_brittle) * m_rip) {       // does the weakest strand hold?
+            a = -1; y = 1000;
+            for (i = 0; i < strands; i += 1) { z = peek(th, i); if (z > 0 && z < y) { y = z; a = i; } }
+            if (a >= 0 && y <= total * strands / alive) {
+                poke(th, 0, a); alive = alive - 1; snaps = snaps + 1; patches = 1; active = 1;
+                @rnd(x); if (peek(dmg, crack) <= 0 || x < 0.12) { @rnd(x); crack = min(15, floor(x * 16)); }       // cracks mostly go on where they are
+                poke(dmg, max(0, peek(dmg, crack) - 4 / strands), crack);
+                @rnd(x); x = min(1.2, 0.25 + 0.5 * y) * (0.25 + x * x * x) * sqrt(12 / strands);
+                torn = 1.1 * x; puff = puff + 0.8 * x;
+                if (alive <= 0) {
+                    fails = fails + 1; scar = min(1, scar + 0.14); load = 0; shock = 0; rest = 1.2; bowing = 0; puff = puff + 1.1; torn = 1.2;
+                    boomf = 95 / sqrt(p_size); boomx = boomx + 0.75 * m_thump * (0.4 + 0.6 * p_debris);
+                }
+            }
+        }
+    }
+    // ---- repair, while it is left alone ----
+    if (held < 0.5 && shock < 0.05 && alive < strands && p_repair > 0.01) {
+        if (rest > 0) { rest = rest - dt; } else { mending = mending + dt; }
+        if (mending > 30 * pow(0.006, p_repair) / strands) {
+            mending = 0; a = -1; for (i = 0; i < strands; i += 1) { if (peek(th, i) <= 0) { a = i; } }
+            @rnd(y); @rnd(z); poke(th, max(0.08, 1 + (0.04 + 0.9 * (1 - p_brittle)) * (y + z - 1)) * (1 - 0.25 * scar), a);
+            alive = alive + 1; patches = 1; x = 4 / strands; if (alive >= strands) { x = 99; }
+            for (i = 0; i < 16; i += 1) { y = min(x, 1 - peek(dmg, i)); poke(dmg, peek(dmg, i) + y, i); x = x - y; }
+            @rnd(x); blown = blown + 0.015 + 0.03 * x; blowhard = 2;
+        }
+    }
+    if (patches > 0.5) {
+        patches = 0; health = alive / max(strands, 1);
+        for (i = 0; i < links; i += 1) { poke(lw, peek(dmg, peek(lz, i)), i); }
+        for (i = 0; i < hinges; i += 1) { x = min(peek(lw, peek(h1, i)), peek(lw, peek(h2, i))); poke(hw, x * x, i); }
+    }
+    if (torn > 0) {                                        // a link lets go: its ends recoil apart
+        n = 1; if (alive <= 0) { n = 4; }
+        for (c = 0; c < n; c += 1) {
+            d = crack; if (c > 0) { @rnd(x); d = floor(x * 16); }
+            a = 0; y = 99; for (i = 0; i < links; i += 1) { @rnd(x); z = abs(peek(lz, i) - d) + x; if (z < y) { y = z; a = i; } }
+            b = peek(la, a); if (peek(bm, b) > 0) { poke(bv, peek(bv, b) + torn, b); }
+            b = peek(lb, a); if (peek(bm, b) > 0) { poke(bv, peek(bv, b) - torn, b); }
+        }
+    }
+    if (puff > 0) {
+        hiss = min(1.6, hiss + puff * m_noise * 0.55); hissk = exp(-1 / (m_burst * p_size * samplerate)); @rnd(x);
+        fc = min(1.1, 2 * sin(pi * min(9000, m_color * (0.5 + 1.1 * x) / sqrt(p_size)) / samplerate)); active = 1;
+    }
+    // ---- the structure as it is now ----
+    x = min(1.5, load + shock); y = 0.35 + 0.65 * health;
+    ten = b_tension * (1 + x) + b_pull * x; ben = b_bend * y; fra = b_frame * y; los = min(2, b_loss * (1 + 3 * (1 - health)));
+    if (clock % 8 == 0) { reshape = 1; }
+    @include ruin_bodyset
+    if (blown > 0 && nodes > 0) {
+        active = 1; a = clip(floor(v_node), 0, nodes - 1);
+        if (held < 0.5 || v_action != 1) { @rnd(x); @rnd(y); a = min(nodes - 1, floor((0.06 + 0.5 * x * y) * nodes)); }
+        if (peek(bm, a) <= 0) { a = a + 1; if (a >= nodes) { a = 1; } }
+        n = max(1, min(samplerate * 0.3 / pitch1, samplerate * (0.00012 + 0.0016 / (0.4 + blowhard)) * sqrt(p_size)));
+        poke(mi_, a, blow); poke(ma, blown * 5 * 1.57 / n, blow); poke(mk, 0, blow); poke(mn, n, blow); blow = blow + 1; if (blow >= 24) { blow = 0; }
+    }
+    feed = 0;
+    if (held > 0.5 && alive > 0 && p_unreal > 0.02) {      // impossible: a wandering point that gives energy back
+        wander = wander + dt * (0.13 + 0.5 * p_unreal); feedat = min(nodes - 1, floor((0.5 + 0.5 * sin(wander * twopi)) * nodes));
+        feed = p_unreal * p_unreal * (0.004 + 2.2 * (1 - keep)) * nodes * 0.25 * max(-1, 1 - energy / 0.006);
+    }
+    // ---- drift, energy, and what the picture needs ----
+    a = 0; b = 0; c = 0;
+    for (i = 0; i < nodes; i += 1) { x = peek(bv, i); a = a + x; b = b + peek(bu, i); c = c + x * x; }
+    dv = 0; du = 0; if (adrift > 0.5 && nodes > 0) { dv = 0.4 * a / nodes / 32; du = 0.1 * b / nodes / 32; }
+    energy = c / max(nodes, 1);
+    if (energy > 1000) { energy = 0; for (i = 0; i < nodes; i += 1) { poke(bu, 0, i); poke(bv, 0, i); } }
+    if (held < 0.5 && energy < 0.000000002 && hiss < 0.0001 && shock < 0.001 && blown <= 0 && abs(boomx) + abs(boomy) < 0.0001) { active = 0; }
+    if (clock % 4 == 0) { for (i = 0; i < nodes; i += 1) { poke(loud, max(abs(peek(bv, i)), peek(loud, i) * 0.975), i); } }
+    if (clock % 8 == 0) {
+        n = v_id * 128;
+        poke(seen, health, n); poke(seen, load + shock, n + 1); poke(seen, sqrt(energy), n + 2); poke(seen, fails, n + 3); poke(seen, snaps, n + 4); poke(seen, active, n + 5); poke(seen, strands, n + 6);
+        for (i = 0; i < 16; i += 1) { poke(seen, peek(dmg, i), n + 8 + i); }
+        for (i = 0; i < 84; i += 1) { poke(seen, peek(loud, i), n + 24 + i); }
+    }
+    boomf = boomf + (42 / sqrt(p_size) - boomf) * 0.02;
+}
+if (active > 0.5 && nodes > 1) {
+    @include ruin_body
+    if (feed != 0) { poke(bv, peek(bv, feedat) * (1 + feed), feedat); }
+    hiss = hiss * hissk; @rnd(x);
+    f1 = f1 + fc * ((2 * x - 1) * hiss - f1 * 0.9 - f2); f2 = f2 + fc * f1;
+    l = l * m_out + f1 * 0.42; r = r * m_out + f1 * 0.42;
+    x = twopi * boomf / samplerate; y = exp(-1 / (0.22 * samplerate)); z = y * (boomx * cos(x) - boomy * sin(x)); boomy = y * (boomx * sin(x) + boomy * cos(x)); boomx = z;
+    l = l + boomy * 0.8; r = r + boomy * 0.8;
+}
+// ---- from where you stand ----
+x = 1 - exp(-1 / (samplerate * 0.03));
+gside = gside + (v_side - gside) * x; ggain = ggain + (v_gain - ggain) * x; groom = groom + (v_room - groom) * x; gcut = gcut + (v_cut - gcut) * x;
+x = 1 - exp(0 - twopi * min(gcut, samplerate * 0.45) / samplerate);
+lowl = lowl + (l - lowl) * x; lowr = lowr + (r - lowr) * x;
+a = 0.5 * (lowl + lowr); b = 0.5 * (lowl - lowr); y = clip(gside, -1, 1);
+l = (a + b * (1 - abs(y))) * sqrt(0.5 * (1 - 0.86 * y)) * 1.414; r = (a - b * (1 - abs(y))) * sqrt(0.5 * (1 + 0.86 * y)) * 1.414;
+out1 = l * ggain; out2 = r * ggain; out3 = l * groom; out4 = r * groom;
