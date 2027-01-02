@@ -122,6 +122,7 @@ if (tick <= 0) {
             @rnd(y); @rnd(z); poke(th, max(0.08, 1 + (0.04 + 0.9 * (1 - p_brittle)) * (y + z - 1)) * (1 - 0.25 * scar), a);
             alive = alive + 1; patches = 1; x = 4 / strands; if (alive >= strands) { x = 99; }
             for (i = 0; i < 16; i += 1) { y = min(x, 1 - peek(dmg, i)); poke(dmg, peek(dmg, i) + y, i); x = x - y; }
+            if (x > 0) { crack = 0; }                      // no crack is left to go on with
             @rnd(x); blown = blown + 0.015 + 0.03 * x; blowhard = 2;
         }
     }
@@ -135,8 +136,10 @@ if (tick <= 0) {
         for (c = 0; c < n; c += 1) {
             d = crack; if (c > 0) { @rnd(x); d = floor(x * 16); }
             a = 0; y = 99; for (i = 0; i < links; i += 1) { @rnd(x); z = abs(peek(lz, i) - d) + x; if (z < y) { y = z; a = i; } }
-            b = peek(la, a); if (peek(bm, b) > 0) { poke(bv, peek(bv, b) + torn, b); }
-            b = peek(lb, a); if (peek(bm, b) > 0) { poke(bv, peek(bv, b) - torn, b); }
+            if (y < 50) {                                  // y is read after its loop on purpose: gen~ may drop a value that only the loop itself uses
+                b = peek(la, a); if (peek(bm, b) > 0) { poke(bv, peek(bv, b) + torn, b); }
+                b = peek(lb, a); if (peek(bm, b) > 0) { poke(bv, peek(bv, b) - torn, b); }
+            }
         }
     }
     if (puff > 0) {

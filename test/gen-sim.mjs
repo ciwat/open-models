@@ -10,6 +10,11 @@ export function gen(file, { samplerate = 48000, buffers = {} } = {}) {
     else { const name = a.replace(/["\s]/g, ''); data[n] = buffers[name] || (buffers[name] = { len: 65536, ch: 1, v: new Float32Array(65536) }); }
     return '';
   });
+  // gen~ compiles a peek only as the whole right side of an assignment: not in a condition, in a sum or in another call
+  for (const m of body.matchAll(/\bpeek\(/g)) {
+    let i = m.index + 4, n = 0; do { if (body[i] === '(') n++; else if (body[i] === ')') n--; i++; } while (n);
+    if (!/[;{}]\s*\w+ = $/.test(body.slice(0, m.index)) || body[i] !== ';' || body.slice(m.index + 5, i).includes('peek(')) throw Error(`${file}: a peek needs a line of its own: ${body.slice(Math.max(0, m.index - 50), i + 20)}`);
+  }
   // what is first named inside { } is unknown outside it: every variable has to be set at the top level first
   const top = new Set(), known = new Set([...Object.keys(params), ...Object.keys(data), ...Object.keys(history), ...LISTED, 'peek', 'poke', 'clip', 'samplerate', 'pi', 'twopi', 'if', 'else', 'for', 'in1', 'in2', 'in3', 'in4', 'out1', 'out2', 'out3', 'out4']);
   let depth = 0;
