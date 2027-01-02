@@ -5,10 +5,11 @@
 // in:  bang (each frame, before psx.ruin.js), view ... (psx.scenes.js), keydown / keyup, steer f r up run saddle (psx.walk.js: reins),
 //      part / fell / touch / ready (psx.ruin.js outlet 14)
 //      side_to hunter|hulk, swap, again, power slam|volley|grab|warp, smash <part>, goto x z
-// out: 0 psx.ruin.js   1 psx.walk.js   2 mesh: cars, shards, hunters   3 mesh: the display   4 text
+//      cry call|roar|pain|death|grunt = its voice, set drone|scrape|cryvolume 0..1
+// out: 0 psx.ruin.js   1 psx.walk.js   2 mesh: cars, shards, hunters   3 mesh: the display   4 text   5 gen~ psx_hulkdsp: what its joints do to each other, and its cry
 autowatch = 1;
 inlets = 1;
-outlets = 5;
+outlets = 6;
 
 // ---------- the numbers to play with ----------
 const params = {
@@ -19,6 +20,9 @@ const params = {
     reach: 17,          // how far a hunter's line goes
     reload: 0.6,        // seconds between a hunter's blows
     hunters: 4,         // how many come for you when you are the creature
+    drone: 0.7,         // friction: stone that sticks and slips in its joints as they move
+    scrape: 0.5,        // and the rough faces rubbing while they slip
+    cryvolume: 0.8,
     temper: 1           // how soon and how often it uses its powers on you
 };
 const BODY = ["thighL", "shinL", "thighR", "shinR", "pelvis", "chest", "armL", "fistL", "armR", "fistR", "glassL", "glassR", "glassB", "crysL", "crysR", "crown"], BONES = BODY.length;
@@ -82,6 +86,7 @@ function again(quiet) {                                           // everything 
     if (!map) return;
     if (!quiet) { outlet(0, "rebuild"); for (let n = BONES; n < notes.length; n++) solid(n, 1); }
     if (side === "hulk") outlet(1, "dismount", h.pos[0], 0, h.pos[2], 5);
+    outlet(5, "c_stop", ++uttered); cried = { rank: 0, until: -9, from: -9, len: 1, open: 0 }; lonely = 6; noticed = -99; bent = {};
     fresh(); healed = {}; done = ""; rings = []; shots = []; crew = []; lines = []; doom = []; clawed = {};
     city = notes.slice(BONES).map((t, i) => ({ n: BONES + i, name: t.name, pos: t.pos, turn: t.turn * PI / 180, w: t.width, h: t.height, d: Math.max(t.depth || 0, t.material === "rebar" || t.material === "timber" ? t.width : 0.3), health: 1, down: false, hit: 0 }));
     cars = map.cars.map((c, i) => ({ q: [c[0], 0, c[1]], r: about([0, 1, 0], c[2] * PI / 180), v: [0, 0, 0], w: [0, 0, 0], how: "parked", flat: 1, big: 1, c: [[0.72, 0.24, 0.18], [0.2, 0.42, 0.5], [0.82, 0.76, 0.6], [0.3, 0.34, 0.3], [0.78, 0.6, 0.2]][i % 5] }));
@@ -102,6 +107,57 @@ function swap() {
 }
 function say(...a) { news = a.join(" "); newsleft = 7; outlet(4, "set", news); drawn = ""; }
 
+// ---------- its sound: stone on stone in the joints, and a voice ----------
+// The joints: two legs, the waist, the arms. gen~ is told how fast the faces of each move over one another and how much weighs on them. It does the rest.
+const JOINTS = [[["thighL", "pelvis"], ["shinL", "thighL"]], [["thighR", "pelvis"], ["shinR", "thighR"]], [["chest", "pelvis"]], [["armL", "chest"], ["fistL", "armL"], ["armR", "chest"], ["fistR", "armR"]]];
+let bent = {}, told = {}, hipwas = 0;
+function stone(k, v) { outlet(5, k, v); }
+function tune(k, v, by) { if (told[k] === undefined || Math.abs(told[k] - v) >= (by || 0.004)) { told[k] = v; outlet(5, k, v); } }
+function grinding(dt) {
+    if (dt <= 0) return;
+    JOINTS.forEach((list, j) => {
+        let v = 0, crack = 0, n = 0;
+        for (const [a, b] of list) {
+            const p = parts[at_[a]], q = parts[at_[b]]; if (p.off || q.off || p.on < 1 || q.on < 1) { delete bent[a]; continue; }
+            const r = qmul([-q.q[0], -q.q[1], -q.q[2], q.q[3]], p.q), was = bent[a]; bent[a] = r; crack += 1 - p.health; n++;
+            if (was) v += 2 * Math.acos(Math.min(1, Math.abs(r[0] * was[0] + r[1] * was[1] + r[2] * was[2] + r[3] * was[3]))) / dt * 0.55;        // how fast it turns, by the radius of the joint
+        }
+        if (j === 2 && n) v += Math.abs(h.w) * PI / 180 * 1.1 + Math.abs(h.hip - hipwas) / dt * 0.5;                       // the whole trunk turns on the hips, and sinks into them
+        if (j === 3) v *= 0.5;
+        const on = j < 2 ? (h.feet[j].k >= 1 ? 1.25 : 0.55) : j === 2 ? 1 : 0.5;                                              // a leg that stands carries all of it
+        tune("j_v" + j, n ? Math.round(Math.min(v, 4) * 200) / 200 : 0); tune("j_n" + j, on * (1 + 0.5 * crack / Math.max(n, 1)), 0.02);
+    });
+    hipwas = h.hip;
+    tune("j_worn", parts.reduce((a, p) => a + 1 - p.health, 0) / BONES, 0.02); tune("s_drone", params.drone); tune("s_scrape", params.scrape); tune("s_cry", params.cryvolume); tune("c_hearts", hearts());
+    const d = sub(add(h.pos, [0, h.hip + 2, 0]), eye), far = Math.hypot(...d);
+    tune("v_side", clamp(dot(d, rights) / Math.max(far, 3), -1, 1), 0.02); tune("v_gain", 1.5 * 12 / (12 + Math.max(0, far - 6)), 0.01); tune("v_room", 1.1 / (1 + 0.02 * far), 0.01); tune("v_cut", Math.round(18000 * Math.exp(-far / 60) / 200) * 200);
+}
+// The voice: how long, the pace of the lids at the start, the height and the end, where the height is, breath, mouth, roughness
+const CRIES = {
+    call: { rank: 1, len: 3.8, f: [50, 92, 42], at: 0.36, push: 0.85, open: 0.8, rough: 0.1 },       // it is alone
+    grunt: { rank: 1, len: 0.7, f: [95, 78, 48], at: 0.2, push: 0.9, open: 0.35, rough: 0.3 },       // it lifts
+    roar: { rank: 2, len: 2.5, f: [75, 150, 56], at: 0.25, push: 1.25, open: 1, rough: 0.35 },       // it has seen you
+    pain: { rank: 3, len: 1.5, f: [140, 235, 82], at: 0.14, push: 1.15, open: 1, rough: 0.3 },       // it has lost a part
+    death: { rank: 4, len: 6.5, f: [125, 150, 17], at: 0.1, push: 1.15, open: 0.95, rough: 0.35 }
+};
+let uttered = 0, cried = { rank: 0, until: -9, from: -9, len: 1 }, lonely = 6, noticed = -99;
+function cry(kind, by) {
+    const c = CRIES[kind]; if (!map || !c || clock < cried.until && (c.rank < cried.rank || c.rank === cried.rank && clock < cried.from + 0.8)) return false;
+    const a = 0.93 + Math.random() * 0.14, hurt_ = 1 - good("chest"), len = c.len * (0.88 + Math.random() * 0.24) * (by || 1), lost = 3 - hearts();
+    const q = { c_len: len, c_f1: c.f[0] * a, c_f2: c.f[1] * a * (1 + 0.05 * lost), c_f3: c.f[2] * a, c_at: c.at, c_push: c.push, c_open: c.open, c_rough: Math.min(0.9, c.rough + 0.14 * lost + 0.15 * hurt_), c_hearts: hearts() };
+    for (const k in q) { told[k] = q[k]; outlet(5, k, q[k]); } outlet(5, "c_go", ++uttered);
+    cried = { kind, rank: c.rank, from: clock, until: clock + len, len, open: c.open }; lonely = 13 + Math.random() * 12;
+    if (c.rank > 1 || kind === "call") { for (const i of CRYSTALS) if (good(i) > 0) outlet(0, "nudge", i, 0.08); for (const t of city) if (!t.down && notes[t.n].material === "glass" && flat(t.pos, h.pos) < 35) outlet(0, "nudge", t.n, 0.06); }       // crystal answers it, and window glass rattles
+    return true;
+}
+const crying = () => clock < cried.until ? Math.sin(PI * Math.pow(clamp((clock - cried.from) / cried.len, 0, 1), 0.7)) * cried.open : 0;
+function moods(dt) {                                              // when it has something to say by itself
+    if (done) return;
+    const d = flat(eye, h.pos); lonely -= dt;
+    if (side === "hunter" && me.back <= 0 && me.safe <= 0 && d < 40 && h.anger > 0.25) { if (clock - noticed > 14) cry("roar"); noticed = clock; }
+    if (lonely <= 0 && side === "hunter") cry("call");
+}
+
 // ---------- what Ruin reports ----------
 function part(n, health, load) { if (n < BONES) { const p = parts[n]; if (p) { if (health < p.health - 0.02) { h.anger = Math.min(1.5, h.anger + (p.health - health) * 0.9); p.hit = clock; } p.health = health; p.load = load; } } else if (city[n - BONES]) city[n - BONES].health = health; }
 function fell(n) {
@@ -119,13 +175,14 @@ function fell(n) {
     if (h.load && !(good(h.load.s ? "armR" : "armL") > 0)) letfall();
     const a = able(), alive = hearts(), what = notes[n].name;
     if (!alive && p.name === "chest") { finish("It is down."); return; }
+    if (alive || good("chest") > 0) cry("pain", p.name === "chest" || CRYSTALS.includes(n) ? 1.3 : n < 10 ? 1 : 0.7);
     say("Its " + what + " " + (GLASS.includes(n) ? "shatters" : "gives way") + ". " + (CRYSTALS.includes(n) ? (alive ? alive + " of 3 crystals left. It mends more slowly." : good("chest") > 0 ? "The last crystal. Nothing grows back now: break the chest!" : "") :
         n > 9 && !GLASS.includes(n) ? "" : GLASS.includes(n) ? (a.volley ? "" : "It has no shards left to throw.") : !a.legs && !a.arms ? "It cannot move." : !a.legs ? "It crawls." : a.legs === 1 ? "It limps." : n >= 6 && n <= 9 && !a.arms ? "It cannot slam." : ""));
     if (!alive && good("chest") <= 0 && !CRYSTALS.every((i) => i !== n)) finish("It is down.");
 }
 function touch(n, how, x, y, z) { if (how === "none") delete clawed[n]; else { const t = n < BONES ? parts[n] : null, q = [x, y, z]; clawed[n] = { how, at: t ? spin(t.q.map((v, i) => i < 3 ? -v : v), sub(q, t.pos)) : q, since: clock }; } }
 function finish(text) {
-    if (done) return; done = text; h.act = null; say(text + "  T starts again, Z changes sides.");
+    if (done) return; done = text; h.act = null; cry(text[3] === "i" ? "death" : "roar", text[3] === "i" ? 1 : 1.5); say(text + "  T starts again, Z changes sides.");
     if (text[3] === "i") for (let i = 0; i < BONES; i++) if (!parts[i].off) doom.push({ n: i, at: clock + Math.random() * 1.5 });
 }
 function anything() {}                                            // the walking script reports more than is needed here
@@ -150,8 +207,8 @@ function burst(q, n, c, v) { for (let i = 0; i < n; i++) shots.push({ kind: "bit
 function power(name, at) {
     if (!map || done || h.act || h.wait[name] > 0) return false;
     const a = able(); if (!a[name]) return false;
-    if (name === "grab") { if (h.load) { h.act = { what: "throw", t: 0, at }; return true; } return grab(); }
-    h.act = { what: name, t: 0, at }; drawn = ""; return true;
+    if (name === "grab") { if (h.load) { h.act = { what: "throw", t: 0, at }; cry("grunt"); return true; } return grab(); }
+    h.act = { what: name, t: 0, at }; drawn = ""; cry(name === "warp" ? "call" : "grunt"); return true;
 }
 function aimed() { const f = ahead(); if (side !== "hulk") return add(eye, [0, -0.5, 0]); const d = unit([look[0], Math.max(look[1] + 0.12, -0.3), look[2]]); return add(add(h.pos, [0, h.hip + 3, 0]), Math.hypot(d[0], d[2]) > 0.2 ? d : f, 26); }
 function slam(k) {                                                // concrete: a wave along the ground
@@ -262,7 +319,7 @@ function skeleton(dt) {
     h.phase += dt * (0.9 + Math.abs(h.v) * 1.3);
     const dip = act && act.what === "slam" ? (t < 0.85 ? 0.25 * smooth(t / 0.6) : -1.2 * (1 - smooth((t - 0.95) / 0.5))) : 0, still = done && done[3] === "i";
     h.hip += ((still ? 1.2 : a.height + dip) - h.hip) * ease(a.legs ? 0.35 : 0.5, dt);
-    h.pitch += ((a.legs === 0 ? 1.0 : a.legs === 1 ? 0.34 : 0.1 + 0.02 * h.v) + (act && act.what === "slam" ? (t < 0.75 ? -0.3 : 0.55) : 0) - h.pitch) * ease(act ? 0.16 : 0.45, dt);
+    h.pitch += ((a.legs === 0 ? 1.0 : a.legs === 1 ? 0.34 : 0.1 + 0.02 * h.v) + (act && act.what === "slam" ? (t < 0.75 ? -0.3 : 0.55) : 0) - (act ? 0 : 0.3 * crying()) - h.pitch) * ease(act ? 0.16 : 0.45, dt);
     h.roll += (lame * 0.26 + sway * 0.05 - h.roll) * ease(0.3, dt);
     const f = ahead(), left = leftward(), bob = Math.abs(Math.sin(h.phase)) * 0.06, hips = add(h.pos, [0, h.hip + bob + (h.warp > 0 ? 0.5 : 0), 0]), up = unit(add(add([0, 1, 0], f, Math.tan(Math.min(h.pitch, 1.2))), left, Math.tan(h.roll)));
     const q = h.q = standing(up, f), level = standing(unit(add([0, 1, 0], f, Math.tan(Math.min(h.pitch, 1.2)) * 0.4)), f), at = (x, y, z) => add(hips, spin(q, [x, y, z])), set = (k, pos, r) => { T[at_[k]] = [pos, r]; };
@@ -275,6 +332,7 @@ function skeleton(dt) {
         const S = at(e * 2.5, 3.1, 0.15), swing = Math.sin(h.phase + (s ? 0 : PI)); let H = at(e * 3, -1.3 + 0.1 * swing, 0.9 + swing * Math.min(1.2, 0.25 + Math.abs(h.v) * 0.25));
         if (!a.legs) { H = add(add(h.pos, left, e * 2.7), f, 4 + 1.3 * swing); H[1] = Math.max(0, Math.cos(h.phase + (s ? 0 : PI))) * 1.1 * Math.min(1, Math.abs(h.v)); }
         if (lame === (s ? 1 : -1) * -1 && a.legs === 1) { H = add(add(h.pos, left, e * 2.4), f, 1.4 + swing); H[1] = Math.max(0, swing) * 0.5; }          // on one leg it leans on the other side's fist
+        if (!act && a.legs === 2 && !h.load) H = blend(H, at(e * 4.1, 0.6, 0.2), crying() * 0.55);       // it throws its arms out to cry
         const reach = (P, k) => { H = blend(H, P, smooth(k)); };
         if (act) {
             if (act.what === "slam") { const top = at(e * 1.1, 6.2, 1.2), low = add(add(h.pos, f, 3.8), left, e * 0.9); if (t < 0.85) { reach(top, t / 0.5); reach(low, (t - 0.68) / 0.17); } else { H = low; reach(at(e * 3, -1.2, 1), (t - 1.05) / 0.45); } }
@@ -428,7 +486,7 @@ function display(dt) {
     const left = city.filter((t) => !t.down).length, top = "CITY " + left + "/" + city.length; square(640 - 10 - top.length * 8, 6, top.length * 8 + 6, 18, [0.02, 0.02, 0.04], 0.5); words(top, 640 - 8 - top.length * 8, 7, white_);
     if (side === "hunter") { for (let i = 0; i < 5; i++) square(520 + i * 22, 338, 18, 10, i < me.pips ? red : [0.2, 0.2, 0.22], 0.9); }
     else { for (const [x, y, w, t] of [[314, 179, 5, 2], [321, 179, 5, 2], [319, 174, 2, 5], [319, 181, 2, 5]]) square(x, y, w, t, white_, 0.7); }
-    const help = side === "hunter" ? "E pull  R strike  G saw  Z be the creature" : "WASD walk  Shift run  Z get off"; square(640 - 10 - help.length * 8, 316, help.length * 8 + 6, 18, [0.02, 0.02, 0.04], 0.4); words(help, 640 - 8 - help.length * 8, 317, dim);
+    const help = side === "hunter" ? "E pull  R strike  G saw  Z be the creature" : "WASD walk  Shift run  V cry  Z get off"; square(640 - 10 - help.length * 8, 316, help.length * 8 + 6, 18, [0.02, 0.02, 0.04], 0.4); words(help, 640 - 8 - help.length * 8, 317, dim);
     if (news) { const rows = [""]; for (const w of news.split(" ")) if ((rows[rows.length - 1] + w).length > 62) rows.push(w + " "); else rows[rows.length - 1] += w + " "; rows.forEach((s, i) => { s = s.trim(); square(320 - s.length * 4 - 4, 34 + i * 18, s.length * 8 + 8, 18, [0.02, 0.02, 0.04], 0.55); words(s, 320 - s.length * 4, 35 + i * 18, done ? [1, 0.85, 0.5] : white_); }); }
     const old = pane; pane = new JitterMatrix(12, "float32", cells.length); cells.forEach((v, i) => pane.setcell1d(i, ...v)); outlet(3, "jit_matrix", pane.name); outlet(3, "enable", 1); if (old) old.freepeer();
 }
@@ -440,7 +498,7 @@ function keydown(code) {
     const c = code >= 65 && code <= 90 ? code + 32 : code, k = String.fromCharCode(c); if (!map || held[k]) return; held[k] = 1;
     if (k === "z") swap(); else if (k === "t") again();
     else if (side === "hunter") { if (k === "r") { if (clock < me.ready) return; me.ready = clock + params.reload; } if ("erg".includes(k) && me.back <= 0) outlet(0, "keydown", c); }
-    else if (k === "e") power("slam"); else if (k === "r") power("volley"); else if (k === "g") power("grab"); else if (k === "q") power("warp");
+    else if (k === "e") power("slam"); else if (k === "r") power("volley"); else if (k === "g") power("grab"); else if (k === "q") power("warp"); else if (k === "v") cry(Math.abs(h.v) > 3 || crew.some((c) => !(c.out > 0) && flat(c.q, h.pos) < 22) ? "roar" : "call");
 }
 function keyup(code) { const c = code >= 65 && code <= 90 ? code + 32 : code, k = String.fromCharCode(c); delete held[k]; if ("erg".includes(k)) outlet(0, "keyup", c); }
 function smash(name) { const i = at_[name]; if (i !== undefined && !parts[i].off) doom.push({ n: i, at: clock }); }
@@ -449,7 +507,7 @@ function bang() {
     const now = Date.now(), dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0; last = now; if (!map || !h) return; clock += dt;
     me.safe = Math.max(0, me.safe - dt); if (side === "hunter" && !(me.hurt > 0) && me.pips > 0 && me.pips < 5) { me.rest = (me.rest || 0) + dt; if (me.rest > 11) { me.rest = 0; me.pips++; } }
     if (me.back > 0) { me.back -= dt; if (me.back <= 0) { me.pips = 5; me.safe = 4; outlet(1, "respawn"); } }
-    powers(dt); walk(dt, side === "hulk" ? reins : mind(dt)); skeleton(dt); mending(); flying(dt); posse(dt);
+    powers(dt); walk(dt, side === "hulk" ? reins : mind(dt)); skeleton(dt); grinding(dt); moods(dt); mending(); flying(dt); posse(dt);
     if (side === "hulk") { const q = add(h.pos, [0, h.hip + 2.4, 0]); outlet(1, "ride", q[0], q[1], q[2], 0, h.yaw, 8.5, h.v, h.beat, h.hard, 0); h.hard = 0; }
     draw(); display(dt);
 }

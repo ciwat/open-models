@@ -44,7 +44,7 @@
       1360,
       22
      ],
-     "text": "Hunt it: WASD walk, shift run, space jump over its shock waves, hold E pull, R strike, G saw when you are close.   Z changes sides.   Be it: WASD walk, E slam, R glass volley, G grab and throw, Q crystals.   T starts again, X tears the picture."
+     "text": "Hunt it: WASD walk, shift run, space jump over its shock waves, hold E pull, R strike, G saw when you are close.   Z changes sides.   Be it: WASD walk, E slam, R glass volley, G grab and throw, Q crystals, V cry.   T starts again, X tears the picture."
     }
    },
    {
@@ -1162,7 +1162,7 @@
       "float",
       "bang"
      ],
-     "text": "buffer~ ruinform @samps 70000"
+     "text": "buffer~ ruinform @samps 72000"
     }
    },
    {
@@ -4342,7 +4342,7 @@
      "id": "hu",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 5,
+     "numoutlets": 6,
      "patching_rect": [
       820,
       420,
@@ -4354,9 +4354,103 @@
       "",
       "",
       "",
+      "",
       ""
      ],
      "text": "v8 psx.hulk.js"
+    }
+   },
+   {
+    "box": {
+     "id": "hg",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 4,
+     "patching_rect": [
+      20,
+      600,
+      200,
+      22
+     ],
+     "outlettype": [
+      "signal",
+      "signal",
+      "signal",
+      "signal"
+     ],
+     "text": "gen~ psx_hulkdsp"
+    }
+   },
+   {
+    "box": {
+     "id": "hc0",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      380,
+      736,
+      66.4,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "cry call"
+    }
+   },
+   {
+    "box": {
+     "id": "hc1",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      454,
+      736,
+      66.4,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "cry roar"
+    }
+   },
+   {
+    "box": {
+     "id": "hc2",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      528,
+      736,
+      66.4,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "cry pain"
+    }
+   },
+   {
+    "box": {
+     "id": "hc3",
+     "maxclass": "message",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "patching_rect": [
+      602,
+      736,
+      72.69999999999999,
+      22
+     ],
+     "outlettype": [
+      ""
+     ],
+     "text": "cry death"
     }
    },
    {
@@ -7381,6 +7475,114 @@
      ],
      "destination": [
       "tb",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hu",
+      5
+     ],
+     "destination": [
+      "hg",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hg",
+      0
+     ],
+     "destination": [
+      "st",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hg",
+      1
+     ],
+     "destination": [
+      "st",
+      1
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hg",
+      2
+     ],
+     "destination": [
+      "st",
+      2
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hg",
+      3
+     ],
+     "destination": [
+      "st",
+      3
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hc0",
+      0
+     ],
+     "destination": [
+      "hu",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hc1",
+      0
+     ],
+     "destination": [
+      "hu",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hc2",
+      0
+     ],
+     "destination": [
+      "hu",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "hc3",
+      0
+     ],
+     "destination": [
+      "hu",
       0
      ]
     }

@@ -50,3 +50,20 @@ test('all of it together stays in range', () => {
   const s = game(48000); s.J('params.speed = 4.4; 0'); s.heard.length = 0; for (const k of ['slam', 'volley', 'grab', 'warp']) { s.J(`h.act = null; h.wait.${k} = 0; power('${k}')`); s.run(1.2); } s.smash('chest', 'armL', 'glassB');
   const x = new Float32Array(s.heard.length * 800); s.heard.forEach((h, i) => x.set(h, i * 800)); const q = measure(x); assert.ok(q.db > -60 && q.peak <= 1, JSON.stringify([q.db, q.peak]));
 });
+
+const solo = (s) => { const out = [], run = s.hulk.run.bind(s.hulk); s.hulk.run = (...a) => { const r = run(...a); out.push(r[0].slice()); return r; }; return { clear() { out.length = 0; }, level() { const x = new Float32Array(out.reduce((a, b) => a + b.length, 0)); let k = 0; for (const b of out) { x.set(b, k); k += b.length; } return measure(x, s.rate || 48000); } }; };
+test('moving stone drones: silent at rest, louder on the march, and a lost leg is silent', () => {
+  const s = game(48000), ear = solo(s); s.still(); s.J('params.heal = 0; lonely = 1e9; 0'); s.J("for (const k of ['j_v0', 'j_v1', 'j_v2', 'j_v3']) told[k] = undefined; grinding = () => {}; 0"); const set = (v) => { for (const k of [0, 1, 2, 3]) s.hulk.set('j_v' + k, v); };
+  s.hulk.set('v_gain', 1); set(0); s.run(3); ear.clear(); s.run(0.5); const rest = ear.level().db; set(0.15); s.run(0.3); ear.clear(); s.run(1); const slow = ear.level().db; set(1.5); s.run(0.3); ear.clear(); s.run(1); const fast = ear.level();
+  assert.ok(rest < -60 && slow > rest + 15 && fast.db > slow + 3, [rest, slow, fast.db].join()); assert.equal(s.hulk.beyond, 0); assert.ok(fast.peak < 1);
+});
+test('the joints are told how fast the skeleton really moves', () => {
+  const s = game(); s.J('params.temper = 0; params.heal = 0; mind = () => ({ f: 1, r: 0, run: 0 }); 0'); s.run(1); let most = 0; for (let i = 0; i < 20; i++) { s.run(0.1); most = Math.max(most, s.hulk.params.j_v0); } assert.ok(most > 1, String(most));
+  s.smash('shinL', 'thighL'); s.run(0.3); assert.equal(s.hulk.params.j_v0, 0); clean(s);
+});
+test('it cries: louder than it walks, lower at the end of its life, and hurt matters more than loneliness', () => {
+  const s = game(48000), ear = solo(s); s.still(); s.J('lonely = 1e9; 0'); s.run(1.5); s.hulk.set('v_gain', 1); assert.equal(s.J("cry('call')"), true); assert.equal(s.J("cry('call')"), false, 'not over itself'); s.run(0.5); s.J("told.v_gain = undefined; 0"); ear.clear(); s.run(2); const call = ear.level(); assert.ok(call.db > -40 && call.hz > 120, JSON.stringify(call));
+  assert.equal(s.J("cry('pain')"), true); assert.equal(s.J('cried.kind'), 'pain'); s.smash('crysL', 'crysR', 'crown', 'chest'); assert.equal(s.J('cried.kind'), 'death'); assert.equal(s.hulk.params.c_hearts, 0); s.run(9);
+  assert.ok([...Object.values(s.hulk.data)].every((d) => d.v.every(Number.isFinite))); assert.equal(s.hulk.beyond, 0); clean(s);
+});
+test('V is its voice', () => { const s = game(); s.tap('z'); s.run(0.5); s.J('cried.until = -9; 0'); const n = s.hulk.params.c_go; s.tap('v'); assert.ok(s.hulk.params.c_go > n); clean(s); });

@@ -20,7 +20,7 @@
 //      arm <metres> = how far you reach | handsoff 0|1
 // out: 0 poly~ psx_ruinvoice  1 gen~ psx_ruinfalldsp  2 gen~ psx_ruinstreetdsp  3 psx.ruin shader  4 mesh of the objects  5 mesh of the debris
 //      6 state texture  7 psx.walk.js  8 psx.scenes.js  9 label mesh (HUD)  10 text for the patch  11 controls, as <name> <value>  12 gate mesh  13 jit.gl.layer
-//      14 what happens: part <n> <health> <load> | fell <n> | touch <n> pull|strike|grind|none x y z | ready <scene>
+//      14 what happens: part <n> <health> <load> | fell <n> | touch <n> pull|strike|grind|none x y z | ready <scene> | stone <param> <value> = the slab psx_hulkdsp sounds through
 autowatch = 1;
 inlets = 1;
 outlets = 15;
@@ -213,6 +213,10 @@ function lay() {                                                  // the ground 
     writeshape(SLOTS, s); for (const k in b) if (k !== "b_pull") tellfall(k, b[k]);
     tellfall("g_hard", g.E); tellfall("g_bounce", g.e); tellfall("g_grit", g.grit); tellfall("g_loud", g.g); tellfall("g_wet", g.wet || 0);
     tellfall("f_build", ++fallbuilds);
+    if (VOICES <= 16) return;                                     // for the creature: the slab that its joints grind against and its cry shakes
+    const c = { form: "grid", E: 30e9, rho: 2400, eta: 0.03, L: 5, h: 0.6, sigma: 0, fixed: 0, irr: 0.35, loose: 0, nl: 0.2, nx: 7, ny: 5 }, d = structure(c), e = bodyparams(c, d);
+    writeshape(SLOTS + 1, d); for (const k in e) if (k !== "b_pull") outlet(14, "stone", k, e[k]);
+    outlet(14, "stone", "v_build", fallbuilds);
 }
 function reshape() { things.forEach((t, n) => shapeup(n)); lay(); tune(); model(); }
 

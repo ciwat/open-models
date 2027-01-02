@@ -14,11 +14,12 @@ export function open({ samplerate = 48000, sound = true, patch = 'psx_ruin.maxpa
   const sim = runPatch(JSON.parse(fs.readFileSync(MAX + patch, 'utf8')), { now: () => now, compile, read: (n) => { try { return fs.readFileSync(MAX + n, 'utf8'); } catch { return undefined; } } });
   const voices = Array.from({ length: count }, () => gen(MAX + 'psx_ruinvoicedsp.gendsp', { samplerate, buffers })), fall = gen(MAX + 'psx_ruinfalldsp.gendsp', { samplerate, buffers }), street = gen(MAX + 'psx_ruinstreetdsp.gendsp', { samplerate, buffers });
   sim.boxes.get('po').script = (head, m) => voices[m[1] - 1].set(m[2], m[3]); sim.boxes.get('fa').script = (head, m) => fall.set(m[0], m[1]); sim.boxes.get('st').script = (head, m) => street.set(m[0], m[1]);
+  const hulk = sim.boxes.has('hg') ? gen(MAX + 'psx_hulkdsp.gendsp', { samplerate, buffers }) : null; if (hulk) sim.boxes.get('hg').script = (head, m) => hulk.set(m[0], m[1]);
   const js = (id, q) => sim.boxes.get(id).run.read(q);
   sim.start();
-  return Object.assign(sim, { voices, fall, street, js, heard, run(seconds) {
+  return Object.assign(sim, { voices, fall, hulk, street, js, heard, run(seconds) {
     for (let k = 0; k < Math.round(seconds * 60); k++) {
       now += 1000 / 60; sim.frame();
-      if (sound) { const n = Math.round(samplerate / 60), mix = [0, 1, 2, 3].map(() => new Float32Array(n)); for (const v of [...voices.slice(0, js('rn', 'things.length')), fall]) v.run(n).forEach((c, i) => c.forEach((x, s) => { mix[i][s] += x; })); heard.push(street.run(n, mix)[0]); }
+      if (sound) { const n = Math.round(samplerate / 60), mix = [0, 1, 2, 3].map(() => new Float32Array(n)); for (const v of [...voices.slice(0, js('rn', 'things.length')), fall, ...(hulk ? [hulk] : [])]) v.run(n).forEach((c, i) => c.forEach((x, s) => { mix[i][s] += x; })); heard.push(street.run(n, mix)[0]); }
     } return sim; } });
 }

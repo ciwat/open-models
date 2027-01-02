@@ -96,7 +96,7 @@ def device(name, ins, outs):
     lines = [dict(patchline=dict(source=['in%d' % i, 0], destination=['code', i])) for i in range(ins)] + [dict(patchline=dict(source=['code', i], destination=['out%d' % i, 0])) for i in range(outs)]
     return dict(patcher=dict(fileversion=1, appversion=dict(major=9, minor=0, revision=0, architecture='x64', modernui=1), classnamespace='dsp.gen', rect=[80, 80, 1040, 860], boxes=[dict(box=b) for b in boxes], lines=lines))
 
-DEVICES = dict(ruin_voice=('psx_ruinvoicedsp', 0, 4), ruin_fall=('psx_ruinfalldsp', 0, 4), ruin_street=('psx_ruinstreetdsp', 4, 2))
+DEVICES = dict(ruin_voice=('psx_ruinvoicedsp', 0, 4), ruin_fall=('psx_ruinfalldsp', 0, 4), ruin_street=('psx_ruinstreetdsp', 4, 2), ruin_hulk=('psx_hulkdsp', 0, 4))
 def write(out):
     for name, (file, ins, outs) in DEVICES.items():
         with open(os.path.join(out, file + '.gendsp'), 'w') as f: json.dump(device(name, ins, outs), f, indent=1)

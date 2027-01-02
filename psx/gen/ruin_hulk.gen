@@ -1,0 +1,136 @@
+// The creature of psx_hulk.maxpat: stone that drags on stone as it moves, and its cry. Nothing is recorded, and nothing is an oscillator.
+// Drone: four joints (two legs, the waist, the arms). Each is a block on a spring, pulled along at the speed the joint moves. Friction holds it until the
+//   spring wins, it slips, and is caught again. Faster is higher. While it slips, its rough face scrapes over the other. Both shake one great slab.
+// Cry: breath builds up under three stone lids, throws them open and drops them shut. The puffs go through a throat of three pieces, from the chest to the mouth,
+//   whose lengths and widths change as it opens, and what comes back from the mouth tells the lids when to open again. The falling lids shake the same slab.
+Buffer form("ruinform");
+@include ruin_bodydata
+Data jo(4, 10);         // joints: 0 spring 1 slip 2 slipping 3 holds until 4 place on the rough face 5 load 6 speed 7 last height 8 node
+Data face(4096);        // the rough face: bumps and grains
+Data li(3, 6);          // lids: 0 breath under it 1 open 2 where in its flight 3 opens at 4 pace 5 strength
+Data go1(4096); Data go2(4096); Data go3(4096); Data ba1(4096); Data ba2(4096); Data ba3(4096);      // the throat: waves on their way out, and back
+Param j_v0(0); Param j_v1(0); Param j_v2(0); Param j_v3(0);      // speed in each joint, metres a second
+Param j_n0(1); Param j_n1(1); Param j_n2(1); Param j_n3(1);      // and the weight on it
+Param j_worn(0);        // how broken it is: rougher, less even
+Param s_drone(0.7); Param s_scrape(0.5); Param s_cry(0.8);
+Param c_go(0); Param c_stop(0); Param c_len(3); Param c_f1(60); Param c_f2(110); Param c_f3(50); Param c_at(0.3);      // a cry: seconds, then lids a second at the start, the height and the end
+Param c_push(1); Param c_open(1); Param c_rough(0.2); Param c_hearts(3); Param c_size(1.3);
+Param v_side(0); Param v_gain(1); Param v_room(0.5); Param v_build(0); Param v_cut(16000);
+Param b_tension(0); Param b_bend(375000); Param b_length(5); Param b_div(6); Param b_two(2); Param b_mesh(0); Param b_grain(0); Param b_frame(0);
+Param b_loss(0.02); Param b_uneven(0.2); Param b_loose(0); Param b_stretch(0); Param b_grip(1);
+state tick = 0; state clock = 0; state wasbuild = 0; state wasgo = 0; state wasstop = 0; state age = 99; state breath = 0; state pace = 60; state wide = 0; state awake = 0;
+state spot = 0; state mouth = 0; state low = 0; state deep = 0; state wind = 0; state back = 0; state t1 = 200; state t2 = 200; state t3 = 200; state k1 = 0; state k2 = 0; state wob = 0; state air1 = 0; state air2 = 0;
+state scr = 0; state scl = 0; state gside = 0; state ggain = 0; state groom = 0; state lowl = 0; state lowr = 0; state gcut = 16000;
+
+tick = tick - 1;
+if (tick <= 0) {
+    tick = 32; dt = 32 / samplerate; clock = clock + 1;
+    if (seed < 2) {
+        seed = 4242; y = 0; z = 0;
+        for (i = 0; i < 4096; i += 1) {                    // bumps of all sizes, and now and then a stone that sticks out
+            @rnd(x); y = y * 0.86 + (x - 0.5) * 0.5; @rnd(x); z = z * 0.4; if (x < 0.012) { z = z + 1.6; } @rnd(x); poke(face, y + z + (x - 0.5) * 0.3, i);
+        }
+        for (i = 0; i < 4; i += 1) { poke(jo, 1, i, 3); poke(jo, i * 977, i, 4); }
+    }
+    if (v_build != wasbuild) { wasbuild = v_build; where = 33; @include ruin_bodyload
+        for (i = 0; i < 4; i += 1) { poke(jo, floor((0.08 + 0.27 * i) * nodes), i, 8); }
+    }
+    ten = b_tension; ben = b_bend; fra = b_frame; los = b_loss; if (clock % 64 == 0) { reshape = 1; }
+    @include ruin_bodyset
+    // speeds and weights come sixty times a second: smoothed here
+    x = 1 - exp(0 - dt / 0.045); y = 1 - exp(0 - dt / 0.4);                // so much stone takes its time to stop: between steps the drone goes on, and sinks
+    z = x; if (j_v0 < peek(jo, 0, 6)) { z = y; } poke(jo, peek(jo, 0, 6) + (j_v0 - peek(jo, 0, 6)) * z, 0, 6); z = x; if (j_v1 < peek(jo, 1, 6)) { z = y; } poke(jo, peek(jo, 1, 6) + (j_v1 - peek(jo, 1, 6)) * z, 1, 6);
+    z = x; if (j_v2 < peek(jo, 2, 6)) { z = y; } poke(jo, peek(jo, 2, 6) + (j_v2 - peek(jo, 2, 6)) * z, 2, 6); z = x; if (j_v3 < peek(jo, 3, 6)) { z = y; } poke(jo, peek(jo, 3, 6) + (j_v3 - peek(jo, 3, 6)) * z, 3, 6);
+    poke(jo, peek(jo, 0, 5) + (j_n0 - peek(jo, 0, 5)) * x, 0, 5); poke(jo, peek(jo, 1, 5) + (j_n1 - peek(jo, 1, 5)) * x, 1, 5);
+    poke(jo, peek(jo, 2, 5) + (j_n2 - peek(jo, 2, 5)) * x, 2, 5); poke(jo, peek(jo, 3, 5) + (j_n3 - peek(jo, 3, 5)) * x, 3, 5);
+    // the cry as a gesture: breath, pace and mouth
+    if (c_go != wasgo) { wasgo = c_go; age = 0; }
+    if (c_stop != wasstop) { wasstop = c_stop; if (age < c_len * 0.8) { age = c_len * 0.8; } }
+    x = 0; y = c_f3; z = 0;
+    if (age < c_len) {
+        a = age / c_len;
+        x = min(1, age / 0.12) * pow(min(1, (1 - a) * 2.4), 1.5); x = x * (0.72 + 0.28 * sin(pi * min(1, a / max(0.05, 2 * c_at)))) * c_push;
+        if (a < c_at) { b = a / c_at; b = b * b * (3 - 2 * b); y = c_f1 * pow(c_f2 / c_f1, b); } else { b = (a - c_at) / (1 - c_at); y = c_f2 * pow(c_f3 / c_f2, b * b * (3 - 2 * b)); }
+        z = c_open * sin(pi * pow(a, 0.7)); age = age + dt; awake = 1;
+    }
+    breath = breath + (x - breath) * (1 - exp(0 - dt / 0.05)); wide = wide + (z - wide) * (1 - exp(0 - dt / 0.06));
+    @rnd(x); wob = wob * 0.9965 + (x - 0.5) * 0.1; pace = y * (1 + 0.1 * wob * (0.3 + c_rough));
+    for (i = 0; i < 3; i += 1) {                           // three lids, one for each crystal: with one gone the cry is thinner, with all gone it only rasps
+        x = 1; z = 1; if (i == 1) { x = 1.5 + 0.02 * wob; z = 0.5; } if (i == 2) { x = 0.5; z = 0.6; } if (i > 0 && c_hearts <= i) { z = 0; } if (c_hearts < 1) { z = 0.6; x = 1 + 0.3 * wob; if (i > 0) { z = 0; } }
+        poke(li, pace * x, i, 4); poke(li, z, i, 5);
+    }
+    // the throat: short and round when shut, long in the mouth when open
+    x = samplerate / 343 * c_size; t1 = 0.3 * x; t2 = (0.16 + 0.16 * wide) * x; t3 = (0.42 - 0.24 * wide) * x;
+    a = 1; b = 2.6 - 1.9 * wide; c = 0.35 + 4.2 * wide; k1 = (a - b) / (a + b); k2 = (b - c) / (b + c);
+    a = 0; for (i = 0; i < nodes; i += 1) { x = peek(bv, i); a = a + x * x; } energy = a / max(nodes, 1);
+    if (energy > 1000) { for (i = 0; i < nodes; i += 1) { poke(bu, 0, i); poke(bv, 0, i); } }
+    if (j_v0 + j_v1 + j_v2 + j_v3 > 0.02) { awake = 1; } else if (age >= c_len && energy < 0.0000000001 && abs(mouth) < 0.00001) { awake = 0; }
+}
+l = 0; r = 0; out1 = 0; out2 = 0; out3 = 0; out4 = 0;
+if (awake > 0.5 && nodes > 1) {
+    dt = 1 / samplerate; rubbed = 0;
+    for (j = 0; j < 4; j += 1) {
+        v = peek(jo, j, 6); v = v / (1 + 0.5 * v); n = peek(jo, j, 5);
+        if (v > 0.015) {
+            d = 0.01 + 0.003 * j; f = twopi * (118 - 17 * j);       // how far it gives before it slips, and how fast it lets go: the heavier joints are slower
+            stretch = peek(jo, j, 0) + v * dt; slip = peek(jo, j, 1); going = peek(jo, j, 2);
+            if (going < 0.5) { if (stretch > peek(jo, j, 3) * d) { going = 1; slip = 0.001; } }
+            else {
+                slip = slip + (f * f * (stretch - (0.35 - 0.15 * min(1, slip / 3)) * d) - 0.12 * f * slip) * dt; stretch = stretch - slip * dt;
+                if (slip <= 0) { slip = 0; going = 0; @rnd(x); poke(jo, 1 - (0.2 + 0.5 * j_worn) * x, j, 3); }
+            }
+            poke(jo, stretch, j, 0); poke(jo, slip, j, 1); poke(jo, going, j, 2);
+            // the scrape: what the rough faces do to each other while they slide. Its pitch is how fast the bumps go by
+            u = slip * 0.8 + v * 0.25; x = peek(jo, j, 4) + u * dt / 0.0028; if (x >= 4096) { x = x - 4096; } poke(jo, x, j, 4);
+            a = floor(x); b = x - a; c = a + 1; if (c > 4095) { c = 0; } y = peek(face, a) * (1 - b) + peek(face, c) * b;
+            x = x * 5; x = x - 4096 * floor(x / 4096); a = floor(x); b = x - a; c = a + 1; if (c > 4095) { c = 0; } y = y + 0.3 * (peek(face, a) * (1 - b) + peek(face, c) * b);
+            z = (y - peek(jo, j, 7)) * n * (1 + j_worn); poke(jo, y, j, 7);
+            q = slip / (d * f) * v / (v + 0.12);                                                 // 0 to about 0.6: how hard it lets go
+            a = peek(jo, j, 8); if (peek(bm, a) <= 0) { a = a + 1; }
+            poke(bv, peek(bv, a) + (q * n * s_drone * 0.01 + clip(z, -0.5, 0.5) * s_scrape * 0.05) * peek(bm, a), a);
+            rubbed = rubbed + z * s_scrape * 2.2 + q * n * s_drone * 0.08;
+        }
+    }
+    @include ruin_body
+    l = l * 1.1; r = r * 1.1;
+    scr = scr + 0.33 * (rubbed - scr); scl = scl + 0.006 * (scr - scl); l = l + (scr - scl); r = r + (scr - scl) * 0.8;       // and what you hear of the faces themselves
+    // ---- the cry ----
+    if (breath > 0.0005 || abs(mouth) > 0.000001 || abs(back) > 0.000001) {
+        puff = 0;
+        for (i = 0; i < 3; i += 1) {
+            a = peek(li, i, 5); y = peek(li, i, 2);
+            if (peek(li, i, 1) > 0.5) {                    // in the air: thrown up, and falling
+                y = y + peek(li, i, 4) * dt / 0.58; z = y * y * y * y; z = 1.5 * y * y * (1 - z * z); if (y >= 1) { z = 0; y = 0; poke(li, 0, i, 1); poke(li, 0, i, 0); @rnd(x); poke(li, 1 + c_rough * (x - 0.5) * 0.7, i, 3);
+                    c = floor((0.2 + 0.3 * i) * nodes); if (peek(bm, c) > 0) { poke(bv, peek(bv, c) - 0.05 * breath * a * s_cry, c); } }         // it lands
+                poke(li, y, i, 2); puff = puff + z * a;
+            } else if (breath > 0.02) {                    // shut: the breath builds up, and what comes back down the throat helps or holds it
+                x = peek(li, i, 0) + peek(li, i, 4) * dt / 0.42; poke(li, x, i, 0);
+                if (x > peek(li, i, 3) - clip(back * 0.5, -0.25, 0.25)) { poke(li, 1, i, 1); poke(li, 0, i, 2); }
+            }
+        }
+        @rnd(x); wind = wind + 0.45 * (2 * x - 1 - wind);
+        x = puff * breath * max(0, 1 - clip(back * 0.3, -0.6, 0.6)); x = x * (1 + wind * (0.05 + 0.7 * c_rough)) + wind * breath * breath * 0.02;      // the wind in it
+        spot = spot + 1; if (spot >= 4096) { spot = 0; }
+        // out through three pipes and back
+        a = spot - t1; if (a < 0) { a = a + 4096; } b = floor(a); c = a - b; d = b + 1; if (d > 4095) { d = 0; }
+        f1 = peek(go1, b) * (1 - c) + peek(go1, d) * c; z1 = peek(ba1, b) * (1 - c) + peek(ba1, d) * c;
+        a = spot - t2; if (a < 0) { a = a + 4096; } b = floor(a); c = a - b; d = b + 1; if (d > 4095) { d = 0; }
+        f2 = peek(go2, b) * (1 - c) + peek(go2, d) * c; z2 = peek(ba2, b) * (1 - c) + peek(ba2, d) * c;
+        a = spot - t3; if (a < 0) { a = a + 4096; } b = floor(a); c = a - b; d = b + 1; if (d > 4095) { d = 0; }
+        f3 = peek(go3, b) * (1 - c) + peek(go3, d) * c; z3 = peek(ba3, b) * (1 - c) + peek(ba3, d) * c;
+        air1 = air1 + 0.3 * (z1 - air1); back = air1;
+        poke(go1, tanh(x * 1.3 + back * 0.95), spot);                             // loud, it grows an edge
+        poke(ba1, k1 * f1 + (1 - k1) * z2, spot); poke(go2, (1 + k1) * f1 - k1 * z2, spot);
+        poke(ba2, k2 * f2 + (1 - k2) * z3, spot); poke(go3, (1 + k2) * f2 - k2 * z3, spot);
+        air2 = air2 + (0.2 + 0.25 * wide) * (f3 - air2); poke(ba3, 0 - 0.9 * air2, spot);
+        y = f3 - 0.9 * air2; low = low + 0.05 * (y - low); deep = deep + 0.004 * (y - deep); mouth = (y - low * 0.55 - deep * 0.45) * 3;
+        l = l + mouth * s_cry * 5; r = r + mouth * s_cry * 5;
+    }
+}
+// ---- from where you stand ----
+x = 1 - exp(-1 / (samplerate * 0.03));
+gside = gside + (v_side - gside) * x; ggain = ggain + (v_gain - ggain) * x; groom = groom + (v_room - groom) * x; gcut = gcut + (v_cut - gcut) * x;
+x = 1 - exp(0 - twopi * min(gcut, samplerate * 0.45) / samplerate); lowl = lowl + (l - lowl) * x; lowr = lowr + (r - lowr) * x;
+a = 0.5 * (lowl + lowr); b = 0.5 * (lowl - lowr); y = clip(gside, -1, 1);
+l = (a + b * (1 - abs(y))) * sqrt(0.5 * (1 - 0.86 * y)) * 1.414; r = (a - b * (1 - abs(y))) * sqrt(0.5 * (1 + 0.86 * y)) * 1.414;
+out1 = l * ggain; out2 = r * ggain; out3 = l * groom; out4 = r * groom;

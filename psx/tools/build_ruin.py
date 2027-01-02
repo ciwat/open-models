@@ -90,7 +90,7 @@ def main(hulk=False):
     p.wire('rn', 0, 'po'); p.wire('rn', 1, 'fa'); p.wire('rn', 2, 'st')
     for k in range(4): p.wire('po', k, 'st', k); p.wire('fa', k, 'st', k)
     for k in range(2): p.wire('st', k, 'da', k)
-    for k, (n, s) in enumerate((('ruinform', 70000), ('ruinstate', 4200), ('ruindrop', 1600), ('ruinchunks', 800))): p.add('b%d' % k, 'buffer~ %s @samps %d' % (n, s), 580 + 190*(k % 2), y + 26 + 26*(k//2), 182, outs=2, types=['float', 'bang'])
+    for k, (n, s) in enumerate((('ruinform', 72000), ('ruinstate', 4200), ('ruindrop', 1600), ('ruinchunks', 800))): p.add('b%d' % k, 'buffer~ %s @samps %d' % (n, s), 580 + 190*(k % 2), y + 26 + 26*(k//2), 182, outs=2, types=['float', 'bang'])
     p.add('au', '', 100, y + 98, 24, 'toggle', outs=1, types=['int'], h=24, parameter_enable=0); p.say('c-au', 'audio', 126, y + 99); p.wire('au', 0, 'da'); p.add('a1', '1', 180, y + 98, None, 'message', 2, 1); p.wire('df', 0, 'a1'); p.wire('a1', 0, 'au')
     p.add('ds', 'dspstate~', 230, y + 98, outs=5, types=['int', 'float', 'int', 'int', 'int']); p.add('dr', 'prepend rate', 320, y + 98); p.wire('ds', 1, 'dr'); p.wire('dr', 0, 'rn'); p.wire('df', 0, 'ds')
     p.add('sc', '', 980, y + 4, 400, 'spectroscope~', ins=2, outs=1, h=120); p.wire('st', 0, 'sc')
@@ -122,11 +122,14 @@ def creature(p):
     def drop(*ids): p.boxes = [b for b in p.boxes if b['box']['id'] not in ids]; p.lines = [l for l in p.lines if l['patchline']['source'][0] not in ids and l['patchline']['destination'][0] not in ids]
     def cut(a, b): p.lines = [l for l in p.lines if (l['patchline']['source'][0], l['patchline']['destination'][0]) != (a, b)]
     box['t0']['text'] = 'COLOSSUS: a creature of concrete, rebar, glass and crystal walks through a city. Click the toggle, then click the render window. Headphones, and not too loud.'
-    box['t1']['text'] = 'Hunt it: WASD walk, shift run, space jump over its shock waves, hold E pull, R strike, G saw when you are close.   Z changes sides.   Be it: WASD walk, E slam, R glass volley, G grab and throw, Q crystals.   T starts again, X tears the picture.'
+    box['t1']['text'] = 'Hunt it: WASD walk, shift run, space jump over its shock waves, hold E pull, R strike, G saw when you are close.   Z changes sides.   Be it: WASD walk, E slam, R glass volley, G grab and throw, Q crystals, V cry.   T starts again, X tears the picture.'
     box['rn']['text'] = 'v8 psx.ruin.js 32'; box['po']['text'] = 'poly~ psx_ruinvoice 32 @parallel 1'; box['first']['text'] = 'scene hulk-city, walk 1'; box['txt']['text'] = 'What happens is shown here'
     drop('um', 'us', 'c-sc'); cut('pd', 'rn'); cut('pu', 'rn'); cut('tb', 'wk'); cut('tb', 'js'); cut('tb', 'rn'); cut('rn', 'txt')
     drop('tb'); p.add('tb', 't b b b b', 250, 100, 110, outs=4, types=['bang']*4); p.wire('w', 1, 'tb')
-    p.add('hu', 'v8 psx.hulk.js', 820, 420, 300, outs=5)
+    p.add('hu', 'v8 psx.hulk.js', 820, 420, 300, outs=6)
+    p.add('hg', 'gen~ psx_hulkdsp', 20, 626 + 62 - 88, 200, outs=4, types=['signal']*4); p.wire('hu', 5, 'hg')        # its stone joints, and its cry
+    for k in range(4): p.wire('hg', k, 'st', k)
+    for i, (t, m) in enumerate((('cry', 'cry call'), ('roar', 'cry roar'), ('pain', 'cry pain'), ('death', 'cry death'))): p.button('hc%d' % i, m, 380 + 74*i, 762 - 26, 'hu')
     for k, to in enumerate(('rn', 'hu', 'js', 'wk')): p.wire('tb', k, to)
     for a in ('pd', 'pu'): p.wire(a, 0, 'hu')
     p.wire('js', 11, 'hu'); p.wire('rn', 14, 'hu'); p.wire('hu', 0, 'rn'); p.wire('hu', 1, 'wk'); p.wire('hu', 4, 'txt')
@@ -140,7 +143,7 @@ def creature(p):
 if __name__ == '__main__':
     want = sys.argv[1:]; library = None
     if '--library' in want: i = want.index('--library'); library = want[i + 1]; del want[i:i + 2]
-    ruin_gen.write(MAX); voice(); main(); main(True); print('psx_ruin.maxpat, psx_hulk.maxpat and three gen~ devices')
+    ruin_gen.write(MAX); voice(); main(); main(True); print('psx_ruin.maxpat, psx_hulk.maxpat and four gen~ devices')
     if want != ['patch']:
         import build_scene
         folder = os.path.join(HERE, '..', 'editor', 'templates'); lib = build_scene.Library(library)

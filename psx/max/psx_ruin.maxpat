@@ -1182,7 +1182,7 @@
       "float",
       "bang"
      ],
-     "text": "buffer~ ruinform @samps 70000"
+     "text": "buffer~ ruinform @samps 72000"
     }
    },
    {

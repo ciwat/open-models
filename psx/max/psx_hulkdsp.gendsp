@@ -1,0 +1,173 @@
+{
+ "patcher": {
+  "fileversion": 1,
+  "appversion": {
+   "major": 9,
+   "minor": 0,
+   "revision": 0,
+   "architecture": "x64",
+   "modernui": 1
+  },
+  "classnamespace": "dsp.gen",
+  "rect": [
+   80,
+   80,
+   1040,
+   860
+  ],
+  "boxes": [
+   {
+    "box": {
+     "id": "code",
+     "maxclass": "codebox",
+     "fontface": 0,
+     "fontname": "<Monospaced>",
+     "fontsize": 12.0,
+     "numinlets": 1,
+     "numoutlets": 4,
+     "outlettype": [
+      "",
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20,
+      50,
+      980,
+      720
+     ],
+     "code": "// The creature of psx_hulk.maxpat: stone that drags on stone as it moves, and its cry. Nothing is recorded, and nothing is an oscillator.\n// Drone: four joints (two legs, the waist, the arms). Each is a block on a spring, pulled along at the speed the joint moves. Friction holds it until the\n//   spring wins, it slips, and is caught again. Faster is higher. While it slips, its rough face scrapes over the other. Both shake one great slab.\n// Cry: breath builds up under three stone lids, throws them open and drops them shut. The puffs go through a throat of three pieces, from the chest to the mouth,\n//   whose lengths and widths change as it opens, and what comes back from the mouth tells the lids when to open again. The falling lids shake the same slab.\nBuffer form(\"ruinform\");\nData bu(84); Data bv(84); Data bf(84); Data bm(84); Data bq(84);      // place, speed, force, lightness, its unevenness (-1 = fixed)\nData la(170); Data lb(170); Data ll(170); Data lr(170); Data lq(170); Data lz(170); Data lk(170); Data ls(170); Data lw(170);\nData ha(170); Data hb(170); Data hc(170); Data h1(170); Data h2(170); Data hw(170); Data hs(170);\nData mi_(24); Data ma(24); Data mk(24); Data mn(24);                  // blows: node, strength, age and length in samples\nData jo(4, 10);         // joints: 0 spring 1 slip 2 slipping 3 holds until 4 place on the rough face 5 load 6 speed 7 last height 8 node\nData face(4096);        // the rough face: bumps and grains\nData li(3, 6);          // lids: 0 breath under it 1 open 2 where in its flight 3 opens at 4 pace 5 strength\nData go1(4096); Data go2(4096); Data go3(4096); Data ba1(4096); Data ba2(4096); Data ba3(4096);      // the throat: waves on their way out, and back\nParam j_v0(0); Param j_v1(0); Param j_v2(0); Param j_v3(0);      // speed in each joint, metres a second\nParam j_n0(1); Param j_n1(1); Param j_n2(1); Param j_n3(1);      // and the weight on it\nParam j_worn(0);        // how broken it is: rougher, less even\nParam s_drone(0.7); Param s_scrape(0.5); Param s_cry(0.8);\nParam c_go(0); Param c_stop(0); Param c_len(3); Param c_f1(60); Param c_f2(110); Param c_f3(50); Param c_at(0.3);      // a cry: seconds, then lids a second at the start, the height and the end\nParam c_push(1); Param c_open(1); Param c_rough(0.2); Param c_hearts(3); Param c_size(1.3);\nParam v_side(0); Param v_gain(1); Param v_room(0.5); Param v_build(0); Param v_cut(16000);\nParam b_tension(0); Param b_bend(375000); Param b_length(5); Param b_div(6); Param b_two(2); Param b_mesh(0); Param b_grain(0); Param b_frame(0);\nParam b_loss(0.02); Param b_uneven(0.2); Param b_loose(0); Param b_stretch(0); Param b_grip(1);\nHistory h_nodes(0); History h_links(0); History h_hinges(0); History h_p1(0); History h_p2(0); History h_p3(0);\nHistory h_adrift(0); History h_reshape(0); History h_kl(0); History h_kb(0); History h_unit(1); History h_pitch1(100);\nHistory h_rub(0); History h_keep(1); History h_stiffen(0); History h_grip(1000000000); History h_gap(1); History h_ground(0);\nHistory h_thin(0.1); History h_x1(0); History h_x2(0); History h_x3(0); History h_x4(0); History h_dv(0);\nHistory h_du(0); History h_energy(0); History h_bowing(0); History h_bowat(0); History h_bowv(0); History h_bowp(0);\nHistory h_bowa(11); History h_blow(0); History h_seed(1); History h_tick(0); History h_clock(0); History h_wasbuild(0);\nHistory h_wasgo(0); History h_wasstop(0); History h_age(99); History h_breath(0); History h_pace(60); History h_wide(0);\nHistory h_awake(0); History h_spot(0); History h_mouth(0); History h_low(0); History h_deep(0); History h_wind(0);\nHistory h_back(0); History h_t1(200); History h_t2(200); History h_t3(200); History h_k1(0); History h_k2(0);\nHistory h_wob(0); History h_air1(0); History h_air2(0); History h_scr(0); History h_scl(0); History h_gside(0);\nHistory h_ggain(0); History h_groom(0); History h_lowl(0); History h_lowr(0); History h_gcut(16000);\n\nnodes = h_nodes; links = h_links; hinges = h_hinges; p1 = h_p1; p2 = h_p2; p3 = h_p3; adrift = h_adrift; reshape = h_reshape;\nkl = h_kl; kb = h_kb; unit = h_unit; pitch1 = h_pitch1; rub = h_rub; keep = h_keep; stiffen = h_stiffen; grip = h_grip;\ngap = h_gap; ground = h_ground; thin = h_thin; x1 = h_x1; x2 = h_x2; x3 = h_x3; x4 = h_x4; dv = h_dv;\ndu = h_du; energy = h_energy; bowing = h_bowing; bowat = h_bowat; bowv = h_bowv; bowp = h_bowp; bowa = h_bowa; blow = h_blow;\nseed = h_seed; tick = h_tick; clock = h_clock; wasbuild = h_wasbuild; wasgo = h_wasgo; wasstop = h_wasstop; age = h_age; breath = h_breath;\npace = h_pace; wide = h_wide; awake = h_awake; spot = h_spot; mouth = h_mouth; low = h_low; deep = h_deep; wind = h_wind;\nback = h_back; t1 = h_t1; t2 = h_t2; t3 = h_t3; k1 = h_k1; k2 = h_k2; wob = h_wob; air1 = h_air1;\nair2 = h_air2; scr = h_scr; scl = h_scl; gside = h_gside; ggain = h_ggain; groom = h_groom; lowl = h_lowl; lowr = h_lowr;\ngcut = h_gcut;\na = 0; b = 0; ben = 0; c = 0; c2 = 0; d = 0; dt = 0; f = 0; f1 = 0; f2 = 0; f3 = 0; fra = 0; going = 0; got1 = 0;\ngot2 = 0; got3 = 0; i = 0; j = 0; l = 0; los = 0; n = 0; puff = 0; q = 0; r = 0; rubbed = 0; s2 = 0; slip = 0; stretch = 0;\nten = 0; u = 0; v = 0; w = 0; where = 0; x = 0; y = 0; z = 0; z1 = 0; z2 = 0; z3 = 0;\ntick = tick - 1;\nif (tick <= 0) {\n    tick = 32; dt = 32 / samplerate; clock = clock + 1;\n    if (seed < 2) {\n        seed = 4242; y = 0; z = 0;\n        for (i = 0; i < 4096; i += 1) {                    // bumps of all sizes, and now and then a stone that sticks out\n            seed = (seed * 16807) % 2147483647; x = seed / 2147483647; y = y * 0.86 + (x - 0.5) * 0.5; seed = (seed * 16807) % 2147483647; x = seed / 2147483647; z = z * 0.4; if (x < 0.012) { z = z + 1.6; } seed = (seed * 16807) % 2147483647; x = seed / 2147483647; poke(face, y + z + (x - 0.5) * 0.3, i);\n        }\n        for (i = 0; i < 4; i += 1) { poke(jo, 1, i, 3); poke(jo, i * 977, i, 4); }\n    }\n    if (v_build != wasbuild) { wasbuild = v_build; where = 33;\n// A new shape was written to the shared buffer by psx.ruin.js: 2100 numbers for each object.\nn = where * 2100;\nnodes = peek(form, n); links = peek(form, n + 1); hinges = peek(form, n + 2);\np1 = peek(form, n + 3); p2 = peek(form, n + 4); p3 = peek(form, n + 5); adrift = peek(form, n + 6);\nfor (i = 0; i < nodes; i += 1) { got1 = peek(form, n + 16 + i); poke(bq, got1, i); poke(bu, 0, i); poke(bv, 0, i); }\nfor (i = 0; i < links; i += 1) {\n    a = n + 200 + i * 6;\n    got1 = peek(form, a); poke(la, got1, i); got1 = peek(form, a + 1); poke(lb, got1, i); got1 = peek(form, a + 2); poke(ll, got1, i);\n    got1 = peek(form, a + 3); poke(lr, got1, i); got1 = peek(form, a + 4); poke(lq, got1, i); got1 = peek(form, a + 5); poke(lz, got1, i); poke(lw, 1, i);\n}\nfor (i = 0; i < hinges; i += 1) {\n    a = n + 1220 + i * 5;\n    got1 = peek(form, a); poke(ha, got1, i); got1 = peek(form, a + 1); poke(hb, got1, i); got1 = peek(form, a + 2); poke(hc, got1, i);\n    got1 = peek(form, a + 3); poke(h1, got1, i); got1 = peek(form, a + 4); poke(h2, got1, i); poke(hw, 1, i);\n}\nfor (i = 0; i < 24; i += 1) { poke(mn, 0, i); }\nx1 = 0; x2 = 0; x3 = 0; x4 = 0; dv = 0; du = 0; energy = 0; bowing = 0; reshape = 1;\n        for (i = 0; i < 4; i += 1) { poke(jo, floor((0.08 + 0.27 * i) * nodes), i, 8); }\n    }\n    ten = b_tension; ben = b_bend; fra = b_frame; los = b_loss; if (clock % 64 == 0) { reshape = 1; }\n    // Real properties -> the numbers the simulation runs on. Needs: b_tension b_bend b_frame b_length b_div b_two b_mesh b_loss b_grip etc.\n    q = b_div / (max(b_length, 0.001) * samplerate);\n    c2 = ten; s2 = ben;\n    if (b_mesh > 0.5) { c2 = c2 + fra; s2 = 0; }\n    kl = c2 * q * q; kb = s2 * q * q * q * q * samplerate * samplerate;\n    x = 4 * b_two; if (b_mesh > 0.5) { x = 9; }\n    x = x * kl + 16 * b_two * kb;\n    if (x > 1.25) { kl = kl * 1.25 / x; kb = kb * 1.25 / x; }             // as stiff as one sample can carry\n    y = kl + 4 * kb; unit = 1 / sqrt(y + 0.000000001);\n    pitch1 = sqrt(c2 / (4 * b_length * b_length) + (3.56 / b_two) * (3.56 / b_two) * s2 / (b_length * b_length * b_length * b_length));\n    rub = min(0.15, los / 0.131);\n    keep = 1 - (0.45 + pi * los * clip(pitch1, 25, 3000) * 1.15) / samplerate;\n    stiffen = b_stretch * b_stretch * 400 * y;\n    grip = 1000000000; if (b_grain > 0.5) { grip = 0.03 * unit * pow(max(b_grip, 0.0001), 0.7); }\n    gap = 0.01 * unit;\n    if (adrift > 0.5) { x = twopi * 0.4 * pitch1 / samplerate; ground = min(0.02, x * x); }       // loose things rest on soft supports\n    else { ground = 0.000004; if (b_mesh > 0.5) { ground = 0.000024; } }\n    thin = 1 - exp(0 - twopi * clip(pitch1 * 0.45, 28, 1500) / samplerate);\n    if (reshape > 0.5) {\n        x = max(0.02, b_uneven);\n        for (i = 0; i < nodes; i += 1) { y = peek(bq, i); if (y < 0) { poke(bm, 0, i); } else { poke(bm, 1 - x * 0.92 * y, i); } }\n        for (i = 0; i < links; i += 1) { got1 = peek(ll, i); got2 = peek(lr, i); poke(lk, (1 - x * 0.85 * got2) / max(0.6, got1), i); got1 = peek(lq, i); poke(ls, b_loose * b_loose * 0.08 * got1, i); }\n        for (i = 0; i < hinges; i += 1) { got1 = peek(h1, i); got2 = peek(ls, got1); poke(hs, got2, i); }\n        reshape = 0;\n    }\n    // speeds and weights come sixty times a second: smoothed here\n    x = 1 - exp(0 - dt / 0.045); y = 1 - exp(0 - dt / 0.4);                // so much stone takes its time to stop: between steps the drone goes on, and sinks\n    z = x; got1 = peek(jo, 0, 6); if (j_v0 < got1) { z = y; } got1 = peek(jo, 0, 6); got2 = peek(jo, 0, 6); poke(jo, got2 + (j_v0 - got1) * z, 0, 6); z = x; got1 = peek(jo, 1, 6); if (j_v1 < got1) { z = y; } got1 = peek(jo, 1, 6); got2 = peek(jo, 1, 6); poke(jo, got2 + (j_v1 - got1) * z, 1, 6);\n    z = x; got1 = peek(jo, 2, 6); if (j_v2 < got1) { z = y; } got1 = peek(jo, 2, 6); got2 = peek(jo, 2, 6); poke(jo, got2 + (j_v2 - got1) * z, 2, 6); z = x; got1 = peek(jo, 3, 6); if (j_v3 < got1) { z = y; } got1 = peek(jo, 3, 6); got2 = peek(jo, 3, 6); poke(jo, got2 + (j_v3 - got1) * z, 3, 6);\n    got1 = peek(jo, 0, 5); got2 = peek(jo, 0, 5); poke(jo, got2 + (j_n0 - got1) * x, 0, 5); got1 = peek(jo, 1, 5); got2 = peek(jo, 1, 5); poke(jo, got2 + (j_n1 - got1) * x, 1, 5);\n    got1 = peek(jo, 2, 5); got2 = peek(jo, 2, 5); poke(jo, got2 + (j_n2 - got1) * x, 2, 5); got1 = peek(jo, 3, 5); got2 = peek(jo, 3, 5); poke(jo, got2 + (j_n3 - got1) * x, 3, 5);\n    // the cry as a gesture: breath, pace and mouth\n    if (c_go != wasgo) { wasgo = c_go; age = 0; }\n    if (c_stop != wasstop) { wasstop = c_stop; if (age < c_len * 0.8) { age = c_len * 0.8; } }\n    x = 0; y = c_f3; z = 0;\n    if (age < c_len) {\n        a = age / c_len;\n        x = min(1, age / 0.12) * pow(min(1, (1 - a) * 2.4), 1.5); x = x * (0.72 + 0.28 * sin(pi * min(1, a / max(0.05, 2 * c_at)))) * c_push;\n        if (a < c_at) { b = a / c_at; b = b * b * (3 - 2 * b); y = c_f1 * pow(c_f2 / c_f1, b); } else { b = (a - c_at) / (1 - c_at); y = c_f2 * pow(c_f3 / c_f2, b * b * (3 - 2 * b)); }\n        z = c_open * sin(pi * pow(a, 0.7)); age = age + dt; awake = 1;\n    }\n    breath = breath + (x - breath) * (1 - exp(0 - dt / 0.05)); wide = wide + (z - wide) * (1 - exp(0 - dt / 0.06));\n    seed = (seed * 16807) % 2147483647; x = seed / 2147483647; wob = wob * 0.9965 + (x - 0.5) * 0.1; pace = y * (1 + 0.1 * wob * (0.3 + c_rough));\n    for (i = 0; i < 3; i += 1) {                           // three lids, one for each crystal: with one gone the cry is thinner, with all gone it only rasps\n        x = 1; z = 1; if (i == 1) { x = 1.5 + 0.02 * wob; z = 0.5; } if (i == 2) { x = 0.5; z = 0.6; } if (i > 0 && c_hearts <= i) { z = 0; } if (c_hearts < 1) { z = 0.6; x = 1 + 0.3 * wob; if (i > 0) { z = 0; } }\n        poke(li, pace * x, i, 4); poke(li, z, i, 5);\n    }\n    // the throat: short and round when shut, long in the mouth when open\n    x = samplerate / 343 * c_size; t1 = 0.3 * x; t2 = (0.16 + 0.16 * wide) * x; t3 = (0.42 - 0.24 * wide) * x;\n    a = 1; b = 2.6 - 1.9 * wide; c = 0.35 + 4.2 * wide; k1 = (a - b) / (a + b); k2 = (b - c) / (b + c);\n    a = 0; for (i = 0; i < nodes; i += 1) { x = peek(bv, i); a = a + x * x; } energy = a / max(nodes, 1);\n    if (energy > 1000) { for (i = 0; i < nodes; i += 1) { poke(bu, 0, i); poke(bv, 0, i); } }\n    if (j_v0 + j_v1 + j_v2 + j_v3 > 0.02) { awake = 1; } else if (age >= c_len && energy < 0.0000000001 && abs(mouth) < 0.00001) { awake = 0; }\n}\nl = 0; r = 0; out1 = 0; out2 = 0; out3 = 0; out4 = 0;\nif (awake > 0.5 && nodes > 1) {\n    dt = 1 / samplerate; rubbed = 0;\n    for (j = 0; j < 4; j += 1) {\n        v = peek(jo, j, 6); v = v / (1 + 0.5 * v); n = peek(jo, j, 5);\n        if (v > 0.015) {\n            d = 0.01 + 0.003 * j; f = twopi * (118 - 17 * j);       // how far it gives before it slips, and how fast it lets go: the heavier joints are slower\n            got1 = peek(jo, j, 0); stretch = got1 + v * dt; slip = peek(jo, j, 1); going = peek(jo, j, 2);\n            if (going < 0.5) { got1 = peek(jo, j, 3); if (stretch > got1 * d) { going = 1; slip = 0.001; } }\n            else {\n                slip = slip + (f * f * (stretch - (0.35 - 0.15 * min(1, slip / 3)) * d) - 0.12 * f * slip) * dt; stretch = stretch - slip * dt;\n                if (slip <= 0) { slip = 0; going = 0; seed = (seed * 16807) % 2147483647; x = seed / 2147483647; poke(jo, 1 - (0.2 + 0.5 * j_worn) * x, j, 3); }\n            }\n            poke(jo, stretch, j, 0); poke(jo, slip, j, 1); poke(jo, going, j, 2);\n            // the scrape: what the rough faces do to each other while they slide. Its pitch is how fast the bumps go by\n            u = slip * 0.8 + v * 0.25; got1 = peek(jo, j, 4); x = got1 + u * dt / 0.0028; if (x >= 4096) { x = x - 4096; } poke(jo, x, j, 4);\n            a = floor(x); b = x - a; c = a + 1; if (c > 4095) { c = 0; } got1 = peek(face, c); got2 = peek(face, a); y = got2 * (1 - b) + got1 * b;\n            x = x * 5; x = x - 4096 * floor(x / 4096); a = floor(x); b = x - a; c = a + 1; if (c > 4095) { c = 0; } got1 = peek(face, c); got2 = peek(face, a); y = y + 0.3 * (got2 * (1 - b) + got1 * b);\n            got1 = peek(jo, j, 7); z = (y - got1) * n * (1 + j_worn); poke(jo, y, j, 7);\n            q = slip / (d * f) * v / (v + 0.12);                                                 // 0 to about 0.6: how hard it lets go\n            a = peek(jo, j, 8); got1 = peek(bm, a); if (got1 <= 0) { a = a + 1; }\n            got1 = peek(bm, a); got2 = peek(bv, a); poke(bv, got2 + (q * n * s_drone * 0.01 + clip(z, -0.5, 0.5) * s_scrape * 0.05) * got1, a);\n            rubbed = rubbed + z * s_scrape * 2.2 + q * n * s_drone * 0.08;\n        }\n    }\n    // One sample of a structure: masses joined by links (stretch) and hinges (bending), up to 84 of them.\n    // Shared by ruin_voice.gen and ruin_fall.gen. Nothing in here is tuned: pitch comes out of size, stiffness and weight.\n    for (i = 0; i < nodes; i += 1) { got1 = peek(bu, i); poke(bf, 0 - ground * got1, i); }\n    for (i = 0; i < links; i += 1) {\n        a = peek(la, i); b = peek(lb, i); w = peek(lw, i);\n        got1 = peek(bu, a); got2 = peek(bu, b); x = got2 - got1; got1 = peek(ls, i); z = got1 * unit;\n        d = x; if (d > z) { d = d - z; } else if (d < 0 - z) { d = d + z; } else { d = 0; }        // play in the joint\n        d = min(d, grip);                                                 // grains push but cannot pull\n        got1 = peek(lk, i); y = kl * got1 * w;\n        got1 = peek(bv, a); got2 = peek(bv, b); y = y * (1 + min(stiffen * d * d, 0.5)) * d + y * rub * (got2 - got1);\n        if (w < 0.5 && 0 - x > gap) { y = y + (kl + kb) * 0.7 * (x + gap); }        // the faces of a crack clap together\n        got1 = peek(bf, a); poke(bf, got1 + y, a); got1 = peek(bf, b); poke(bf, got1 - y, b);\n    }\n    for (i = 0; i < hinges; i += 1) {\n        w = peek(hw, i);\n        if (w > 0.01) {\n            a = peek(ha, i); b = peek(hb, i); c = peek(hc, i); got1 = peek(hs, i); z = got1 * unit;\n            got1 = peek(bu, c); got2 = peek(bu, b); got3 = peek(bu, a); d = got3 - 2 * got2 + got1;\n            if (d > z) { d = d - z; } else if (d < 0 - z) { d = d + z; } else { d = 0; }\n            got1 = peek(bv, c); got2 = peek(bv, b); got3 = peek(bv, a); y = w * kb * ((1 + min(stiffen * d * d, 0.5)) * d + rub * (got3 - 2 * got2 + got1));\n            got1 = peek(bf, a); poke(bf, got1 - y, a); got1 = peek(bf, b); poke(bf, got1 + 2 * y, b); got1 = peek(bf, c); poke(bf, got1 - y, c);\n        }\n    }\n    for (i = 0; i < 24; i += 1) {                                         // blows still landing\n        n = peek(mn, i);\n        if (n > 0) {\n            x = peek(mk, i); a = peek(mi_, i);\n            got1 = peek(ma, i); got2 = peek(bf, a); poke(bf, got2 + got1 * sin(pi * (x + 0.5) / n), a);\n            x = x + 1; poke(mk, x, i); if (x >= n) { poke(mn, 0, i); }\n        }\n    }\n    if (bowing > 0.5) {                                                   // friction: grips when slow, slips when fast\n        seed = (seed * 16807) % 2147483647; x = seed / 2147483647;\n        got1 = peek(bv, bowat); z = (bowv - got1) * bowa;\n        got1 = peek(bf, bowat); poke(bf, got1 + bowp * z * exp(0.5 - 0.5 * z * z) * (0.5 + x), bowat);\n    }\n    for (i = 0; i < nodes; i += 1) {\n        got1 = peek(bm, i); got2 = peek(bf, i); got3 = peek(bv, i); y = clip((got3 + got2 * got1) * keep - dv, -3, 3);\n        poke(bv, y, i); got1 = peek(bu, i); poke(bu, got1 + y - du, i);\n    }\n    a = peek(bv, p1); c = peek(bv, p2); got1 = peek(bv, p3); b = got1 * 0.7;\n    l = a + b + c * 0.35; r = c + b + a * 0.35;\n    // small things cannot radiate low notes: a highpass set by size\n    x1 = x1 + thin * (l - x1); x2 = x2 + thin * (r - x2); l = l - x1; r = r - x2;\n    x3 = x3 + thin * (l - x3); x4 = x4 + thin * (r - x4); l = l - x3; r = r - x4;\n    l = l * 1.1; r = r * 1.1;\n    scr = scr + 0.33 * (rubbed - scr); scl = scl + 0.006 * (scr - scl); l = l + (scr - scl); r = r + (scr - scl) * 0.8;       // and what you hear of the faces themselves\n    // ---- the cry ----\n    if (breath > 0.0005 || abs(mouth) > 0.000001 || abs(back) > 0.000001) {\n        puff = 0;\n        for (i = 0; i < 3; i += 1) {\n            a = peek(li, i, 5); y = peek(li, i, 2);\n            got1 = peek(li, i, 1); if (got1 > 0.5) {                    // in the air: thrown up, and falling\n                got1 = peek(li, i, 4); y = y + got1 * dt / 0.58; z = y * y * y * y; z = 1.5 * y * y * (1 - z * z); if (y >= 1) { z = 0; y = 0; poke(li, 0, i, 1); poke(li, 0, i, 0); seed = (seed * 16807) % 2147483647; x = seed / 2147483647; poke(li, 1 + c_rough * (x - 0.5) * 0.7, i, 3);\n                    c = floor((0.2 + 0.3 * i) * nodes); got1 = peek(bm, c); if (got1 > 0) { got1 = peek(bv, c); poke(bv, got1 - 0.05 * breath * a * s_cry, c); } }         // it lands\n                poke(li, y, i, 2); puff = puff + z * a;\n            } else if (breath > 0.02) {                    // shut: the breath builds up, and what comes back down the throat helps or holds it\n                got1 = peek(li, i, 4); got2 = peek(li, i, 0); x = got2 + got1 * dt / 0.42; poke(li, x, i, 0);\n                got1 = peek(li, i, 3); if (x > got1 - clip(back * 0.5, -0.25, 0.25)) { poke(li, 1, i, 1); poke(li, 0, i, 2); }\n            }\n        }\n        seed = (seed * 16807) % 2147483647; x = seed / 2147483647; wind = wind + 0.45 * (2 * x - 1 - wind);\n        x = puff * breath * max(0, 1 - clip(back * 0.3, -0.6, 0.6)); x = x * (1 + wind * (0.05 + 0.7 * c_rough)) + wind * breath * breath * 0.02;      // the wind in it\n        spot = spot + 1; if (spot >= 4096) { spot = 0; }\n        // out through three pipes and back\n        a = spot - t1; if (a < 0) { a = a + 4096; } b = floor(a); c = a - b; d = b + 1; if (d > 4095) { d = 0; }\n        got1 = peek(go1, d); got2 = peek(go1, b); f1 = got2 * (1 - c) + got1 * c; got1 = peek(ba1, d); got2 = peek(ba1, b); z1 = got2 * (1 - c) + got1 * c;\n        a = spot - t2; if (a < 0) { a = a + 4096; } b = floor(a); c = a - b; d = b + 1; if (d > 4095) { d = 0; }\n        got1 = peek(go2, d); got2 = peek(go2, b); f2 = got2 * (1 - c) + got1 * c; got1 = peek(ba2, d); got2 = peek(ba2, b); z2 = got2 * (1 - c) + got1 * c;\n        a = spot - t3; if (a < 0) { a = a + 4096; } b = floor(a); c = a - b; d = b + 1; if (d > 4095) { d = 0; }\n        got1 = peek(go3, d); got2 = peek(go3, b); f3 = got2 * (1 - c) + got1 * c; got1 = peek(ba3, d); got2 = peek(ba3, b); z3 = got2 * (1 - c) + got1 * c;\n        air1 = air1 + 0.3 * (z1 - air1); back = air1;\n        poke(go1, tanh(x * 1.3 + back * 0.95), spot);                             // loud, it grows an edge\n        poke(ba1, k1 * f1 + (1 - k1) * z2, spot); poke(go2, (1 + k1) * f1 - k1 * z2, spot);\n        poke(ba2, k2 * f2 + (1 - k2) * z3, spot); poke(go3, (1 + k2) * f2 - k2 * z3, spot);\n        air2 = air2 + (0.2 + 0.25 * wide) * (f3 - air2); poke(ba3, 0 - 0.9 * air2, spot);\n        y = f3 - 0.9 * air2; low = low + 0.05 * (y - low); deep = deep + 0.004 * (y - deep); mouth = (y - low * 0.55 - deep * 0.45) * 3;\n        l = l + mouth * s_cry * 5; r = r + mouth * s_cry * 5;\n    }\n}\n// ---- from where you stand ----\nx = 1 - exp(-1 / (samplerate * 0.03));\ngside = gside + (v_side - gside) * x; ggain = ggain + (v_gain - ggain) * x; groom = groom + (v_room - groom) * x; gcut = gcut + (v_cut - gcut) * x;\nx = 1 - exp(0 - twopi * min(gcut, samplerate * 0.45) / samplerate); lowl = lowl + (l - lowl) * x; lowr = lowr + (r - lowr) * x;\na = 0.5 * (lowl + lowr); b = 0.5 * (lowl - lowr); y = clip(gside, -1, 1);\nl = (a + b * (1 - abs(y))) * sqrt(0.5 * (1 - 0.86 * y)) * 1.414; r = (a - b * (1 - abs(y))) * sqrt(0.5 * (1 + 0.86 * y)) * 1.414;\nout1 = l * ggain; out2 = r * ggain; out3 = l * groom; out4 = r * groom;\n\nh_nodes = nodes; h_links = links; h_hinges = hinges; h_p1 = p1; h_p2 = p2; h_p3 = p3; h_adrift = adrift; h_reshape = reshape;\nh_kl = kl; h_kb = kb; h_unit = unit; h_pitch1 = pitch1; h_rub = rub; h_keep = keep; h_stiffen = stiffen; h_grip = grip;\nh_gap = gap; h_ground = ground; h_thin = thin; h_x1 = x1; h_x2 = x2; h_x3 = x3; h_x4 = x4; h_dv = dv;\nh_du = du; h_energy = energy; h_bowing = bowing; h_bowat = bowat; h_bowv = bowv; h_bowp = bowp; h_bowa = bowa; h_blow = blow;\nh_seed = seed; h_tick = tick; h_clock = clock; h_wasbuild = wasbuild; h_wasgo = wasgo; h_wasstop = wasstop; h_age = age; h_breath = breath;\nh_pace = pace; h_wide = wide; h_awake = awake; h_spot = spot; h_mouth = mouth; h_low = low; h_deep = deep; h_wind = wind;\nh_back = back; h_t1 = t1; h_t2 = t2; h_t3 = t3; h_k1 = k1; h_k2 = k2; h_wob = wob; h_air1 = air1;\nh_air2 = air2; h_scr = scr; h_scl = scl; h_gside = gside; h_ggain = ggain; h_groom = groom; h_lowl = lowl; h_lowr = lowr;\nh_gcut = gcut;\n"
+    }
+   },
+   {
+    "box": {
+     "id": "in0",
+     "maxclass": "newobj",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      20,
+      14,
+      40,
+      22
+     ],
+     "text": "in 1"
+    }
+   },
+   {
+    "box": {
+     "id": "out0",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      20,
+      790,
+      45,
+      22
+     ],
+     "text": "out 1"
+    }
+   },
+   {
+    "box": {
+     "id": "out1",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      130,
+      790,
+      45,
+      22
+     ],
+     "text": "out 2"
+    }
+   },
+   {
+    "box": {
+     "id": "out2",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      240,
+      790,
+      45,
+      22
+     ],
+     "text": "out 3"
+    }
+   },
+   {
+    "box": {
+     "id": "out3",
+     "maxclass": "newobj",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      350,
+      790,
+      45,
+      22
+     ],
+     "text": "out 4"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "patchline": {
+     "source": [
+      "code",
+      0
+     ],
+     "destination": [
+      "out0",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      1
+     ],
+     "destination": [
+      "out1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      2
+     ],
+     "destination": [
+      "out2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      3
+     ],
+     "destination": [
+      "out3",
+      0
+     ]
+    }
+   }
+  ]
+ }
+}

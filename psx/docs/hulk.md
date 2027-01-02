@@ -21,6 +21,7 @@ You begin on foot. **Z** changes sides at any time.
 | G | Saw, close up | Grab a car. Again to throw it where you look |
 | Q | | Crystals |
 | Tab | | Look from its shoulders |
+| V | | Cry: a call, or a roar when it runs or hunters are close |
 | T | Start again | Start again |
 
 **You win as a hunter** when its three crystals and then its chest are broken, before the city is gone. **You win as the creature** when all sixteen things in the city are down. Then hunters come for you: four at first, more as the city falls.
@@ -42,9 +43,29 @@ You begin on foot. **Z** changes sides at any time.
 
 Concrete and rebar give way to a long pull. Glass and crystal are quicker to strike.
 
+## Its sound
+
+Every part sounds by Ruin's rules when it is hit or breaks. Two more sounds belong to the creature as a whole. Both are simulated in `gen/ruin_hulk.gen`, with no samples and no oscillators.
+
+**Stone on stone.** Two legs, the waist and the arms are joints where one face drags over another.
+
+- *Friction:* each face is a block on a spring. It sticks until the spring wins, slips, and is caught again. That happens a few times a second in a slow joint, which creaks, and up to about eighty times in a fast one, which drones.
+- *Scrape:* while a face slips, its bumps and grains rub over the other's. The faster it slides, the brighter the scrape.
+- Both shake one slab five metres wide, and that is most of what you hear. The speeds come from the skeleton itself, so a limp sounds like a limp. A leg that stands carries more weight and grinds harder. Cracked parts run rougher. A joint that is gone is silent.
+
+**The cry.** Breath builds up under three stone lids, throws them open and drops them. The puffs pass through a throat of three pipes, which changes shape as the mouth opens. What comes back from the mouth helps decide when the lids open next. Each crystal holds a lid: as they break the cry gets thinner and rougher, and without them it rasps.
+
+| Cry | When |
+|---|---|
+| Call | Now and then when it is alone, and before the warp |
+| Roar | It turns on you, or the city is gone |
+| Pain | It loses a part |
+| Grunt | It lifts, throws, slams or fires |
+| Death | The chest goes, with no crystal left |
+
 ## Changing it
 
-`max/psx.hulk.js` starts with `params`, and each can be sent to it as `set <name> <value>`: `speed`, `turn`, `heal`, `crystalheal`, `reach`, `reload`, `hunters`, `temper`. Other messages: `side_to hunter|hulk`, `again`, `power slam|volley|grab|warp`, and `smash <part>` to break one part (`thighL shinL thighR shinR pelvis chest armL fistL armR fistR glassL glassR glassB crysL crysR crown`).
+`max/psx.hulk.js` starts with `params`, and each can be sent to it as `set <name> <value>`: `speed`, `turn`, `heal`, `crystalheal`, `reach`, `reload`, `hunters`, `temper`, and for its sound `drone`, `scrape`, `cryvolume`. Other messages: `side_to hunter|hulk`, `again`, `power slam|volley|grab|warp`, `cry call|roar|pain|death|grunt`, and `smash <part>` to break one part (`thighL shinL thighR shinR pelvis chest armL fistL armR fistR glassL glassR glassB crysL crysR crown`).
 
 MIDI notes still play the objects, body included.
 
