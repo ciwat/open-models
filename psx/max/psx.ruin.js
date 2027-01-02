@@ -513,7 +513,7 @@ function upload() {                                               // 32 x 32 x 4
         a.set([t.pos[0], t.pos[1], t.pos[2], r], o + 8);
         a.set([t.width, t.height, t.pos[1] - t.floor, Math.min(t.scars, 7)], o + 12);
         a.set([pull * px, pull * pz, at, t.body.n], o + 16);
-        a.set(t.q, o + 120); a.set([t.big || 1, t.glow || 0, 0, 0], o + 124);
+        a.set(t.q, o + 120); a.set([t.big || 1, t.glow || 0, t.stays ? 1 : 0, 0], o + 124);
         for (let i = 0; i < 16; i++) a[o + 20 + i] = q ? q[8 + i] : 1;
         for (let i = 0; i < 84; i++) a[o + 36 + i] = q ? Math.min(1, q[24 + i] * 2.5) : 0;
     });

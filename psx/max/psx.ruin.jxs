@@ -182,6 +182,7 @@ void main() {
         vec3 eye = (modelview*vec4(turn*p + where_.xyz, 1.0)).xyz;
         jit_out.look = transpose(turn)*(transpose(mat3(modelview))*normalize(eye));
         p = turn*p + where_.xyz; n = turn*n;
+        if (more.z > 0.5 && health <= 0.0) p.y -= min(size.z, 4.9*fell*fell);              // the upper floor of a tower comes all the way down
         jit_out.what = vec4(mat, strand, health, crack);
         jit_out.tint = vec3(form, big, more.y);
         jit_out.how = vec4(load, b.w, hum, fell);

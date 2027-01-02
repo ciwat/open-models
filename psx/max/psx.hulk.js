@@ -108,7 +108,7 @@ function fell(n) {
     if (!map) return;
     if (n >= BONES) {
         const t = city[n - BONES]; if (!t || t.down) return; t.down = true; t.health = 0; drawn = ""; const left = city.filter((c) => !c.down).length;
-        for (const k of notes[n].links || []) doom.push({ n: k, at: clock + 0.9 });
+        for (const k of notes[n].links || []) doom.push({ n: k, at: clock + 0.3 });
         thud(t.pos, 0.9, 5); if (left === 0) finish("The city is gone."); else say("Down: the " + t.name + ". " + left + " of " + city.length + " still stand.");
         return;
     }
